@@ -2,7 +2,7 @@
 title: BounceAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The BounceAnimation hops a VisualElement up and down, with two smaller hops after the first.
-ms.date: 11/20/2026
+ms.date: 11/28/2026
 ---
 
 # BounceAnimation
@@ -78,7 +78,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Changes only `TranslationY`, relative to the view's own value, and returns it when it ends. The second hop is half and the third two-fifteenths of `Distance`.
+- Changes only `TranslationY`, relative to the view's own value, and returns it when it ends, unless something else set it during the run, which then keeps its value (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)). The second hop is half and the third two-fifteenths of `Distance`.
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` does not stop a running `TranslateToAsync`, because that animation drives both axes in one handle. The translation still reaches its target, with the hops on top of it, and the view stays at the target when the animation ends. A `TranslateToAsync` that starts while the animation runs also gets the hops on top of it. `AnimationBehavior` does stop it; see [AnimationBehavior](../behaviors/animation-behavior.md).
 - A `TranslateToAsync` that begins mid-hop starts from the view's current `TranslationY`, which already includes the hop, so the hop shows twice at first. The extra height shrinks as the translation moves and is gone when it reaches its target, where the view ends. Likewise, a `TranslationY` you read while the animation runs includes the hop, so a target built from it keeps the hop's height in the view's final position. To avoid both, start the `TranslateToAsync`, and read any `TranslationY` its target uses, before the animation or after it ends.

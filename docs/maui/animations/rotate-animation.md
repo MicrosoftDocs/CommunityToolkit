@@ -2,7 +2,7 @@
 title: RotateAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The RotateAnimation turns a VisualElement by a specified angle from its own rotation and then returns it to the original rotation.
-ms.date: 11/16/2026
+ms.date: 11/28/2026
 ---
 
 # RotateAnimation
@@ -75,12 +75,12 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Turns the view by `Rotation` degrees from its own rotation over `Length`, then sets it straight back to its original rotation. The default 360 is a seamless full turn from any rotation.
+- Turns the view by `Rotation` degrees from its own rotation over `Length`, then sets it straight back to its original rotation, unless something else set `Rotation` during the run (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)). The default 360 is a seamless full turn from any rotation.
 - When triggered again while it runs, the new run finishes the same turn, `Rotation` degrees from the rotation the view had before the first run, so repeated taps never leave it turned. The run it interrupts leaves the view to the new run.
 - Starting it stops a running attention seeker that animates the rotation, such as [`SwingAnimation`](swing-animation.md), [`TadaAnimation`](tada-animation.md) or [`WobbleAnimation`](wobble-animation.md), which returns the view to its original values first.
 - Cancelling the token mid-run returns the view to its original rotation, then the awaited `Animate` throws `OperationCanceledException`. A token that is already cancelled throws before the view changes. Through `AnimationBehavior`, the command ends without an exception.
-- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original rotation at once and `Animate` completes.
-- Setting the rotation yourself as you stop it also takes over, except setting exactly the rotation the animation had reached: that changes nothing, so the view still returns to its original rotation.
+- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original rotation right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes.
+- Setting the rotation yourself as you stop it takes over, and the view keeps the value you set, even when it is exactly the rotation the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original rotation.
 
 ## Examples

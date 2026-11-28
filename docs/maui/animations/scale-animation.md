@@ -2,7 +2,7 @@
 title: ScaleAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The ScaleAnimation scales a VisualElement from its original scale to a specified scale and then back to the original.
-ms.date: 11/20/2026
+ms.date: 11/28/2026
 ---
 
 # ScaleAnimation
@@ -76,17 +76,16 @@ public partial class MainPage : ContentPage
 
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
-> [!WARNING]
-> On Android, a custom `Easing` that returns infinity crashes the app, because Android rejects an infinite scale. Use an easing that returns only finite numbers. A fix is planned in [CommunityToolkit/Maui#3449](https://github.com/CommunityToolkit/Maui/issues/3449).
+A frame for which the `Easing` returns `NaN` or infinity is skipped.
 
 ## Behavior
 
-- Returns the view to its original scale when it ends.
+- Returns the view to its original scale when it ends, unless something else set it during the run (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - When triggered again while it runs, the new run continues from where the view is and ends at the original scale. The run it interrupts leaves the view to the new run.
 - Starting it stops a running attention seeker that animates the scale, such as [`HeartbeatAnimation`](heartbeat-animation.md) or [`TadaAnimation`](tada-animation.md), which returns the view to its original values first.
 - Cancelling the token mid-run returns the view to its original scale, then the awaited `Animate` throws `OperationCanceledException`. A token that is already cancelled throws before the view changes. Through `AnimationBehavior`, the command ends without an exception.
-- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original scale at once and `Animate` completes.
-- Setting the scale yourself as you stop it also takes over, except setting exactly the scale the animation had reached: that changes nothing, so the view still returns to its original scale.
+- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original scale right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes.
+- Setting the scale yourself as you stop it takes over, and the view keeps the value you set, even when it is exactly the scale the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original scale.
 
 ## Examples

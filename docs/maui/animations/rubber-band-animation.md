@@ -2,7 +2,7 @@
 title: RubberBandAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The RubberBandAnimation stretches a VisualElement wide and flat, then tall and thin, and wobbles it back to rest like a plucked rubber band.
-ms.date: 11/20/2026
+ms.date: 11/28/2026
 ---
 
 # RubberBandAnimation
@@ -70,12 +70,11 @@ public partial class MainPage : ContentPage
 | Length | `uint` | The time, in milliseconds, over which to animate. | `1000` |
 | Easing | [Easing](xref:Microsoft.Maui.Easing) | The easing function applied to the progress of the whole animation. See [Behavior](#behavior). | `Easing.Linear` |
 
-> [!WARNING]
-> On Android, a custom `Easing` that returns `NaN` crashes the app, because Android rejects a `NaN` scale. Use an easing that returns only finite numbers. A fix is planned in [CommunityToolkit/Maui#3449](https://github.com/CommunityToolkit/Maui/issues/3449).
+A frame for which the `Easing` returns `NaN` or infinity is skipped.
 
 ## Behavior
 
-- Changes only `ScaleX` and `ScaleY` (not `Scale`), relative to the view's own values, and returns them when it ends.
+- Changes only `ScaleX` and `ScaleY` (not `Scale`), relative to the view's own values, and returns them when it ends, unless something else set them during the run, which then keep their values (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `ScaleXToAsync` or `ScaleYToAsync` of the view.
 - A `ScaleXToAsync` or `ScaleYToAsync` of yours that starts while the animation runs takes over: the animation ends in its next frame, `Animate` completes, the other axis returns to its original scale, and the view keeps the scale your animation reaches.

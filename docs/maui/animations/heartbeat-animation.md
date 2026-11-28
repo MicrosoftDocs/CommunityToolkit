@@ -2,7 +2,7 @@
 title: HeartbeatAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The HeartbeatAnimation beats a VisualElement twice like a heart and then lets it relax.
-ms.date: 11/19/2026
+ms.date: 11/28/2026
 ---
 
 # HeartbeatAnimation
@@ -78,7 +78,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Changes only `Scale`, relative to the view's own scale, and returns it when it ends.
+- Changes only `Scale`, relative to the view's own scale, and returns it when it ends, unless something else set it during the run, which then keeps its value (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `ScaleToAsync` of the view, including a running [`ScaleAnimation`](scale-animation.md).
 - A `ScaleToAsync` of yours that starts while the animation runs takes over: the animation ends in its next frame, `Animate` completes, and the view keeps the scale your `ScaleToAsync` reaches.

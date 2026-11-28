@@ -2,7 +2,7 @@
 title: FadeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FadeAnimation provides the ability to animate the opacity of a VisualElement from its original opacity to a specified new opacity and then back to the original.
-ms.date: 11/16/2026
+ms.date: 11/28/2026
 ---
 
 # FadeAnimation
@@ -82,13 +82,22 @@ public partial class MainPage : ContentPage
 
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
+> [!NOTE]
+> The fade now writes the way a platform handler does:
+>
+> - A OneWay binding or a Style on `Opacity` applies again after the fade. Previously the fade's local value outranked it for good.
+> - Anything else that sets `Opacity` during the fade wins. Previously the fade overwrote it.
+> - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception reached the animation ticker and crashed the app by default.
+> - A token cancelled after another run took over, or after the fade reached its end, now ends as canceled.
+> - The fade no longer runs `FadeToAsync`, but keeps the same handle name.
+
 ## Behavior
 
-- Returns the view to its original opacity when it ends.
+- Returns the view to its original opacity when it ends, unless something else set it during the run (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - When triggered again while it runs, the new run continues from where the view is and ends at the original opacity. The run it interrupts leaves the view to the new run.
 - Cancelling the token mid-run returns the view to its original opacity, then the awaited `Animate` throws `OperationCanceledException`. Previously `Animate` returned without an exception and left the view partly faded. A token that is already cancelled throws before the view changes. Through `AnimationBehavior`, the command ends without an exception.
-- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original opacity at once and `Animate` completes. Previously the view faded back over `Length`, or stayed partly faded when stopped on the way back.
-- Setting the opacity yourself as you stop it also takes over, except setting exactly the opacity the animation had reached: that changes nothing, so the view still returns to its original opacity.
+- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original opacity right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes. Previously the view stayed partly faded.
+- Setting the opacity yourself as you stop it takes over, and the view keeps the value you set, even when it is exactly the opacity the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original opacity.
 
 ## Examples

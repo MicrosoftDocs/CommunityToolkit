@@ -2,7 +2,7 @@
 title: WobbleAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The WobbleAnimation sways a VisualElement from side to side with a matching tilt, each sway smaller than the last.
-ms.date: 11/20/2026
+ms.date: 11/28/2026
 ---
 
 # WobbleAnimation
@@ -80,7 +80,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Changes only `TranslationX` and `Rotation`, relative to the view's own values, and returns them when it ends.
+- Changes only `TranslationX` and `Rotation`, relative to the view's own values, and returns them when it ends, unless something else set them during the run, which then keep their values (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `RotateToAsync` of the view, including a running [`RotateAnimation`](rotate-animation.md), but not a running `TranslateToAsync`, because that animation drives both axes in one handle. The translation still reaches its target, with the sways on top of it, and the view stays at the target when the animation ends. A `TranslateToAsync` that starts while the animation runs also gets the sways on top of it. `AnimationBehavior` does stop it; see [AnimationBehavior](../behaviors/animation-behavior.md).
 - A `TranslateToAsync` that begins mid-sway starts from the view's current `TranslationX`, which already includes the sway, so the sway shows twice at first. The extra offset shrinks as the translation moves and is gone when it reaches its target, where the view ends. Likewise, a `TranslationX` you read while the animation runs includes the sway, so a target built from it keeps the sway's offset in the view's final position. To avoid both, start the `TranslateToAsync`, and read any `TranslationX` its target uses, before the animation or after it ends.

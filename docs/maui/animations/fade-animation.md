@@ -83,7 +83,7 @@ public partial class MainPage : ContentPage
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
 > [!NOTE]
-> The fade no longer runs `FadeToAsync`. It runs under the same animation name, so `CancelAnimations()`, `AnimationIsRunning` and your own `FadeToAsync` that takes over still work. It now writes `Opacity` the way a platform handler does:
+> The fade no longer runs `FadeToAsync`. It runs under the same animation name, so `CancelAnimations()`, `AnimationIsRunning` and your own `FadeToAsync` that takes over still work. It now writes `Opacity` the way a platform handler does. What changed:
 >
 > - A OneWay binding or a Style on `Opacity` applies again after the fade. Previously the fade left a local value that kept them from applying again.
 > - Anything else that sets `Opacity` during the fade wins. Previously the fade overwrote it.

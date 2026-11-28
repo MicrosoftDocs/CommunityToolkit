@@ -83,13 +83,13 @@ public partial class MainPage : ContentPage
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
 > [!NOTE]
-> The fade now writes the way a platform handler does:
+> The fade no longer runs `FadeToAsync`. It runs under the same animation name, so `CancelAnimations()`, `AnimationIsRunning` and your own `FadeToAsync` that takes over still work. It now writes `Opacity` the way a platform handler does:
 >
-> - A OneWay binding or a Style on `Opacity` applies again after the fade. Previously the fade's local value outranked it for good.
+> - A OneWay binding or a Style on `Opacity` applies again after the fade. Previously the fade left a local value that kept them from applying again.
 > - Anything else that sets `Opacity` during the fade wins. Previously the fade overwrote it.
+> - A VisualState or Trigger setter on `Opacity` no longer hides the fade while it runs. Previously the fade didn't show while the state was active.
 > - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception reached the animation ticker and crashed the app by default.
-> - A token cancelled after another run took over, or after the fade reached its end, now ends as canceled.
-> - The fade no longer runs `FadeToAsync`, but keeps the same handle name.
+> - A fade whose token is cancelled before its `Task` ended now ends as canceled, also when something already took it over or it already reached its end. Previously it ended as completed.
 
 ## Behavior
 

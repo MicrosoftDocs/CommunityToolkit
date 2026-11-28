@@ -76,7 +76,7 @@ public partial class MainPage : ContentPage
 
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
-A frame for which the `Easing` returns `NaN` or infinity is skipped.
+The animation never writes `NaN` or infinity, even when the `Easing` returns one.
 
 ## Behavior
 

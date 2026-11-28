@@ -70,11 +70,11 @@ public partial class MainPage : ContentPage
 | Length | `uint` | The time, in milliseconds, over which to animate. | `1000` |
 | Easing | [Easing](xref:Microsoft.Maui.Easing) | The easing function applied to the progress of the whole animation. See [Behavior](#behavior). | `Easing.Linear` |
 
-A frame for which the `Easing` returns `NaN` or infinity is skipped.
+The animation never writes `NaN` or infinity, even when the `Easing` returns one.
 
 ## Behavior
 
-- Changes only `ScaleX` and `ScaleY` (not `Scale`), relative to the view's own values, and returns them when it ends, unless something else set them during the run, which then keep their values (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
+- Changes only `ScaleX` and `ScaleY` (not `Scale`), relative to the view's own values, and returns them when it ends. If something else sets them during the run, they keep those values instead (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `ScaleXToAsync` or `ScaleYToAsync` of the view.
 - A `ScaleXToAsync` or `ScaleYToAsync` of yours that starts while the animation runs takes over: the animation ends in its next frame, `Animate` completes, the other axis returns to its original scale, and the view keeps the scale your animation reaches.

@@ -78,7 +78,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Changes `Rotation`, relative to the view's own rotation, and sets `AnchorY` to `0` (the top edge) while it runs. Both return to their original values when it ends, unless something else set the rotation during the run, which then keeps its value (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)). A view whose original `Scale`, `ScaleY`, `Rotation`, `RotationX` or `RotationY` is not the identity appears shifted while the anchor is at the top.
+- Changes `Rotation`, relative to the view's own rotation, and sets `AnchorY` to `0` (the top edge) while it runs. Both return to their original values when it ends. If something else sets the rotation during the run, the rotation keeps that value instead (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)). A view whose original `Scale`, `ScaleY`, `Rotation`, `RotationX` or `RotationY` is not the identity appears shifted while the anchor is at the top.
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `RotateToAsync` of the view, including a running [`RotateAnimation`](rotate-animation.md).
 - A `RotateToAsync` of yours that starts while the animation runs takes over: the animation ends in its next frame, `Animate` completes, `AnchorY` returns to its original value, and the view keeps the rotation your `RotateToAsync` reaches.

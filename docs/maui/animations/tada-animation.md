@@ -81,7 +81,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 
 ## Behavior
 
-- Changes only `Scale` and `Rotation`, relative to the view's own values, and returns them when it ends, unless something else set them during the run, which then keep their values (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
+- Changes only `Scale` and `Rotation`, relative to the view's own values, and returns them when it ends. If something else sets them during the run, they keep those values instead (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
 - A view runs one [attention seeker](index.md#attention-seekers) at a time. Starting one, or triggering this one again, ends the running one and returns the view to rest first.
 - Calling `Animate` stops a running `RotateToAsync` or `ScaleToAsync` of the view, including a running [`RotateAnimation`](rotate-animation.md) or [`ScaleAnimation`](scale-animation.md).
 - A `ScaleToAsync` or `RotateToAsync` of yours that starts while the animation runs takes over: the animation ends in its next frame, `Animate` completes, the other property returns to its original value, and the view keeps the value your animation reaches.

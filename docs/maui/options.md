@@ -75,7 +75,7 @@ var boolToColorBrushConverter = new BoolToObjectConverter
 ```
 
 ## SetShouldSuppressExceptionsInAnimations
-When set to `true`, if an animation run by `AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Cancelling the token you pass to `AnimateCommand` never throws, with or without this option. It also covers an exception that a `PropertyChanged` handler or the animation's `Easing` throws inside a frame, which now faults the animation's `Task` instead of crashing the app.
+When set to `true`, if an animation run by `AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Cancelling the token you pass to `AnimateCommand` never throws, with or without this option. It also covers an exception that a `PropertyChanged` handler or the animation's `Easing` throws inside a frame. The animation's `Task` now reports that exception, where before it reached the animation ticker and crashed the app.
 
 Default value is `false`.
 

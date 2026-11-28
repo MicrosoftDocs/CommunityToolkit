@@ -83,21 +83,21 @@ public partial class MainPage : ContentPage
 Values for `double` properties must be finite numbers: `NaN` and infinity are ignored.
 
 > [!NOTE]
-> The fade no longer runs `FadeToAsync`. It runs under the same animation name, so `CancelAnimations()`, `AnimationIsRunning` and your own `FadeToAsync` that takes over still work. It now writes `Opacity` the way a platform handler does. What changed:
+> The fade no longer runs `FadeToAsync`. It runs under the same animation name, so `CancelAnimations()` and `AnimationIsRunning` still work, and your own `FadeToAsync` still stops it. What changed:
 >
 > - A OneWay binding or a Style on `Opacity` applies again after the fade. Previously the fade left a local value that kept them from applying again.
-> - Anything else that sets `Opacity` during the fade wins. Previously the fade overwrote it.
+> - If anything else sets `Opacity` during the fade, the fade ends at that value. Previously the fade overwrote it.
 > - A VisualState or Trigger setter on `Opacity` no longer hides the fade while it runs. Previously the fade didn't show while the state was active.
-> - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception reached the animation ticker and crashed the app by default.
-> - A fade whose token is cancelled before its `Task` ends now ends as canceled, also when something already took it over or it already reached its end. Previously it ended as completed.
+> - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception was not caught and crashed the app by default.
+> - A fade whose token is cancelled before its `Task` ends now ends as canceled, even when something else already stopped it or it already reached its end. Previously it ended as completed.
 
 ## Behavior
 
 - Returns the view to its original opacity when it ends, unless something else set it during the run (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
-- When triggered again while it runs, the new run continues from where the view is and ends at the original opacity, unless something else set it during either run. The run it interrupts leaves the view to the new run.
+- When triggered again while it runs, the new run continues from where the view is and ends at the original opacity, unless something else set it during either run. The run it interrupts stops without returning the view.
 - Cancelling the token mid-run returns the view to its original opacity, then the awaited `Animate` throws `OperationCanceledException`. Previously `Animate` returned without an exception and left the view partly faded. A token that is already cancelled throws before the view changes. Through `AnimationBehavior`, the command ends without an exception.
-- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original opacity right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes. Previously the view stayed partly faded.
-- Setting the opacity yourself as you stop it takes over, and the view keeps the value you set, even when it is exactly the opacity the animation had reached.
+- When it is stopped, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original opacity right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes. If that code starts another animation of the opacity or sets it, the view does not return. Previously the view stayed partly faded.
+- If you set the opacity yourself as you stop it, the view keeps the value you set, even when it is exactly the opacity the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original opacity.
 
 ## Examples

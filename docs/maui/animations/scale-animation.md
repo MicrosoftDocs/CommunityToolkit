@@ -81,11 +81,11 @@ The animation never writes `NaN` or infinity, even when the `Easing` returns one
 ## Behavior
 
 - Returns the view to its original scale when it ends, unless something else set it during the run (see [Behavior shared by the toolkit's animations](index.md#behavior-shared-by-the-toolkits-animations)).
-- When triggered again while it runs, the new run continues from where the view is and ends at the original scale, unless something else set it during either run. The run it interrupts leaves the view to the new run.
+- When triggered again while it runs, the new run continues from where the view is and ends at the original scale, unless something else set it during either run. The run it interrupts stops without returning the view.
 - Starting it stops a running [`HeartbeatAnimation`](heartbeat-animation.md) or [`TadaAnimation`](tada-animation.md), which returns the view to its original values first.
 - Cancelling the token mid-run returns the view to its original scale, then the awaited `Animate` throws `OperationCanceledException`. A token that is already cancelled throws before the view changes. Through `AnimationBehavior`, the command ends without an exception.
-- When it is stopped and nothing takes over, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original scale right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes.
-- Setting the scale yourself as you stop it takes over, and the view keeps the value you set, even when it is exactly the scale the animation had reached.
+- When it is stopped, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original scale right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes. If that code starts another animation of the scale or sets it, the view does not return.
+- If you set the scale yourself as you stop it, the view keeps the value you set, even when it is exactly the scale the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original scale.
 
 ## Examples

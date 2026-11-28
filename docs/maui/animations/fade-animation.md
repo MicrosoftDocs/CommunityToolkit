@@ -89,7 +89,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 > - Anything else that sets `Opacity` during the fade wins. Previously the fade overwrote it.
 > - A VisualState or Trigger setter on `Opacity` no longer hides the fade while it runs. Previously the fade didn't show while the state was active.
 > - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception reached the animation ticker and crashed the app by default.
-> - A fade whose token is cancelled before its `Task` ended now ends as canceled, also when something already took it over or it already reached its end. Previously it ended as completed.
+> - A fade whose token is cancelled before its `Task` ends now ends as canceled, also when something already took it over or it already reached its end. Previously it ended as completed.
 
 ## Behavior
 

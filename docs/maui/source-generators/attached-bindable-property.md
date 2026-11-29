@@ -64,10 +64,10 @@ int emphasis = BindablePropertyDemoEmphasis.GetEmphasis(label);
 The attribute also works on a constructor, so the host does not need a class-level attribute:
 
 ```csharp
-public partial class CustomButton : Button
+public partial class GlobalConstructorHost : View
 {
-    [AttachedBindableProperty<int>("Number")]
-    public CustomButton()
+    [AttachedBindableProperty<int>("Rank")]
+    public GlobalConstructorHost()
     {
     }
 }

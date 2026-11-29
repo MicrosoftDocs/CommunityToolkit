@@ -1,0 +1,136 @@
+---
+title: Upgrading from the experimental bindable property generators - .NET MAUI Community Toolkit
+author: TheCodeTraveler
+description: "What changed in the BindableProperty and AttachedBindableProperty generators since they were experimental, and what to change in your code."
+ms.date: 11/29/2026
+---
+
+# Upgrading from the experimental release
+
+`[BindableProperty]` and `[AttachedBindableProperty<T>]` are no longer experimental. This release fixes bugs the toolkit found while testing them, and some fixes change behavior. This page lists every change that can break existing code.
+
+| # | Change | You must change something when |
+| - | ------ | ------------------------------ |
+| 1 | [`MCTEXP001` is gone](#1-the-mctexp001-diagnostic-is-removed) | You use the `BindablePropertyAttributeExperimentalDiagnosticId` constant. |
+| 2 | [Read-only properties default to `OneWayToSource`](#2-read-only-properties-default-to-onewaytosource) | You bind to a read-only property without setting `Mode`. |
+| 3 | [Explicit casts create one value for each instance](#3-an-explicit-cast-creates-a-value-for-each-instance) | You rely on a shared `DefaultValue`. |
+| 4 | [Array defaults are copied for each target](#4-array-defaults-of-attached-properties-are-copied-for-each-target) | You rely on all targets sharing one array. |
+| 5 | [Nullable value types store `null`](#5-nullable-attached-properties-on-value-types-store-null) | You use `IsNullable` or `<int?>` on a value type. |
+| 6 | [`Get` and `Set` check for `null`](#6-the-generated-get-and-set-methods-throw-for-a-null-bindable) | You pass a `null` bindable. |
+| 7 | [Keyword-named properties register the plain name](#7-a-keyword-named-property-registers-the-plain-name) | You name a property with a keyword, such as `@event`. |
+| 8 | [`[Obsolete]` and `[Experimental]` move to the field](#8-obsolete-and-experimental-are-copied-to-the-generated-field) | You use the `XProperty` field of an obsolete property. |
+| 9 | [New diagnostics](#9-new-diagnostics) | Code that did not build now reports `MCTSG` errors. |
+
+## 1. The MCTEXP001 diagnostic is removed
+
+Before: using either attribute reported the `MCTEXP001` experimental diagnostic. You suppressed it with `NoWarn` or `#pragma`.
+
+Now: the attributes are stable and report nothing.
+
+What to change:
+
+- Optional: remove `MCTEXP001` from `NoWarn` in your project file, and any `#pragma warning disable MCTEXP001`. They no longer do anything.
+
+  ```xml
+  <PropertyGroup>
+      <NoWarn>MCTEXP001</NoWarn>
+  </PropertyGroup>
+  ```
+
+- If your code uses the constant `BindablePropertyDiagnostic.BindablePropertyAttributeExperimentalDiagnosticId`, remove that code. The constant is `[Obsolete]`, so it reports `CS0618`, and it is removed in .NET 12.
+
+## 2. Read-only properties default to OneWayToSource
+
+Applies to both attributes.
+
+Before: a read-only property defaulted to `BindingMode.OneWay`.
+
+Now: it uses `BindingMode.OneWayToSource`, like MAUI's `CreateReadOnly` and `CreateAttachedReadOnly`. A binding on it pushes the value to the binding source.
+
+What to change: a binding that sets `Mode` is unchanged. A binding without `Mode` on a read-only property now uses `OneWayToSource`. To keep `OneWay`, set the mode in the attribute:
+
+```csharp
+[BindableProperty(DefaultBindingMode = BindingMode.OneWay)]
+public partial int ExplicitOneWay { get; private set; }
+```
+
+An explicit `DefaultBindingMode = BindingMode.Default` means `OneWay`. A writable property is unchanged: it defaults to `OneWay`.
+
+The toolkit's own `LazyView.IsLoaded` changes the same way. It returns to the `OneWayToSource` it had before it used the generator.
+
+## 3. An explicit cast creates a value for each instance
+
+Applies to `[BindableProperty]`.
+
+Before: an initializer with an explicit user-defined cast, such as `(ImageSource)"a.png"`, was handled as one shared default value.
+
+Now: it goes to the default value creator, like the implicit form `"a.png"`. Each instance gets its own value, and `XProperty.DefaultValue` is `default` for the property type.
+
+```csharp
+[BindableProperty]
+public partial ImageSource Source { get; set; } = (ImageSource)"a.png";
+```
+
+What to change: read the value from the instance, not from `SourceProperty.DefaultValue`.
+
+## 4. Array defaults of attached properties are copied for each target
+
+Applies to `[AttachedBindableProperty<T>]`.
+
+Before: a non-empty array in `DefaultValue` was one instance shared by every target.
+
+Now: each target gets its own copy. `XProperty.DefaultValue` still holds the array.
+
+What to change: nothing, unless code relied on every target seeing the same array. Set a value yourself to share one array.
+
+## 5. Nullable attached properties on value types store null
+
+Applies to `[AttachedBindableProperty<T>]` with `IsNullable = true`, or `T` written as `int?`.
+
+Before: the property was registered as `typeof(int)`, and `Set{PropertyName}(bindable, null)` was ignored.
+
+Now: it is registered as `typeof(int?)`. Its default is `null` unless you set `DefaultValue`, and `Set{PropertyName}(bindable, null)` stores `null`.
+
+What to change: expect `null` from `Get{PropertyName}` after you set `null`, or when there is no `DefaultValue`. It used to return `0`. Prefer `IsNullable = true` over `<int?>`, which makes the compiler warn with `CS8714`.
+
+## 6. The generated Get and Set methods throw for a null bindable
+
+Applies to `[AttachedBindableProperty<T>]`.
+
+Before: `Get{PropertyName}(null)` failed with a `NullReferenceException`.
+
+Now: `Get{PropertyName}` and `Set{PropertyName}` throw `ArgumentNullException` for a `null` `bindable`.
+
+What to change: nothing in correct code. Catch `ArgumentNullException` instead of `NullReferenceException` if you handled it.
+
+This also applies to the toolkit's own attached properties on `DockLayout`, `StateContainer`, `StateView`, `MultiValidationBehavior`, `SetFocusOnEntryCompletedBehavior` and the Android `NavigationBar`.
+
+## 7. A keyword-named property registers the plain name
+
+Applies to `[BindableProperty]`.
+
+Before: a property such as `@event` registered the property name `@event`.
+
+Now: it registers `event`, and `PropertyChanging` and `PropertyChanged` use `event`.
+
+What to change: bind to `event`, not `@event`, when you use a string path.
+
+## 8. Obsolete and Experimental are copied to the generated field
+
+Applies to both attributes.
+
+Before: `[Obsolete]` and `[Experimental]` on a property did not reach its generated `XProperty` field.
+
+Now: they are copied to the public `XProperty` field, so code that uses the field gets the same diagnostic as code that uses the property. They are not copied to the private key field.
+
+What to change: replace uses of the field of an obsolete property with its replacement. For a field you declare yourself, put the attributes on it.
+
+## 9. New diagnostics
+
+Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md) report misuse on your line. An Error appears only for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds.
+
+## What stays the same
+
+- The private key field of a read-only property keeps the name `{camelCasePropertyName}PropertyKey`.
+- On the creator path, `XProperty.DefaultValue` stays `default` for the property type.
+- Declaring the property field yourself is optional. See [XAML source generation](xaml-source-generation.md).

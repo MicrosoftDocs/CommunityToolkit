@@ -197,6 +197,20 @@ items:
       href: extensions/keyboard-extensions.md
     - name: ServiceCollectionExtensions
       href: extensions/servicecollection-extensions.md
+- name: Source generators
+  items:
+    - name: Overview
+      href: source-generators/index.md
+    - name: BindableProperty
+      href: source-generators/bindable-property.md
+    - name: AttachedBindableProperty
+      href: source-generators/attached-bindable-property.md
+    - name: XAML source generation
+      href: source-generators/xaml-source-generation.md
+    - name: Diagnostics
+      href: source-generators/diagnostics.md
+    - name: Upgrading from the experimental release
+      href: source-generators/upgrade-from-experimental.md
 - name: ImageSources
   items:
     - name: Overview

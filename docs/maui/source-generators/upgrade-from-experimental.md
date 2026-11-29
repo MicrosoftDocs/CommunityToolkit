@@ -17,7 +17,7 @@ ms.date: 11/29/2026
 | 4 | [Array defaults are copied for each target](#4-array-defaults-of-attached-properties-are-copied-for-each-target) | You rely on all targets sharing one array. |
 | 5 | [Nullable value types store `null`](#5-nullable-attached-properties-on-value-types-store-null) | You use `IsNullable` or `<int?>` on a value type. |
 | 6 | [`Get` and `Set` check for `null`](#6-the-generated-get-and-set-methods-throw-for-a-null-bindable) | You pass a `null` bindable. |
-| 7 | [Keyword names drop the `@`](#7-a-property-named-with-a-keyword-registers-the-name-without-) | You name a property with a keyword, such as `@event`. |
+| 7 | [Keyword-named properties register the plain name](#7-a-keyword-named-property-registers-the-plain-name) | You name a property with a keyword, such as `@event`. |
 | 8 | [`[Obsolete]` and `[Experimental]` move to the field](#8-obsolete-and-experimental-are-copied-to-the-generated-field) | You use the `XProperty` field of an obsolete property. |
 | 9 | [New diagnostics](#9-new-diagnostics) | Code that did not build now reports `MCTSG` errors. |
 
@@ -101,7 +101,7 @@ Now: `Get{PropertyName}` and `Set{PropertyName}` throw `ArgumentNullException` f
 
 What to change: nothing in correct code. Catch `ArgumentNullException` instead of `NullReferenceException` if you handled it.
 
-## 7. A property named with a keyword registers the name without @
+## 7. A keyword-named property registers the plain name
 
 Applies to `[BindableProperty]`.
 
@@ -123,7 +123,7 @@ What to change: replace uses of the field of an obsolete property with its repla
 
 ## 9. New diagnostics
 
-Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md) report misuse on your line. An Error replaces a compiler error in the generated file or a generator failure, so code that built before still builds. One exception: `[BindableProperty]` on an override of a property that has a `BindableProperty` (`MCTSG027`) did not build before either, and now reports that rule.
+Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md) report misuse on your line. An Error appears only for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds.
 
 ## What stays the same
 

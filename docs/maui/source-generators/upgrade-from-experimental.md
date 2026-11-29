@@ -11,8 +11,8 @@ ms.date: 11/29/2026
 
 | # | Change | You must change something when |
 | - | ------ | ------------------------------ |
-| 1 | [`MCTEXP001` is gone](#1-the-mctexp001-diagnostic-is-removed) | You suppress `MCTEXP001`. |
-| 2 | [Read-only properties default to `OneWayToSource`](#2-read-only-properties-default-to-onewaytosource) | You bind to a read-only property and rely on `OneWay`. |
+| 1 | [`MCTEXP001` is gone](#1-the-mctexp001-diagnostic-is-removed) | You use the `BindablePropertyAttributeExperimentalDiagnosticId` constant. |
+| 2 | [Read-only properties default to `OneWayToSource`](#2-read-only-properties-default-to-onewaytosource) | You bind to a read-only property without setting `Mode`. |
 | 3 | [Explicit casts create one value for each instance](#3-an-explicit-cast-creates-a-value-for-each-instance) | You rely on a shared `DefaultValue`. |
 | 4 | [Array defaults are copied for each target](#4-array-defaults-of-attached-properties-are-copied-for-each-target) | You rely on all targets sharing one array. |
 | 5 | [Nullable value types store `null`](#5-nullable-attached-properties-on-value-types-store-null) | You use `IsNullable` or `<int?>` on a value type. |
@@ -29,7 +29,7 @@ Now: the attributes are stable and report nothing.
 
 What to change:
 
-- Remove `MCTEXP001` from `NoWarn` in your project file, and any `#pragma warning disable MCTEXP001`.
+- Optional: remove `MCTEXP001` from `NoWarn` in your project file, and any `#pragma warning disable MCTEXP001`. They no longer do anything.
 
   ```xml
   <PropertyGroup>
@@ -37,17 +37,17 @@ What to change:
   </PropertyGroup>
   ```
 
-- If your code uses the constant `BindablePropertyDiagnostic.BindablePropertyAttributeExperimentalDiagnosticId`, stop using it. It is `[Obsolete]` and is removed in .NET 12.
+- If your code uses the constant `BindablePropertyDiagnostic.BindablePropertyAttributeExperimentalDiagnosticId`, remove that code. The constant is `[Obsolete]`, so it reports `CS0618`, and it is removed in .NET 12.
 
 ## 2. Read-only properties default to OneWayToSource
 
 Applies to both attributes.
 
-Before: a read-only property used the default binding mode.
+Before: a read-only property defaulted to `BindingMode.OneWay`.
 
 Now: it uses `BindingMode.OneWayToSource`, like MAUI's `CreateReadOnly` and `CreateAttachedReadOnly`. A binding on it pushes the value to the binding source.
 
-What to change: nothing, if you bind a read-only property with `Mode=OneWayToSource` or to report its value to a view model. If you read the value with a one-way binding, set the mode in the attribute:
+What to change: a binding that sets `Mode` is unchanged. A binding without `Mode` on a read-only property now uses `OneWayToSource`. To keep `OneWay`, set the mode in the attribute:
 
 ```csharp
 [BindableProperty(DefaultBindingMode = BindingMode.OneWay)]
@@ -55,6 +55,8 @@ public partial int ExplicitOneWay { get; private set; }
 ```
 
 An explicit `DefaultBindingMode = BindingMode.Default` means `OneWay`. A writable property is unchanged: it defaults to `OneWay`.
+
+The toolkit's own `LazyView.IsLoaded` changes the same way. It returns to the `OneWayToSource` it had before it used the generator.
 
 ## 3. An explicit cast creates a value for each instance
 
@@ -85,11 +87,11 @@ What to change: nothing, unless code relied on every target seeing the same arra
 
 Applies to `[AttachedBindableProperty<T>]` with `IsNullable = true`, or `T` written as `int?`.
 
-Before: the property was registered as `typeof(int)`, so it could not hold `null`.
+Before: the property was registered as `typeof(int)`, and `Set{PropertyName}(bindable, null)` was ignored.
 
 Now: it is registered as `typeof(int?)`. Its default is `null` unless you set `DefaultValue`, and `Set{PropertyName}(bindable, null)` stores `null`.
 
-What to change: expect `null` from `Get{PropertyName}` where you used to get `0`. Prefer `IsNullable = true` over `<int?>`, which makes the compiler warn with `CS8714`.
+What to change: expect `null` from `Get{PropertyName}` after you set `null`, or when there is no `DefaultValue`. It used to return `0`. Prefer `IsNullable = true` over `<int?>`, which makes the compiler warn with `CS8714`.
 
 ## 6. The generated Get and Set methods throw for a null bindable
 
@@ -100,6 +102,8 @@ Before: `Get{PropertyName}(null)` failed with a `NullReferenceException`.
 Now: `Get{PropertyName}` and `Set{PropertyName}` throw `ArgumentNullException` for a `null` `bindable`.
 
 What to change: nothing in correct code. Catch `ArgumentNullException` instead of `NullReferenceException` if you handled it.
+
+This also applies to the toolkit's own attached properties on `DockLayout`, `StateContainer`, `StateView`, `MultiValidationBehavior`, `SetFocusOnEntryCompletedBehavior` and the Android `NavigationBar`.
 
 ## 7. A keyword-named property registers the plain name
 

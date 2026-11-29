@@ -21,7 +21,7 @@ The failures happen only when the XAML and the class are in the same project. A 
 | `[BindableProperty]` | `{x:Static}` that names the property field | `MAUIG1001` | |
 | `[BindableProperty]` | A `VisualState` setter | `MAUIX2002` | |
 | `[AttachedBindableProperty<T>]` | Setting the attached property | `MAUIX2002` | |
-| `[AttachedBindableProperty<T>]` | `{x:Static}` that names the property field | `CS0120` | |
+| `[AttachedBindableProperty<T>]` | `{x:Static}` that names the property field | `MAUIG1001` or `CS0120` | |
 
 ## Declare the field: `[BindableProperty]`
 
@@ -48,8 +48,8 @@ With the field declared, the XAML source generator builds all of this:
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:CommunityToolkit.Maui.UnitTests.Primitives.BindablePropertyGenerators.DeclaredFields"
-             x:Class="CommunityToolkit.Maui.UnitTests.Primitives.BindablePropertyGenerators.DeclaredFields.DeclaredFieldRegularPage">
+             xmlns:local="clr-namespace:MyApp"
+             x:Class="MyApp.DeclaredFieldRegularPage">
     <ContentPage.Resources>
         <x:String x:Key="CaptionText">from resource</x:String>
     </ContentPage.Resources>
@@ -99,13 +99,13 @@ public static partial class DeclaredFieldAttachedHost
 }
 ```
 
-Then XAML in the same project can set the attached property in every way MAUI supports:
+Then XAML in the same project can set the attached property in all of these ways:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:CommunityToolkit.Maui.UnitTests.Primitives.BindablePropertyGenerators.DeclaredFields"
-             x:Class="CommunityToolkit.Maui.UnitTests.Primitives.BindablePropertyGenerators.DeclaredFields.DeclaredFieldAttachedPage"
+             xmlns:local="clr-namespace:MyApp"
+             x:Class="MyApp.DeclaredFieldAttachedPage"
              x:DataType="local:DeclaredFieldViewModel">
     <ContentPage.Resources>
         <Style x:Key="LevelStyle" TargetType="Label">
@@ -133,7 +133,7 @@ Then XAML in the same project can set the attached property in every way MAUI su
 </ContentPage>
 ```
 
-The unit tests also cover a property element, `OnPlatform` and a `DataTrigger` setter.
+A property element, `{OnPlatform}` and a `DataTrigger` setter work too.
 
 `Set{PropertyName}` can be declared the same way, and a getter or setter that you write in full is left alone. A read-only attached property, such as `SetterAccessibility = AccessModifier.Private`, is declared like this:
 

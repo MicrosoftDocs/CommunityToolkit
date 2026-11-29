@@ -34,12 +34,7 @@ public partial class CustomButton : Button
 }
 ```
 
-The generator writes `NumberProperty`, so you can use it like any other bindable property:
-
-```csharp
-var button = new CustomButton();
-button.SetBinding(CustomButton.NumberProperty, "Count");
-```
+The generator writes `NumberProperty`, so you can use it like any other bindable property, for example as the target of a binding.
 
 ### XAML
 
@@ -104,7 +99,7 @@ public partial class ExplicitImageSourceCastHost : View
 }
 ```
 
-In both classes, each instance gets its own `FileImageSource`, and `SourceProperty.DefaultValue` is `null`. `ClearValue` restores the initializer value.
+In both classes, each instance gets its own `FileImageSource`, and `SourceProperty.DefaultValue` is `null`.
 
 > [!NOTE]
 > An initializer that reads a `static readonly` field of the declaring class is only shared when that field is already assigned when the property is created. A field that a static constructor assigns, or that is declared after the property field, gives a creator instead. The initializer then runs once for each instance.
@@ -112,14 +107,13 @@ In both classes, each instance gets its own `FileImageSource`, and `SourceProper
 To create the default yourself, name a method. The method must be `static object {MethodName}(BindableObject bindable)`:
 
 ```csharp
-public partial class DeclaredFieldBadge : ContentView
-{
-    [BindableProperty(DefaultValueCreatorMethodName = nameof(CreateLevelDefault))]
-    public partial int Level { get; set; }
+[BindableProperty(DefaultValueCreatorMethodName = nameof(CreateDefaultMargin))]
+public new partial Thickness Margin { get; set; }
 
-    static object CreateLevelDefault(BindableObject bindable) => 2;
-}
+static object CreateDefaultMargin(BindableObject bindable) => Options.DefaultPopupSettings.Margin;
 ```
+
+This is how the toolkit's `Popup` creates its default `Margin`. On the creator path, `MarginProperty.DefaultValue` is `default` for `Thickness`, because each instance gets its own value.
 
 ## Read-only properties
 

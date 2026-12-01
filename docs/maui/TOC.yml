@@ -227,6 +227,8 @@ items:
       href: views/AvatarView.md
     - name: "CameraView"
       href: views/camera-view.md
+    - name: "ColorWell"
+      href: views/color-well.md
     - name: "DrawingView"
       href: views/DrawingView.md
     - name: "Expander"

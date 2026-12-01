@@ -2,7 +2,7 @@
 title: Options - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: CommunityToolkit.Maui.Options allows to customize the CommunityToolkit.Maui.
-ms.date: 10/23/2026
+ms.date: 11/28/2026
 ---
 
 # CommunityToolkit.Maui.Options
@@ -75,7 +75,7 @@ var boolToColorBrushConverter = new BoolToObjectConverter
 ```
 
 ## SetShouldSuppressExceptionsInAnimations
-When set to `true`, if an `Animation` implementing `CommunityToolkit.Maui.Behaviors.AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Debug.WriteLine()`.
+When set to `true`, if an animation run by `AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Cancelling the token you pass to `AnimateCommand` never throws, with or without this option. It also covers an exception that a `PropertyChanged` handler or the animation's `Easing` throws during the animation, because the animation's `Task` now reports it. Before, that exception was thrown inside .NET MAUI's animation loop, where this option could not catch it.
 
 Default value is `false`.
 

@@ -18,7 +18,7 @@ The `AnimationType` property is required to be set, possible options for this ca
 >
 > Cancelling the token you pass to `AnimateCommand` stops a toolkit animation, which returns the view to its original values; the command ends without an exception. Previously, a token that was already cancelled, or a custom animation that throws `OperationCanceledException` when you cancel the token, crashed the app unless you called [`SetShouldSuppressExceptionsInAnimations(true)`](../options.md#setshouldsuppressexceptionsinanimations).
 >
-> You can execute `AnimateCommand` from any thread. It stops the running animations and starts the new one on the view's dispatcher, so a custom animation's `Animate` runs there too. It reads `AnimationType` when that start runs: if the behavior was detached, or attached to another view, by then, it starts nothing. Previously the animation started on the thread that executed the command.
+> You can execute `AnimateCommand` from any thread. It stops the running animations and starts the new one on the view's dispatcher, so a custom animation's `Animate` runs there too. It reads `AnimationType` only when that start runs, and does nothing if the behavior was detached, or attached to another view, by then. Previously the animation started on the thread that executed the command.
 
 [!INCLUDE [important note on bindings within behaviors](../includes/behavior-bindings.md)]
 

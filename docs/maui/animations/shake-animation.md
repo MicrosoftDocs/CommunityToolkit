@@ -2,7 +2,7 @@
 title: ShakeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The ShakeAnimation shakes a VisualElement sideways around its original position, with each swing smaller than the last.
-ms.date: 11/28/2026
+ms.date: 11/30/2026
 ---
 
 # ShakeAnimation
@@ -72,7 +72,7 @@ public partial class MainPage : ContentPage
 | Property | Type | Description | Default value |
 |----------|------|-------------|---------------|
 | StartFactor | `double` | The biggest movement of the shake, in device-independent units. A value of `0` or less does not move the view. | `15` |
-| ReducingAmount | `double` | The amount each swing is smaller than the previous one. Must be greater than `0`, otherwise `Animate` throws an `ArgumentOutOfRangeException`. | `5` |
+| ReducingAmount | `double` | The amount each swing is smaller than the previous one. Must be greater than `0`, otherwise `Animate` throws an `ArgumentOutOfRangeException`. Called off the UI thread, `Animate` faults the returned `Task` with it instead. | `5` |
 | Length | `uint` | The time, in milliseconds, over which to animate. | `300` |
 | Easing | [Easing](xref:Microsoft.Maui.Easing) | The easing function applied to each movement of the shake. | `Easing.Linear` |
 

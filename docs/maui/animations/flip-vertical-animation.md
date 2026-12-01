@@ -2,7 +2,7 @@
 title: FlipVerticalAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FlipVerticalAnimation flips a VisualElement vertically and then back to its original orientation.
-ms.date: 11/28/2026
+ms.date: 11/30/2026
 ---
 
 # FlipVerticalAnimation
@@ -84,6 +84,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 - When it is stopped, for example by `CancelAnimations()` or another `AnimationBehavior` on the same view, the view returns to its original x-axis rotation right after the code that stopped it returns, on the next turn of the UI thread, and then `Animate` completes. If that code starts another animation of the x-axis rotation or sets it, the view does not return.
 - If you set the x-axis rotation yourself as you stop it, the view keeps the value you set, even when it is exactly the x-axis rotation the animation had reached.
 - With the system's animations off, also when they are switched off mid-run, the view ends at its original x-axis rotation.
+- On Windows, a `PlaneProjection` you set yourself, or a `Clip` or `Shadow` you add or remove while the flip runs, can end differently: see [Rare setups](index.md#rare-setups).
 
 ## Examples
 

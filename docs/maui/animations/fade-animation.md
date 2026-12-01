@@ -2,7 +2,7 @@
 title: FadeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FadeAnimation provides the ability to animate the opacity of a VisualElement from its original opacity to a specified new opacity and then back to the original.
-ms.date: 11/28/2026
+ms.date: 11/30/2026
 ---
 
 # FadeAnimation
@@ -90,6 +90,7 @@ Values for `double` properties must be finite numbers: `NaN` and infinity are ig
 > - The fade now shows even while a VisualState or Trigger setter on `Opacity` is active. Previously the fade didn't show while the setter was active.
 > - A `PropertyChanged` handler or an `Easing` that throws now faults the returned `Task`. Previously the exception was not caught and crashed the app by default.
 > - A fade whose token is cancelled before its `Task` ends now ends as canceled, even when something else already stopped it or it already reached its end. Previously it ended as completed.
+> - The fade reads `Opacity`, `Length` and `Easing` once, when it starts. Previously a `Length` or `Easing` changed during the fade applied to the fade back.
 
 ## Behavior
 

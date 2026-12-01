@@ -2,7 +2,7 @@
 title: Animations - .NET MAUI Community Toolkit
 author: bijington
 description: The .NET MAUI Community Toolkit provides a collection of pre-built, reusable animations to make developers lives easier.
-ms.date: 11/28/2026
+ms.date: 11/30/2026
 ---
 
 # Animations
@@ -39,7 +39,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable ani
 - **Bindings, Styles and other changes:** after a run in which nothing else set the property, a OneWay binding, a Style or an earlier value applies again. If your code, a binding's source, a Style or a VisualState sets or clears the property while the animation runs, or while a toolkit animation it replaced was running, the property ends at that value: a binding that set it keeps following its source, and a value you set stays. Either way, a TwoWay binding's source gets the value the view ends at. The animation shows even while a VisualState or Trigger setter of the property is active. Some rare setups end differently: see [Rare setups](#rare-setups).
 - **Token cancelled late:** an animation's `Task` ends as canceled when its token is cancelled before the `Task` ends, even when something else already stopped the animation or it already reached its end.
 - **Values that aren't finite:** the animations never write `NaN` or infinity. A frame that would write one is skipped: for example a frame for which the `Easing` returns `NaN`, or the first frame of a 0 ms animation on Android.
-- **Any thread:** `Animate` can be called from any thread. The animations run on the view's dispatcher.
+- **Any thread:** `Animate` can be called from any thread. The animations run on the view's dispatcher, and each run reads its settings, such as `Length` and `Easing`, once there, when it starts. A setting you change during a run applies to the next run. Off the UI thread, `ShakeAnimation` reports a `ReducingAmount` of 0 or less by faulting the returned `Task` instead of throwing.
 - **System animations off:** with the system's animations off (for example Reduce Motion on iOS and Mac Catalyst, "Remove animations" on Android, or "Animation effects" off on Windows), `Animate` completes at once and leaves the view at its original values, also when they are switched off while an animation runs.
 
 ### Bounce, Heartbeat, RubberBand, Shake, Swing, Tada and Wobble
@@ -57,7 +57,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable ani
 
 ### Rare setups
 
-In these rare setups, the view or a binding's source can end differently from the rules above. If a property must end at its original value, set it after the animation ends.
+In these rare setups, the view or a binding's source can end differently from the rules above, and in one Android setup the app can hang. If a property must end at its original value, set it after the animation ends.
 
 - **A `PropertyChanged` handler that sets the animated property**, for example to clamp or round each frame's value: the run can end at the handler's last value. While a VisualState or Trigger setter of that property is active, the view ends at the setter's value, but the last `PropertyChanged` event and a TwoWay source keep the last frame the handler reacted to, until the property changes again.
 - **A TwoWay source that changes the value it is given**, such as an `int` view model or a converter that rounds: the run ends at the original value as the source changes it, for example rounded. A source that changes only some values, such as one that clamps, can end the run at the last value it changed.
@@ -66,6 +66,9 @@ In these rare setups, the view or a binding's source can end differently from th
 - **A TwoWay source that raises no `PropertyChanged`, or a OneWayToSource binding:** when a `ClearValue`, or leaving a VisualState, changes the view near the end of the run, after its last change, the source keeps the value it had before, as it does without the animation.
 - **A binding set or replaced during a run**, directly or through a Style, VisualState or Trigger setter: the frame the view showed then stays under the binding, and a later Style or `ClearValue` can show it again. Inside a frame's `PropertyChanged`, a new TwoWay binding to an `int` view model can overwrite the view model with the original value, and a OneWay binding that replaces a TwoWay binding to an `int` view model there doesn't show. Set bindings before the animation starts or after its `Task` ends.
 - **A `DynamicResource` on an animated property:** the animation's writes replace it, as .NET MAUI's own animations do, so later changes of the resource don't show.
+- **On Android, a `PropertyChanged` handler that starts the animation again when a stopped run returns the view, followed by a handler that sets the property on every change**, even to the value it already has (for example, to round it): rarely, the app hangs. The loop is in .NET MAUI, which hangs the same way with two plain handlers and no toolkit animation. Set the property only when the handler changes the value, or subscribe that handler before the one that starts the animation.
+- **On Windows, a `PlaneProjection` you set on the platform view with the rotations .NET MAUI writes for the view's `RotationX` and `RotationY`, before a flip or after you stop one but before it returns:** if the flip ends with the view at 0 and another transform set, such as `Rotation`, `Scale` or a translation, it removes that projection, because it can't tell it from the one .NET MAUI leaves behind. A projection set before the flip is affected only when the flip was stopped before it turned the view and you then set `RotationX` or `RotationY` to 0 before it returned. Without another transform, .NET MAUI removes it the same way. Set the projection, and `RotationX` or `RotationY`, after the flip's `Task` completes.
+- **On Windows, the view's first `Clip` or `Shadow` set, or its last one removed, while a flip runs:** .NET MAUI moves the view into a new container, or out of one, without telling the flip. If the flip ends with the view at 0 and another transform set (`Rotation`, `Scale` or a translation), the view keeps the flip's last angle until its `RotationX` or `RotationY` changes again or every transform is back at rest. Set or remove the `Clip` or `Shadow` before the flip starts or after its `Task` completes.
 
 The [animation write contract](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui.UnitTests/Animations/AnimationWriteContract.md) has the full list, with the tests that check each case.
 

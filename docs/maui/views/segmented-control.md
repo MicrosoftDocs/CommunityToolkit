@@ -21,7 +21,7 @@ The `SegmentedControl` adds no dependency to your app.
 
 ![Screenshot of SegmentedControls on iOS and on Android](../images/views/segmented-control/segmented-control.png "SegmentedControls on iOS (left) and Android (right): segments set in XAML, bound segments, custom colors and a disabled control")
 
-![Screenshot of SegmentedControls on Mac Catalyst](../images/views/segmented-control/segmented-control-maccatalyst.png "SegmentedControls on Mac Catalyst")
+![Screenshot of SegmentedControls on Mac Catalyst](../images/views/segmented-control/segmented-control-mac-catalyst.png "SegmentedControls on Mac Catalyst")
 
 ## Basic usage
 

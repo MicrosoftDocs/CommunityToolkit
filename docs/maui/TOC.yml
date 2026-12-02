@@ -251,6 +251,8 @@ items:
           href: views/popup/popup-result.md
         - name: "Combining Popup features to provide a comprehensive example"
           href: views/popup/popup-complex.md
+    - name: "SegmentedControl"
+      href: views/segmented-control.md
     - name: SemanticOrderView
       href: views/semantic-order-view.md
 - name: C# Markup

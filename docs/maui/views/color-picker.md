@@ -5,7 +5,7 @@ description: "The ColorPicker shows the selected color and lets the user pick an
 ms.date: 12/01/2026
 ---
 
-# ColorPicker
+# .NET MAUI ColorPicker
 
 The `ColorPicker` is a compact control that shows the selected color. When the user taps it, it opens the color picker of the platform:
 

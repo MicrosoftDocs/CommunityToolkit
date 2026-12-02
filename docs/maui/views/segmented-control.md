@@ -96,6 +96,8 @@ Like the native controls, the `SegmentedControl` keeps a segment selected when t
 
 The `SegmentedControl` defines a `SelectionChanged` event, which is raised when `SelectedIndex` changes, whether the user selected a segment or your app changed it. It's also raised when the selected segment is removed.
 
+When a change of `Segments` moves or clears the selection, `SelectionChanged` is raised while the collection raises its `CollectionChanged` event. An `ObservableCollection<T>` with several subscribers doesn't allow changes at that moment, so a handler that changes the same collection should dispatch that change, for example with `Dispatcher.Dispatch`. .NET MAUI also applies a value that a handler sets to `SelectedIndex` only after the handler returns, so a handler that sets `SelectedIndex` and then changes `Segments` should dispatch the change of the segments too.
+
 ### SegmentedControlSelectionChangedEventArgs
 
 Event argument which contains the previous and the new selected index.

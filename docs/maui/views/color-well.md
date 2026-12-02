@@ -19,7 +19,7 @@ The `ColorWell` adds no dependency to your app.
 
 ![Screenshot of a ColorWell whose color picker is open on iOS and on Android](../images/views/color-well/color-well-pickers.png "The color picker of a ColorWell on iOS (left) and Android (right)")
 
-![Screenshot of two ColorWells on Mac Catalyst](../images/views/color-well/color-well-maccatalyst.png "Two ColorWells on Mac Catalyst")
+![Screenshot of two ColorWells on Mac Catalyst](../images/views/color-well/color-well-mac-catalyst.png "Two ColorWells on Mac Catalyst")
 
 ## Basic usage
 

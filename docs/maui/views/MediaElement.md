@@ -364,7 +364,7 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
 
 > [!NOTE]
-> On Android, `MediaOpened` used to be raised while the source was applied, before the media was loaded. It's now raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`.
+> On Android, `MediaOpened` used to be raised while the source was applied, before the media was loaded. It's now raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
 
 ## Implement custom transport controls
 

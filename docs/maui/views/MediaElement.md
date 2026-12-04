@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 11/12/2026
+ms.date: 12/04/2026
 ---
 
 # MediaElement
@@ -347,6 +347,20 @@ The `MediaElementState` enumeration defines the following members:
 - `Failed` indicates that the `MediaElement` failed to load or play the media. This can occur while trying to load a new media item, when attempting to play the media item or when the media playback is interrupted due to a failure. Use the `MediaFailed` event to retrieve additional details.
 
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
+
+## Share audio with other apps on Android
+
+On Android, a `MediaElement` follows Android's [audio focus guidelines](https://developer.android.com/media/optimize/audio-focus) for apps that play media:
+
+- When a `MediaElement` starts to play, it takes the audio focus, so the media of another app, such as a music app, pauses.
+- When another app takes the audio focus to play its own media, the `MediaElement` pauses, and its `CurrentState` becomes `Paused`.
+- When the audio focus is lost for a moment, for example for a phone call or a navigation prompt, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` stays `Playing` meanwhile.
+- When another app plays a short sound, such as a notification, the `MediaElement` plays more quietly until the sound ends.
+- When the headphones are unplugged or a Bluetooth headset disconnects, the `MediaElement` pauses, so its audio doesn't move to the speaker.
+
+A muted `MediaElement` plays no sound, so it doesn't take the audio focus: a silent background video doesn't stop the user's music. A `MediaElement` is muted when its `ShouldMute` property is `true` or its `Volume` property is `0`. It takes the audio focus once it's unmuted.
+
+Android gives the audio focus to one player at a time, so a `MediaElement` that starts to play with sound pauses another one that's playing with sound. To play a video silently while another plays with sound, mute it.
 
 ## Handle exceptions thrown while the source changes
 

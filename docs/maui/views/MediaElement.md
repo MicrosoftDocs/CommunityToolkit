@@ -350,7 +350,7 @@ It's generally not necessary to examine the `CurrentState` property when using t
 
 ## Handle exceptions thrown while the source changes
 
-Changing the `Source` property raises events while the new source is applied: `StateChanged` (for example for `Opening`), `PropertyChanging` and `PropertyChanged` (for example of `CurrentState`, `Duration` and `Position`), `MediaFailed` for a source that can't be applied, and, on Android, `MediaOpened`. The code that sets `Source` is often .NET MAUI itself, from XAML or a binding, so it can't catch an exception that one of these handlers throws.
+Changing the `Source` property raises events while the new source is applied: `StateChanged` (for example for `Opening`), `PropertyChanging` and `PropertyChanged` (for example of `CurrentState`, `Duration` and `Position`), and `MediaFailed` for a source that can't be applied. The code that sets `Source` is often .NET MAUI itself, from XAML or a binding, so it can't catch an exception that one of these handlers throws.
 
 For that reason, an exception that one of these handlers throws doesn't reach the code that set `Source`. The `MediaElement` logs it and applies the source anyway. Once the change has ended, it reports the first of these exceptions once through the `MediaFailed` event. The `ErrorMessage` of the `MediaFailedEventArgs` names the type and the message of the exception, and `CurrentState` isn't set to `Failed`, because the source itself didn't fail. An exception that a `MediaFailed` handler throws while it receives that report is only logged.
 
@@ -361,7 +361,10 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 > [!IMPORTANT]
 > An exception thrown by one of these handlers no longer reaches the code that sets `Source`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
 
-This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened` on iOS, Mac Catalyst and Windows.
+This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
+
+> [!NOTE]
+> On Android, `MediaOpened` used to be raised while the source was applied, before the media was loaded. It's now raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`.
 
 ## Implement custom transport controls
 

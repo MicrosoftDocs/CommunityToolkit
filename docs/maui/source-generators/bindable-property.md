@@ -16,7 +16,7 @@ Rules:
 - Its type can be stored as `object`: no pointer, `ref` or `ref struct` types ([`MCTSG038`](diagnostics.md#mctsg038)).
 - It is not an indexer, a static property or an explicit interface implementation.
 
-[`MCTSG005` to `MCTSG041`](diagnostics.md) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 

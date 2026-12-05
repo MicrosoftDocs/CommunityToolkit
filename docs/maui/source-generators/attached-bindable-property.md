@@ -2,7 +2,7 @@
 title: AttachedBindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [AttachedBindableProperty<T>] attribute generates an attached BindableProperty with its Get and Set methods."
-ms.date: 11/29/2026
+ms.date: 12/05/2026
 ---
 
 # AttachedBindableProperty attribute
@@ -24,7 +24,7 @@ Rules:
 - The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` ([`MCTSG008`](diagnostics.md#mctsg008)).
 - `T` is not a nullable type. Set `IsNullable` instead.
 
-[`MCTSG005` to `MCTSG041`](diagnostics.md) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 

@@ -127,7 +127,7 @@ What to change: replace uses of the field of an obsolete property with its repla
 
 ## 9. New diagnostics
 
-Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md) report misuse on your line. An Error appears only for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds.
+Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report misuse on your line. An Error appears only for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds.
 
 ## What stays the same
 

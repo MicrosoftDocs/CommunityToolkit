@@ -9,12 +9,12 @@ ms.date: 12/05/2026
 
 The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG041`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work. Without the rule, the build fails inside the generated file or the generator stops. The rule puts the error on your line instead.
+- **Error** rules report code that cannot work. Without the rule, the build fails inside the generated file or the generator stops. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback.
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
 
-In the messages, `{0}`, `{1}` and so on stand for the names that the compiler fills in, such as the property name.
+In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, such as the property name or the expected signature.
 
 ## All diagnostics
 
@@ -98,7 +98,7 @@ Code fix titles:
 
 The generator still writes a read-only property when the setter is `private` or `protected`. Put the restriction on the setter, not on the property.
 
-The code fix changes only this declaration. A `protected override` of the property in the same project must then become `protected internal override`, or the compiler reports CS0507. The fix is not offered for an override, for a property whose type is less accessible than the new accessibility, or for a property that is not `partial` yet (use the fix for [MCTSG018](#mctsg018) first).
+The code fix changes only this declaration. A `protected override` of the property in the same project must then become `protected internal override`, or the compiler reports CS0507. The fix is not offered for an override, for a property whose type is less accessible than the new accessibility, or for a property that is not `partial` yet (add `partial` first, and the fix appears).
 
 ### MCTSG006
 
@@ -137,7 +137,7 @@ Code fix titles:
 
 - `Implement 'Text' implicitly`
 
-The fix removes the interface name and makes the property `public`. It is not offered when the type or a base type already has a member with that name, or when the property type is less accessible than `public`. The message shows the name that Roslyn prints, such as `Shared.IHasText.Text`, including the namespace.
+The fix removes the interface name and makes the property `public`. It is not offered when the type or a base type already has a member with that name, or when the property type is less accessible than `public`. The message shows the full name with its namespace, such as `Shared.IHasText.Text`.
 
 ### MCTSG007
 
@@ -152,6 +152,44 @@ The generator writes a setter only with an accessibility that C# had when this v
 There is no example, because current C# cannot trigger the rule.
 
 Code fix: none. The rule is a guard, so there is nothing for a code fix to change today. A toolkit test fails when C# or Roslyn gains a new accessibility, so support is added before the rule is ever needed.
+
+### MCTSG015
+
+**Read-only properties share a key name** (Error)
+
+Message: `The read-only property '{0}' would use the key '{1}', which another read-only property of '{2}' already uses; rename one of them so that they differ by more than the case of the first letter`
+
+A read-only bindable property stores its BindablePropertyKey in a private field named after the property with a lowercase first letter, so two read-only properties whose names differ only in the case of the first letter would share that field. Rename one of them.
+
+Example that triggers it:
+
+```csharp
+public partial class Host : View
+{
+    [BindableProperty]
+    public partial int Item { get; private set; }
+
+    [BindableProperty]
+    public partial int item { get; private set; }
+}
+```
+
+How to fix it:
+
+```csharp
+public partial class Host : View
+{
+    [BindableProperty]
+    public partial int Item { get; private set; }
+
+    [BindableProperty]
+    public partial int Quantity { get; private set; }
+}
+```
+
+Code fix: none. You must choose a new name.
+
+`Item` and `item` would share `itemPropertyKey`. The rule applies to `[BindableProperty]` and `[AttachedBindableProperty<T>]` properties.
 
 ### MCTSG016
 
@@ -218,7 +256,7 @@ Code fix titles:
 - `Remove 'static' from 'Number'` (when the property is already `partial`)
 - `Remove 'static' from 'Number' and make it partial` (when it is not; the fix also adds `partial` to the property and its containing types)
 
-A bindable property stores one value for each instance. For a value that belongs to other objects, use [`[AttachedBindableProperty<T>]`](attached-bindable-property.md). The fix does not convert the property, because that changes every call site.
+The fix does not convert the property, because that changes every call site.
 
 There is no fix when `partial` can't be added: an accessor has a body, or the property has no getter.
 
@@ -412,7 +450,7 @@ Code fix titles:
 
 - `Call the base property from 'Text'`
 
-A second `BindableProperty` with the same name hides the base one, so bindings and styles would set a different property than the base class reads. The fix writes `get => base.Text;`, `set => base.Text = value;` and `init => base.Text = value;`. It is not offered when the override has an initializer or the base property is `abstract`. Removing only the attribute leaves error CS9248.
+The fix writes `get => base.Text;`, `set => base.Text = value;` and `init => base.Text = value;`. It is not offered when the override has an initializer or the base property is `abstract`. Removing only the attribute leaves error CS9248.
 
 ### MCTSG029
 
@@ -516,8 +554,6 @@ public partial class Host : View
 
 Code fix: none. You must choose another type.
 
-`ref struct` types such as `Span<T>`, pointers and by-reference returns can't be stored as `object`. `Memory<T>` or an array can.
-
 ## Attached property
 
 Rules for `[AttachedBindableProperty<T>]`.
@@ -584,7 +620,7 @@ Code fix titles:
 
 - `Remove BindablePropertyAccessibility to use its default`
 
-The generated `BindableProperty` field must exist, so `BindablePropertyAccessibility` cannot be `None`. `None` is valid only for `GetterAccessibility` and `SetterAccessibility`. The message lists the valid `AccessModifier` names for the setting.
+The message lists the valid `AccessModifier` names for the setting.
 
 ### MCTSG013
 
@@ -616,7 +652,7 @@ Code fix titles:
 
 - `Use the equivalent accessibility for a static class`
 
-A static class cannot declare protected members and has no derived types, so these accessibilities give the same access as the replacements. The fix changes every protected setting of the attribute at once. The message names the replacement.
+A static class cannot declare protected members and has no derived types, so these accessibilities give the same access as the replacements. The fix changes every protected setting of the attribute at once. It uses `Private` for `Protected` and `PrivateProtected`, and `Internal` for `ProtectedInternal`. The message lists the accessibilities a static class can use.
 
 ### MCTSG014
 
@@ -651,44 +687,6 @@ Code fix titles:
 
 The fix is offered only when the two attributes are equivalent. When the type or the options differ, you choose which one to keep or rename.
 
-### MCTSG015
-
-**Read-only properties share a key name** (Error)
-
-Message: `The read-only property '{0}' would use the key '{1}', which another read-only property of '{2}' already uses; rename one of them so that they differ by more than the case of the first letter`
-
-A read-only bindable property stores its BindablePropertyKey in a private field named after the property with a lowercase first letter, so two read-only properties whose names differ only in the case of the first letter would share that field. Rename one of them.
-
-Example that triggers it:
-
-```csharp
-public partial class Host : View
-{
-    [BindableProperty]
-    public partial int Item { get; private set; }
-
-    [BindableProperty]
-    public partial int item { get; private set; }
-}
-```
-
-How to fix it:
-
-```csharp
-public partial class Host : View
-{
-    [BindableProperty]
-    public partial int Item { get; private set; }
-
-    [BindableProperty]
-    public partial int Quantity { get; private set; }
-}
-```
-
-Code fix: none. You must choose a new name.
-
-A read-only property keeps its `BindablePropertyKey` in a private field named like the property with a lowercase first letter. `Item` and `item` would share `itemPropertyKey`. The rule applies to `[BindableProperty]` and `[AttachedBindableProperty<T>]` properties.
-
 ### MCTSG019
 
 **[AttachedBindableProperty] host is file-local** (Info)
@@ -719,7 +717,7 @@ Code fix titles:
 
 - `Remove 'file' from 'Host'`
 
-A generated file cannot add members to a file-local type. The members go to a separate internal type that the host's own code cannot call. This is an Info rule: the code builds. The fix adds `partial` to the host or its containing types when they lack it. It is not offered when another type with that name would then clash.
+The fix adds `partial` to the host or its containing types when they lack it. It is not offered when another type with that name would then clash.
 
 ### MCTSG026
 
@@ -785,10 +783,10 @@ public class Secret
 
 Code fix titles:
 
-- `Remove 'file' from 'Secret'`
-- `Make 'Secret' public` (offered instead when the generated getter or setter is public)
+- `Make 'Secret' public` (offered when the generated getter or setter is public, as in this example)
+- `Remove 'file' from 'Secret'` (offered when the getter and setter are not public)
 
-The generated members are in another file, where a file-local type is not visible. A public accessor can't use an internal type, so then the fix makes the type public.
+A public accessor can't use an internal type, so then the fix makes the type public.
 
 ### MCTSG035
 
@@ -821,8 +819,6 @@ public partial class Host : View
 ```
 
 Code fix: none. You must choose a new name.
-
-Both generators create a static field named `LevelProperty`.
 
 ### MCTSG036
 
@@ -865,7 +861,41 @@ Code fix titles:
 - `Set GetterAccessibility and SetterAccessibility to Internal` (the default; never widens your public API)
 - `Make 'Hidden' public` (when the type is in your project and its containing types are public)
 
-The generated `Get{Name}` and `Set{Name}` methods use the type in their signatures. The message shows the name that Roslyn prints, such as `Shared.Hidden`, including the namespace.
+The message shows the full name with its namespace, such as `Shared.Hidden`.
+
+### MCTSG040
+
+**Attribute line in the documentation uses a name the generated file cannot reach** (Error)
+
+Message: `The attribute line in {0} uses '{1}', which the generated file cannot reach, so the line is left out; declare the type as public or internal, or remove the line`
+
+An attribute line in an XML documentation option is copied onto the generated member in another file, so every name it uses must be reachable from there. Declare the type public or internal, or remove the line.
+
+Example that triggers it:
+
+```csharp
+[AttachedBindableProperty<int>("Count", GetterMethodXmlDocumentation = "[FileLocalMarker]\n<summary>Gets the count.</summary>")]
+public static partial class Host
+{
+}
+
+file sealed class FileLocalMarkerAttribute : Attribute
+{
+}
+```
+
+How to fix it:
+
+```csharp
+[AttachedBindableProperty<int>("Count", GetterMethodXmlDocumentation = "<summary>Gets the count.</summary>")]
+public static partial class Host
+{
+}
+```
+
+Code fix: none. The option can hold a constant, a concatenation or a raw string, so no edit is safe.
+
+See [XML documentation](attached-bindable-property.md#xml-documentation).
 
 ## Callbacks
 
@@ -909,7 +939,7 @@ Code fix titles:
 
 The message ends with the signature that the callback needs, for example `void (BindableObject bindable, object oldValue, object newValue)`. The signatures are listed in [`[BindableProperty]`](bindable-property.md#callbacks).
 
-The fix adds a `private static` method with that signature and changes the string to `nameof(...)`, so the compiler checks the name from now on. The method keeps the behavior of the generated code without a callback. The fix is offered only when the option is a string literal with a simple identifier. A name with dots or generics needs your choice.
+The fix adds a `private static` method with that signature and changes the string to `nameof(...)`, so the compiler checks the name from now on. The method body does nothing harmful: a change or changing callback is empty, a validate method returns `true`, a coerce method returns the value, and a creator returns the default of the type. The fix is offered only when the option is a string literal with a simple identifier. A name with dots or generics needs your choice.
 
 ### MCTSG011
 
@@ -956,7 +986,7 @@ Code fix titles:
 - `Make 'OnTextChanged' static`
 - `Make 'OnTextChanged' static and read the instance from 'bindable'`
 
-The first fix is for a method that uses no instance member. The second one is for a method that does. It adds a local variable that casts `bindable` to the host, and rewrites each instance member use through it. Neither fix is offered for a method that uses `base`, for a callback that is a field or property or comes from a referenced assembly, for a virtual, override or generic method, or when other code calls the method through an instance.
+The first fix is for a method that uses no instance member. The second one is for a method that does. It adds a local variable that casts `bindable` to the host, and rewrites each instance member use through it. The second fix is offered only for a `[BindableProperty]` callback in the class or one of its base types. Neither fix is offered for a method that uses `base`, for a callback that is a field or property or comes from a referenced assembly, for a virtual, override or generic method, or when other code calls the method through an instance.
 
 ### MCTSG012
 
@@ -1048,7 +1078,7 @@ Code fix titles:
 
 - `Remove 'file' from 'Callbacks'`
 
-The generated code is in another file, where a file-local type is not visible. The fix is not offered when another type with that name would then clash.
+The fix is not offered when another type with that name would then clash.
 
 ### MCTSG024
 
@@ -1066,6 +1096,13 @@ public partial class Host : View
     [BindableProperty(PropertyChangedMethodName = nameof(Callbacks<>.OnChanged))]
     public partial string Text { get; set; }
 }
+
+static class Callbacks<T>
+{
+    public static void OnChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+    }
+}
 ```
 
 How to fix it:
@@ -1076,11 +1113,16 @@ public partial class Host : View
     [BindableProperty(PropertyChangedMethodName = nameof(Callbacks<int>.OnChanged))]
     public partial string Text { get; set; }
 }
+
+static class Callbacks<T>
+{
+    public static void OnChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+    }
+}
 ```
 
 Code fix: none. You must choose the type arguments.
-
-`nameof` accepts an unbound generic type, but the generated code must call the callback through a constructed type.
 
 ### MCTSG025
 
@@ -1164,41 +1206,7 @@ Code fix titles:
 
 - `Make 'OnChanged' internal`
 
-The generated code is part of the declaring type, so it can call only callbacks that type can reach. The fix is not offered for a member from a referenced assembly.
-
-### MCTSG040
-
-**Attribute line in the documentation uses a name the generated file cannot reach** (Error)
-
-Message: `The attribute line in {0} uses '{1}', which the generated file cannot reach, so the line is left out; declare the type as public or internal, or remove the line`
-
-An attribute line in an XML documentation option is copied onto the generated member in another file, so every name it uses must be reachable from there. Declare the type public or internal, or remove the line.
-
-Example that triggers it:
-
-```csharp
-[AttachedBindableProperty<int>("Count", GetterMethodXmlDocumentation = "[TypeConverter(typeof(Hidden))]\n<summary>Gets the count.</summary>")]
-public static partial class Host
-{
-}
-
-file class Hidden
-{
-}
-```
-
-How to fix it:
-
-```csharp
-[AttachedBindableProperty<int>("Count", GetterMethodXmlDocumentation = "<summary>Gets the count.</summary>")]
-public static partial class Host
-{
-}
-```
-
-Code fix: none. The option can hold a constant, a concatenation or a raw string, so no edit is safe.
-
-A line that starts an attribute list becomes an attribute on the generated member in another file. Every name it uses must be reachable from there. See [XML documentation](attached-bindable-property.md#xml-documentation).
+The fix is not offered for a member from a referenced assembly.
 
 ## Declared fields and accessors
 
@@ -1240,7 +1248,7 @@ Code fix titles:
 
 - `Make 'CaptionProperty' static readonly`
 
-You can declare the field yourself, which XAML source generation needs. See [Using the generated properties with XAML source generation](xaml-source-generation.md). The fix is offered for a single field of type `BindableProperty` that lacks `static` or `readonly`. For another type or kind of member, rename it or change its type.
+The fix is offered for a single field of type `BindableProperty` that lacks `static` or `readonly`. For another type or kind of member, rename it or change its type.
 
 ### MCTSG031
 
@@ -1274,7 +1282,7 @@ Code fix titles:
 
 - `Declare 'GetLevel' with the signature the generator writes`
 
-The signature must match exactly, including `IsNullable` for a value type. The fix is offered only for a partial definition without a body. A method you wrote in full needs your own change.
+The fix is offered only for a partial definition without a body. A method you wrote in full needs your own change.
 
 ### MCTSG032
 
@@ -1312,8 +1320,6 @@ Code fix titles:
 
 - `Initialize 'CaptionProperty' with 'CreateCaptionProperty()'` (the default)
 - `Remove the initializer of 'CaptionProperty'` (only when the class has no static constructor)
-
-Any other initializer would bypass the settings of the attribute.
 
 ### MCTSG033
 
@@ -1407,7 +1413,7 @@ Example that triggers it:
 ```csharp
 public partial class Host : View
 {
-    public static readonly BindableProperty CaptionProperty;
+    public static readonly BindableProperty CaptionProperty = CreateCaptionProperty();
 
     [BindableProperty]
     public partial string Caption { get; set; }
@@ -1431,8 +1437,6 @@ public partial class Host : View
 Code fix titles:
 
 - `Remove 'CreateCaptionProperty'`
-
-The generator writes `Create{PropertyName}Property()` itself for every declared field. A field initializer `= Create{PropertyName}Property();` then calls the generated factory.
 
 ## Related
 

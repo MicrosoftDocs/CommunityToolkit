@@ -19,7 +19,7 @@ Both attributes live in the `CommunityToolkit.Maui` namespace and ship in the `C
 ## Get started
 
 1. Add the [`CommunityToolkit.Maui` NuGet package](../get-started.md) and call `UseMauiCommunityToolkit()` as usual.
-1. Use C# 13 or later for `partial` properties. Property initializers need C# 14 (diagnostic [`MCTSG016`](diagnostics.md)).
+1. Use C# 13 or later for `partial` properties. Property initializers need C# 14 (diagnostic [`MCTSG016`](diagnostics.md#mctsg016)).
 1. Add the `partial` modifier to the class, then add the attribute:
 
 ```csharp

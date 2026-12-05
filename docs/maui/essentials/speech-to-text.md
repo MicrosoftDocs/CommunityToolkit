@@ -2,12 +2,12 @@
 title: SpeechToText - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The SpeechToText provides the ability to convert speech to text.
-ms.date: 11/10/2026
+ms.date: 12/05/2026
 ---
 
 # SpeechToText
 
-The `SpeechToText` API provides the ability to convert speech to text using online recognition. For offline recognition, you can use the `OfflineSpeechToText`.
+The `SpeechToText` API provides the ability to convert speech to text using online recognition, live from the microphone or from an audio file or stream. For offline recognition, you can use the `OfflineSpeechToText`.
 
 ![Screenshot of SpeechText implemented on macOS](../images/essentials/speech-to-text-mac.gif "SpeechToText on macOS")
 
@@ -20,7 +20,9 @@ Add permissions to `AndroidManifest.xml`:
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
-For `OfflineSpeechToText`, Android 33.0 or higher is required.
+For `OfflineSpeechToText`, Android 14 (API 34) or higher is required.
+
+To recognize an audio file or stream, see [Recognize speech from an audio file or stream](#recognize-speech-from-an-audio-file-or-stream) for more requirements.
 
 # [iOS/MacCatalyst](#tab/ios)
 
@@ -102,13 +104,194 @@ void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCom
 }
 ```
 
+## Recognize speech from an audio file or stream
+
+`RecognizeAsync` recognizes the speech in an audio file or stream and returns the recognized text. It uses each platform's own speech recognition on Android, iOS, Mac Catalyst and Windows, and adds no dependency.
+
+There are three ways to call it:
+
+- `ISpeechToText.RecognizeAsync`, through a registered `ISpeechToText`. It is a default interface member, so existing `ISpeechToText` implementations keep compiling. They fault with `NotSupportedException` when called.
+- `SpeechToText.RecognizeAsync`, the static method. Online recognition.
+- `OfflineSpeechToText.RecognizeAsync`, the static method. Offline recognition.
+
+> [!IMPORTANT]
+> `RecognizeAsync` never asks for a permission. [Request permissions](#request-permissions) first. Windows needs none.
+
+### Use RecognizeAsync with dependency injection
+
+Register the service as shown in [Dependency Registration](#dependency-registration), then inject it:
+
+```csharp
+public partial class MainPage : ContentPage
+{
+    readonly ISpeechToText speechToText;
+    string? recognizedText;
+
+    public MainPage(ISpeechToText speechToText)
+    {
+        InitializeComponent();
+        this.speechToText = speechToText;
+    }
+
+    async Task RecognizeFile(CancellationToken cancellationToken)
+    {
+#if ANDROID
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            await Toast.Make("Recognizing speech from a file requires Android 13 (API 33) or later").Show(CancellationToken.None);
+            return;
+        }
+#endif
+
+        // Windows needs no permission
+        var isGranted = OperatingSystem.IsWindows() || await speechToText.RequestPermissions(cancellationToken);
+        if (!isGranted)
+        {
+            await Toast.Make("Permission not granted").Show(CancellationToken.None);
+            return;
+        }
+
+        var pickedFile = await FilePicker.PickAsync(new PickOptions { PickerTitle = "Pick an audio file" });
+        if (pickedFile is null)
+        {
+            return;
+        }
+
+        await using var audioStream = await pickedFile.OpenReadAsync();
+        var result = await speechToText.RecognizeAsync(audioStream, new SpeechToTextOptions
+        {
+            Culture = CultureInfo.GetCultureInfo("en-US"),
+            ShouldReportPartialResults = false
+        }, cancellationToken);
+
+        recognizedText = result.IsSuccessful ? result.Text : result.Exception.Message;
+    }
+}
+```
+
+### Use the static API
+
+```csharp
+async Task<string> RecognizeFile(FileResult pickedFile, CancellationToken cancellationToken)
+{
+    await using var audioStream = await pickedFile.OpenReadAsync();
+
+    var result = await SpeechToText.RecognizeAsync(audioStream, new SpeechToTextOptions
+    {
+        Culture = CultureInfo.GetCultureInfo("en-US"),
+        ShouldReportPartialResults = false
+    }, cancellationToken);
+
+    result.EnsureSuccess();
+    return result.Text;
+}
+```
+
+On Android, the platform compatibility analyzer warns (`CA1416`) when the app's minimum Android version is lower than 33, unless the call is guarded as in the previous example. For `OfflineSpeechToText.RecognizeAsync`, guard with API 34.
+
+> [!NOTE]
+> The Sample app's `SpeechToTextViewModel` shows the complete flow, including the file picker's audio file types for each platform: [SpeechToTextViewModel.cs](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Essentials/SpeechToTextViewModel.cs).
+
+### Options, events and result
+
+- `Culture` is the spoken language of the audio.
+- `ShouldReportPartialResults` is `true` by default. When it is `true`, `RecognitionResultUpdated` reports the text recognized so far. It can be raised on a background thread.
+- `AutoStopSilenceTimeout` applies to live listening only.
+- `RecognitionResultCompleted` is **not** raised. The final text is the `SpeechToTextResult` that the returned `Task` completes with.
+- The result is successful when `IsSuccessful` is `true`. `Text` is then the recognized text. Otherwise `Exception` says why, and `EnsureSuccess` throws it.
+
+### The audio stream
+
+- A seekable stream is read from its start.
+- A non-seekable stream works too.
+- The stream stays open. `RecognizeAsync` never disposes it, so dispose it yourself, for example with `await using`.
+- The stream holds an audio file, not raw PCM audio. Each platform decodes it with its own codecs.
+
+### Audio formats
+
+WAV, M4A (AAC) and MP3 are tested on Android, iOS, Mac Catalyst and Windows. The other formats depend on the platform's codecs and are not tested on devices (ADTS AAC, FLAC, CAF, AIFF and AIFC).
+
+| Platform | Decoded with |
+|---|---|
+| Android | `MediaExtractor` and `MediaCodec`: the first audio track of the file, if the device has a decoder for it. |
+| iOS and Mac Catalyst | Apple's audio decoders. The speech request reads the file itself. |
+| Windows | Media Foundation, through the media transcoder. |
+
+A format that the platform cannot decode throws `NotSupportedException`.
+
+### Platform requirements
+
+# [Android](#tab/android)
+
+- Android 13 (API 33) or later. `OfflineSpeechToText` needs Android 14 (API 34) or later, and the on-device language for the culture.
+- The public API is marked with `[SupportedOSPlatform("android33.0")]` (`OfflineSpeechToText`: `android34.0`). The platform compatibility analyzer warns at build time when the app targets an older version. Below the minimum, `RecognizeAsync` also faults at run time with `FeatureNotSupportedException`.
+- The app needs the `RECORD_AUDIO` permission, although no microphone is used.
+- The app lists the `android.speech.RecognitionService` intent in the `<queries>` of `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+<queries>
+    <intent>
+        <action android:name="android.speech.RecognitionService" />
+    </intent>
+</queries>
+```
+
+- Online recognition can send the audio to a server. Use `OfflineSpeechToText` to keep it on the device.
+- Online recognition passes the culture to the recognition service, which can fall back to another language instead of failing for an unsupported culture. Offline recognition needs a culture that the device lists as an on-device language, for example `en-US`.
+- Duration of the recognition:
+  - Online recognition feeds the audio at about four times real time, so it takes at least a quarter as long as the audio.
+  - Offline recognition feeds the audio at about real time, so it takes about as long as the audio.
+- The download of an offline language can wait for the user's consent. Only the `CancellationToken` limits it.
+
+# [iOS/MacCatalyst](#tab/ios)
+
+- The app needs the speech recognition authorization: add `NSSpeechRecognitionUsageDescription` to `Info.plist` and call `RequestPermissions` first. No microphone permission is needed.
+- The recognizer maps a culture to a supported locale, for example `en` to `en-US`. A culture it cannot map fails with `NotSupportedException`.
+- `SpeechToText` can send the audio to Apple's servers. They limit the requests per device and per app, and they stop after one minute of audio while still reporting the shortened text as complete. So `SpeechToText.RecognizeAsync` throws `FeatureNotSupportedException` for audio longer than one minute. Split longer audio, or use `OfflineSpeechToText`.
+- `OfflineSpeechToText` recognizes on the device, without the one-minute limit. It throws `FeatureNotSupportedException` when the device has no on-device recognition for the culture.
+- Server recognition can be unavailable, for example without a network connection. The result then fails with an `InvalidOperationException`.
+
+# [Windows](#tab/windows)
+
+- No permission is needed.
+- Both `SpeechToText` and `OfflineSpeechToText` recognize the stream with `System.Speech`, on the PC.
+- `System.Speech` uses only the desktop speech recognizers installed on the PC, which exist for en-US, en-GB, de-DE, es-ES, fr-FR, ja-JP, zh-CN and zh-TW. It does not use the recognizers of the Windows speech language packs.
+- A culture with the same language as an installed recognizer falls back to it, for example en-AU to en-US. Any other culture fails with `NotSupportedException`.
+- Trimmed apps must set `BuiltInComInteropSupport` to `true` in the project file. Otherwise `RecognizeAsync` faults with `NotSupportedException`. Native AOT does not support it.
+
+```xml
+<PropertyGroup>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+</PropertyGroup>
+```
+
+> [!WARNING]
+> The desktop recognizers belong to Windows Speech Recognition, which Microsoft has [deprecated](/windows/whats-new/deprecated-features). They work on Windows 11 and Windows Server 2025 today. A future version of Windows may remove them, and `RecognizeAsync` would then fail on Windows. Desktop dictation is also less accurate than speech recognition on the other platforms.
+
+---
+
+### Errors
+
+`ArgumentNullException` for a `null` argument is thrown by the call itself. Everything else is reported through the returned `Task`: it faults, or it completes with a failed result.
+
+| Outcome | When |
+|---|---|
+| `InvalidOperationException` (the `Task` faults) | The instance is listening, or it is already recognizing another stream. `StartListenAsync` also throws it while a stream is being recognized. |
+| `FeatureNotSupportedException` (the `Task` faults) | The device or its operating system cannot recognize speech from a stream: below Android 13, or for `OfflineSpeechToText` below Android 14 or without on-device recognition. On iOS and Mac Catalyst: no on-device recognition for the culture, or `SpeechToText` with more than one minute of audio. On Android: the speech recognition service did not read or recognize the whole stream. |
+| `NotSupportedException` (the `Task` faults) | The platform does not support speech recognition, or the audio format is not supported. On Windows, also when built-in COM interop is off. Also for an `ISpeechToText` implementation that does not implement `RecognizeAsync`. |
+| `OperationCanceledException` (the `Task` faults) | The `CancellationToken` was canceled. |
+| Failed `SpeechToTextResult` | `NotSupportedException` for an unsupported culture (online recognition on Android can fall back to another language instead). `PermissionException` for a missing permission. `TimeoutException` when the Android recognition service stops responding. `InvalidOperationException` when the iOS or Mac Catalyst recognizer is not available right now. Otherwise the platform's exception for another recognition error. |
+
 ## Methods
 
 |Method  |Description  |
 |---------|---------|
 | RequestPermissions | Asks for permission. |
-| StartListenAsync | Starts the SpeechToText service. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
+| StartListenAsync | Starts the SpeechToText service. Throws `InvalidOperationException` while a stream is being recognized. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
 | StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via  RecognitionResultCompleted) |
+| RecognizeAsync | Recognizes the speech in an audio file or stream and returns a `SpeechToTextResult`. (Partial results are surfaced via RecognitionResultUpdated. RecognitionResultCompleted is not raised.) |
 
 ## Properties
 
@@ -120,8 +303,8 @@ void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCom
 
 |EventName  |EventArgs  |Description  |
 |---------|---------|---------|
-| RecognitionResultUpdated | `SpeechToTextRecognitionResultUpdatedEventArgs` | Triggers when SpeechToText has real time updates. |
-| RecognitionResultCompleted | `SpeechToTextRecognitionResultCompletedEventArgs` | Triggers when SpeechToText has completed. |
+| RecognitionResultUpdated | `SpeechToTextRecognitionResultUpdatedEventArgs` | Triggers when SpeechToText has real time updates, also while `RecognizeAsync` recognizes a stream. |
+| RecognitionResultCompleted | `SpeechToTextRecognitionResultCompletedEventArgs` | Triggers when SpeechToText has completed. Not raised by `RecognizeAsync`. |
 | StateChanged | `SpeechToTextStateChangedEventArgs` | Triggers when `CurrentState` has changed. |
 
 
@@ -135,12 +318,12 @@ The `SpeechToTextOptions` class provides the ability to configure the speech rec
 |---------|---------|---------|
 | Culture | `CultureInfo` | The spoken language to use for speech recognition. |
 | ShouldReportPartialResults | `bool` | Gets or sets if include partial results. `True` by default. |
-| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. `TimeSpan.MaxValue` by default indicates that auto-stop based on silence is disabled. |
+| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. `TimeSpan.MaxValue` by default indicates that auto-stop based on silence is disabled. Not used by `RecognizeAsync`. |
 
 
 ### SpeechToTextResult
 
-The result returned from the `RecognitionResultCompleted` event. This can be used to verify whether the recognition was successful, and also access any exceptions that may have ocurred during the speech recognition.
+The result returned from the `RecognitionResultCompleted` event and from `RecognizeAsync`. This can be used to verify whether the recognition was successful, and also access any exceptions that may have ocurred during the speech recognition.
 
 #### Properties
 

@@ -183,7 +183,7 @@ Use `= Create{PropertyName}Property();` also when a static field initializer lat
 | With a static constructor in the class, initialize the field with the factory. | [`MCTSG034`](diagnostics.md#mctsg034) |
 | Don't declare a member named `Create{PropertyName}Property`. The generator reserves the name. | [`MCTSG041`](diagnostics.md#mctsg041) |
 | A declared attached accessor has the signature `static T Get{PropertyName}(BindableObject bindable)` for the attribute's `T`. | [`MCTSG031`](diagnostics.md#mctsg031) |
-| `BindablePropertyAccessibility`, `GetterAccessibility`, `SetterAccessibility` and the XML documentation options are ignored for a member you declare. The declaration is yours. | [`MCTSG033`](diagnostics.md#mctsg033) (Info) |
+| `BindablePropertyAccessibility`, `GetterAccessibility` and the XML documentation options are ignored for a member you declare. The declaration is yours. | [`MCTSG033`](diagnostics.md#mctsg033) (Info) |
 
 Also:
 

@@ -43,7 +43,7 @@ In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, 
 | [`MCTSG025`](#mctsg025) | Error | A callback is a `partial` method without an implementation, or has `[Conditional]`. C# cannot create a delegate from it. | Implement the partial method, or name a method without `[Conditional]`. | Yes, for a partial method |
 | [`MCTSG026`](#mctsg026) | Info | An attached property attribute is on a record that is not `partial`, so it generates nothing. | Add `partial` to the record and every type that contains it. | Yes |
 | [`MCTSG027`](#mctsg027) | Error | `[BindableProperty]` is on an override of a property that already has a `BindableProperty`. | Remove `[BindableProperty]` and `partial`, and call the base property in the accessors. | Yes |
-| [`MCTSG028`](#mctsg028) | Error | An attached property uses a `file`-local type as its type or `DefaultValue`. | Remove `file` from the type. | Yes |
+| [`MCTSG028`](#mctsg028) | Error | An attached property uses a `file`-local type as its type or `DefaultValue`. | Remove `file` from the type, and make it `public` when the generated getter or setter is public. | Yes |
 | [`MCTSG029`](#mctsg029) | Error | A `[BindableProperty]` property is in a `file`-local type. | Remove `file` from the type. | Yes |
 | [`MCTSG030`](#mctsg030) | Error | A member has the name of the field that holds the bindable property, but it is not a `static readonly BindableProperty` field. | Make it a `static readonly BindableProperty` field, or rename it. | Yes, for a `BindableProperty` field |
 | [`MCTSG031`](#mctsg031) | Error | A declared attached accessor does not match the attribute's type. | Declare it with the signature in the message, or change the attribute's type argument. | Yes, for a partial declaration |
@@ -264,7 +264,7 @@ There is no fix when `partial` can't be added: an accessor has a body, or the pr
 
 **[BindableProperty] property must be partial** (Error)
 
-Message: `The [BindableProperty] property '{0}' must be a partial property; {1}`
+Message: `The [BindableProperty] property '{0}' {1}; {2}`
 
 The generator writes the implementation of a partial property, so the property and every type that contains it must be partial. Add the 'partial' modifier, and put [BindableProperty] on the declaration without accessor bodies.
 
@@ -488,7 +488,7 @@ Code fix titles:
 
 **[BindableProperty] host must derive from BindableObject** (Error)
 
-Message: `The property '{0}' is in '{1}', which does not derive from Microsoft.Maui.Controls.BindableObject; [BindableProperty] works only in a BindableObject such as a View, so use [ObservableProperty] for a view model property`
+Message: `The property '{0}' is in '{1}', which does not derive from Microsoft.Maui.Controls.BindableObject; [BindableProperty] works only in a BindableObject, so derive '{1}' from a BindableObject such as ContentView, or use [ObservableProperty] for a view model property`
 
 [BindableProperty] generates a BindableProperty, which only a BindableObject such as a View can store. Move the property to a BindableObject, or use [ObservableProperty] from CommunityToolkit.Mvvm for a view model property.
 
@@ -751,9 +751,9 @@ This is an Info rule: the code builds, but the attribute has no effect.
 
 **Attached property uses a file-local type** (Error)
 
-Message: `The attached property '{0}' uses the file-local type '{1}' as its type or DefaultValue, but the generated code is in another file and cannot see it; declare '{1}' without 'file'`
+Message: `The attached property '{0}' uses the file-local type '{1}' as its type or DefaultValue, but the generated code is in another file and cannot see it; {2}`
 
-The generated members use the attached property's type and DefaultValue in another file, where a file-local type is not visible. Declare the type without 'file'.
+The generated members use the attached property's type and DefaultValue in another file, where a file-local type is not visible. Declare the type without 'file', and make it public when the generated getter or setter is public.
 
 Example that triggers it:
 

@@ -19,7 +19,8 @@ ms.date: 11/29/2026
 | 6 | [`Get` and `Set` check for `null`](#6-the-generated-get-and-set-methods-throw-for-a-null-bindable) | You pass a `null` bindable. |
 | 7 | [Keyword-named properties register the plain name](#7-a-keyword-named-property-registers-the-plain-name) | You name a property with a keyword, such as `@event`. |
 | 8 | [`[Obsolete]` and `[Experimental]` move to the field](#8-obsolete-and-experimental-are-copied-to-the-generated-field) | You use the `XProperty` field of an obsolete property. |
-| 9 | [New diagnostics](#9-new-diagnostics) | Code that did not build now reports `MCTSG` errors. |
+| 9 | [A qualified `nameof` calls that type's method](#9-a-callback-named-with-a-qualified-nameof-calls-that-types-method) | You name a callback with `nameof(Helpers.OnChanged)`. |
+| 10 | [New diagnostics](#10-new-diagnostics) | Code that did not build now reports `MCTSG` errors. |
 
 ## 1. The MCTEXP001 diagnostic is removed
 
@@ -56,7 +57,7 @@ public partial int ExplicitOneWay { get; private set; }
 
 An explicit `DefaultBindingMode = BindingMode.Default` means `OneWay`. A writable property is unchanged: it defaults to `OneWay`.
 
-The toolkit's own `LazyView.IsLoaded` changes the same way. It returns to the `OneWayToSource` it had before it used the generator.
+The toolkit's own `LazyView.HasLazyViewLoaded` changes the same way. It returns to the `OneWayToSource` it had before it used the generator.
 
 ## 3. An explicit cast creates a value for each instance
 
@@ -72,6 +73,8 @@ public partial ImageSource Source { get; set; } = (ImageSource)"a.png";
 ```
 
 What to change: read the value from the instance, not from `SourceProperty.DefaultValue`.
+
+An initializer that reads a `global::`-qualified or generic type's static readonly field, such as `ImmutableArray<string>.Empty`, is now `XProperty.DefaultValue` itself. It no longer goes through a creator, and each instance gets the same value as before.
 
 ## 4. Array defaults of attached properties are copied for each target
 
@@ -125,7 +128,19 @@ Now: they are copied to the public `XProperty` field, so code that uses the fiel
 
 What to change: replace uses of the field of an obsolete property with its replacement. For a field you declare yourself, put the attributes on it.
 
-## 9. New diagnostics
+The toolkit's `RatingView.FillWhenTappedProperty` is now `[Obsolete]`, like `FillWhenTapped`. Use `FillOption` and `FillOptionProperty`.
+
+## 9. A callback named with a qualified nameof calls that type's method
+
+Applies to both attributes.
+
+Before: a callback named with a qualified `nameof`, such as `nameof(Helpers.OnChanged)`, called a static method with the same name on the declaring class instead.
+
+Now: it calls the method of the named type, `Helpers.OnChanged`.
+
+What to change: nothing, if you meant the method of the named type. If you relied on the old behavior, name the method of the declaring class without a qualifier.
+
+## 10. New diagnostics
 
 Not a behavior change. [`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report misuse on your line. An Error appears only for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds.
 

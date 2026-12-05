@@ -24,7 +24,7 @@ Rules:
 - The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` ([`MCTSG008`](diagnostics.md#mctsg008)).
 - `T` is not a nullable type. Set `IsNullable` instead.
 
-[`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 
@@ -102,8 +102,8 @@ public partial class GlobalConstructorHost : View
 | `GetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Get{PropertyName}`. |
 | `SetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Set{PropertyName}`. |
 | `BindablePropertyAccessibility` | `AccessModifier` | `Public` | Accessibility of the `{PropertyName}Property` field. `None` is not valid ([`MCTSG009`](diagnostics.md#mctsg009)). |
-| `GetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Get{PropertyName}`. `None` generates no getter. |
-| `SetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Set{PropertyName}`. `Protected`, `PrivateProtected`, `Private` and `None` make the property read-only. `None` generates no setter. |
+| `GetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Get{PropertyName}`. `None` generates no getter, and `GetterMethodXmlDocumentation` is then ignored ([`MCTSG042`](diagnostics.md#mctsg042)). |
+| `SetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Set{PropertyName}`. `Protected`, `PrivateProtected`, `Private` and `None` make the property read-only. `None` generates no setter, and `SetterMethodXmlDocumentation` is then ignored ([`MCTSG042`](diagnostics.md#mctsg042)). |
 
 `AccessModifier` has these values:
 
@@ -190,7 +190,7 @@ public partial class DocsHost : View
 }
 ```
 
-An attribute line in documentation text that the generator writes, and that uses a name the generated file cannot reach, is reported as [`MCTSG040`](diagnostics.md#mctsg040).
+An attribute line in any documentation option that uses a name the generated file cannot reach is reported as [`MCTSG040`](diagnostics.md#mctsg040), even when the generator writes no such text, such as the documentation of an accessor set to `None`. Documentation for a `Get` or `Set` method that `None` leaves unwritten is reported as [`MCTSG042`](diagnostics.md#mctsg042).
 
 ## Examples
 

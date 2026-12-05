@@ -2,7 +2,7 @@
 title: BindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [BindableProperty] attribute generates a BindableProperty and the property body for a partial property."
-ms.date: 11/29/2026
+ms.date: 12/05/2026
 ---
 
 # BindableProperty attribute
@@ -16,7 +16,7 @@ Rules:
 - Its type can be stored as `object`: no pointer, `ref` or `ref struct` types ([`MCTSG038`](diagnostics.md#mctsg038)).
 - It is not an indexer, a static property or an explicit interface implementation.
 
-[`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 

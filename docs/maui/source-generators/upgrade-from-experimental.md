@@ -2,7 +2,7 @@
 title: Upgrading from the experimental bindable property generators - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What changed in the BindableProperty and AttachedBindableProperty generators since they were experimental, and what to change in your code."
-ms.date: 11/29/2026
+ms.date: 12/05/2026
 ---
 
 # Upgrading from the experimental release
@@ -20,7 +20,7 @@ ms.date: 11/29/2026
 | 7 | [Keyword-named properties register the plain name](#7-a-keyword-named-property-registers-the-plain-name) | You name a property with a keyword, such as `@event`. |
 | 8 | [`[Obsolete]` and `[Experimental]` move to the field](#8-obsolete-and-experimental-are-copied-to-the-generated-field) | You use the `XProperty` field of an obsolete property. |
 | 9 | [A qualified `nameof` calls that type's method](#9-a-callback-named-with-a-qualified-nameof-calls-that-types-method) | You name a callback with `nameof(Helpers.OnChanged)`. |
-| 10 | [New diagnostics](#10-new-diagnostics) | The code failed to build before and now reports an `MCTSG` error, or it is one of the exceptions listed in that section. |
+| 10 | [New diagnostics](#10-new-diagnostics) | An `MCTSG` Error rule now flags your code. The section lists the rules that flag code that built in 17.0.0. |
 
 ## 1. The MCTEXP001 diagnostic is removed
 
@@ -142,10 +142,12 @@ What to change: nothing, if you meant the method of the named type. If you relie
 
 ## 10. New diagnostics
 
-[`MCTSG005` to `MCTSG041`](diagnostics.md#all-diagnostics) report misuse on your line. An Error appears for code that already failed to build, with a compiler error in the generated file or a generator failure. Code that built and worked before still builds, with two exceptions:
+[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) flag incorrect or invalid usage on your line, and each message says how to fix it. These Error rules also flag code that built in 17.0.0, so the build can fail after the upgrade:
 
-- [`MCTSG040`](diagnostics.md#mctsg040): a rare case that its section describes.
 - [`MCTSG023`](diagnostics.md#mctsg023) and [`MCTSG024`](diagnostics.md#mctsg024): a qualified `nameof` callback through a file-local or unbound generic type. 17.0.0 built it only when the host also had a static method of that name, and then called that method instead of the named one. See [section 9](#9-a-callback-named-with-a-qualified-nameof-calls-that-types-method).
+- [`MCTSG040`](diagnostics.md#mctsg040): an attribute line in a `*XmlDocumentation` option that uses a name the generated file cannot reach, in text that 17.0.0 never wrote. That is the documentation of an accessor set to `AccessModifier.None`, or a line inside a disabled `#if`.
+
+What to change: fix the line the rule reports. Its message and its [section](diagnostics.md) give the fix, and most rules have a code fix.
 
 ## What stays the same
 

@@ -1,15 +1,15 @@
 ---
 title: Bindable property generator diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The diagnostics MCTSG005 to MCTSG041 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
+description: "The diagnostics MCTSG005 to MCTSG042 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
 ms.date: 12/05/2026
 ---
 
 # Bindable property generator diagnostics
 
-The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG041`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
+The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG042`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work. Without the rule, the build fails inside the generated file or the generator stops. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. The exceptions are in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
@@ -57,6 +57,7 @@ In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, 
 | [`MCTSG039`](#mctsg039) | Error | A callback exists but is not accessible from the declaring type. | Make it `internal` or `public`. | Yes, for a callback in your project |
 | [`MCTSG040`](#mctsg040) | Error | An attribute line in an XML documentation option uses a name that the generated file cannot reach. | Declare the type `public` or `internal`, or remove the line. | No |
 | [`MCTSG041`](#mctsg041) | Error | A member uses the name that the generator reserves for the factory, `Create{PropertyName}Property`. | Remove or rename the member. | Yes |
+| [`MCTSG042`](#mctsg042) | Info | Documentation is set for the `Get` or `Set` method of an accessor set to `AccessModifier.None`, which the generator does not write. | Remove the documentation setting, or give the accessor another accessibility. | Yes |
 
 ## Property declaration
 
@@ -871,9 +872,9 @@ Message: `The attribute line in {0} uses '{1}', which the generated file cannot 
 
 An attribute line in an XML documentation option is copied onto the generated member in another file, so every name it uses must be reachable from there. Declare the type public or internal, or remove the line.
 
-The analyzer checks only the text the generator writes. An option for a member the generator does not write is not checked: an accessor set to `AccessModifier.None`, a `Get` or `Set` method you declare or write yourself, or `BindablePropertyXmlDocumentation` when you declare the property field.
+The analyzer checks the text of every XML documentation option, including text the generator does not write: the option of an accessor set to `AccessModifier.None`, a `Get` or `Set` method you declare or write yourself, and `BindablePropertyXmlDocumentation` when you declare the property field. It also checks an attribute line that `#if` disables inside the option's text.
 
-One case reports an error for code that built in 17.0.0: the analyzer also checks an attribute line that `#if` disables inside the option's text. Remove that line, or declare the type `public` or `internal`.
+17.0.0 never wrote such text, so code with an unreachable name in an accessor set to `None` or in a disabled `#if` line built there. Remove that line, declare the type `public` or `internal`, or remove the option.
 
 Example that triggers it:
 
@@ -898,6 +899,41 @@ public static partial class Host
 ```
 
 Code fix: none. The option can hold a constant, a concatenation or a raw string, so no edit is safe.
+
+See [XML documentation](attached-bindable-property.md#xml-documentation).
+
+### MCTSG042
+
+**Documentation is ignored because the accessor is not generated** (Info)
+
+Message: `'{0}' on the attached property '{1}' is ignored because {2} is None, so the generator writes no '{3}' method; remove '{0}', or set {2} to an accessibility that generates the method`
+
+GetterAccessibility or SetterAccessibility set to None asks for no Get{Name} or Set{Name} method, so documentation for that method goes nowhere. Remove the documentation setting, or give the accessor an accessibility other than None.
+
+Example that triggers it:
+
+```csharp
+[AttachedBindableProperty<int>("Count", GetterAccessibility = AccessModifier.None, GetterMethodXmlDocumentation = "<summary>Gets the count.</summary>")]
+public static partial class Host
+{
+}
+```
+
+How to fix it:
+
+```csharp
+[AttachedBindableProperty<int>("Count", GetterAccessibility = AccessModifier.None)]
+public static partial class Host
+{
+}
+```
+
+Code fix titles:
+
+- `Remove 'GetterMethodXmlDocumentation' from the attribute`
+- `Remove 'SetterMethodXmlDocumentation' from the attribute`
+
+This is an Info rule: the code builds. A `Get` or `Set` method you declare is [`MCTSG033`](#mctsg033)'s, so a setting never gets both rules. [`MCTSG040`](#mctsg040) still checks the text.
 
 See [XML documentation](attached-bindable-property.md#xml-documentation).
 

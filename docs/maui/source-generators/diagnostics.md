@@ -9,7 +9,7 @@ ms.date: 12/05/2026
 
 The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG042`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG011`](#mctsg011), [`MCTSG012`](#mctsg012), [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024), [`MCTSG025`](#mctsg025) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
@@ -874,7 +874,7 @@ An attribute line in an XML documentation option is copied onto the generated me
 
 The analyzer checks the text of every XML documentation option, including text the generator does not write: the option of an accessor set to `AccessModifier.None`, a `Get` or `Set` method you declare or write yourself, and `BindablePropertyXmlDocumentation` when you declare the property field. It also checks an attribute line that `#if` disables inside the option's text.
 
-17.0.0 never wrote such text, so code with an unreachable name in an accessor set to `None` or in a disabled `#if` line built there. Remove that line, declare the type `public` or `internal`, or remove the option.
+17.0.0 built such code because the line never reached the compiler: it wrote no documentation for an accessor set to `None`, and the compiler skips a line inside a disabled `#if`. Remove that line, declare the type `public` or `internal`, or remove the option.
 
 Example that triggers it:
 

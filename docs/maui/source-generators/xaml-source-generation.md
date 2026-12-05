@@ -2,7 +2,7 @@
 title: Using the generated properties with XAML source generation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "Which XAML features fail with MauiXamlInflator=SourceGen when a class in the same project uses a bindable property generator, and how to fix them."
-ms.date: 11/29/2026
+ms.date: 12/05/2026
 ---
 
 # Using the generated properties with XAML source generation

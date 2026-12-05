@@ -190,7 +190,7 @@ public partial class DocsHost : View
 }
 ```
 
-An attribute line that uses a name the generated file cannot reach is reported as [`MCTSG040`](diagnostics.md#mctsg040).
+An attribute line in documentation text that the generator writes, and that uses a name the generated file cannot reach, is reported as [`MCTSG040`](diagnostics.md#mctsg040).
 
 ## Examples
 

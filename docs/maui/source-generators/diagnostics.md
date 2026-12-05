@@ -873,7 +873,7 @@ An attribute line in an XML documentation option is copied onto the generated me
 
 The analyzer checks only the text the generator writes. An option for a member the generator does not write is not checked: an accessor set to `AccessModifier.None`, a `Get` or `Set` method you declare or write yourself, or `BindablePropertyXmlDocumentation` when you declare the property field.
 
-One case reports an error although the generated file builds: the analyzer also checks an attribute line that `#if` disables inside the option's text. Remove that line, or declare the type `public` or `internal`.
+One case reports an error for code that built in 17.0.0: the analyzer also checks an attribute line that `#if` disables inside the option's text. Remove that line, or declare the type `public` or `internal`.
 
 Example that triggers it:
 

@@ -195,7 +195,7 @@ async Task<string> RecognizeFile(FileResult pickedFile, CancellationToken cancel
 }
 ```
 
-On Android, the platform compatibility analyzer warns (`CA1416`) when the app's minimum Android version is lower than 33, unless the call is guarded as in the previous example. Guard `OfflineSpeechToText` with API 34 instead, also when it is the injected `ISpeechToText`. Through `ISpeechToText`, the analyzer checks API 33 only, and on Android 13 the offline call faults with `FeatureNotSupportedException`.
+On Android, the platform compatibility analyzer warns (`CA1416`) when the app's minimum Android version is lower than 33, unless the call is guarded as in the dependency injection example. Guard `OfflineSpeechToText` with API 34 instead, also when it is the injected `ISpeechToText`. Through `ISpeechToText`, the analyzer checks API 33 only, and on Android 13 the offline call faults with `FeatureNotSupportedException`.
 
 > [!NOTE]
 > The Sample app's `SpeechToTextViewModel` shows the complete flow, including the file picker's audio file types for each platform: [SpeechToTextViewModel.cs](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Essentials/SpeechToTextViewModel.cs).
@@ -218,7 +218,7 @@ On Android, the platform compatibility analyzer warns (`CA1416`) when the app's 
 
 ### Audio formats
 
-WAV, M4A (AAC) and MP3 are tested on Android, iOS, Mac Catalyst and Windows. The other formats depend on the platform's codecs and are not tested on devices (ADTS AAC, FLAC, CAF, AIFF and AIFC).
+WAV, M4A (AAC) and MP3 are tested on Android, iOS, Mac Catalyst and Windows. Other formats, such as ADTS AAC, FLAC, CAF, AIFF and AIFC, depend on the platform's codecs and are not tested on devices.
 
 | Platform | Decoded with |
 |---|---|
@@ -233,7 +233,7 @@ A format that the platform cannot decode throws `NotSupportedException`.
 # [Android](#tab/android)
 
 - Android 13 (API 33) or later. `OfflineSpeechToText` needs Android 14 (API 34) or later, and the on-device language for the culture.
-- The public API is marked with `[SupportedOSPlatform("android33.0")]` (`OfflineSpeechToText.RecognizeAsync`: `android34.0`). Through `ISpeechToText`, the analyzer checks API 33 only, also for `OfflineSpeechToText.Default`. The platform compatibility analyzer warns at build time when the app's minimum Android version (`SupportedOSPlatformVersion`) is lower. Below the minimum, `RecognizeAsync` also faults at run time with `FeatureNotSupportedException`.
+- The public API is marked with `[SupportedOSPlatform("android33.0")]` (`OfflineSpeechToText.RecognizeAsync`: `android34.0`). The platform compatibility analyzer warns at build time when the app's minimum Android version (`SupportedOSPlatformVersion`) is lower. Through `ISpeechToText`, it checks API 33 only, also for `OfflineSpeechToText.Default`. Below the minimum, `RecognizeAsync` also faults at run time with `FeatureNotSupportedException`.
 - The app needs the `RECORD_AUDIO` permission, although no microphone is used.
 - The app lists the `android.speech.RecognitionService` intent in the `<queries>` of `AndroidManifest.xml`:
 
@@ -287,7 +287,7 @@ A format that the platform cannot decode throws `NotSupportedException`.
 
 | Outcome | When |
 |---|---|
-| `InvalidOperationException` (the `Task` faults) | The instance is listening, or it is already recognizing another stream. `StartListenAsync` also throws it while a stream is being recognized. |
+| `InvalidOperationException` (the `Task` faults) | The instance is already recognizing another stream, or a listening session is active: from `StartListenAsync` until `StopListenAsync` or the session's end, also while `CurrentState` is still `Stopped`. `StartListenAsync` also throws it while a stream is being recognized. |
 | `FeatureNotSupportedException` (the `Task` faults) | The device or its operating system cannot recognize speech from a stream: below Android 13, or for `OfflineSpeechToText` below Android 14 or without on-device recognition. On iOS and Mac Catalyst: `OfflineSpeechToText` without on-device recognition for the culture, or `SpeechToText` with more than one minute of audio. On Android: the speech recognition service did not read or recognize the whole stream. |
 | `NotSupportedException` (the `Task` faults) | The platform does not support speech recognition, or the audio format is not supported. On Windows, also when built-in COM interop is off. Also for an `ISpeechToText` implementation that does not implement `RecognizeAsync`. |
 | `OperationCanceledException` (the `Task` is canceled) | The `CancellationToken` was canceled. |

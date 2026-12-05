@@ -973,9 +973,11 @@ Rules for the value that a new object starts with.
 
 **Default value is a shared static instance** (Warning)
 
-Message: `The default value of '{0}' is the static {1} '{2}', {3}, so every object shares one instance; give each object its own instance instead`
+Message: `The default value of '{0}' is the static {1} '{2}', {3}, so every object shares one instance; {4}`
 
 `{3}` is `returned by the creator '{creator}'` for a `DefaultValueCreatorMethodName`, and `used as its initializer` for a `[BindableProperty]` initializer.
+
+`{4}` is `return a new instance instead` for a creator, and `give each object its own instance instead` for an initializer.
 
 A static field or property holds one instance, so every object that uses it as the default value shares it, and a change made through one object shows up in all of them. Create a new instance for each object, for example by copying a collection with [.. source].
 
@@ -1021,12 +1023,12 @@ Code fix title:
 
 - `Return a copy of 'StateContainerDefaults.StateViews'`
 
-The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds and keeps the collection type, so it is not offered for these cases:
+The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds and keeps the collection type (a static declared as an interface, such as `IList<T>`, qualifies only when it is initialized with a `List<T>`, an array or a collection expression), so it is not offered for these cases:
 
 - The return type, or the property type, cannot take a collection expression, such as `object`, `IDictionary<TKey, TValue>` or `ISet<T>`.
 - The static is nullable, because copying `null` throws.
 - The static is not a collection, such as a `Style` or a `Brush`. Create a new one yourself.
-- The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`: a collection expression would build a `List<T>`, which raises no change notifications.
+- The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`, or an `IList<T>` static that is initialized with one: a collection expression would build a `List<T>`, which raises no change notifications.
 
 What the rule reports:
 
@@ -1038,8 +1040,9 @@ What the rule reports:
 What the rule leaves alone:
 
 - Value types and `Nullable<T>`, because each read gives a copy.
-- Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, `ReadOnlyCollection<T>`, `ReadOnlyDictionary<TKey, TValue>`, `Microsoft.Maui.Easing`, `IEnumerable<T>`, `IEnumerable`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent`, `Easing.Linear` or `string.Empty`.
-- A `readonly` field or a get-only property that is set to `null` or `default`, because there is no instance to share.
+- Your own immutable types are reported, because the rule cannot tell. Return a new instance, or suppress the warning where the share is intended.
+- Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, everything in `System.Collections.Frozen`, `ReadOnlyCollection<T>`, `ReadOnlyObservableCollection<T>`, `ReadOnlySet<T>`, `ReadOnlyDictionary<TKey, TValue>`, `Microsoft.Maui.Easing`, `IEnumerable<T>`, `IEnumerable`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent`, `Easing.Linear` or `string.Empty`.
+- A `readonly` field or a get-only property that is set to `null` or `default` in the same project, because there is no instance to share. Such a field of another project is reported, because the IDE and the build see different code of another project.
 - A `const`.
 - A static returned through a local variable or a helper method, such as `Copy(Shared)`.
 - A `return` inside a lambda, an anonymous method or a local function in the creator.

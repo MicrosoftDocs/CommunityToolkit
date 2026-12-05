@@ -41,7 +41,7 @@ The generator writes the property body and a `public static readonly BindablePro
 - [`[BindableProperty]`](bindable-property.md): options, default values, read-only properties and callbacks.
 - [`[AttachedBindableProperty<T>]`](attached-bindable-property.md): options, defaults, nullability and accessibility.
 - [Using the generated properties with XAML source generation](xaml-source-generation.md): which XAML features fail in the same project, and the workaround.
-- [Diagnostics](diagnostics.md): every `MCTSG005` to `MCTSG042` rule.
+- [Diagnostics](diagnostics.md): every `MCTSG005` to `MCTSG043` rule.
 - [Upgrading from the experimental release](upgrade-from-experimental.md): what changed, and what to change in your code.
 
 ## Examples

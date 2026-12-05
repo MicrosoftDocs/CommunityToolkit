@@ -16,7 +16,7 @@ Rules:
 - Its type can be stored as `object`: no pointer, `ref` or `ref struct` types ([`MCTSG038`](diagnostics.md#mctsg038)).
 - It is not an indexer, a static property or an explicit interface implementation.
 
-[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 
@@ -58,7 +58,7 @@ All options are named arguments of the attribute, such as `[BindableProperty(Def
 | `PropertyChangedMethodName` | `string?` | `null` | Name of the method that runs after the value changed. |
 | `PropertyChangingMethodName` | `string?` | `null` | Name of the method that runs just before the value changes. |
 | `CoerceValueMethodName` | `string?` | `null` | Name of the method that coerces a new value, for example to keep it in a range. |
-| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value of each instance. The property initializer is then ignored ([`MCTSG022`](diagnostics.md#mctsg022)). |
+| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value of each instance. The property initializer is then ignored ([`MCTSG022`](diagnostics.md#mctsg022)). The creator must not return a static field or property that holds a mutable object ([`MCTSG043`](diagnostics.md#mctsg043)). |
 
 ## Default values
 
@@ -73,8 +73,10 @@ The generator evaluates the initializer in one of two ways:
 
 | Initializer | Result |
 | ----------- | ------ |
-| One shared value: a constant, an enum value, `null`, `default`, a `static readonly` field such as `TimeSpan.Zero`, or a struct constructor such as `new Thickness(4)`. | It becomes the `defaultValue` of `{PropertyName}Property`. |
+| One shared value: a constant, an enum value, `null`, `default`, a `static readonly` field such as `TimeSpan.Zero`, or a struct constructor such as `new Thickness(4)`. | It becomes the `defaultValue` of `{PropertyName}Property`. A `static readonly` field of a value type or of an immutable type is shared on purpose. |
 | Anything else, such as `new List<string>()`, `DateTime.Now`, or a value that needs a user-defined conversion. | It runs once for each instance through a generated creator. `{PropertyName}Property.DefaultValue` is `default` for the property type. |
+
+A static field or property that holds a mutable object, such as a `List<T>`, an array or a `Style`, is shared too, so every control would use the same instance. [`MCTSG043`](diagnostics.md#mctsg043) reports it, and the code fix copies a collection with `[.. Shared]`. Use `new List<string>()` or `[]` instead.
 
 The Sample gives every control its own creation time:
 
@@ -112,6 +114,8 @@ public new partial Thickness Margin { get; set; }
 
 static object CreateDefaultMargin(BindableObject bindable) => Options.DefaultPopupSettings.Margin;
 ```
+
+A creator must not return a static field or property that holds a mutable object. Every instance would share it, and [`MCTSG043`](diagnostics.md#mctsg043) reports it. Return a new instance, or a value type such as `Thickness`, which is copied.
 
 This is how the toolkit's `Popup` creates its default `Margin`. On the creator path, `MarginProperty.DefaultValue` is `default` for `Thickness`, because each instance gets its own value.
 

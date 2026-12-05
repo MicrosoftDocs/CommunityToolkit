@@ -1,15 +1,16 @@
 ---
 title: Bindable property generator diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The diagnostics MCTSG005 to MCTSG042 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
+description: "The diagnostics MCTSG005 to MCTSG043 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
 ms.date: 12/05/2026
 ---
 
 # Bindable property generator diagnostics
 
-The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG042`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
+The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG043`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG011`](#mctsg011), [`MCTSG012`](#mctsg012), [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024), [`MCTSG025`](#mctsg025) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Warning** rules report code that builds, but is clearly wrong at run time.
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
@@ -37,7 +38,7 @@ In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, 
 | [`MCTSG019`](#mctsg019) | Info | The attached property host is `file`-local. The generator puts the members into a separate internal type. | Remove `file` from the host. | Yes |
 | [`MCTSG020`](#mctsg020) | Error | The property has no getter. | Add `get;`. | Yes |
 | [`MCTSG021`](#mctsg021) | Error | The attribute is on an indexer. | Remove the attribute and write the indexer yourself. | No |
-| [`MCTSG022`](#mctsg022) | Info | The initializer is ignored because `DefaultValueCreatorMethodName` is set. | Remove the initializer, or remove `DefaultValueCreatorMethodName`. | Yes |
+| [`MCTSG022`](#mctsg022) | Info | The initializer of a `[BindableProperty]`, or the `DefaultValue` of an `[AttachedBindableProperty<T>]`, is ignored because `DefaultValueCreatorMethodName` is set. | Remove the initializer or `DefaultValue`, or remove `DefaultValueCreatorMethodName`. | Yes |
 | [`MCTSG023`](#mctsg023) | Error | A callback is in a `file`-local type that the generated code cannot reach. | Remove `file` from the type, or move the callback to a type that is not `file`-local. | Yes |
 | [`MCTSG024`](#mctsg024) | Error | A callback is named through an unbound generic type such as `Other<>`. | Name a constructed type such as `Other<int>`. | No |
 | [`MCTSG025`](#mctsg025) | Error | A callback is a `partial` method without an implementation, or has `[Conditional]`. C# cannot create a delegate from it. | Implement the partial method, or name a method without `[Conditional]`. | Yes, for a partial method |
@@ -58,6 +59,7 @@ In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, 
 | [`MCTSG040`](#mctsg040) | Error | An attribute line in an XML documentation option uses a name that the generated file cannot reach. | Declare the type `public` or `internal`, or remove the line. | No |
 | [`MCTSG041`](#mctsg041) | Error | A member uses the name that the generator reserves for the factory, `Create{PropertyName}Property`. | Remove or rename the member. | Yes |
 | [`MCTSG042`](#mctsg042) | Info | Documentation is set for the `Get` or `Set` method of an accessor set to `AccessModifier.None`, which the generator does not write. | Remove the documentation setting, or give the accessor another accessibility. | Yes |
+| [`MCTSG043`](#mctsg043) | Warning | The default value is a static field or property that holds a mutable object, so every object shares one instance. | Give each object its own instance, for example `[.. source]` for a collection. | Yes, for a collection |
 
 ## Property declaration
 
@@ -373,11 +375,17 @@ Code fix: none. No implementation can be generated, and removing only the attrib
 
 ### MCTSG022
 
-**[BindableProperty] initializer is ignored** (Info)
+**[BindableProperty] initializer or [AttachedBindableProperty] DefaultValue is ignored** (Info)
 
-Message: `The initializer '{2}' of '{0}' is ignored because DefaultValueCreatorMethodName is set to '{1}'; remove one of them`
+Message: `The {3} '{2}' of '{0}' is ignored because DefaultValueCreatorMethodName is set to '{1}'; remove one of them`
 
-When DefaultValueCreatorMethodName is set, the creator supplies each instance's default value and the initializer is never used. Remove the initializer to keep the current behavior, or remove DefaultValueCreatorMethodName to use the initializer.
+`{3}` is `initializer` for a `[BindableProperty]` and `DefaultValue` for an `[AttachedBindableProperty<T>]`.
+
+When DefaultValueCreatorMethodName is set, the creator supplies each instance's default value, so the property initializer or the DefaultValue setting is never used. Remove the initializer or DefaultValue to keep the current behavior, or remove DefaultValueCreatorMethodName to use it.
+
+.NET MAUI asks the creator first and uses `BindableProperty.DefaultValue` only when there is no creator, so the ignored value never reaches an object. The generator still passes the `DefaultValue` of an attached property on, so it stays only on `{PropertyName}Property.DefaultValue`.
+
+The rule is reported on the property name of a `[BindableProperty]` and on the attribute of an `[AttachedBindableProperty<T>]`.
 
 Example that triggers it:
 
@@ -388,6 +396,16 @@ public partial class Host : View
     public partial int Number { get; set; } = 5;
 
     static object CreateNumber(BindableObject bindable) => 10;
+}
+```
+
+Attached property:
+
+```csharp
+[AttachedBindableProperty<int>("Level", DefaultValue = 5, DefaultValueCreatorMethodName = nameof(CreateLevel))]
+public static partial class Host
+{
+    static object CreateLevel(BindableObject bindable) => 10;
 }
 ```
 
@@ -403,12 +421,22 @@ public partial class Host : View
 }
 ```
 
+```csharp
+[AttachedBindableProperty<int>("Level", DefaultValueCreatorMethodName = nameof(CreateLevel))]
+public static partial class Host
+{
+    static object CreateLevel(BindableObject bindable) => 10;
+}
+```
+
 Code fix titles:
 
 - `Remove the initializer of 'Number'` (the default; keeps today's behavior)
 - `Remove DefaultValueCreatorMethodName from 'Number' to use its initializer`
+- `Remove DefaultValue from the attached property 'Level'` (the default; keeps today's behavior)
+- `Remove DefaultValueCreatorMethodName from the attached property 'Level' to use its DefaultValue`
 
-This is an Info rule: the code builds, and the creator already wins. The second fix removes only the named argument and keeps the creator method.
+This is an Info rule: the code builds, and the creator already wins. The second fix of each kind removes only the named argument and keeps the creator method.
 
 ### MCTSG027
 
@@ -936,6 +964,87 @@ Code fix titles:
 This is an Info rule: the code builds. A `Get` or `Set` method you declare is [`MCTSG033`](#mctsg033)'s, so a setting never gets both rules. [`MCTSG040`](#mctsg040) still checks the text.
 
 See [XML documentation](attached-bindable-property.md#xml-documentation).
+
+## Default values
+
+Rules for the value that a new object starts with.
+
+### MCTSG043
+
+**Default value is a shared static instance** (Warning)
+
+Message: `The default value of '{0}' is the static {1} '{2}', {3}, so every object shares one instance; give each object its own instance instead`
+
+`{3}` is `returned by the creator '{creator}'` for a `DefaultValueCreatorMethodName`, and `used as its initializer` for a `[BindableProperty]` initializer.
+
+A static field or property holds one instance, so every object that uses it as the default value shares it, and a change made through one object shows up in all of them. Create a new instance for each object, for example by copying a collection with [.. source].
+
+Example that triggers it, the shape of a shared `StateViews` list:
+
+```csharp
+public static class StateContainerDefaults
+{
+    public static IList<View> StateViews { get; } = new List<View>();
+}
+
+public partial class Host : View
+{
+    [BindableProperty(DefaultValueCreatorMethodName = nameof(CreateDefaultStateViews))]
+    public partial IList<View> StateViews { get; set; }
+
+    static IList<View> CreateDefaultStateViews(BindableObject bindable) => StateContainerDefaults.StateViews;
+}
+```
+
+Every `Host` now adds its views to the one `StateContainerDefaults.StateViews` list.
+
+How to fix it:
+
+```csharp
+static IList<View> CreateDefaultStateViews(BindableObject bindable) => [.. StateContainerDefaults.StateViews];
+```
+
+Or create an empty list: `=> [];`.
+
+An initializer is reported when it is exactly such a static, because the generator then shares it too:
+
+```csharp
+static readonly IList<View> SharedViews = new List<View>();
+
+[BindableProperty]
+public partial IList<View> Views { get; set; } = SharedViews;
+```
+
+Fix it with `= [.. SharedViews];`, or `= [];`.
+
+Code fix title:
+
+- `Return a copy of 'StateContainerDefaults.StateViews'`
+
+The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds, so it is not offered for these cases:
+
+- The return type, or the property type, cannot take a collection expression, such as `object`, `IDictionary<TKey, TValue>` or `ISet<T>`.
+- The static is nullable, because copying `null` throws.
+- The static is a `BindableObject`, such as a `Style` or a `Brush`. Create a new one yourself.
+
+What the rule reports:
+
+- Both attributes: the returned expression of the creator, in every `return` and in the expression body. It looks through parentheses, casts, `?:`, `??`, `switch` expression arms and `!`. The creator can be a method, or a lambda, an anonymous method or a method group in a delegate field or property. A name given with a qualified `nameof`, in a base class or in another part of a `partial` class works too.
+- A `[BindableProperty]` initializer that is exactly such a static.
+- A static field, or a static property that has a compiler-written backing field, such as `{ get; }` or `{ get; set; }`.
+- The rule is reported on the `DefaultValueCreatorMethodName` argument of the attribute, with the returned expression as its related location. Each property gets its own diagnostic, also when two properties name the same creator.
+
+What the rule leaves alone:
+
+- Value types and `Nullable<T>`, because each read gives a copy.
+- Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, `ReadOnlyCollection<T>`, `ReadOnlyDictionary<TKey, TValue>`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent` or `string.Empty`.
+- A `const`.
+- A static returned through a local variable or a helper method, such as `Copy(Shared)`.
+- A `return` inside a lambda, an anonymous method or a local function in the creator.
+- A static property with its own getter, because it may build a new instance on every read.
+- An initializer that is ignored because a creator is set ([`MCTSG022`](#mctsg022)).
+
+See [Default values](bindable-property.md#default-values) and [Default values of an attached property](attached-bindable-property.md#default-values).
 
 ## Callbacks
 

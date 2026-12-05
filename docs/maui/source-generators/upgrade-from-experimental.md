@@ -142,7 +142,7 @@ What to change: nothing, if you meant the method of the named type. If you relie
 
 ## 10. New diagnostics
 
-[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) flag incorrect or invalid usage on your line, and each message says how to fix it. These Error rules also flag code that built in 17.0.0, so the build can fail after the upgrade:
+[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) flag incorrect or invalid usage on your line, and each message says how to fix it. These Error rules also flag code that built in 17.0.0, so the build can fail after the upgrade:
 
 - [`MCTSG011`](diagnostics.md#mctsg011), [`MCTSG012`](diagnostics.md#mctsg012), [`MCTSG023`](diagnostics.md#mctsg023), [`MCTSG024`](diagnostics.md#mctsg024) and [`MCTSG025`](diagnostics.md#mctsg025): a qualified `nameof` callback, such as `nameof(Helpers.OnChanged)`, that names a method the generated code cannot call. The method is not static, has the wrong signature or is marked `[Conditional]`, or the type is file-local or an unbound generic. 17.0.0 built it only when the host also had a static method of that name, and then called that method instead of the named one. See [section 9](#9-a-callback-named-with-a-qualified-nameof-calls-that-types-method).
 - [`MCTSG040`](diagnostics.md#mctsg040): an attribute line in a `*XmlDocumentation` option that uses a name the generated file cannot reach. 17.0.0 built such code because the line never reached the compiler: it wrote no documentation for an accessor set to `AccessModifier.None`, and the compiler skips a line inside a disabled `#if`.

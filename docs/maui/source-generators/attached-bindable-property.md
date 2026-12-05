@@ -24,7 +24,7 @@ Rules:
 - The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` ([`MCTSG008`](diagnostics.md#mctsg008)).
 - `T` is not a nullable type. Set `IsNullable` instead.
 
-[`MCTSG005` to `MCTSG042`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 
@@ -91,13 +91,13 @@ public partial class GlobalConstructorHost : View
 | ------ | ---- | ------- | ------ |
 | `PropertyName` | `string` | Required | Name of the attached property. |
 | `IsNullable` | `bool` | `false` | Allows `null`. See [Nullable properties](#nullable-properties). |
-| `DefaultValue` | `T?` | The default of `T` | Default value. It must be allowed as an attribute argument. See [Default values](#default-values). |
+| `DefaultValue` | `T?` | The default of `T` | Default value. It must be allowed as an attribute argument. See [Default values](#default-values). It is ignored when `DefaultValueCreatorMethodName` is set ([`MCTSG022`](diagnostics.md#mctsg022)). |
 | `DefaultBindingMode` | `BindingMode` | `OneWay`. `OneWayToSource` for a [read-only](#read-only-properties) property. | The default binding mode. An explicit `BindingMode.Default` means `OneWay`. |
 | `ValidateValueMethodName` | `string?` | `null` | Name of the method that validates a new value. |
 | `PropertyChangedMethodName` | `string?` | `null` | Name of the method that runs after the value changed. |
 | `PropertyChangingMethodName` | `string?` | `null` | Name of the method that runs just before the value changes. |
 | `CoerceValueMethodName` | `string?` | `null` | Name of the method that coerces a new value. |
-| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value for each target. |
+| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value for each target. It must not return a static field or property that holds a mutable object ([`MCTSG043`](diagnostics.md#mctsg043)). |
 | `BindablePropertyXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of the `{PropertyName}Property` field. |
 | `GetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Get{PropertyName}`. |
 | `SetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Set{PropertyName}`. |
@@ -121,9 +121,11 @@ A `static` class cannot declare protected members, so `ProtectedInternal`, `Prot
 
 ## Default values
 
-`DefaultValue` takes a constant, a `typeof` expression, or a one-dimensional array of those. For any other value, such as a `Color`, `decimal` or `DateTime`, name a creator method. When both are set, the creator decides the value.
+`DefaultValue` takes a constant, a `typeof` expression, or a one-dimensional array of those. For any other value, such as a `Color`, `decimal` or `DateTime`, name a creator method. When both are set, the creator decides the value and `DefaultValue` is ignored ([`MCTSG022`](diagnostics.md#mctsg022)).
 
 The creator is `static object {MethodName}(BindableObject bindable)`.
+
+A creator must not return a static field or property that holds a mutable object, such as a `List<T>`. Every target would share it, and [`MCTSG043`](diagnostics.md#mctsg043) reports it. Return a new instance instead.
 
 A non-empty array default is not shared. Each target gets its own copy, and the `{PropertyName}Property.DefaultValue` still holds the array:
 

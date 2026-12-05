@@ -1021,23 +1021,25 @@ Code fix title:
 
 - `Return a copy of 'StateContainerDefaults.StateViews'`
 
-The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds, so it is not offered for these cases:
+The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds and keeps the collection type, so it is not offered for these cases:
 
 - The return type, or the property type, cannot take a collection expression, such as `object`, `IDictionary<TKey, TValue>` or `ISet<T>`.
 - The static is nullable, because copying `null` throws.
-- The static is a `BindableObject`, such as a `Style` or a `Brush`. Create a new one yourself.
+- The static is not a collection, such as a `Style` or a `Brush`. Create a new one yourself.
+- The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`: a collection expression would build a `List<T>`, which raises no change notifications.
 
 What the rule reports:
 
 - Both attributes: the returned expression of the creator, in every `return` and in the expression body. It looks through parentheses, casts, `?:`, `??`, `switch` expression arms and `!`. The creator can be a method, or a lambda, an anonymous method or a method group in a delegate field or property. A name given with a qualified `nameof`, in a base class or in another part of a `partial` class works too.
 - A `[BindableProperty]` initializer that is exactly such a static.
-- A static field, or a static property that has a compiler-written backing field, such as `{ get; }` or `{ get; set; }`.
+- A static field, or a static property that has a compiler-written backing field, such as `{ get; }` or `{ get; set; }`. A static property is reported only when it is declared in the same project, because the IDE and the build see different members of another project.
 - The rule is reported on the `DefaultValueCreatorMethodName` argument of the attribute, with the returned expression as its related location. Each property gets its own diagnostic, also when two properties name the same creator.
 
 What the rule leaves alone:
 
 - Value types and `Nullable<T>`, because each read gives a copy.
-- Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, `ReadOnlyCollection<T>`, `ReadOnlyDictionary<TKey, TValue>`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent` or `string.Empty`.
+- Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, `ReadOnlyCollection<T>`, `ReadOnlyDictionary<TKey, TValue>`, `Microsoft.Maui.Easing`, `IEnumerable<T>`, `IEnumerable`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent`, `Easing.Linear` or `string.Empty`.
+- A `readonly` field or a get-only property that is set to `null` or `default`, because there is no instance to share.
 - A `const`.
 - A static returned through a local variable or a helper method, such as `Copy(Shared)`.
 - A `return` inside a lambda, an anonymous method or a local function in the creator.

@@ -11,9 +11,9 @@ ms.date: 11/29/2026
 
 Rules:
 
-- The property is an instance property of a `partial` type that derives from `BindableObject` (diagnostic `MCTSG037`).
+- The property is an instance property of a `partial` type that derives from `BindableObject` (diagnostic [`MCTSG037`](diagnostics.md#mctsg037)).
 - It has a getter, and is `public`, `internal` or `protected internal`.
-- Its type can be stored as `object`: no pointer, `ref` or `ref struct` types (`MCTSG038`).
+- Its type can be stored as `object`: no pointer, `ref` or `ref struct` types ([`MCTSG038`](diagnostics.md#mctsg038)).
 - It is not an indexer, a static property or an explicit interface implementation.
 
 [`MCTSG005` to `MCTSG041`](diagnostics.md) report every case the generator cannot handle.
@@ -58,7 +58,7 @@ All options are named arguments of the attribute, such as `[BindableProperty(Def
 | `PropertyChangedMethodName` | `string?` | `null` | Name of the method that runs after the value changed. |
 | `PropertyChangingMethodName` | `string?` | `null` | Name of the method that runs just before the value changes. |
 | `CoerceValueMethodName` | `string?` | `null` | Name of the method that coerces a new value, for example to keep it in a range. |
-| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value of each instance. The property initializer is then ignored (`MCTSG022`). |
+| `DefaultValueCreatorMethodName` | `string?` | `null` | Name of the method that creates the default value of each instance. The property initializer is then ignored ([`MCTSG022`](diagnostics.md#mctsg022)). |
 
 ## Default values
 
@@ -136,7 +136,7 @@ void UpdateSummary(string summary) => SetValue(summaryPropertyKey, summary);
 ```
 
 > [!NOTE]
-> Two read-only properties whose names differ only by the case of the first letter would share a key name (`MCTSG015`).
+> Two read-only properties whose names differ only by the case of the first letter would share a key name ([`MCTSG015`](diagnostics.md#mctsg015)).
 
 ## Callbacks
 
@@ -175,7 +175,7 @@ public partial class BindablePropertyDemoGauge : Label
 }
 ```
 
-A name that cannot be used is reported as an error on the attribute argument: not found (`MCTSG010`), not accessible (`MCTSG039`), not `static` (`MCTSG011`), wrong signature (`MCTSG012`), and the cases in `MCTSG023` to `MCTSG025`.
+A name that cannot be used is reported as an error on the attribute argument: not found ([`MCTSG010`](diagnostics.md#mctsg010)), not accessible ([`MCTSG039`](diagnostics.md#mctsg039)), not `static` ([`MCTSG011`](diagnostics.md#mctsg011)), wrong signature ([`MCTSG012`](diagnostics.md#mctsg012)), and the cases in [`MCTSG023`](diagnostics.md#mctsg023) to [`MCTSG025`](diagnostics.md#mctsg025).
 
 ## Attributes you put on the property
 

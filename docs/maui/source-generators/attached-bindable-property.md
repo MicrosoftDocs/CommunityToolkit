@@ -20,8 +20,8 @@ Both methods throw `ArgumentNullException` when `bindable` is `null`.
 Rules:
 
 - Put the attribute on a `partial` class, or on one of its constructors.
-- Repeat the attribute to declare more properties. Each name can be declared once per class (`MCTSG014`), and it cannot be the name of a `[BindableProperty]` property of the same class (`MCTSG035`).
-- The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` (`MCTSG008`).
+- Repeat the attribute to declare more properties. Each name can be declared once per class ([`MCTSG014`](diagnostics.md#mctsg014)), and it cannot be the name of a `[BindableProperty]` property of the same class ([`MCTSG035`](diagnostics.md#mctsg035)).
+- The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` ([`MCTSG008`](diagnostics.md#mctsg008)).
 - `T` is not a nullable type. Set `IsNullable` instead.
 
 [`MCTSG005` to `MCTSG041`](diagnostics.md) report every case the generator cannot handle.
@@ -101,7 +101,7 @@ public partial class GlobalConstructorHost : View
 | `BindablePropertyXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of the `{PropertyName}Property` field. |
 | `GetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Get{PropertyName}`. |
 | `SetterMethodXmlDocumentation` | `string?` | `null` | Replaces the XML documentation of `Set{PropertyName}`. |
-| `BindablePropertyAccessibility` | `AccessModifier` | `Public` | Accessibility of the `{PropertyName}Property` field. `None` is not valid (`MCTSG009`). |
+| `BindablePropertyAccessibility` | `AccessModifier` | `Public` | Accessibility of the `{PropertyName}Property` field. `None` is not valid ([`MCTSG009`](diagnostics.md#mctsg009)). |
 | `GetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Get{PropertyName}`. `None` generates no getter. |
 | `SetterAccessibility` | `AccessModifier` | `Public` | Accessibility of `Set{PropertyName}`. `Protected`, `PrivateProtected`, `Private` and `None` make the property read-only. `None` generates no setter. |
 
@@ -117,7 +117,7 @@ public partial class GlobalConstructorHost : View
 | `Private` | `private` |
 | `None` | No member. For `SetterAccessibility`, it also makes the property read-only. |
 
-A `static` class cannot declare protected members, so `ProtectedInternal`, `Protected` and `PrivateProtected` are not valid there (`MCTSG013`). `T` must be at least as accessible as the generated getter and setter (`MCTSG036`). For an internal type on a public class, set `GetterAccessibility` and `SetterAccessibility` to `Internal` or `None`.
+A `static` class cannot declare protected members, so `ProtectedInternal`, `Protected` and `PrivateProtected` are not valid there ([`MCTSG013`](diagnostics.md#mctsg013)). `T` must be at least as accessible as the generated getter and setter ([`MCTSG036`](diagnostics.md#mctsg036)). For an internal type on a public class, set `GetterAccessibility` and `SetterAccessibility` to `Internal` or `None`.
 
 ## Default values
 
@@ -174,11 +174,11 @@ Name each callback with `nameof`. The callback is a `static` method, or a `stati
 | `PropertyChangingMethodName` | `static void {MethodName}(BindableObject bindable, object oldValue, object newValue)` |
 | `DefaultValueCreatorMethodName` | `static object {MethodName}(BindableObject bindable)` |
 
-Errors for a callback that cannot be used are `MCTSG010` to `MCTSG012`, `MCTSG023` to `MCTSG025` and `MCTSG039`.
+Errors for a callback that cannot be used are [`MCTSG010`](diagnostics.md#mctsg010) to [`MCTSG012`](diagnostics.md#mctsg012), [`MCTSG023`](diagnostics.md#mctsg023) to [`MCTSG025`](diagnostics.md#mctsg025) and [`MCTSG039`](diagnostics.md#mctsg039).
 
 ## XML documentation
 
-Give the whole XML text. A line that does not start with `//`, `[`, `#` or `/*` gets `///` added, so you can write it with or without the prefix. A line that starts with `[` becomes an attribute on the generated member:
+Give the whole XML text. A line that does not start with `//`, `[`, `#` or `/*` gets `///` added, so you can write it with or without the prefix. An attribute list that starts a line becomes an attribute on the generated member. This includes a list that continues over several lines, and its continuation lines get no `///`:
 
 ```csharp
 [AttachedBindableProperty<int>("Plain",
@@ -189,6 +189,8 @@ public partial class DocsHost : View
 {
 }
 ```
+
+An attribute line that uses a name the generated file cannot reach is reported as [`MCTSG040`](diagnostics.md#mctsg040).
 
 ## Examples
 

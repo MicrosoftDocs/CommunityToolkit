@@ -121,7 +121,7 @@ A property with no setter, or with a `private`, `protected` or `private protecte
 
 - Calls `BindableProperty.CreateReadOnly`.
 - Keeps a private `BindablePropertyKey` field named `{camelCasePropertyName}PropertyKey`. The first letter is lower case, so `Count` gives `countPropertyKey`. This name does not change between releases.
-- Defaults the binding mode to `OneWayToSource`, like MAUI's `CreateReadOnly`. Set `DefaultBindingMode = BindingMode.OneWay` to change it.
+- Defaults the binding mode to `OneWayToSource`, like .NET MAUI's `CreateReadOnly`. Set `DefaultBindingMode = BindingMode.OneWay` to change it.
 
 A `private`, `protected` or `private protected` setter writes through the key. A get-only property has no setter, so set it from the declaring type with `SetValue(summaryPropertyKey, value)`:
 

@@ -9,7 +9,7 @@ ms.date: 12/05/2026
 
 The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG041`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work. Without the rule, the build fails inside the generated file or the generator stops. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback.
+- **Error** rules report code that cannot work. Without the rule, the build fails inside the generated file or the generator stops. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. The exceptions are in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
@@ -870,6 +870,10 @@ The message shows the full name with its namespace, such as `Shared.Hidden`.
 Message: `The attribute line in {0} uses '{1}', which the generated file cannot reach, so the line is left out; declare the type as public or internal, or remove the line`
 
 An attribute line in an XML documentation option is copied onto the generated member in another file, so every name it uses must be reachable from there. Declare the type public or internal, or remove the line.
+
+The analyzer checks only the text the generator writes. An option for a member the generator does not write is not checked: an accessor set to `AccessModifier.None`, a `Get` or `Set` method you declare or write yourself, or `BindablePropertyXmlDocumentation` when you declare the property field.
+
+One case reports an error although the generated file builds: the analyzer also checks an attribute line that `#if` disables inside the option's text. Remove that line, or declare the type `public` or `internal`.
 
 Example that triggers it:
 

@@ -9,7 +9,7 @@ ms.date: 11/29/2026
 
 .NET MAUI 11 can compile XAML with its XAML source generator (`MauiXamlInflator` set to `SourceGen`). That generator cannot see members that another source generator writes. Some XAML that uses `[BindableProperty]` or `[AttachedBindableProperty<T>]` therefore fails to build.
 
-Declare the property field yourself, and the toolkit's generator assigns it. This is a workaround until MAUI can see generated members. The upstream issue is [dotnet/maui#40759](https://github.com/dotnet/maui/issues/40759), and a proposed fix is in the draft pull request [dotnet/maui#40760](https://github.com/dotnet/maui/pull/40760).
+Declare the property field yourself, and the toolkit's generator assigns it. This is a workaround until .NET MAUI can see generated members. The upstream issue is [dotnet/maui#40759](https://github.com/dotnet/maui/issues/40759), and a proposed fix is in the draft pull request [dotnet/maui#40760](https://github.com/dotnet/maui/pull/40760).
 
 ## When it applies
 

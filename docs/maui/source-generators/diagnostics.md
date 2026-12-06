@@ -1030,7 +1030,7 @@ The code fix wraps the static in a collection expression. It is offered only for
 - The static is not a collection, such as a `Style` or a `Brush`. Create a new one yourself.
 - The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`, or an `IList<T>` static that is initialized with one: a collection expression would build a `List<T>`, which raises no change notifications.
 - The copy would change the type in another way: an array that is returned as any type but its own, such as `IList<T>`, or a `List<T>` that is returned as `IEnumerable<T>`, `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. A `List<T>` returned as `IList<T>` or `ICollection<T>` is offered.
-- The static is a `HashSet<T>` or `SortedSet<T>` that isn't created in its own initializer by `new()` or by a collection expression without `with(...)` arguments, such as one created with a comparer or in a static constructor: the copy would use the default comparer.
+- The static is a `HashSet<T>` or `SortedSet<T>` that isn't created in its own initializer by a constructor call without arguments, such as `new()`, or by a collection expression without `with(...)` arguments. Examples are a set created with a comparer, in a static constructor or in another project: the copy would use the default comparer.
 
 What the rule reports:
 

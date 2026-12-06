@@ -9,7 +9,7 @@ ms.date: 12/05/2026
 
 The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG043`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in 17.0.0, such as [`MCTSG011`](#mctsg011), [`MCTSG012`](#mctsg012), [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024), [`MCTSG025`](#mctsg025) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
 - **Warning** rules report code that builds, but is clearly wrong at run time.
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
@@ -1036,11 +1036,11 @@ What the rule reports:
 - A `[BindableProperty]` initializer that is exactly such a static.
 - A static field, or a static property that has a compiler-written backing field, such as `{ get; }` or `{ get; set; }`. A static property is reported only when it is declared in the same project, because the IDE and the build see different members of another project.
 - The rule is reported on the `DefaultValueCreatorMethodName` argument of the attribute, with the returned expression as its related location. Each property gets its own diagnostic, also when two properties name the same creator.
+- Your own immutable types, because the rule cannot tell. Return a new instance, or suppress the warning where the share is intended.
 
 What the rule leaves alone:
 
 - Value types and `Nullable<T>`, because each read gives a copy.
-- Your own immutable types are reported, because the rule cannot tell. Return a new instance, or suppress the warning where the share is intended.
 - Types that cannot change or that you cannot change through the type: `string`, `object`, `Type`, `Uri`, `Version`, delegates, `Microsoft.Maui.Graphics.Color`, everything in `System.Collections.Immutable`, everything in `System.Collections.Frozen`, `ReadOnlyCollection<T>`, `ReadOnlyObservableCollection<T>`, `ReadOnlySet<T>`, `ReadOnlyDictionary<TKey, TValue>`, `Microsoft.Maui.Easing`, `IEnumerable<T>`, `IEnumerable`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`. Sharing one of these is safe, such as `Colors.Transparent`, `Easing.Linear` or `string.Empty`.
 - A `readonly` field or a get-only property that is set to `null` or `default` in the same project, because there is no instance to share. Such a field of another project is reported, because the IDE and the build see different code of another project.
 - A `const`.

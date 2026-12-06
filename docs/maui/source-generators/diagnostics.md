@@ -1193,7 +1193,7 @@ The fix retypes the parameters to the delegate's types and casts each use in the
 - the return type is the delegate's, or the delegate returns `object`;
 - each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it;
 - a changed return type is the property's type or one the property's type holds without a numeric conversion;
-- for a fix that changes the return type to `object`, each returned expression already has the method's return type, so `=> 1` in a `double` method, `=> new(4)` and `=> default` get no fix. A `T?` method may also return `null`, a `T`, or a conditional or `switch` expression whose arms are each a `T` or `null`;
+- for a fix that changes the return type to `object`, each returned expression already has the method's return type. In a `T?` method it may also be `null`, a `T`, or a conditional or `switch` expression whose arms are each one of these or a `throw` expression. So `=> 1` in a `double` method, `=> new(4)` and `=> default` get no fix;
 - nothing but the attribute refers to the method.
 
 A `void` method for a `bool` delegate, or extra parameters, need your choice.

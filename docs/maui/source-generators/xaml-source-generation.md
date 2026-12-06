@@ -1,19 +1,19 @@
 ---
 title: Using the generated properties with XAML source generation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "Which XAML features fail with MauiXamlInflator=SourceGen when a class in the same project uses a bindable property generator, and how to fix them."
+description: "Which XAML features fail with the default XAML source generator of .NET MAUI 11 when a class in the same project uses a bindable property generator, and how to fix them."
 ms.date: 12/05/2026
 ---
 
 # Using the generated properties with XAML source generation
 
-.NET MAUI 11 can compile XAML with its XAML source generator (`MauiXamlInflator` set to `SourceGen`). That generator cannot see members that another source generator writes. Some XAML that uses `[BindableProperty]` or `[AttachedBindableProperty<T>]` therefore fails to build.
+.NET MAUI 11 compiles XAML with its XAML source generator by default. `MauiXamlInflator` is `SourceGen` unless your project changes it. That generator cannot see members that another source generator writes. Some XAML that uses `[BindableProperty]` or `[AttachedBindableProperty<T>]` therefore fails to build.
 
 Declare the property field yourself, and the toolkit's generator assigns it. This is a workaround until .NET MAUI can see generated members. The upstream issue is [dotnet/maui#40759](https://github.com/dotnet/maui/issues/40759), and a proposed fix is in the draft pull request [dotnet/maui#40760](https://github.com/dotnet/maui/pull/40760).
 
 ## When it applies
 
-The failures happen only when the XAML and the class are in the same project. A class in another project, or a value set from C#, needs none of this.
+The failures happen only when the XAML and the class are in the same project. This covers every .NET MAUI 11 project that does not set `MauiXamlInflator` to `XamlC` or `Runtime`. A class in another project, or a value set from C#, needs none of this.
 
 | Property | XAML that fails to build | Compiler error | XAML that works as is |
 | -------- | ------------------------ | -------------- | --------------------- |
@@ -21,7 +21,7 @@ The failures happen only when the XAML and the class are in the same project. A 
 | `[BindableProperty]` | `{x:Static}` that names the property field | `MAUIG1001` | |
 | `[BindableProperty]` | A `VisualState` setter | `MAUIX2002` | |
 | `[AttachedBindableProperty<T>]` | Setting the attached property | `MAUIX2002` | |
-| `[AttachedBindableProperty<T>]` | `{x:Static}` that names the property field | `MAUIG1001` or `CS0120` | |
+| `[AttachedBindableProperty<T>]` | `{x:Static}` that names the property field | `MAUIG1001` | |
 
 ## Declare the field: `[BindableProperty]`
 
@@ -198,7 +198,7 @@ You can compile the XAML of one page with XamlC instead of the XAML source gener
 <MauiXaml Update="Pages\MyPage.xaml" Inflator="XamlC" />
 ```
 
-To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file.
+To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file. That project-wide setting is deprecated and reports `MAUI1001`, which fails a build that treats warnings as errors. The per-file `<MauiXaml Update="..." Inflator="XamlC" />` does not report it.
 
 > [!NOTE]
 > XamlC is the older inflator. Prefer declaring the fields, so the page keeps using the XAML source generator.

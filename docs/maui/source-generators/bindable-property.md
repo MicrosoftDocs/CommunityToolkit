@@ -45,7 +45,7 @@ Use the property as you would any other. This markup comes from the Sample app, 
 ```
 
 > [!IMPORTANT]
-> With `MauiXamlInflator=SourceGen`, XAML in the same project as the class fails to build for `{DynamicResource}`, `{x:Static}` and `VisualState` setters on the property. See [Using the generated properties with XAML source generation](xaml-source-generation.md).
+> With the default XAML source generator of .NET MAUI 11, XAML in the same project as the class fails to build for `{DynamicResource}`, `{x:Static}` and `VisualState` setters on the property. See [Using the generated properties with XAML source generation](xaml-source-generation.md).
 
 ## Options
 
@@ -104,7 +104,7 @@ public partial class ExplicitImageSourceCastHost : View
 In both classes, each instance gets its own `FileImageSource`, and `SourceProperty.DefaultValue` is `null`.
 
 > [!NOTE]
-> An initializer that reads a `static readonly` field of the declaring class is only shared when that field is already assigned when the property is created. A field that a static constructor assigns, or that is declared after the property field, gives a creator instead. The initializer then runs once for each instance.
+> An initializer that reads a `static readonly` field of the declaring class is only shared when that field is already assigned when the property is created. A field that a static constructor assigns gives a creator instead. If you declare `{PropertyName}Property = Create{PropertyName}Property();` yourself (see [XAML source generation](xaml-source-generation.md)), so does a field declared after it, or in another file or partial declaration. The initializer then runs once for each instance.
 
 To create the default yourself, name a method. The method must be `static object {MethodName}(BindableObject bindable)`:
 

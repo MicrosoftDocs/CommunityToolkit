@@ -81,7 +81,7 @@ public partial class GlobalConstructorHost : View
 ```
 
 > [!IMPORTANT]
-> With `MauiXamlInflator=SourceGen`, XAML in the same project as the class fails to build for the attached property unless you declare its field and getter. See [Using the generated properties with XAML source generation](xaml-source-generation.md).
+> With the default XAML source generator of .NET MAUI 11, XAML in the same project as the class fails to build for the attached property unless you declare its field and getter. See [Using the generated properties with XAML source generation](xaml-source-generation.md).
 
 ## Options
 
@@ -180,7 +180,7 @@ Errors for a callback that cannot be used are [`MCTSG010`](diagnostics.md#mctsg0
 
 ## XML documentation
 
-Give the whole XML text. A line that does not start with `//`, `[`, `#` or `/*` gets `///` added, so you can write it with or without the prefix. An attribute list that starts a line becomes an attribute on the generated member. This includes a list that continues over several lines, and its continuation lines get no `///`:
+Give the whole XML text. A line that starts with an attribute list, a preprocessor directive, `//` or `/*` stays as written; any other line gets `///`. You can write the text with or without the prefix. An attribute list that starts a line becomes an attribute on the generated member. This includes a list that continues over several lines, and its continuation lines get no `///`:
 
 ```csharp
 [AttachedBindableProperty<int>("Plain",

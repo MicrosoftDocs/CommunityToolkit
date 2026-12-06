@@ -1184,7 +1184,7 @@ Code fix titles:
 
 - `Change 'OnTextChanged' to the signature of BindingPropertyChangedDelegate`
 
-The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when the method has the same number of parameters as the delegate (or lacks only `bindable`), no parameter is assigned or passed by `ref`, the return type is the delegate's (or the delegate returns `object`), and nothing but the attribute refers to the method. A `void` method for a `bool` delegate, or extra parameters, need your choice.
+The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when the method has the same number of parameters as the delegate (or lacks only `bindable`), no parameter is assigned or passed by `ref`, the return type is the delegate's (or the delegate returns `object`), each retyped parameter's type, and a changed return type, accepts every value of the property, and nothing but the attribute refers to the method. A `void` method for a `bool` delegate, or extra parameters, need your choice.
 
 ### MCTSG023
 

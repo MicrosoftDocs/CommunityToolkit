@@ -219,6 +219,18 @@ items:
       href: platform-specific/DialogFragment-customization.md
     - name: "Navigation Bar (Android)"
       href: platform-specific/navigation-bar.md
+- name: Scenarios
+  items:
+    - name: Camera scenarios
+      href: scenarios/index.md
+    - name: Scan barcodes in shared code
+      href: scenarios/shared-barcode-scanning.md
+    - name: Scan barcodes with platform APIs
+      href: scenarios/platform-barcode-scanning.md
+    - name: Detect objects in preview frames
+      href: scenarios/object-detection.md
+    - name: Apply a grayscale photo effect
+      href: scenarios/photo-effects.md
 - name: "Views"
   items:
     - name: Overview

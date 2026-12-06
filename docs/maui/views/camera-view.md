@@ -833,6 +833,10 @@ If your app sets `CameraViewHandler.PlatformViewFactory`, the `CameraView` shows
 
 The view stays your app's. When the handler disconnects, the `CameraView` releases the camera, and on iOS and Mac Catalyst it removes its preview from the `UIView`, but it doesn't dispose your view.
 
+## Camera scenarios
+
+Use `CameraView.Scenario` to add shared frame analysis, native camera processing, or an effect for captured photos. See [Camera scenarios](../scenarios/index.md) for setup and examples.
+
 ## Properties
 
 | Property | Type | Description | Default Value |
@@ -842,6 +846,7 @@ The view stays your app's. When the handler disconnects, the `CameraView` releas
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
 | `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
+| `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md). This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |
 | `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property. | `1f` |
 

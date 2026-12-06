@@ -1189,10 +1189,11 @@ Code fix titles:
 The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when:
 
 - the method has the same number of parameters as the delegate, or lacks only `bindable`;
-- no parameter is assigned or passed by `ref`;
+- no parameter that changes type is assigned or passed by `ref`;
 - the return type is the delegate's, or the delegate returns `object`;
-- each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it, and a changed return type is the property's type or one the property's type holds without a numeric conversion;
-- when the fix changes the return type to `object`, each returned expression already has the method's return type (a `T?` method may also return `null` or a `T`), so `=> 1` in a `double` method, `=> new(4)` and `=> default` get no fix;
+- each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it;
+- a changed return type is the property's type or one the property's type holds without a numeric conversion;
+- for a fix that changes the return type to `object`, each returned expression already has the method's return type, so `=> 1` in a `double` method, `=> new(4)` and `=> default` get no fix. A `T?` method may also return `null`, a `T`, or a conditional or `switch` expression whose arms are each a `T` or `null`;
 - nothing but the attribute refers to the method.
 
 A `void` method for a `bool` delegate, or extra parameters, need your choice.

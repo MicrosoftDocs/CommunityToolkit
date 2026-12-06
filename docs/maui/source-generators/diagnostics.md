@@ -1187,10 +1187,10 @@ Code fix titles:
 
 - `Change 'OnTextChanged' to the signature of BindingPropertyChangedDelegate`
 
-The fix retypes the parameters to the delegate's types. For each retyped parameter that the body reads, it renames the parameter and adds a local variable at the top of the method. The local keeps your name and type, so your null checks and the rest of the body stay as they were. It also adds a missing `bindable` parameter. It is offered only when:
+The fix retypes the parameters to the delegate's types and adds a missing `bindable` parameter. For each retyped parameter that the body reads without a cast to your type, it adds a local variable at the top of the method. The local has your parameter's name and type, so your null checks and the rest of the body stay as they were. The parameter takes the delegate's name, or your name plus `Object` if the method already uses that name. The fix is offered only when:
 
 - the method has the same number of parameters as the delegate, or lacks only `bindable`;
-- no attribute on the method or its parameters mentions the name of a parameter that gets a local variable, such as `[return: NotNullIfNotNull(nameof(value))]`;
+- no attribute on the method or its parameters names a parameter that gets a local variable, such as `[return: NotNullIfNotNull(nameof(value))]`;
 - the return type is the delegate's, or the delegate returns `object`;
 - each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it;
 - a changed return type is the property's type or one the property's type holds without a numeric conversion;

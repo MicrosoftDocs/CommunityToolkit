@@ -110,7 +110,7 @@ void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCom
 
 There are three ways to call it:
 
-- `ISpeechToText.RecognizeAsync`, through a registered `ISpeechToText`. It is a default interface member, so existing `ISpeechToText` implementations keep compiling. They fault with `NotSupportedException` when called.
+- `ISpeechToText.RecognizeAsync`, through a registered `ISpeechToText`. It is a default interface member, so existing `ISpeechToText` implementations keep compiling. They return a failed result with `NotSupportedException`.
 - `SpeechToText.RecognizeAsync`, the static method. Online recognition on Android, iOS and Mac Catalyst; on the PC on Windows.
 - `OfflineSpeechToText.RecognizeAsync`, the static method. Offline recognition.
 
@@ -157,22 +157,15 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        try
+        await using var audioStream = await pickedFile.OpenReadAsync();
+        var result = await speechToText.RecognizeAsync(audioStream, new SpeechToTextOptions
         {
-            await using var audioStream = await pickedFile.OpenReadAsync();
-            var result = await speechToText.RecognizeAsync(audioStream, new SpeechToTextOptions
-            {
-                Culture = CultureInfo.GetCultureInfo("en-US"),
-                ShouldReportPartialResults = false
-            }, cancellationToken);
+            Culture = CultureInfo.GetCultureInfo("en-US"),
+            ShouldReportPartialResults = false
+        }, cancellationToken);
 
-            recognizedText = result.IsSuccessful ? result.Text : result.Exception.Message;
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            // RecognizeAsync faults, for example, for a file that is not audio (see Errors)
-            recognizedText = e.Message;
-        }
+        // RecognizeAsync throws only for a null argument, a busy instance or a cancellation; every other failure is in the result (see Errors)
+        recognizedText = result.IsSuccessful ? result.Text : result.Exception.Message;
     }
 }
 ```
@@ -195,7 +188,7 @@ async Task<string> RecognizeFile(FileResult pickedFile, CancellationToken cancel
 }
 ```
 
-On Android, the platform compatibility analyzer warns (`CA1416`) when the app's minimum Android version is lower than 33, unless the call is guarded as in the dependency injection example. Guard `OfflineSpeechToText` with API 34 instead, also when it is the injected `ISpeechToText`. Through `ISpeechToText`, the analyzer checks API 33 only, and on Android 13 the offline call faults with `FeatureNotSupportedException`.
+On Android, the platform compatibility analyzer warns (`CA1416`) when the app's minimum Android version is lower than 33, unless the call is guarded as in the dependency injection example. Guard `OfflineSpeechToText` with API 34 instead, also when it is the injected `ISpeechToText`. Through `ISpeechToText`, the analyzer checks API 33 only, and on Android 13 the offline call returns a failed result with `FeatureNotSupportedException`.
 
 > [!NOTE]
 > The Sample app's `SpeechToTextViewModel` shows the complete flow, including the file picker's audio file types for each platform: [SpeechToTextViewModel.cs](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Essentials/SpeechToTextViewModel.cs).
@@ -207,7 +200,7 @@ On Android, the platform compatibility analyzer warns (`CA1416`) when the app's 
 - `AutoStopSilenceTimeout` applies to live listening only.
 - `CurrentState` stays `Stopped`, and `StateChanged` is not raised. Cancel the `CancellationToken` to stop the recognition.
 - `RecognitionResultCompleted` is **not** raised. The final text is the `SpeechToTextResult` that the returned `Task` completes with.
-- The result is successful when `IsSuccessful` is `true`. `Text` is then the recognized text. Otherwise `Exception` says why, and `EnsureSuccess` throws it.
+- The result is successful when `IsSuccessful` is `true`. `Text` is then the recognized text. Otherwise `Exception` says why, and `EnsureSuccess` throws it. Every failure is reported this way, except a `null` argument, a busy instance and a cancellation (see [Errors](#errors)).
 
 ### The audio stream
 
@@ -226,14 +219,14 @@ WAV, M4A (AAC) and MP3 are tested on Android, iOS, Mac Catalyst and Windows. Oth
 | iOS and Mac Catalyst | Apple's audio decoders. The speech request reads the file itself. |
 | Windows | Media Foundation, through the media transcoder. |
 
-A format that the platform cannot decode throws `NotSupportedException`.
+A format that the platform cannot decode fails with `NotSupportedException`.
 
 ### Platform requirements
 
 # [Android](#tab/android)
 
 - Android 13 (API 33) or later. `OfflineSpeechToText` needs Android 14 (API 34) or later, and the on-device language for the culture.
-- The public API is marked with `[SupportedOSPlatform("android33.0")]` (`OfflineSpeechToText.RecognizeAsync`: `android34.0`). The platform compatibility analyzer warns at build time when the app's minimum Android version (`SupportedOSPlatformVersion`) is lower. Through `ISpeechToText`, it checks API 33 only, also for `OfflineSpeechToText.Default`. Below the minimum, `RecognizeAsync` also faults at run time with `FeatureNotSupportedException`.
+- The public API is marked with `[SupportedOSPlatform("android33.0")]` (`OfflineSpeechToText.RecognizeAsync`: `android34.0`). The platform compatibility analyzer warns at build time when the app's minimum Android version (`SupportedOSPlatformVersion`) is lower. Through `ISpeechToText`, it checks API 33 only, also for `OfflineSpeechToText.Default`. Below the minimum, `RecognizeAsync` also returns a failed result with `FeatureNotSupportedException` at run time.
 - The app needs the `RECORD_AUDIO` permission, although no microphone is used.
 - The app lists the `android.speech.RecognitionService` intent in the `<queries>` of `AndroidManifest.xml`:
 
@@ -259,8 +252,8 @@ A format that the platform cannot decode throws `NotSupportedException`.
 
 - The app needs the speech recognition authorization: add `NSSpeechRecognitionUsageDescription` to `Info.plist` and call `RequestPermissions` first. No microphone permission is needed.
 - The recognizer maps a culture to a supported locale, for example `en` to `en-US`. A culture it cannot map fails with `NotSupportedException`.
-- `SpeechToText` can send the audio to Apple's servers. They limit the requests per device and per app, and they stop after one minute of audio while still reporting the shortened text as complete. So `SpeechToText.RecognizeAsync` throws `FeatureNotSupportedException` for audio longer than one minute. Split longer audio, or use `OfflineSpeechToText`.
-- `OfflineSpeechToText` recognizes on the device, without the one-minute limit. It throws `FeatureNotSupportedException` when the device has no on-device recognition for the culture.
+- `SpeechToText` can send the audio to Apple's servers. They limit the requests per device and per app, and they stop after one minute of audio while still reporting the shortened text as complete. So `SpeechToText.RecognizeAsync` returns a failed result with `FeatureNotSupportedException` for audio longer than one minute, before any request. Split longer audio, or use `OfflineSpeechToText`.
+- `OfflineSpeechToText` recognizes on the device, without the one-minute limit. It fails with `FeatureNotSupportedException` when the device has no on-device recognition for the culture.
 - Server recognition can be unavailable, for example without a network connection. The result then fails with an `InvalidOperationException`.
 
 # [Windows](#tab/windows)
@@ -269,7 +262,7 @@ A format that the platform cannot decode throws `NotSupportedException`.
 - Both `SpeechToText` and `OfflineSpeechToText` recognize the stream with `System.Speech`, on the PC.
 - `System.Speech` uses only the desktop speech recognizers installed on the PC, which exist for en-US, en-GB, de-DE, es-ES, fr-FR, ja-JP, zh-CN and zh-TW. It does not use the recognizers of the Windows speech language packs.
 - A culture with the same language as an installed recognizer falls back to it, for example en-AU to en-US. Any other culture fails with `NotSupportedException`.
-- Trimmed apps must set `BuiltInComInteropSupport` to `true` in the project file. Otherwise `RecognizeAsync` faults with `NotSupportedException`. It isn't available with Native AOT.
+- Trimmed apps must set `BuiltInComInteropSupport` to `true` in the project file. Otherwise `RecognizeAsync` fails with `NotSupportedException`. It isn't available with Native AOT.
 
 ```xml
 <PropertyGroup>
@@ -284,15 +277,22 @@ A format that the platform cannot decode throws `NotSupportedException`.
 
 ### Errors
 
-`ArgumentNullException` for a `null` argument is thrown by the call itself. Everything else is reported through the returned `Task`: it faults, or it completes with a failed result.
+`RecognizeAsync` throws only for a usage error or a cancellation. Every other failure is a failed `SpeechToTextResult`: `IsSuccessful` is `false`, and `Exception` says why.
 
-| Outcome | When |
+| Thrown | When |
 |---|---|
+| `ArgumentNullException` (by the call itself) | `stream` or `options` is `null`. |
 | `InvalidOperationException` (the `Task` faults) | The instance is already recognizing another stream, or a listening session is active: from `StartListenAsync` until `StopListenAsync` or the session's end, also while `CurrentState` is still `Stopped`. `StartListenAsync` also throws it while a stream is being recognized. |
-| `FeatureNotSupportedException` (the `Task` faults) | The device or its operating system cannot recognize speech from a stream: below Android 13, or for `OfflineSpeechToText` below Android 14 or without on-device recognition. On iOS and Mac Catalyst: `OfflineSpeechToText` without on-device recognition for the culture, or `SpeechToText` with more than one minute of audio. On Android: the speech recognition service did not read or recognize the whole stream. |
-| `NotSupportedException` (the `Task` faults) | The platform does not support speech recognition, or the audio format is not supported. On Windows, also when built-in COM interop is off. Also for an `ISpeechToText` implementation that does not implement `RecognizeAsync`. |
 | `OperationCanceledException` (the `Task` is canceled) | The `CancellationToken` was canceled. |
-| Failed `SpeechToTextResult` | `NotSupportedException` for an unsupported culture (online recognition on Android can fall back to another language instead). `PermissionException` for a missing permission. `TimeoutException` when the Android recognition service stops responding. `InvalidOperationException` when the iOS or Mac Catalyst recognizer is not available right now. Otherwise the platform's exception for another recognition error. |
+
+| `Exception` of a failed result | When |
+|---|---|
+| `FeatureNotSupportedException` | The device or its operating system cannot recognize speech from a stream: below Android 13 or on an Android device without a speech recognition service, or for `OfflineSpeechToText` below Android 14 or without on-device recognition. On iOS and Mac Catalyst: `OfflineSpeechToText` without on-device recognition for the culture, or `SpeechToText` with more than one minute of audio. On Android: the speech recognition service did not read or recognize the whole stream. |
+| `NotSupportedException` | The audio format or the culture is not supported (online recognition on Android can fall back to another language instead), or the platform does not support speech recognition. On Windows, also when built-in COM interop is off. Also for an `ISpeechToText` implementation that does not implement `RecognizeAsync`. |
+| `PermissionException` | A missing permission: `RECORD_AUDIO` on Android, speech recognition on iOS and Mac Catalyst. |
+| `TimeoutException` | The Android recognition service stopped responding. |
+| `InvalidOperationException` | For example, the iOS or Mac Catalyst recognizer is not available right now (such as without a network). |
+| Another exception | Any other failure, for example an `IOException` while reading the stream, or the platform's error from the recognition service. |
 
 ## Methods
 

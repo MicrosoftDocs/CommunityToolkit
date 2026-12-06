@@ -180,7 +180,7 @@ Errors for a callback that cannot be used are [`MCTSG010`](diagnostics.md#mctsg0
 
 ## XML documentation
 
-Give the whole XML text. A line that starts with an attribute list, a preprocessor directive, `//` or `/*` stays as written; any other line gets `///`. You can write the text with or without the prefix. An attribute list that starts a line becomes an attribute on the generated member. This includes a list that continues over several lines, and its continuation lines get no `///`:
+Give the whole XML text. A line that starts with an attribute list, a preprocessor directive, `//` or `/*` stays as written; any other line gets `///`. Blank lines and lines inside a `/* */` block stay as written. You can write the text with or without the prefix. An attribute list that starts a line becomes an attribute on the generated member. This includes a list that continues over several lines, and its continuation lines get no `///`:
 
 ```csharp
 [AttachedBindableProperty<int>("Plain",

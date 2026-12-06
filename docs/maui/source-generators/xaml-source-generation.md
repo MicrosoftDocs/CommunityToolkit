@@ -13,7 +13,7 @@ Declare the property field yourself, and the toolkit's generator assigns it. Thi
 
 ## When it applies
 
-The failures happen only when the XAML and the class are in the same project. This covers every .NET MAUI 11 project that does not set `MauiXamlInflator` to `XamlC` or `Runtime`. A class in another project, or a value set from C#, needs none of this.
+The failures happen in every .NET MAUI 11 project that does not set `MauiXamlInflator` to `XamlC` or `Runtime`, and only when the XAML and the class are in the same project. A class in another project, or a value set from C#, needs none of this.
 
 | Property | XAML that fails to build | Compiler error | XAML that works as is |
 | -------- | ------------------------ | -------------- | --------------------- |
@@ -198,10 +198,10 @@ You can compile the XAML of one page with XamlC instead of the XAML source gener
 <MauiXaml Update="Pages\MyPage.xaml" Inflator="XamlC" />
 ```
 
-To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file. That project-wide setting is deprecated and reports warning `MAUI1001`, which fails a build run with `-warnaserror`. The per-file `<MauiXaml Update="..." Inflator="XamlC" />` does not report it.
+To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file. XamlC is deprecated, also per file. Only the project-wide setting reports warning `MAUI1001`, which fails a build run with `-warnaserror`; the per-file `<MauiXaml Update="..." Inflator="XamlC" />` does not report it.
 
 > [!NOTE]
-> XamlC is the older inflator. Prefer declaring the fields, so the page keeps using the XAML source generator.
+> XamlC is deprecated, per file and project-wide. Prefer declaring the fields, so the page keeps using the XAML source generator.
 
 ## Examples
 

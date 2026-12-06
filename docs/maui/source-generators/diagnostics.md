@@ -1029,7 +1029,7 @@ The code fix wraps the static in a collection expression. It is offered only for
 - The static is nullable, because copying `null` throws.
 - The static is not a collection, such as a `Style` or a `Brush`. Create a new one yourself.
 - The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`, or an `IList<T>` static that is initialized with one: a collection expression would build a `List<T>`, which raises no change notifications.
-- The copy would change the type in another way: an array that is returned as `IList<T>` (or any other type), or a `List<T>` that is returned as `IEnumerable<T>`, `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. A `List<T>` returned as `IList<T>` or `ICollection<T>` is offered.
+- The copy would change the type in another way: an array that is returned as any type but its own, such as `IList<T>`, or a `List<T>` that is returned as `IEnumerable<T>`, `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. A `List<T>` returned as `IList<T>` or `ICollection<T>` is offered.
 - The static is a `HashSet<T>` or `SortedSet<T>` built with constructor arguments, such as a comparer: the copy would drop them.
 
 What the rule reports:
@@ -1191,7 +1191,8 @@ The fix retypes the parameters to the delegate's types and casts each use in the
 - the method has the same number of parameters as the delegate, or lacks only `bindable`;
 - no parameter is assigned or passed by `ref`;
 - the return type is the delegate's, or the delegate returns `object`;
-- each retyped value parameter accepts every value of the property, and a changed return type gives only values the property accepts;
+- each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it, and a changed return type is the property's type or one the property's type holds without a numeric conversion;
+- when the fix changes the return type to `object`, every value the method returns already has the method's return type, so `=> 1` in a `double` method, `=> new(4)` and `=> default` get no fix;
 - nothing but the attribute refers to the method.
 
 A `void` method for a `bool` delegate, or extra parameters, need your choice.

@@ -1023,12 +1023,14 @@ Code fix title:
 
 - `Return a copy of 'StateContainerDefaults.StateViews'`
 
-The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds and keeps the collection type (a static declared as an interface, such as `IList<T>`, qualifies only when it is initialized with a `List<T>`, an array or a collection expression), so it is not offered for these cases:
+The code fix wraps the static in a collection expression. It is offered only for an array or a collection, and only when the result builds and keeps the collection type. A static declared as an interface, such as `IList<T>`, qualifies only when it is initialized with a `List<T>` or a collection expression. It is not offered for these cases:
 
 - The return type, or the property type, cannot take a collection expression, such as `object`, `IDictionary<TKey, TValue>` or `ISet<T>`.
 - The static is nullable, because copying `null` throws.
 - The static is not a collection, such as a `Style` or a `Brush`. Create a new one yourself.
 - The copy would change the type of the collection, such as an `ObservableCollection<T>` that is returned as `IList<T>`, or an `IList<T>` static that is initialized with one: a collection expression would build a `List<T>`, which raises no change notifications.
+- The copy would change the type in another way: an array that is returned as `IList<T>` (or any other type), or a `List<T>` that is returned as `IEnumerable<T>`, `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. A `List<T>` returned as `IList<T>` or `ICollection<T>` is offered.
+- The static is a `HashSet<T>` or `SortedSet<T>` built with constructor arguments, such as a comparer: the copy would drop them.
 
 What the rule reports:
 
@@ -1184,7 +1186,15 @@ Code fix titles:
 
 - `Change 'OnTextChanged' to the signature of BindingPropertyChangedDelegate`
 
-The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when the method has the same number of parameters as the delegate (or lacks only `bindable`), no parameter is assigned or passed by `ref`, the return type is the delegate's (or the delegate returns `object`), each retyped parameter's type, and a changed return type, accepts every value of the property, and nothing but the attribute refers to the method. A `void` method for a `bool` delegate, or extra parameters, need your choice.
+The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when:
+
+- the method has the same number of parameters as the delegate, or lacks only `bindable`;
+- no parameter is assigned or passed by `ref`;
+- the return type is the delegate's, or the delegate returns `object`;
+- each retyped value parameter accepts every value of the property, and a changed return type gives only values the property accepts;
+- nothing but the attribute refers to the method.
+
+A `void` method for a `bool` delegate, or extra parameters, need your choice.
 
 ### MCTSG023
 

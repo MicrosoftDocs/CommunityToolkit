@@ -252,6 +252,7 @@ A format that the platform cannot decode throws `NotSupportedException`.
 - Duration of the recognition:
   - Online recognition feeds the audio at about four times real time, so it takes at least a quarter as long as the audio.
   - Offline recognition feeds the audio at about real time, so it takes about as long as the audio.
+  - Called right after `StopListenAsync`, `RecognizeAsync` first waits up to 10 seconds for the stopped session's result.
 - The download of an offline language can wait for the user's consent. Only the `CancellationToken` limits it.
 
 # [iOS/MacCatalyst](#tab/ios)

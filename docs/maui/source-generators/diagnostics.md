@@ -1175,9 +1175,10 @@ public partial class Host : View
     [BindableProperty(PropertyChangedMethodName = nameof(OnTextChanged))]
     public partial string Text { get; set; }
 
-    static void OnTextChanged(BindableObject bindable, object oldValue, object newValue)
+    static void OnTextChanged(BindableObject bindable, object oldValue, object newValueObject)
     {
-        Console.WriteLine((string)newValue);
+        var newValue = (string)newValueObject;
+        Console.WriteLine(newValue);
     }
 }
 ```
@@ -1186,10 +1187,10 @@ Code fix titles:
 
 - `Change 'OnTextChanged' to the signature of BindingPropertyChangedDelegate`
 
-The fix retypes the parameters to the delegate's types and casts each use in the body. It also adds a missing `bindable` parameter. It is offered only when:
+The fix retypes the parameters to the delegate's types. For each retyped parameter that the body reads, it renames the parameter and adds a local variable at the top of the method. The local keeps your name and type, so your null checks and the rest of the body stay as they were. It also adds a missing `bindable` parameter. It is offered only when:
 
 - the method has the same number of parameters as the delegate, or lacks only `bindable`;
-- no parameter that changes type is assigned or passed by `ref`;
+- no attribute on the method or its parameters mentions the name of a parameter that gets a local variable, such as `[return: NotNullIfNotNull(nameof(value))]`;
 - the return type is the delegate's, or the delegate returns `object`;
 - each retyped value parameter has the property's type, the nullable form of it, or a base type or interface of it;
 - a changed return type is the property's type or one the property's type holds without a numeric conversion;

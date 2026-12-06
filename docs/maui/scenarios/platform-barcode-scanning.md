@@ -9,7 +9,31 @@ ms.date: 12/06/2026
 
 Use `PlatformCameraScenario` when your barcode scanner needs the native camera pipeline. The .NET MAUI Community Toolkit sample defines a [shared `PlatformBarcodeScanningScenario` class](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/PlatformBarcodeScanningScenario.cs) with a bindable `Command`, and implements the camera integration separately for each platform.
 
-## Connect to the native preview session
+## Add the platform implementations
+
+1. Complete the [example app setup](index.md#set-up-the-example-app).
+1. Copy the linked shared *PlatformBarcodeScanningScenario.cs* file into the project root and change its namespace to `CameraScenariosDemo`.
+1. For each platform your app targets, copy the files in the following table into the corresponding `Platforms` folder. Preserve their filenames and give all copied files the `CameraScenariosDemo` namespace so the partial classes match.
+
+| Target | Destination folder | Files to copy |
+| --- | --- | --- |
+| Android | `Platforms/Android` | [PlatformBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/Platforms/Android/PlatformBarcodeScanningScenario.cs), [BarcodeAnalyzer.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/Platforms/Android/BarcodeAnalyzer.cs) |
+| iOS | `Platforms/iOS` | [PlatformBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/Platforms/iOS/PlatformBarcodeScanningScenario.cs) |
+| MacCatalyst | `Platforms/MacCatalyst` | [PlatformBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/Platforms/MacCatalyst/PlatformBarcodeScanningScenario.cs) |
+| Windows | `Platforms/Windows` | [PlatformBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/Platforms/Windows/PlatformBarcodeScanningScenario.cs) |
+
+Add the package references for the platforms you target to your app project file. Apple Vision and AVFoundation come from the Apple platform bindings.
+
+```xml
+<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+  <PackageReference Include="Xamarin.Google.MLKit.BarcodeScanning" Version="117.3.0.3" />
+</ItemGroup>
+<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+  <PackageReference Include="ZXing.Net" Version="0.16.10" />
+</ItemGroup>
+```
+
+## How the scanner attaches to preview
 
 | Platform | Implementation |
 | --- | --- |
@@ -19,15 +43,17 @@ Use `PlatformCameraScenario` when your barcode scanner needs the native camera p
 
 Release resources owned by the scenario when the session detaches. Allow for callbacks that are already running when preview stops. Dispatch barcode results to the UI thread before invoking a command that updates the UI.
 
-## Start scanning
+## Connect the scanner to the page
 
-Assign the sample scenario before starting preview. Each implementation passes the decoded text to the same command.
+Add this method inside `MainPage`. The platform implementations pass decoded text to the same command.
 
 ```csharp
-cameraView.Scenario = new PlatformBarcodeScanningScenario
+CameraScenario CreateScenario() => new PlatformBarcodeScanningScenario
 {
-    Command = viewModel.OnCodeDetectedCommand
+    Command = new Command<string>(code => Status.Text = code)
 };
-
-await cameraView.StartCameraPreview(cancellationToken);
 ```
+
+## Try it
+
+Build for one of the configured targets, run on a camera-equipped device, and select **Start camera**. Hold a QR code in view until its text appears below the preview. Repeat on each target to exercise its native implementation.

@@ -30,3 +30,127 @@ You can assign a scenario in C# or use the `CameraView.Scenario` property elemen
     </toolkit:CameraView.Scenario>
 </toolkit:CameraView>
 ```
+
+## Set up the example app
+
+Complete this setup once, then follow one of the example guides. The guides use a .NET MAUI app named `CameraScenariosDemo`. If your project has a different name, substitute its namespace in the C# and XAML.
+
+1. Create a .NET MAUI app and add a version of the `CommunityToolkit.Maui.Camera` NuGet package that includes `CameraView.Scenario`.
+1. In *MauiProgram.cs*, add `using CommunityToolkit.Maui;` and call `builder.UseMauiCommunityToolkitCamera();` before `builder.Build()`.
+1. In *Platforms/Android/AndroidManifest.xml*, add the following element inside `<manifest>`, outside `<application>`:
+
+   ```xml
+   <uses-permission android:name="android.permission.CAMERA" />
+   ```
+
+1. For iOS and Mac Catalyst, add the following entries inside the top-level `<dict>` in *Platforms/iOS/Info.plist* and *Platforms/MacCatalyst/Info.plist*, respectively:
+
+   ```xml
+   <key>NSCameraUsageDescription</key>
+   <string>The app uses the camera to run camera scenario examples.</string>
+   ```
+
+   If your Mac Catalyst app uses App Sandbox, also add `com.apple.security.device.camera` with a value of `true` to its entitlements file.
+
+   For Windows, enable camera access in Windows privacy settings. See the [CameraView platform setup](../views/camera-view.md#platform-specific-initialization) for additional platform details.
+
+### Add the preview page
+
+Replace *MainPage.xaml* with the following markup. The page creates the camera view after requesting permission, so it can attach the scenario before the first preview starts.
+
+```xaml
+<ContentPage
+    x:Class="CameraScenariosDemo.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Grid Padding="16" RowDefinitions="*,Auto,Auto" RowSpacing="12">
+        <ContentView x:Name="CameraHost" />
+        <Button x:Name="StartButton"
+                Grid.Row="1"
+                Text="Start camera"
+                Clicked="OnStartCameraClicked" />
+        <Label x:Name="Status" Grid.Row="2" />
+    </Grid>
+</ContentPage>
+```
+
+Replace *MainPage.xaml.cs* with the following code, then add the `CreateScenario` method from the guide you choose inside the `MainPage` class.
+
+```csharp
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Views;
+using Microsoft.Maui.ApplicationModel;
+
+namespace CameraScenariosDemo;
+
+public partial class MainPage : ContentPage
+{
+    CameraView? camera;
+    bool isPageVisible;
+
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        isPageVisible = true;
+    }
+
+    async void OnStartCameraClicked(object? sender, EventArgs e)
+    {
+        StartButton.IsEnabled = false;
+
+        try
+        {
+            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst())
+                && await Permissions.RequestAsync<Permissions.Camera>() != PermissionStatus.Granted)
+            {
+                Status.Text = "Allow camera access in settings, then try again.";
+                return;
+            }
+
+            if (!isPageVisible)
+            {
+                return;
+            }
+
+            if (camera is null)
+            {
+                camera = new CameraView { Scenario = CreateScenario() };
+                CameraHost.Content = camera;
+            }
+
+            await camera.StartCameraPreview(CancellationToken.None);
+            if (isPageVisible)
+            {
+                Status.Text = "Camera ready.";
+            }
+        }
+        catch (OperationCanceledException) when (!isPageVisible)
+        {
+            // Leaving the page stopped the pending preview.
+        }
+        catch (Exception ex)
+        {
+            Status.Text = ex.Message;
+        }
+        finally
+        {
+            StartButton.IsEnabled = true;
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        isPageVisible = false;
+        if (camera?.Handler is not null)
+        {
+            camera.StopCameraPreview();
+        }
+        base.OnDisappearing();
+    }
+}
+```

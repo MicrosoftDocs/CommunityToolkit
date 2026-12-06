@@ -106,7 +106,7 @@ Now: `Get{PropertyName}` and `Set{PropertyName}` throw `ArgumentNullException` f
 
 What to change: nothing in correct code. Catch `ArgumentNullException` instead of `NullReferenceException` if you handled it.
 
-This also applies to the toolkit's own attached properties on `DockLayout`, `StateContainer`, `StateView`, `MultiValidationBehavior`, `SetFocusOnEntryCompletedBehavior` and the Android `NavigationBar`.
+This also applies to the toolkit's own attached properties on `DockLayout`, `StateContainer`, `StateView`, `MultiValidationBehavior` and `SetFocusOnEntryCompletedBehavior`, and to `Style` on the Android `NavigationBar`. Its `GetColor` and `SetColor` already threw `ArgumentNullException` in 17.0.0.
 
 ## 7. A keyword-named property registers the plain name
 

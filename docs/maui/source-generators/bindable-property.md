@@ -74,7 +74,7 @@ The generator evaluates the initializer in one of two ways:
 | Initializer | Result |
 | ----------- | ------ |
 | One shared value: a constant, an enum value, `null`, `default`, a `static readonly` field such as `TimeSpan.Zero`, or a struct constructor such as `new Thickness(4)`. | It becomes the `defaultValue` of `{PropertyName}Property`. A `static readonly` field of a value type or of an immutable type is shared on purpose. |
-| Anything else, such as `new List<string>()`, `DateTime.Now`, or a value that needs a user-defined conversion. | It runs once for each instance through a generated creator. `{PropertyName}Property.DefaultValue` is `default` for the property type. |
+| Anything else, such as `new List<string>()`, `DateTime.Now`, or a value that needs a user-defined conversion. | It runs once for each instance through a generated creator. `{PropertyName}Property.DefaultValue` is `default` for the property type. `ClearValue` returns the property to that same object, with any changes made to it since, as it does for any default value creator. |
 
 A static field or property that holds a mutable object, such as a `List<T>`, an array or a `Style`, is shared too, so every control would use the same instance. [`MCTSG043`](diagnostics.md#mctsg043) reports it, and the code fix copies a collection with `[.. Shared]`. Use `new List<string>()` or `[]` instead.
 

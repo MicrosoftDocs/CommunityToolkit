@@ -198,10 +198,10 @@ You can compile the XAML of one page with XamlC instead of the XAML source gener
 <MauiXaml Update="Pages\MyPage.xaml" Inflator="XamlC" />
 ```
 
-To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file. XamlC is deprecated, also per file. Only the project-wide setting reports warning `MAUI1001`, which fails a build run with `-warnaserror`; the per-file `<MauiXaml Update="..." Inflator="XamlC" />` does not report it.
+To compile every page with XamlC, set `MauiXamlInflator` to `XamlC` in the project file. Only that project-wide setting reports warning `MAUI1001`, which fails a build run with `-warnaserror`; the per-file `<MauiXaml Update="..." Inflator="XamlC" />` does not report it.
 
 > [!NOTE]
-> XamlC is deprecated, per file and project-wide. Prefer declaring the fields, so the page keeps using the XAML source generator.
+> XamlC is deprecated, also per file. Prefer declaring the fields, so the page keeps using the XAML source generator.
 
 ## Examples
 

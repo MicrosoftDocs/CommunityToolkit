@@ -15,9 +15,9 @@ Use `FrameAnalysisCameraScenario` to run the same decoder on Android, iOS, Mac C
 1. Install the `ZXing.Net` NuGet package in the app project. The toolkit sample uses version `0.16.10`.
 1. Copy the linked *SharedBarcodeScanningScenario.cs* file into the project root and change its namespace to `CameraScenariosDemo`. The file contains the decoder, its reusable pixel buffer, and the bindable command that reports the result.
 
-[SharedBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/4ee36ac3b502df5aed065be8e73fd8adf44171fd/samples/CommunityToolkit.Maui.Sample/SharedBarcodeScanningScenario.cs)
+[SharedBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/NEW_HEAD_SHA/samples/CommunityToolkit.Maui.Sample/SharedBarcodeScanningScenario.cs)
 
-The scenario overrides `OnFrameReceived` and uses `CopyPixelsTo` to pack each grayscale frame into a buffer of `frame.Width * frame.Height` bytes. The callback borrows the frame for the duration of the call. Frames can be skipped while the decoder is busy. The sample uses the main thread to invoke the command and checks that the result still belongs to the active session.
+The scenario overrides `AnalyzeFrame` and uses `CopyPixelsTo` to pack each grayscale frame into a buffer of `frame.Width * frame.Height` bytes. `FrameFormat` defaults to `Gray8`, which is all a barcode decoder needs. `AnalyzeFrame` borrows the frame for the duration of the call, and the toolkit skips frames while a call runs. It doesn't call `AnalyzeFrame` during or after `OnDetached`. The sample invokes the command on the main thread and checks there that the scenario is still attached, because a queued callback can run after the preview stopped.
 
 ## Connect the scanner to the page
 

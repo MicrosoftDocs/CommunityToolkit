@@ -835,7 +835,7 @@ The view stays your app's. When the handler disconnects, the `CameraView` releas
 
 ## Camera scenarios
 
-Use `CameraView.Scenario` to add shared frame analysis, native camera processing, or an effect for captured photos. See [Camera scenarios](../scenarios/index.md) for setup and examples.
+Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, and `CameraView.PhotoEffect` to change captured photos. A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples.
 
 ## Properties
 
@@ -846,7 +846,8 @@ Use `CameraView.Scenario` to add shared frame analysis, native camera processing
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
 | `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
-| `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md). This is a bindable property. | `null` |
+| `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
+| `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md) that processes the live preview. A change applies the next time a preview session starts. This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |
 | `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property. | `1f` |
 
@@ -868,7 +869,7 @@ The commands let no exception escape. `ICommand.Execute` can't return the task o
 |---------|---------|---------|
 | `MediaCaptured` | `EventHandler<MediaCapturedEventArgs>` | Raised when an image is successfully captured. The `MediaCapturedEventArgs` contains a `Media` property of type `Stream` with the captured image data. |
 | `MediaCaptureFailed` | `EventHandler<MediaCaptureFailedEventArgs>` | Raised when an image capture fails, and when `StartVideoRecordingCommand` or `StopVideoRecordingCommand` fails. The `MediaCaptureFailedEventArgs` contains a `FailureReason` property with the error message. |
-| `ErrorOccurred` | `EventHandler<ErrorOccurredEventArgs>` | Raised when the camera reports an error that no caller can catch, or a failure that `StartCameraPreview` reports instead of throwing. This covers connecting the camera when the `CameraView` is shown, switching to the camera in `SelectedCamera`, applying `ImageCaptureResolution`, a preview that can't start, the automatic start on Android once the camera permission is granted and, on Windows, updating `IsAvailable`. The `ErrorOccurredEventArgs` contains an `Exception` property with the exception. A start that `StopCameraPreview` cancels isn't an error and isn't reported. Each failure is reported once. On Android, it is also raised when the camera can't switch back to the photo session at the end of `StopVideoRecording`, whether or not the video could be saved. |
+| `ErrorOccurred` | `EventHandler<ErrorOccurredEventArgs>` | Raised when the camera reports an error that no caller can catch, or a failure that `StartCameraPreview` reports instead of throwing. This covers connecting the camera when the `CameraView` is shown, switching to the camera in `SelectedCamera`, applying `ImageCaptureResolution`, a preview that can't start, the automatic start on Android once the camera permission is granted and, on Windows, updating `IsAvailable`. The `ErrorOccurredEventArgs` contains an `Exception` property with the exception. A start that `StopCameraPreview` cancels isn't an error and isn't reported. Each failure is reported once. On Android, it is also raised when the camera can't switch back to the photo session at the end of `StopVideoRecording`, whether or not the video could be saved. It also reports a `CameraScenarioException` when the `Scenario` fails: when it can't be attached to the camera, when its `OnAttached` or `OnDetached` method throws and, once for each preview session, when its frames can't be read or `AnalyzeFrame` throws. See [Errors](../scenarios/index.md#errors). |
 
 ## Methods
 

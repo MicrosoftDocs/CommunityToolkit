@@ -246,7 +246,7 @@ A format that the platform cannot decode fails with `NotSupportedException`.
   - Online recognition feeds the audio at about four times real time, so it takes at least a quarter as long as the audio.
   - Offline recognition feeds the audio at about real time, so it takes about as long as the audio.
   - Called right after `StopListenAsync`, `RecognizeAsync` first waits up to 10 seconds for the stopped session's result.
-- The implementation keeps the recognizers of its recent `RecognizeAsync` calls (at most two), and with them the system's connection to the recognition service, until its next session is in progress, `DisposeAsync`, or about 15 seconds after the call when no session or stream of the instance is active then. This lets a `StartListenAsync` right after `RecognizeAsync` reach the service. A `DisposeAsync` that runs during `RecognizeAsync` releases the recognizer up to that long after the call ends.
+- To let a `StartListenAsync` right after `RecognizeAsync` reach the recognition service, `RecognizeAsync` keeps the recognizers of its recent calls (at most two), and with them the system's connection to the service. They are released when the next session of the instance is in progress, at `DisposeAsync`, or about 15 seconds after the call if no session or stream of the instance is active then. A `DisposeAsync` that runs during `RecognizeAsync` releases the recognizer up to that long after the call ends.
 - The download of an offline language can wait for the user's consent. Only the `CancellationToken` limits it.
 
 # [iOS/MacCatalyst](#tab/ios)

@@ -31,7 +31,7 @@ You can assign a scenario or a photo effect in C# or use the property elements i
 </toolkit:CameraView>
 ```
 
-A scenario or photo effect inherits the `BindingContext` of its view, so its bindable properties can bind to your view model. Use one scenario instance for each `CameraView` that runs at the same time. Reusing an instance on pages that are shown one after another is fine.
+A scenario or photo effect inherits the `BindingContext` of its view, so its bindable properties can bind to your view model. Use one scenario instance for each `CameraView` that runs at the same time. If a second running view uses an instance that another view still has attached, the toolkit reports a `CameraScenarioException` through that view's `ErrorOccurred`, and its preview runs without the scenario. Reusing an instance on pages that are shown one after another is fine.
 
 ## Lifecycle and threading
 
@@ -70,7 +70,7 @@ A `CameraFrame` passed to `AnalyzeFrame` describes its pixels:
 
 - **`Format`.** It says how each pixel is stored in `Pixels`. A frame has the `FrameFormat` that the scenario had when its current session started, so read `frame.Format`, not `FrameFormat`, before you read `Pixels`.
 - **`FrameFormat`.** Set `FrameAnalysisCameraScenario.FrameFormat` before the preview starts. `Gray8` is the default and the cheapest, and it suits barcodes, text and brightness. Use `Bgra8888` when the analysis needs color. Any other value throws an `ArgumentOutOfRangeException`.
-- **Gray8 range.** The range depends on the source. Android, and frames the toolkit converts from color, use 0 for black to 255 for white. iOS, Mac Catalyst, and Windows cameras that send NV12 frames typically use about 16 for black to 235 for white. Code that compares brightness to fixed thresholds should allow for both.
+- **Gray8 range.** `Gray8` uses 0 for black to 255 for white on every platform. The toolkit expands the 16-235 video range that some iOS, Mac Catalyst and Windows cameras send.
 - **`Rotation`.** It says how far to rotate the frame clockwise to see the scene upright, and `(int)frame.Rotation` is the angle in degrees: 0, 90, 180 or 270. It follows the device's orientation on Android, iOS and Mac Catalyst. Windows currently reports `CameraFrameRotation.None`: the toolkit doesn't follow device rotation there yet, and neither does its Windows preview.
 - **`Timestamp`.** It is the time the camera captured the frame, as a `TimeSpan` on a steady clock. Subtract two timestamps from the same session to get the time between frames. It isn't the time of day, and values from different sessions or devices can't be compared.
 - **No mirroring.** The toolkit doesn't rotate or mirror the pixels. A front camera's preview is mirrored on Android, iOS and Mac Catalyst, but its frames never are.

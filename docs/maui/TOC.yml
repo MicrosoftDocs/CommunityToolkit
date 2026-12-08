@@ -231,6 +231,8 @@ items:
       href: scenarios/object-detection.md
     - name: Apply a grayscale photo effect
       href: scenarios/photo-effects.md
+    - name: Live preview effects
+      href: scenarios/preview-effects.md
 - name: "Views"
   items:
     - name: Overview

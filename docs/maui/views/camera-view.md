@@ -835,7 +835,7 @@ The view stays your app's. When the handler disconnects, the `CameraView` releas
 
 ## Camera scenarios
 
-Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, and `CameraView.PhotoEffect` to change captured photos. A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples. On Android, while your app hasn't called `SetExtensionMode`, a session that runs a `Scenario` binds without the default `Auto` camera extension when that extension can't run the scenario. A mode that your app sets with `SetExtensionMode` is kept even when it can't run the scenario: the preview then runs without the scenario and `ErrorOccurred` fires. See [Errors](../scenarios/index.md#errors).
+Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, `CameraView.PhotoEffect` to change captured photos, and `CameraView.PreviewEffect` to change what the live preview shows (see [Live preview effects](../scenarios/preview-effects.md)). A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples. On Android, while your app hasn't called `SetExtensionMode`, a session that runs a `Scenario` binds without the default `Auto` camera extension when that extension can't run the scenario. A mode that your app sets with `SetExtensionMode` is kept even when it can't run the scenario: the preview then runs without the scenario and `ErrorOccurred` fires. See [Errors](../scenarios/index.md#errors).
 
 ## Properties
 
@@ -847,6 +847,7 @@ Use `CameraView.Scenario` to add shared frame analysis or native camera processi
 | `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
 | `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
+| `PreviewEffect` | `CameraPreviewEffect?` | Gets or sets the [preview effect](../scenarios/preview-effects.md) that changes what the live preview shows. A change applies at once, except that turning it on during a recording on iOS or Mac Catalyst can wait until the recording ends. Not supported on Windows. This is a bindable property. | `null` |
 | `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md) that processes the live preview. A change applies the next time a preview session starts. This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |
 | `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property. | `1f` |

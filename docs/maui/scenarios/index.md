@@ -14,6 +14,7 @@ A scenario processes the live preview of a [`CameraView`](../views/camera-view.m
 | `FrameAnalysisCameraScenario` | `CameraView.Scenario` | Analyze preview pixels with shared .NET code. Override `AnalyzeFrame`. | [Scan barcodes in shared code](shared-barcode-scanning.md), [detect objects in preview frames](object-detection.md) |
 | `PlatformCameraScenario` | `CameraView.Scenario` | Plug a native camera pipeline into the preview session. | [Scan barcodes with platform APIs](platform-barcode-scanning.md) |
 | Photo effects: `CameraPhotoEffect` (not a scenario) | `CameraView.PhotoEffect` | Change the encoded image of each still photo. Override `ApplyPhotoEffect`. | [Apply a grayscale photo effect](photo-effects.md) |
+| Preview effects: `CameraPreviewEffect` (not a scenario) | `CameraView.PreviewEffect` | Change what the live preview shows, next to a scenario. Override `CreateRenderEffect` (Android) or `ApplyPreviewEffect` (iOS, Mac Catalyst). | [Live preview effects](preview-effects.md) |
 
 ## Configure a scenario
 

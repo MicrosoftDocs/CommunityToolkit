@@ -835,7 +835,7 @@ The view stays your app's. When the handler disconnects, the `CameraView` releas
 
 ## Camera scenarios
 
-Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, and `CameraView.PhotoEffect` to change captured photos. A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples. On Android, a `Scenario` also keeps the default `Auto` camera extension off when the device's `Auto` extension can't run it; an extension mode that your app sets with `SetExtensionMode` keeps its fallback (the preview runs without the scenario and `ErrorOccurred` fires). See [Errors](../scenarios/index.md#errors).
+Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, and `CameraView.PhotoEffect` to change captured photos. A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples. On Android, while your app hasn't called `SetExtensionMode`, a session that runs a `Scenario` binds without the default `Auto` camera extension when that extension can't run the scenario. A mode that your app sets with `SetExtensionMode` is kept even when it can't run the scenario: the preview then runs without the scenario and `ErrorOccurred` fires. See [Errors](../scenarios/index.md#errors).
 
 ## Properties
 

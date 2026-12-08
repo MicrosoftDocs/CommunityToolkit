@@ -1,13 +1,13 @@
 ---
 title: SelectAllTextBehavior - .NET MAUI Community Toolkit
 author: vhugogarcia
-description: "The SelectAllTextBehavior is a Behavior that will select all text in an InputView (e.g. an Entry or Editor) when it becomes focused."
-ms.date: 09/12/2023
+description: "The SelectAllTextBehavior is a Behavior that will select all text in an Entry, Editor or SearchBar when it becomes focused."
+ms.date: 12/07/2026
 ---
 
 # SelectAllTextBehavior
 
-The `SelectAllTextBehavior` is a [`Behavior`](/dotnet/maui/fundamentals/behaviors) that will select all text in an `InputView` (e.g. an `Entry` or `Editor`) when it becomes focused.
+The `SelectAllTextBehavior` is a [`Behavior`](/dotnet/maui/fundamentals/behaviors) that will select all text in an `Entry`, `Editor` or `SearchBar` when it becomes focused. On Android it works with and without Material 3 (`<UseMaterial3>true</UseMaterial3>`).
 
 [!INCLUDE [important note on bindings within behaviors](../includes/behavior-bindings.md)]
 
@@ -79,6 +79,32 @@ class SelectAllTextBehaviorPage : ContentPage
 
 > [!NOTE]
 > On MacCatalyst, the behavior “SelectAllText” only works by performing a right-click in the `editor` due to platform specific functionality.
+
+### SearchBar
+
+The `SelectAllTextBehavior` also works on a `SearchBar`:
+
+```xaml
+<SearchBar>
+    <SearchBar.Behaviors>
+        <toolkit:SelectAllTextBehavior />
+    </SearchBar.Behaviors>
+</SearchBar>
+```
+
+## Migrate a subclass from v17.0.0
+
+> [!IMPORTANT]
+> **Breaking change after v17.0.0:** on Android and Windows, `SelectAllTextBehavior` derives from `BasePlatformBehavior<InputView>`. This affects only classes that derive from `SelectAllTextBehavior`.
+
+- **Android:** the platform view is now an `Android.Views.View` (v17.0.0: `EditText`). Override `OnAttachedTo(InputView, Android.Views.View)` and `OnDetachedFrom(InputView, Android.Views.View)` instead of the `EditText` overloads. To get the text field:
+
+    ```csharp
+    // using Android.Widget; using Google.Android.Material.TextField; using Microsoft.Maui.Platform;
+    var editText = platformView as EditText ?? (platformView as TextInputLayout)?.EditText ?? (platformView as Android.Views.ViewGroup)?.GetFirstChildOfType<EditText>();
+    ```
+
+- **Windows:** the platform view is now a `FrameworkElement` (v17.0.0: `TextBox`). Overrides take `(InputView, FrameworkElement)`. `platformView as TextBox` is the `TextBox` of an `Entry` or `Editor`. A `SearchBar`'s platform view is an `AutoSuggestBox`, and the `TextBox` in its template is the `OriginalSource` of its `GotFocus` event.
 
 ## Examples
 

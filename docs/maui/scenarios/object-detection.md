@@ -14,7 +14,6 @@ Use `FrameAnalysisCameraScenario` to detect an object in the live camera feed. T
 Complete the [example app setup](index.md#set-up-the-example-app), then add *BrightObjectScenario.cs* to the project. The scenario samples the grayscale pixels and reports the smallest rectangle that contains the bright samples. Requiring a minimum number of samples filters out small highlights.
 
 ```csharp
-using System.Threading;
 using CommunityToolkit.Maui.Core;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Graphics;
@@ -23,20 +22,14 @@ namespace CameraScenariosDemo;
 
 public sealed class BrightObjectScenario(Action<Rect?> showResult) : FrameAnalysisCameraScenario
 {
-    object? session;
+    bool isAttached;
 
-    public override void OnAttached() => Volatile.Write(ref session, new object());
+    protected override void OnAttached() => isAttached = true;
 
-    public override void OnDetached() => Volatile.Write(ref session, null);
+    protected override void OnDetached() => isAttached = false;
 
-    public override void OnFrameReceived(CameraFrame frame)
+    public override void AnalyzeFrame(CameraFrame frame)
     {
-        var currentSession = Volatile.Read(ref session);
-        if (currentSession is null)
-        {
-            return;
-        }
-
         const int sampleStep = 4;
         const byte brightnessThreshold = 220;
         const int minimumSamples = 50;
@@ -71,7 +64,8 @@ public sealed class BrightObjectScenario(Action<Rect?> showResult) : FrameAnalys
 
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            if (ReferenceEquals(currentSession, Volatile.Read(ref session)))
+            // A queued callback can run after the preview stopped
+            if (isAttached)
             {
                 showResult(bounds);
             }
@@ -80,7 +74,7 @@ public sealed class BrightObjectScenario(Action<Rect?> showResult) : FrameAnalys
 }
 ```
 
-The default `PreferredFormat` is `Gray8`. Each pixel occupies one byte, and `GetRow` accounts for the frame's row stride. Read the frame inside the synchronous callback and publish only the computed rectangle. The session check discards results queued before preview stopped.
+The default `FrameFormat` is `Gray8`. Each pixel occupies one byte, and `GetRow` accounts for the frame's row stride. Read the frame inside the synchronous `AnalyzeFrame` call and publish only the computed rectangle. The toolkit never calls `AnalyzeFrame` during or after `OnDetached`. The `isAttached` check is still needed, because a callback you queued to the main thread can run after the preview stopped.
 
 ## Connect the detector to the page
 
@@ -89,7 +83,7 @@ Add this method inside `MainPage`. It displays the bounding box in camera-frame 
 ```csharp
 CameraScenario CreateScenario() => new BrightObjectScenario(bounds =>
 {
-    Status.Text = bounds is { } box
+    Status.Text = bounds is Rect box
         ? $"Object at ({box.X}, {box.Y}), {box.Width} × {box.Height} pixels"
         : "No bright object detected.";
 });
@@ -101,6 +95,8 @@ Run the app, select **Start camera**, and hold a white card against a dark, even
 
 ## Use a model-based detector
 
-To detect object categories, replace the thresholding loop with inference from a model that supports your target platforms. Set `PreferredFormat` to `CameraFrameFormat.Bgra8888` before starting preview if the model needs color. Resize the pixels and convert the channel order and numeric range to match the model's input. If inference runs asynchronously, copy pixels into app-owned memory before the callback returns and keep at most one inference in flight.
+To detect object categories, replace the thresholding loop with inference from a model that supports your target platforms. Set `FrameFormat` to `CameraFrameFormat.Bgra8888` before starting preview if the model needs color. Resize the pixels and convert the channel order and numeric range to match the model's input. If inference runs asynchronously, copy pixels into app-owned memory with `CopyPixelsTo` before `AnalyzeFrame` returns and keep at most one inference in flight.
 
-To draw boxes over the preview, reverse the model's resize, crop, or padding to recover frame coordinates. Map those coordinates into the preview using rotation, mirroring, and preview scaling or cropping. `CameraFrame.RotationDegrees` reports frame rotation when available. Update the overlay on the main thread.
+To draw boxes over the preview, reverse the model's resize, crop, or padding to recover frame coordinates. Then map those coordinates into the preview using rotation and preview scaling or cropping. `CameraFrame.Rotation` says how far to rotate the frame clockwise to see the scene upright. Cast it to `int` to get degrees (0, 90, 180 or 270). Many model libraries take that angle as a parameter. Windows currently reports `CameraFrameRotation.None`: the toolkit doesn't follow device rotation there yet.
+
+The toolkit doesn't mirror frames, but a front camera's preview is mirrored on Android, iOS and Mac Catalyst. Check `CameraView.SelectedCamera.Position` to know when to flip your overlay. Update the overlay on the main thread.

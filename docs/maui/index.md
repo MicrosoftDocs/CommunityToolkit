@@ -34,6 +34,10 @@ Follow the [Getting started guide][get-started] to install the **CommunityToolki
 
 [get-started]: get-started.md "Getting started guide"
 
+## [Camera scenarios](scenarios/index.md)
+
+Extend `CameraView` to scan barcodes, detect objects in preview frames, or apply effects to captured photos.
+
 ## Open source
 
 The .NET MAUI Community Toolkit is built as a set of open source projects hosted on GitHub by the community. Please feel free to join the team in contributing in any possible way that you can:

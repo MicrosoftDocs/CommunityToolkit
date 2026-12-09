@@ -445,7 +445,7 @@ The following example shows how to add a `Button` into the application and setup
 ```
 
 > [!NOTE]
-> In order to use the image that has been captured the `CameraView` provides the `MediaCaptured` event.
+> In order to use the image that has been captured the `CameraView` provides the `MediaCaptured` event. Leave `e.Media` open in your handler and copy what you need. Disposing it makes an awaited `CaptureImage` throw a `CameraException` and raises `MediaCaptureFailed`.
 
 > [!NOTE]
 > `CaptureImage` ends with the platform's answer to the capture. A failure that a command reports through the `MediaCaptureFailed` event while the capture waits, for example a video recording that `StartVideoRecordingCommand` can't start, doesn't end the capture.
@@ -833,6 +833,10 @@ If your app sets `CameraViewHandler.PlatformViewFactory`, the `CameraView` shows
 
 The view stays your app's. When the handler disconnects, the `CameraView` releases the camera, and on iOS and Mac Catalyst it removes its preview from the `UIView`, but it doesn't dispose your view.
 
+## Camera scenarios
+
+Use `CameraView.Scenario` to add shared frame analysis or native camera processing to the live preview, `CameraView.PhotoEffect` to change captured photos, and `CameraView.PreviewEffect` to change what the live preview shows (see [Live preview effects](../scenarios/preview-effects.md)). A scenario that fails is reported through the `ErrorOccurred` event. See [Camera scenarios](../scenarios/index.md) for setup and examples. On Android, while your app hasn't called `SetExtensionMode`, a session that runs a `Scenario` binds without the default `Auto` camera extension when that extension can't run the scenario. A mode that your app sets with `SetExtensionMode` is kept even when it can't run the scenario: the preview then runs without the scenario and `ErrorOccurred` fires. See [Errors](../scenarios/index.md#errors).
+
 ## Properties
 
 | Property | Type | Description | Default Value |
@@ -842,6 +846,9 @@ The view stays your app's. When the handler disconnects, the `CameraView` releas
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
 | `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
+| `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
+| `PreviewEffect` | `CameraPreviewEffect?` | Gets or sets the [preview effect](../scenarios/preview-effects.md) that changes what the live preview shows. A change applies at once, except that turning it on during a recording on iOS or Mac Catalyst can wait until the recording ends. Not supported on Windows. This is a bindable property. | `null` |
+| `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md) that processes the live preview. A change applies the next time a preview session starts. This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |
 | `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property. | `1f` |
 
@@ -861,15 +868,15 @@ The commands let no exception escape. `ICommand.Execute` can't return the task o
 
 | Event | Type | Description |
 |---------|---------|---------|
-| `MediaCaptured` | `EventHandler<MediaCapturedEventArgs>` | Raised when an image is successfully captured. The `MediaCapturedEventArgs` contains a `Media` property of type `Stream` with the captured image data. |
+| `MediaCaptured` | `EventHandler<MediaCapturedEventArgs>` | Raised when an image is successfully captured. The `MediaCapturedEventArgs` contains a `Media` property of type `Stream` with the captured image data. Don't dispose it in your handler: disposing it makes an awaited `CaptureImage` throw a `CameraException` and raises `MediaCaptureFailed`. |
 | `MediaCaptureFailed` | `EventHandler<MediaCaptureFailedEventArgs>` | Raised when an image capture fails, and when `StartVideoRecordingCommand` or `StopVideoRecordingCommand` fails. The `MediaCaptureFailedEventArgs` contains a `FailureReason` property with the error message. |
-| `ErrorOccurred` | `EventHandler<ErrorOccurredEventArgs>` | Raised when the camera reports an error that no caller can catch, or a failure that `StartCameraPreview` reports instead of throwing. This covers connecting the camera when the `CameraView` is shown, switching to the camera in `SelectedCamera`, applying `ImageCaptureResolution`, a preview that can't start, the automatic start on Android once the camera permission is granted and, on Windows, updating `IsAvailable`. The `ErrorOccurredEventArgs` contains an `Exception` property with the exception. A start that `StopCameraPreview` cancels isn't an error and isn't reported. Each failure is reported once. On Android, it is also raised when the camera can't switch back to the photo session at the end of `StopVideoRecording`, whether or not the video could be saved. |
+| `ErrorOccurred` | `EventHandler<ErrorOccurredEventArgs>` | Raised when the camera reports an error that no caller can catch, or a failure that `StartCameraPreview` reports instead of throwing. This covers connecting the camera when the `CameraView` is shown, switching to the camera in `SelectedCamera`, applying `ImageCaptureResolution`, a preview that can't start, the automatic start on Android once the camera permission is granted and, on Windows, updating `IsAvailable`. The `ErrorOccurredEventArgs` contains an `Exception` property with the exception. A start that `StopCameraPreview` cancels isn't an error and isn't reported. Each failure is reported once. On Android, it is also raised when the camera can't switch back to the photo session at the end of `StopVideoRecording`, whether or not the video could be saved. It also reports a `CameraScenarioException` when the `Scenario` fails: when it can't be attached to the camera, when its `OnAttached` or `OnDetached` method throws and, once for each preview session, when its frames can't be read or `AnalyzeFrame` throws. See [Errors](../scenarios/index.md#errors). |
 
 ## Methods
 
 | Method | Return Type | Description |
 |---------|---------|---------|
-| `CaptureImage(CancellationToken)` | `Task<Stream>` | Captures a single image from the camera and returns it. The image is also delivered via the `MediaCaptured` event. Throws a `CameraException` when the capture fails, for example when the preview hasn't started, and raises the `MediaCaptureFailed` event with the same reason. |
+| `CaptureImage(CancellationToken)` | `Task<Stream>` | Captures a single image from the camera and returns it. The image is also delivered via the `MediaCaptured` event. Throws a `CameraException` when the capture fails, for example when the preview hasn't started, when a `PhotoEffect` throws (its exception is the `InnerException`) or when a `MediaCaptured` handler disposes the image, and raises the `MediaCaptureFailed` event with the same reason. |
 | `GetAvailableCameras(CancellationToken)` | `ValueTask<IReadOnlyList<CameraInfo>>` | Retrieves a list of available camera devices on the device. |
 | `StartCameraPreview(CancellationToken)` | `Task` | Starts displaying the camera preview. A preview that can't start is reported through the `ErrorOccurred` event. Throws an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the preview started. |
 | `StartVideoRecording(CancellationToken)` | `Task` | Starts recording video to an internal `MemoryStream`. Throws a `CameraException` when the recording can't start, and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |

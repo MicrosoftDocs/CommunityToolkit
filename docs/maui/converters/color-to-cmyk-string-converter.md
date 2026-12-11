@@ -29,7 +29,7 @@ Set `ConverterCulture` to `InvariantCulture` for the documented format, for exam
 Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
 
 > [!IMPORTANT]
-> **Behavior change after v17.0.0:** called directly with no culture, or with `null`, the converter now returns the invariant format. Through v17.0.0 it used `CultureInfo.CurrentCulture`. Bindings still use `ConverterCulture`, or `CurrentUICulture`. Passing `CultureInfo.InvariantCulture`, directly or through a binding, now returns `100%`, where .NET's invariant culture writes `100 %`.
+> **Behavior change in v18.0.0 of `CommunityToolkit.Maui`:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. From v18.0.0 it returns the invariant format. Bindings are unchanged: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. Passing `CultureInfo.InvariantCulture`, directly or through a binding, now returns `100%`, where v17.0.0 returned `100 %`. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`.
 
 ## Syntax
 

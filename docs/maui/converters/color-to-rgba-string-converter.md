@@ -28,10 +28,12 @@ Set `ConverterCulture` to `InvariantCulture` for the documented format, for exam
 
 Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
 
-When it converts back, the converter reads strings in the documented format (`RGBA(255,0,0,0.5)`) in every culture. It also reads a comma-decimal alpha, such as `RGBA(255,0,0,0,5)`, using the culture that it is given. With no culture, or `null`, it uses `CurrentCulture`, so strings that v17.0.0 wrote on a comma-decimal machine still convert back.
+When it converts back, the converter reads strings in the documented format (`RGBA(255,0,0,0.5)`) in every culture. That includes an alpha written with an exponent, such as `RGBA(255,0,0,1.25E-05)`, which `Color.Parse` can't read. A tiny alpha (below 0.0001) therefore converts back on every machine.
+
+The converter also reads a comma-decimal alpha, such as `RGBA(255,0,0,0,5)`, using the culture that it is given. With no culture, or `null`, it uses `CurrentCulture`, so strings that v17.0.0 wrote on a comma-decimal machine still convert back.
 
 > [!IMPORTANT]
-> **Behavior change after v17.0.0:** called directly with no culture, or with `null`, the converter now returns the invariant format. Through v17.0.0 it used `CultureInfo.CurrentCulture`, so on a comma-decimal machine it returned `RGBA(255,0,0,0,5)`, which `Color.Parse` can't read back. Bindings are unchanged: they still use `ConverterCulture`, or `CurrentUICulture`.
+> **Behavior change in v18.0.0 of `CommunityToolkit.Maui`:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. On a comma-decimal machine it returned `RGBA(255,0,0,0,5)`, which `Color.Parse` can't read back. From v18.0.0 it returns the invariant format, `RGBA(255,0,0,0.5)`. Bindings are unchanged: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`.
 
 ## Syntax
 

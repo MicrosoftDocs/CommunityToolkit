@@ -32,7 +32,7 @@ using SkiaSharp;
 
 namespace CameraScenariosDemo;
 
-public sealed class GrayscalePhotoEffect : CameraPhotoEffect
+public sealed partial class GrayscalePhotoEffect : CameraPhotoEffect
 {
     public override ValueTask<Stream> ApplyPhotoEffect(CameraPhoto photo, CancellationToken token = default)
     {

@@ -38,14 +38,15 @@ namespace CameraScenariosDemo;
 [SupportedOSPlatform("android31.0")]
 #endif
 [UnsupportedOSPlatform("windows")]
-public sealed class GrayscalePreviewEffect : CameraPreviewEffect
+public sealed partial class GrayscalePreviewEffect : CameraPreviewEffect
 {
 #if ANDROID
     protected override Android.Graphics.RenderEffect? CreateRenderEffect()
     {
-        var matrix = new Android.Graphics.ColorMatrix();
+        using var matrix = new Android.Graphics.ColorMatrix();
         matrix.SetSaturation(0);
-        return Android.Graphics.RenderEffect.CreateColorFilterEffect(new Android.Graphics.ColorMatrixColorFilter(matrix));
+        using var filter = new Android.Graphics.ColorMatrixColorFilter(matrix);
+        return Android.Graphics.RenderEffect.CreateColorFilterEffect(filter);
     }
 #elif IOS || MACCATALYST
     public override CoreImage.CIImage? ApplyPreviewEffect(CoreImage.CIImage frame)

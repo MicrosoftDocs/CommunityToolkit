@@ -54,7 +54,7 @@ using CommunityToolkit.Maui;
 
 
 > [!IMPORTANT]
-> If you require Rich Media Notifications or background playback on Android, set `isAndroidForegroundServiceEnabled` to `true` when calling `UseMauiCommunityToolkitMediaElement`. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service. When you pass the constant `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. If you do not need background playback, you can set this to `false`. If you fail to call this method, an exception will be thrown when trying to use the `MediaElement`.
+> If you require Rich Media Notifications or background playback on Android, set `isAndroidForegroundServiceEnabled` to `true` when calling `UseMauiCommunityToolkitMediaElement`. When you pass the constant `true`, the toolkit automatically adds the required Android manifest entries for the foreground service and notifications, so you don't need to add permissions to *AndroidManifest.xml*. For a value that's only known at run time, see [Foreground service on Android](#foreground-service-on-android). If you do not need background playback, you can set this to `false`. If you fail to call this method, an exception will be thrown when trying to use the `MediaElement`.
 
 ```csharp
 var builder = MauiApp.CreateBuilder();
@@ -155,7 +155,16 @@ A `MediaElement` can show rich media notifications on Android, iOS, Mac Catalyst
 3. Set the `MetadataTitle`, `MetadataArtist`, and `MetadataArtworkUrl` properties to provide metadata for the media that is playing as described in the [Using Metadata](#using-metadata) section.
 
 ### Foreground service on Android
-To enable background playback on Android, set the `isAndroidForegroundServiceEnabled` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service — calling the builder method with `isAndroidForegroundServiceEnabled: true` is sufficient to enable notification and background playback features. When you pass the constant `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. A value that's only known at run time, for example from a variable, enables the service but adds no manifest entries. In that case, add these permissions to *AndroidManifest.xml* yourself: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `MEDIA_CONTENT_CONTROL` and `POST_NOTIFICATIONS`. Since CommunityToolkit.Maui.MediaElement v13.0.0, Media3, the Android player library that MediaElement uses, also adds the `android.permission.WAKE_LOCK` permission and an exported `BluetoothValidationActivity` to the merged manifest, whatever the value of `isAndroidForegroundServiceEnabled`. Only system apps can start that activity, because it requires the `BLUETOOTH_PRIVILEGED` permission. If `isAndroidForegroundServiceEnabled` is `false` and you attempt to use background playback features, an exception may be thrown on Android.
+To enable background playback on Android, set the `isAndroidForegroundServiceEnabled` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. When you pass the constant `true`, the toolkit automatically adds the required Android manifest entries for the foreground service and notifications, so you don't need to add permissions to *AndroidManifest.xml*.
+
+A value that's only known at run time, for example from a variable, enables the service but adds no manifest entries. In that case, add these permissions to *AndroidManifest.xml* yourself:
+
+- `android.permission.FOREGROUND_SERVICE`
+- `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK`
+- `android.permission.MEDIA_CONTENT_CONTROL`
+- `android.permission.POST_NOTIFICATIONS`
+
+Since CommunityToolkit.Maui.MediaElement v13.0.0, Media3, the Android player library that MediaElement uses, also adds the `android.permission.WAKE_LOCK` permission and an exported `BluetoothValidationActivity` to the merged manifest, whatever the value of `isAndroidForegroundServiceEnabled`. Only system apps can start that activity, because it requires the `android.permission.BLUETOOTH_PRIVILEGED` permission.
 
 If Android refuses to start the foreground service while a `Source` is applied, for example on Android 12 and later when the app is in the background, the `MediaElement` reports it once through the `MediaFailed` event without setting `CurrentState` to `Failed`, as described in [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). The media plays without the notification, and the next change of `Source` tries to start the service again. Through CommunityToolkit.Maui.MediaElement v12.0.0, setting `Source` threw the exception, for example `ForegroundServiceStartNotAllowedException`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
 
@@ -500,7 +509,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 |---------|---------|
 | MediaOpened | Occurs when the media stream has been validated and opened. |
 | MediaEnded | Occurs when the `MediaElement` finishes playing its media. |
-| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. Since v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing (Media3 reports a `StuckPlayerException`). See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). |
+| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). Since CommunityToolkit.Maui.MediaElement v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing. The `ErrorMessage` then holds the error code name and number that Media3 reports, for example `ERROR_CODE_TIMEOUT`. |
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 
@@ -510,7 +519,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 |---------|---------|
 | Play | Starts playing the loaded media. On Android, iOS and Mac Catalyst, media that played to its end starts again from its start. |
 | Pause | Pauses playback of the current media. |
-| Stop | Stops playback and resets the position of the current media. |
+| Stop | Stops playback and resets the position of the current media to 0 (on Windows, only when the media can seek). |
 | SeekTo | Takes a `TimeSpan` value to set the `Position` property to and takes a `CancellationToken` to cancel the `Task`. A position outside of the media is clamped to it: a position before the start seeks to the start, and a position beyond `Duration` seeks to the end. The seek then completes and raises `SeekCompleted` like any other. On iOS and Mac Catalyst, it throws an `InvalidOperationException` while the media isn't ready to play yet. On Windows, a `SeekTo` while no media is loaded, or while the loaded media can't seek, seeks nothing: its task completes, and `SeekCompleted` isn't raised. |
 
 ## Examples

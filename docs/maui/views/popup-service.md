@@ -211,7 +211,7 @@ async Task OnSave()
 }
 ```
 
-This will result in the most recently displayed `Popup` being closed and the caller being return the value in `Name` wrapped inside of an `IPopupResult<T>` implementation. For more information on creating a `Popup` that can return a result see [`Popup` - Returning a result](./popup/popup-result.md).
+This will result in the most recently displayed `Popup` being closed and the caller being returned the value in `Name` wrapped inside of an `IPopupResult<T>` implementation. Await it with a `TResult` of exactly the value's type. See [Results of another type](Popup.md#results-of-another-type). For more information on creating a `Popup` that can return a result see [`Popup` - Returning a result](./popup/popup-result.md).
 
 ## Showing and closing a Popup without exceptions
 

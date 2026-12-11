@@ -61,7 +61,7 @@ Partial trimming trims the toolkit as hard as full trimming does, because the to
 
 Warnings that point into `CommunityToolkit.Maui.*` assemblies are bugs in the toolkit. Please [open an issue](https://github.com/CommunityToolkit/Maui/issues/new/choose).
 
-Code that the toolkit's source generators add to your project (`[BindableProperty]`, `[AttachedBindableProperty]`, `TextColorTo`) keeps trim and AOT warnings visible. If it calls something of yours that isn't trim-safe, for example a `DefaultValueCreatorMethodName` method marked `[RequiresUnreferencedCode]`, the warning shows in the generated file when you build. Earlier versions showed it only when you published. Fix it in your own code. Other warnings in generated code stay hidden, so they can't break a `TreatWarningsAsErrors` build.
+Code that the toolkit's source generators add to your project (`[BindableProperty]`, `[AttachedBindableProperty]`, `TextColorTo`) keeps trim and AOT warnings visible. If it calls something of yours that isn't trim-safe, for example a `DefaultValueCreatorMethodName` method marked `[RequiresUnreferencedCode]`, the warning shows in the generated file when you build. Through CommunityToolkit.Maui v17.0.0, it showed only when you published. Fix it in your own code. Other warnings in generated code stay hidden, so they can't break a `TreatWarningsAsErrors` build.
 
 ## Validate a property that is not a BindableProperty
 
@@ -114,11 +114,11 @@ When `ValuePropertyName` names something that isn't a `BindableProperty`, such a
 - While `ValuePropertyName` still has its default (`Text`, or a custom behavior's `DefaultValuePropertyName`), for example before its binding delivers a name, a view without that `BindableProperty` doesn't throw. The behavior writes a `Trace` message and leaves `Value` unbound until the name changes.
 
 > [!IMPORTANT]
-> Earlier versions accepted plain CLR property names and dotted paths. They no longer work and now throw on attach. Replace them with the compiled `Value` binding above.
+> Through CommunityToolkit.Maui v17.0.0, the behaviors accepted plain CLR property names and dotted paths. From v18.0.0, such a name makes the behavior throw when it attaches. Replace them with the compiled `Value` binding above.
 >
 > Set `ValuePropertyName` to `{x:Null}` before you bind `Value`. If you bind `Value` while the attached behavior follows a `BindableProperty`, changing the name to `null` later removes your binding.
 >
-> `ValuePropertyName="{x:Null}"` used to bind `Value` to the view itself and replace your `Value` binding. It now binds nothing and keeps your binding.
+> Through v17.0.0, `ValuePropertyName="{x:Null}"` bound `Value` to the view itself and replaced your `Value` binding. From v18.0.0, it binds nothing and keeps your binding.
 
 ## Windows offline speech-to-text
 

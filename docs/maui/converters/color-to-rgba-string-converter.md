@@ -33,7 +33,7 @@ When it converts back, the converter reads strings in the documented format (`RG
 The converter also reads a comma-decimal alpha, such as `RGBA(255,0,0,0,5)`, using the culture that it is given. With no culture, or `null`, it uses `CurrentCulture`, so strings that v17.0.0 wrote on a comma-decimal machine still convert back.
 
 > [!IMPORTANT]
-> **Behavior change in v18.0.0 of `CommunityToolkit.Maui`:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. On a comma-decimal machine it returned `RGBA(255,0,0,0,5)`, which `Color.Parse` can't read back. From v18.0.0 it returns the invariant format, `RGBA(255,0,0,0.5)`. Bindings are unchanged: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`.
+> **Behavior change in CommunityToolkit.Maui v18.0.0:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. On a comma-decimal machine it returned `RGBA(255,0,0,0,5)`, which `Color.Parse` can't read back. From v18.0.0 it returns the invariant format, `RGBA(255,0,0,0.5)`. Bindings are unchanged: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`.
 
 ## Syntax
 

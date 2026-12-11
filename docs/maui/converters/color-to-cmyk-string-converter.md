@@ -2,7 +2,7 @@
 title: ColorToCmykStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToCmykStringConverter is a one way converter that allows users to convert a Color value binding to its CMYK string equivalent."
-ms.date: 12/10/2026
+ms.date: 12/11/2026
 ---
 
 # ColorToCmykStringConverter

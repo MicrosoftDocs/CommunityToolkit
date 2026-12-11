@@ -2,7 +2,7 @@
 title: UserStoppedTypingBehavior - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The UserStoppedTypingBehavior is a Behavior that will trigger an action when a user has stopped data input on controls for example Entry, SearchBar and Editor. Examples of its usage include triggering a search when a user has stopped entering their search query."
-ms.date: 11/15/2026
+ms.date: 12/11/2026
 ---
 
 # UserStoppedTypingBehavior

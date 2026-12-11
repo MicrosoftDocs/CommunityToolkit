@@ -2,7 +2,7 @@
 title: ColorConversionExtensions - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorConversionExtensions provide a series of extension methods that support converting, modifying or inspecting Colors."
-ms.date: 12/10/2026
+ms.date: 12/11/2026
 ---
 
 # ColorConversionExtensions

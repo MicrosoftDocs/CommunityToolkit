@@ -2,7 +2,7 @@
 title: SelectAllTextBehavior - .NET MAUI Community Toolkit
 author: vhugogarcia
 description: "The SelectAllTextBehavior is a Behavior that will select all text in an Entry, Editor or SearchBar when it becomes focused."
-ms.date: 12/07/2026
+ms.date: 12/11/2026
 ---
 
 # SelectAllTextBehavior
@@ -95,7 +95,7 @@ The `SelectAllTextBehavior` also works on a `SearchBar`:
 ## Migrate a subclass from v17.0.0
 
 > [!IMPORTANT]
-> **Breaking change after v17.0.0:** on Android and Windows, `SelectAllTextBehavior` derives from `BasePlatformBehavior<InputView>`. This affects only classes that derive from `SelectAllTextBehavior`.
+> **Breaking change in CommunityToolkit.Maui v18.0.0:** on Android and Windows, `SelectAllTextBehavior` derives from `BasePlatformBehavior<InputView>`. This affects only classes that derive from `SelectAllTextBehavior`.
 
 - **Android:** the platform view is now an `Android.Views.View` (v17.0.0: `EditText`). Override `OnAttachedTo(InputView, Android.Views.View)` and `OnDetachedFrom(InputView, Android.Views.View)` instead of the `EditText` overloads. To get the text field:
 

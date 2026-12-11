@@ -2,7 +2,7 @@
 title: TouchBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The TouchBehavior is a Behavior that provides the ability to interact with any VisualElement based on touch, mouse click and hover events.
-ms.date: 11/15/2026
+ms.date: 12/11/2026
 ---
 
 # TouchBehavior
@@ -13,7 +13,7 @@ The `TouchBehavior` is a `Behavior` that provides the ability to interact with a
 > The toolkit also provides the [`ImageTouchBehavior`](./image-touch-behavior.md) implementation that extends this `TouchBehavior` by also providing the ability to customize the `Source` of an `Image` element.
 
 > [!IMPORTANT]
-> **Breaking change after v17.0.0:** `DefaultBackgroundColor`, `HoveredBackgroundColor` and `PressedBackgroundColor` are painted as the element's `Background`. Through v17.0.0 they were written to `BackgroundColor`.
+> **Breaking change in CommunityToolkit.Maui v18.0.0:** `DefaultBackgroundColor`, `HoveredBackgroundColor` and `PressedBackgroundColor` are painted as the element's `Background`. Through v17.0.0 they were written to `BackgroundColor`.
 >
 > - Why: on .NET MAUI 11.0.10 and later, that write removed a `DynamicResource` on `BackgroundColor` ([dotnet/maui#38063](https://github.com/dotnet/maui/pull/38063)).
 > - Impact: a `VisualStateManager` or `Trigger` setter on `BackgroundColor` doesn't show while a state color is painted. Examples are a `CollectionView` item's `Selected` state and a `Button` style's `Disabled` state. The default and hovered states always paint a state color when `DefaultBackgroundColor` is set.

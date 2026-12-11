@@ -2,7 +2,7 @@
 title: Android NavigationBar - .NET MAUI Community Toolkit
 author: bijington
 description: The NavigationBar provides the ability to customize the appearance of the Navigation Bar on the Android platform.
-ms.date: 11/15/2026
+ms.date: 12/11/2026
 ---
 
 # Android NavigationBar

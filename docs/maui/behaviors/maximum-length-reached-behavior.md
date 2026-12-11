@@ -2,7 +2,7 @@
 title: MaxLengthReachedBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The MaxLengthReachedBehavior is a behavior that allows the user to trigger an action when a user has reached the maximum length allowed on an InputView."
-ms.date: 11/15/2026
+ms.date: 12/11/2026
 ---
 
 # MaxLengthReachedBehavior

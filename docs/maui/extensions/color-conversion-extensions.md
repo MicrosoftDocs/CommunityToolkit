@@ -2,7 +2,7 @@
 title: ColorConversionExtensions - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorConversionExtensions provide a series of extension methods that support converting, modifying or inspecting Colors."
-ms.date: 11/15/2026
+ms.date: 12/10/2026
 ---
 
 # ColorConversionExtensions
@@ -222,7 +222,7 @@ The following methods allow you to convert the `Color` to a color scheme `string
 `ToRgbString` has no culture-dependent numbers.
 
 > [!IMPORTANT]
-> **Behavior change in v18.0.0 of `CommunityToolkit.Maui.Core`:** through v17.0.0, these methods used `CultureInfo.CurrentCulture` when you passed no culture, or `null`. On a `tr-TR` machine `Colors.Red.ToCmykString()` returned `CMYK(%0,%100,%100,%0)`, and on a `de-DE` machine `ToRgbaString()` returned `RGBA(255,0,0,0,5)` for an alpha of 0.5. From v18.0.0 they return the documented, culture-invariant format on every machine. Passing `CultureInfo.InvariantCulture` now returns `100%`, where v17.0.0 returned `100 %`. Code that stores, compares or snapshot-tests these strings on non-English machines, or with `InvariantCulture`, sees different text. Other output on `en-US` machines doesn't change. To keep the v17.0.0 output, pass `CultureInfo.CurrentCulture`, unless it is the invariant culture.
+> **Behavior change in v18.0.0 of `CommunityToolkit.Maui.Core`:** through v17.0.0, these methods used `CultureInfo.CurrentCulture` when you passed no culture, or `null`. On a `tr-TR` machine `Colors.Red.ToCmykString()` returned `CMYK(%0,%100,%100,%0)`, and on a `de-DE` machine `ToRgbaString()` returned `RGBA(255,0,0,0,5)` for an alpha of 0.5. From v18.0.0 they return the documented, culture-invariant format on every machine. Passing `CultureInfo.InvariantCulture` now returns `100%`, where v17.0.0 returned `100 %`. Code that stores, compares or snapshot-tests these strings sees different text on machines whose culture writes numbers differently from `en-US`, such as `de-DE` or `tr-TR`, and when it passes `InvariantCulture`. Other output on `en-US` machines doesn't change. To keep the v17.0.0 output, pass `CultureInfo.CurrentCulture`, unless it is the invariant culture.
 
 ### ToCmykaString
 

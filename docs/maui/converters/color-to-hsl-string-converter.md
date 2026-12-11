@@ -2,12 +2,12 @@
 title: ColorToHslStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToHslStringConverter is a one way converter that allows users to convert a Color value binding to its HSL string equivalent."
-ms.date: 11/15/2026
+ms.date: 12/10/2026
 ---
 
 # ColorToHslStringConverter
 
-The `ColorToHslStringConverter` is a one way converter that allows users to convert a `Color` value binding to its HSL `string` equivalent in the format: **HSL(hue,saturation,lightness)** where **hue** will be a value between 0 and 360, and **saturation** and **lightness** will be a value between 0% and 100% (e.g. **HSL(360,100%,50%)** for `Colors.Red`.
+The `ColorToHslStringConverter` is a one way converter that allows users to convert a `Color` value binding to its HSL `string` equivalent in the format: **HSL(hue,saturation,lightness)** where **hue** will be a value between 0 and 360, and **saturation** and **lightness** will be a value between 0% and 100% (e.g. **HSL(360,100%,50%)** for `Colors.Red`).
 
 The `Convert` method returns the supplied `Color` `value` converted to its HSL `string` equivalent.
 
@@ -29,7 +29,7 @@ Set `ConverterCulture` to `InvariantCulture` for the documented format, for exam
 Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
 
 > [!IMPORTANT]
-> **Behavior change in v18.0.0 of `CommunityToolkit.Maui`:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. From v18.0.0 it returns the invariant format. Bindings are unchanged: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. Passing `CultureInfo.InvariantCulture`, directly or through a binding, now returns `100%`, where v17.0.0 returned `100 %`. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`.
+> **Behavior change in v18.0.0 of `CommunityToolkit.Maui`:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. From v18.0.0 it returns the invariant format. Bindings still choose the culture the same way: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. Passing `CultureInfo.InvariantCulture`, directly or through a binding, now returns `100%`, where v17.0.0 returned `100 %`. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`, unless it is the invariant culture.
 
 ## Syntax
 

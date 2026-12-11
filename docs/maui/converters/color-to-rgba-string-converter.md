@@ -2,12 +2,12 @@
 title: ColorToRgbaStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToRgbaStringConverter is a converter that allows users to convert a Color value binding to its RGBA string equivalent."
-ms.date: 11/15/2026
+ms.date: 12/10/2026
 ---
 
 # ColorToRgbaStringConverter
 
-The `ColorToRgbaStringConverter` is a converter that allows users to convert a `Color` value binding to its RGBA `string` equivalent in the format: **RGBA(red,green,blue,alpha)** where **red**, **green** and **blue** will be a value between 0 and 255, and **alpha** is a value between 0 and 1 (e.g. **RGBA(255,0,0,1)** for `Colors.Red`.
+The `ColorToRgbaStringConverter` is a converter that allows users to convert a `Color` value binding to its RGBA `string` equivalent in the format: **RGBA(red,green,blue,alpha)** where **red**, **green** and **blue** will be a value between 0 and 255, and **alpha** is a value between 0 and 1 (e.g. **RGBA(255,0,0,1)** for `Colors.Red`).
 
 The `Convert` method returns the supplied `Color` `value` converted to its RGBA `string` equivalent.
 
@@ -28,7 +28,7 @@ Set `ConverterCulture` to `InvariantCulture` for the documented format, for exam
 
 Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
 
-When it converts back, the converter reads strings in the documented format (`RGBA(255,0,0,0.5)`) in every culture. That includes an alpha written with an exponent, such as `RGBA(255,0,0,1.25E-05)`, which `Color.Parse` can't read. A tiny alpha (below 0.0001) therefore converts back on every machine.
+When it converts back, the converter reads strings in the documented format (`RGBA(255,0,0,0.5)`) in every culture. That includes an alpha written with an exponent, such as `RGBA(255,0,0,1.25E-05)`, which `Color.Parse` can't read. The converter writes an alpha below 0.0001 this way, so it converts back on every machine.
 
 The converter also reads a comma-decimal alpha, such as `RGBA(255,0,0,0,5)`, using the culture that it is given. With no culture, or `null`, it uses `CurrentCulture`, so strings that v17.0.0 wrote on a comma-decimal machine still convert back.
 

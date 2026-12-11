@@ -157,7 +157,7 @@ A `MediaElement` can show rich media notifications on Android, iOS, Mac Catalyst
 ### Foreground service on Android
 To enable background playback on Android, set the `isAndroidForegroundServiceEnabled` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. When you pass the constant `true`, the toolkit automatically adds the required Android manifest entries for the foreground service and notifications, so you don't need to add permissions to *AndroidManifest.xml*.
 
-A value that's only known at run time, for example from a variable, enables the service but adds no manifest entries. In that case, add these permissions to *AndroidManifest.xml* yourself:
+A `true` that's only known at run time, for example from a variable, enables the service but adds no manifest entries. In that case, add these permissions to *AndroidManifest.xml* yourself:
 
 - `android.permission.FOREGROUND_SERVICE`
 - `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK`
@@ -375,7 +375,7 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
 
 > [!NOTE]
-> Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
+> Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since CommunityToolkit.Maui.MediaElement v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
 
 ## Implement custom transport controls
 
@@ -509,7 +509,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 |---------|---------|
 | MediaOpened | Occurs when the media stream has been validated and opened. |
 | MediaEnded | Occurs when the `MediaElement` finishes playing its media. |
-| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). Since CommunityToolkit.Maui.MediaElement v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing. The `ErrorMessage` then holds the error code name and number that Media3 reports, for example `ERROR_CODE_TIMEOUT`. |
+| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). Since CommunityToolkit.Maui.MediaElement v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing. The `ErrorMessage` then names `ERROR_CODE_TIMEOUT`, error code 1003. |
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 

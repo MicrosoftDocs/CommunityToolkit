@@ -20,7 +20,7 @@ using Microsoft.Maui.Graphics;
 
 namespace CameraScenariosDemo;
 
-public sealed class BrightObjectScenario(Action<Rect?> showResult) : FrameAnalysisCameraScenario
+public sealed partial class BrightObjectScenario(Action<Rect?> showResult) : FrameAnalysisCameraScenario
 {
     bool isAttached;
 

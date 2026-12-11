@@ -270,7 +270,7 @@ Invalid arguments, such as a `null` page or view, still throw `ArgumentNullExcep
 
 When the popup closes with a result type that isn't exactly the `TResult` of `ShowPopupAsync<TResult>` or `TryShowPopupAsync<TResult>`, even a type that derives from it, `Result` is `default(TResult)`.
 
-- When the popup calls `CloseAsync`, the result type is the `T` of `Popup<T>`.
+- When the popup calls `CloseAsync` with a value, the result type is the `T` of `Popup<T>`.
 - When you close the popup with `ClosePopupAsync` or `TryClosePopupAsync` and a value, also through `IPopupService`, the result type is that call's type argument. C# infers it from the value you pass.
 
 For example:

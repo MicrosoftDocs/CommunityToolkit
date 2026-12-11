@@ -114,7 +114,7 @@ When `ValuePropertyName` names something that isn't a `BindableProperty`, such a
 - While `ValuePropertyName` still has its default (`Text`, or a custom behavior's `DefaultValuePropertyName`), for example before its binding delivers a name, a view without that `BindableProperty` doesn't throw. The behavior writes a `Trace` message and leaves `Value` unbound until the name changes.
 
 > [!IMPORTANT]
-> Through CommunityToolkit.Maui v17.0.0, the behaviors accepted plain CLR property names and dotted paths. From v18.0.0, such a name makes the behavior throw when it attaches. Replace them with the compiled `Value` binding above.
+> Through CommunityToolkit.Maui v17.0.0, the behaviors accepted plain CLR property names and dotted paths. From v18.0.0, such names no longer work: the behavior throws when it attaches. Replace them with the compiled `Value` binding above.
 >
 > Set `ValuePropertyName` to `{x:Null}` before you bind `Value`. If you bind `Value` while the attached behavior follows a `BindableProperty`, changing the name to `null` later removes your binding.
 >

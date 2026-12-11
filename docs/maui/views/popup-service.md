@@ -2,7 +2,7 @@
 title: PopupService - .NET MAUI Community Toolkit
 author: bijington
 description: The PopupService provides a mechanism for displaying Popups within an application using the MVVM pattern.
-ms.date: 11/26/2026
+ms.date: 12/11/2026
 ---
 
 # PopupService
@@ -13,7 +13,7 @@ The following sections will incrementally build on how to use the `PopupService`
 
 ## Creating a Popup
 
-In order to use the `PopupService` to present or close a `Popup` the `Popup` must first be registered. Based on the steps in [Displaying a Popup](./Popup.md#displaying-a-popup) the following can be created.
+In order to use the `PopupService` to present a `Popup`, the `Popup` must first be registered. Based on the steps in [Displaying a Popup](./Popup.md#displaying-a-popup) the following can be created.
 
 The XAML contents of the `Popup` can be defined as:
 

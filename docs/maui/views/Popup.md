@@ -2,7 +2,7 @@
 title: Popup - .NET MAUI Community Toolkit
 author: bijington
 description: The Popup view allows developers to build their own custom UI and present it to their users.
-ms.date: 11/26/2026
+ms.date: 12/11/2026
 ---
 
 # Popup
@@ -196,7 +196,7 @@ A `Popup` is displayed on a modal page, so navigation can remove it without a ca
 `ClosePopupAsync` and `TryClosePopupAsync` close the most recent popup on the `INavigation` that you pass in. They don't fall back to `Shell.Current`. An `INavigation` that shows no modal page (for example a stale one) gives `PopupNotFoundException`. One whose top modal page isn't a popup gives `PopupBlockedException`. `ClosePopupAsync` throws the exception and `TryClosePopupAsync` returns it.
 
 > [!IMPORTANT]
-> This is a behavior change for `ClosePopupAsync` and `IPopupService.ClosePopupAsync`, which could previously close a popup found through `Shell.Current`.
+> This is a behavior change in CommunityToolkit.Maui v18.0.0 for `ClosePopupAsync` and `IPopupService.ClosePopupAsync`. Through v17.0.0, they could close a popup found through `Shell.Current`.
 
 ## Showing and closing a Popup without exceptions
 
@@ -268,7 +268,7 @@ Invalid arguments, such as a `null` page or view, still throw `ArgumentNullExcep
 
 ### Results of another type
 
-When a popup closes with a result whose type isn't exactly `TResult`, even a derived type, `Result` is `default(TResult)`.
+When the popup's result type isn't exactly `TResult`, even a type that derives from it, `Result` is `default(TResult)`. For example, if you show a `Popup<string>` with `ShowPopupAsync<object>`, `Result` is `null`. If you show a `Popup<object>` with `ShowPopupAsync<object>` and it closes with `"hello"`, `Result` is `"hello"`.
 
 ### Converting to the non-generic union
 

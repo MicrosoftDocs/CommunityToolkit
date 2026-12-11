@@ -2,7 +2,7 @@
 title: Bindable property generator diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The diagnostics MCTSG005 to MCTSG043 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
-ms.date: 12/05/2026
+ms.date: 12/11/2026
 ---
 
 # Bindable property generator diagnostics

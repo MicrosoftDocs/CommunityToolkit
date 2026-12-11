@@ -2,7 +2,7 @@
 title: BindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [BindableProperty] attribute generates a BindableProperty and the property body for a partial property."
-ms.date: 12/05/2026
+ms.date: 12/11/2026
 ---
 
 # BindableProperty attribute

@@ -2,7 +2,7 @@
 title: AttachedBindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [AttachedBindableProperty<T>] attribute generates an attached BindableProperty with its Get and Set methods."
-ms.date: 12/05/2026
+ms.date: 12/11/2026
 ---
 
 # AttachedBindableProperty attribute

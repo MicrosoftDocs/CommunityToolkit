@@ -2,7 +2,7 @@
 title: Bindable property source generators - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The BindableProperty and AttachedBindableProperty source generators write the BindableProperty boilerplate for you."
-ms.date: 12/05/2026
+ms.date: 12/11/2026
 ---
 
 # Bindable property source generators

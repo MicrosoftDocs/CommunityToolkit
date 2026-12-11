@@ -2,7 +2,7 @@
 title: Popup<T> - .NET MAUI Community Toolkit
 author: bijington
 description: Popup<T> enables developers to return a value from a popup when it is dismissed.
-ms.date: 11/26/2026
+ms.date: 12/11/2026
 ---
 
 # Returning a value from a Popup
@@ -160,7 +160,7 @@ public class MyPage : ContentPage
 > If `WasDismissedByTappingOutsideOfPopup` is `true`, then the `Result` property is `null` when `T` is a reference type or `Nullable<T>`. When `T` is a non-nullable value type, reading `Result` throws an `InvalidCastException`.
 
 > [!NOTE]
-> When the popup closes with a result whose type isn't exactly `T`, even a derived type, `Result` is `default(T)`.
+> When the type you pass to `ShowPopupAsync<T>` isn't exactly the popup's result type, even a base type of it, `Result` is `default(T)`. For example, a `Popup<string>` shown with `ShowPopupAsync<object>` gives a `null` `Result`.
 
 To get a failure back instead of an exception, use `TryShowPopupAsync<T>`. It returns a `PopupResultOrException<T>` that you handle with a `switch`. See [Showing and closing a Popup without exceptions](../Popup.md#showing-and-closing-a-popup-without-exceptions).
 

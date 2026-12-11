@@ -348,7 +348,7 @@ To find out whether the `MediaElement` is full screen, compare `FullScreenState`
 
 An app can't enter or exit full screen programmatically, and it can't set `FullScreenState`.
 
-When `FullScreenState` changes, the `MediaElement` raises the `FullScreenStateChanged` event. Its `FullScreenStateChangedEventArgs` has the `PreviousState` and the `NewState`.
+When `FullScreenState` changes, the `MediaElement` raises the `FullScreenStateChanged` event. Its `FullScreenStateChangedEventArgs` has the `PreviousState` and the `NewState`. `FullScreenStateChanged` is raised on the UI thread, once `FullScreenState` has its new value.
 
 When `FullScreenState` changes:
 
@@ -356,13 +356,13 @@ When `FullScreenState` changes:
 - On Android, `FullScreenState` also changes to `Default` when the `MediaElement` is removed from the window while it's shown full screen.
 - On iOS and Mac Catalyst, `FullScreenState` changes when the full screen transition has finished. It doesn't change when the user cancels the transition, for example by releasing a swipe down on the full screen player before it's dismissed.
 - On iOS and Mac Catalyst, `FullScreenState` is `Default` while the video plays in picture-in-picture.
-- On Windows, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window enters or exits full screen in another way, for example when the app changes the presenter of its `AppWindow`.
+- On every platform, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window is full screen on its own, for example when the app changes the presenter of its `AppWindow` on Windows, or when the user clicks the green button of the window on Mac Catalyst.
 
 The following XAML shows a `MediaElement` with an event handler that's invoked when it enters or exits full screen:
 
 ```xaml
 <toolkit:MediaElement
-    x:Name="MediaElement"
+    x:Name="mediaElement"
     ShouldAutoPlay="True"
     ShouldShowPlaybackControls="True"
     Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
@@ -373,7 +373,7 @@ The code-behind file has the handlers for the `MediaElement` events.
 
 ```csharp
 void OnFullScreenStateChanged(object? sender, FullScreenStateChangedEventArgs e) =>
-	logger.LogInformation("Full Screen State Changed. Old State: {PreviousState}, New State: {NewState}", e.PreviousState, e.NewState);
+	System.Diagnostics.Debug.WriteLine($"Full Screen State Changed. Old State: {e.PreviousState}, New State: {e.NewState}");
 ```
 
 ## Determine `MediaElement` status

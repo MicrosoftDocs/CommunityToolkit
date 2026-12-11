@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 11/20/2026
+ms.date: 12/11/2026
 ---
 
 # MediaElement
@@ -47,20 +47,20 @@ Before you are able to use `MediaElement` inside your application you will need 
 First the using statement needs to be added to the top of your *MauiProgram.cs* file
 
 ```csharp
-using CommunityToolkit.Maui.MediaElement;
+using CommunityToolkit.Maui;
 ```
  
 > In order to use the `MediaElement` correctly the `UseMauiCommunityToolkitMediaElement` method must be called on the `MauiAppBuilder` class when bootstrapping an application the *MauiProgram.cs* file. The following example shows how to perform this. 
 
 
 > [!IMPORTANT]
-> If you require Rich Media Notifications or background playback on Android, set `enableForegroundService` to `true` when calling `UseMauiCommunityToolkitMediaElement`. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service. When `enableForegroundService` is `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. If you do not need background playback, you can set this to `false`. If you fail to call this method, an exception will be thrown when trying to use the `MediaElement`.
+> If you require Rich Media Notifications or background playback on Android, set `isAndroidForegroundServiceEnabled` to `true` when calling `UseMauiCommunityToolkitMediaElement`. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service. When you pass the constant `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. If you do not need background playback, you can set this to `false`. If you fail to call this method, an exception will be thrown when trying to use the `MediaElement`.
 
 ```csharp
 var builder = MauiApp.CreateBuilder();
 builder
     .UseMauiApp<App>()
-    .UseMauiCommunityToolkitMediaElement(enableForegroundService: true); // Set to `false` if Rich Notifications and background playback is not required
+    .UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: true); // Set to `false` if Rich Notifications and background playback is not required
 ```
 
 For more information on how to do this, please refer to the [Get Started](../get-started.md?tabs=CommunityToolkitMauiMediaElement#adding-the-nuget-packages) page.
@@ -146,18 +146,18 @@ A `MediaElement` can play remote media files using the HTTP and HTTPS URI scheme
 
 By default, the media that is defined by the `Source` property doesn't immediately start playing after the media is opened. To enable automatic media playback, set the `ShouldAutoPlay` property to `true`.
 
-Platform provided media playback controls are enabled by default, and can be disabled by setting the `ShouldShowPlaybackControls` property to `false`.
+Platform provided media playback controls are disabled by default, and can be enabled by setting the `ShouldShowPlaybackControls` property to `true`.
 
 ### Use Rich Media Notifications
 A `MediaElement` can show rich media notifications on Android, iOS, Mac Catalyst, and Windows when media is playing in the background. To enable rich media notifications, the following steps are required:
-1. Enable background video playback by setting the `enableForegroundService` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. Refer to the **Initializing the package** section above for more information.
+1. Enable background video playback by setting the `isAndroidForegroundServiceEnabled` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. Refer to the **Initializing the package** section above for more information.
 2. Platform specific setup as described in the [Platform specific initialization](#platform-specific-initialization) section.
 3. Set the `MetadataTitle`, `MetadataArtist`, and `MetadataArtworkUrl` properties to provide metadata for the media that is playing as described in the [Using Metadata](#using-metadata) section.
 
 ### Foreground service on Android
-To enable background playback on Android, set the `enableForegroundService` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service — calling the builder method with `enableForegroundService: true` is sufficient to enable notification and background playback features. When `enableForegroundService` is `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. If `enableForegroundService` is `false` and you attempt to use background playback features, an exception may be thrown on Android.
+To enable background playback on Android, set the `isAndroidForegroundServiceEnabled` parameter to `true` when calling the `UseMauiCommunityToolkitMediaElement` method in *MauiProgram.cs*. MediaElement does not require adding additional `AndroidManifest.xml` permissions for the foreground service — calling the builder method with `isAndroidForegroundServiceEnabled: true` is sufficient to enable notification and background playback features. When you pass the constant `true`, the toolkit will automatically add any required Android manifest entries for the foreground service and notifications. A value that's only known at run time, for example from a variable, enables the service but adds no manifest entries. In that case, add these permissions to *AndroidManifest.xml* yourself: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `MEDIA_CONTENT_CONTROL` and `POST_NOTIFICATIONS`. Since CommunityToolkit.Maui.MediaElement v13.0.0, Media3, the Android player library that MediaElement uses, also adds the `android.permission.WAKE_LOCK` permission and an exported `BluetoothValidationActivity` to the merged manifest, whatever the value of `isAndroidForegroundServiceEnabled`. Only system apps can start that activity, because it requires the `BLUETOOTH_PRIVILEGED` permission. If `isAndroidForegroundServiceEnabled` is `false` and you attempt to use background playback features, an exception may be thrown on Android.
 
-If Android refuses to start the foreground service while a `Source` is applied, for example on Android 12 and later when the app is in the background, the `MediaElement` reports it once through the `MediaFailed` event without setting `CurrentState` to `Failed`, as described in [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). The media plays without the notification, and the next change of `Source` tries to start the service again. Through v17.0.0, setting `Source` threw the exception, for example `ForegroundServiceStartNotAllowedException`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
+If Android refuses to start the foreground service while a `Source` is applied, for example on Android 12 and later when the app is in the background, the `MediaElement` reports it once through the `MediaFailed` event without setting `CurrentState` to `Failed`, as described in [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). The media plays without the notification, and the next change of `Source` tries to start the service again. Through CommunityToolkit.Maui.MediaElement v12.0.0, setting `Source` threw the exception, for example `ForegroundServiceStartNotAllowedException`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
 
 ### Using Metadata
 
@@ -189,13 +189,13 @@ A `MediaElement` can use `TextureView` on Android Platform. The platform default
 to allow transparencies and other effects. This is set by changing the builder to use
 
 ```csharp
-.UseMauiCommunityToolkitMediaElement(static options => 
+.UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: false, static options => 
 {
 				options.SetDefaultAndroidViewType(AndroidViewType.TextureView);
 })
 ```
 
-You can set `TextureView` for each media element you use as well. It can be set in `XAML` and codebehind. Using it this way will override the builder command `.UseMauiCommunityToolkitMediaElement()`.
+You can set `TextureView` for each media element you use as well. It can be set in `XAML` and codebehind. Using it this way overrides the default view type that you set in `UseMauiCommunityToolkitMediaElement`.
 
 ```csharp
 var mediaElement = new MediaElement
@@ -345,7 +345,7 @@ The `MediaElementState` enumeration defines the following members:
 - `Buffering` indicates that the `MediaElement` is loading the media for playback. Its `Position` property does not advance during this state. If the `MediaElement` was playing video, it continues to display the last displayed frame.
 - `Playing` indicates that the `MediaElement` is playing the media source.
 - `Paused` indicates that the `MediaElement` does not advance its `Position` property. If the `MediaElement` was playing video, it continues to display the current frame.
-- `Stopped` indicates that the `MediaElement` contains media but it is not being played or paused. Its `Position` property is reset to 0 and does not advance.
+- `Stopped` indicates that the `MediaElement` contains media but it is not being played or paused. Its `Position` property does not advance. The `Stop()` method resets it to 0 (on Windows, only when the media can seek), but it isn't reset when the media plays to its end.
 - `Failed` indicates that the `MediaElement` failed to load or play the media. This can occur while trying to load a new media item, when attempting to play the media item or when the media playback is interrupted due to a failure. Use the `MediaFailed` event to retrieve additional details.
 
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
@@ -366,7 +366,7 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
 
 > [!NOTE]
-> On Android, `MediaOpened` used to be raised while the source was applied, before the media was loaded. It's now raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
+> Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
 
 ## Implement custom transport controls
 
@@ -471,7 +471,7 @@ A custom volume bar can be implemented using a [`Slider`](xref:Microsoft.Maui.Co
 In this example, the [`Slider`](xref:Microsoft.Maui.Controls.Slider) data binds its `Value` property to the `Volume` property of the `MediaElement`. This is possible because the `Volume` property uses a `TwoWay` binding. Therefore, changing the `Value` property will result in the `Volume` property changing.
 
 > [!NOTE]
-> The `Volume` property has a validation callback that ensures that its value is greater than or equal to 0.0, and less than or equal to 1.0.
+> Setting `Volume` in code to a value below 0.0 or above 1.0 throws an `ArgumentOutOfRangeException`.
 
 For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slider) see, [.NET MAUI Slider](/dotnet/maui/user-interface/controls/slider)
 
@@ -487,7 +487,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | ShouldLoopPlayback | `bool` | Describes whether the currently loaded media source should resume playback from the start after reaching its end. This is a bindable property. | `false` |
 | ShouldKeepScreenOn | `bool` | Determines whether the device screen should stay on during media playback. This is a bindable property. | `false` |
 | ShouldMute | `bool` | Determines whether the audio is currently muted. This is a bindable property. | `false` |
-| ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `true` |
+| ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `false` |
 | Source | `MediaSource?` | The source of the media loaded into the control. A source without data, for example a `UriMediaSource` without a `Uri` or a `StreamMediaSource` without a stream, empties the player and reports `MediaElementState.None`, like a `null` source. | `null` |
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
 | MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
@@ -500,7 +500,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 |---------|---------|
 | MediaOpened | Occurs when the media stream has been validated and opened. |
 | MediaEnded | Occurs when the `MediaElement` finishes playing its media. |
-| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). |
+| MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. Since v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing (Media3 reports a `StuckPlayerException`). See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). |
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 

@@ -2,7 +2,7 @@
 title: SegmentedControl - .NET MAUI Community Toolkit
 author: StephaneDelcroix
 description: "The SegmentedControl shows a horizontal row of mutually exclusive text segments, of which at most one is selected."
-ms.date: 12/01/2026
+ms.date: 12/11/2026
 ---
 
 # SegmentedControl

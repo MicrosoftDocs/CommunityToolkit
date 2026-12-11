@@ -2,7 +2,7 @@
 title: ColorPicker - .NET MAUI Community Toolkit
 author: StephaneDelcroix
 description: "The ColorPicker shows the selected color and lets the user pick another one with the color picker of the platform."
-ms.date: 12/01/2026
+ms.date: 12/11/2026
 ---
 
 # .NET MAUI ColorPicker
@@ -105,9 +105,9 @@ Event argument which contains the previous and the new selected color.
 ## Platform notes
 
 - **iOS and Mac Catalyst**: the system color picker can return wide color gamut (Display P3) colors. Their components are clamped to the 0 to 1 range of `Color`.
-- **Android**: the hexadecimal field accepts `#RRGGBB`, or `#AARRGGBB` when `SupportsAlpha` is `true`. While its text isn't a valid color, the field shows an error and **OK** is disabled. The labels of the dialog are in English.
+- **Android**: the hexadecimal field accepts `#AARRGGBB` when `SupportsAlpha` is `true`, and `#RRGGBB` when it's `false`. While its text isn't a valid color, the field shows an error and **OK** is disabled. The labels of the sliders and the hexadecimal field are in English. **OK** and **Cancel** are Android system strings, so they're in the language of the device.
 - **Windows**: WinUI also has a `ColorPicker`, in `Microsoft.UI.Xaml.Controls`. In a Windows-specific C# file that imports both `Microsoft.UI.Xaml.Controls` and `CommunityToolkit.Maui.Views`, qualify the name or add a `using` alias.
-- **All platforms**: the picker closes when the handler of the `ColorPicker` is disconnected.
+- **Android and Windows**: the dialog or the flyout closes when the handler of the `ColorPicker` is disconnected. On iOS and Mac Catalyst, the system color picker stays open.
 
 ## Accessibility
 

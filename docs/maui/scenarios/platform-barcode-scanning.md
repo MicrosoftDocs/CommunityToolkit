@@ -2,7 +2,7 @@
 title: Scan barcodes with platform APIs
 author: bijington
 description: Use PlatformCameraScenario to integrate native barcode processing into the CameraView preview session.
-ms.date: 12/06/2026
+ms.date: 12/11/2026
 ---
 
 # Scan barcodes with platform APIs
@@ -29,7 +29,7 @@ Add the package references for the platforms you target to your app project file
   <PackageReference Include="Xamarin.Google.MLKit.BarcodeScanning" Version="117.3.0.3" />
 </ItemGroup>
 <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-  <PackageReference Include="ZXing.Net" Version="0.16.10" />
+  <PackageReference Include="ZXing.Net" Version="0.16.11" />
 </ItemGroup>
 ```
 

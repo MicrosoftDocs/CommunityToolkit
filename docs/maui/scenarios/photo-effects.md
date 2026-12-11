@@ -2,7 +2,7 @@
 title: Apply a grayscale photo effect
 author: bijington
 description: Use CameraPhotoEffect and SkiaSharp to apply a grayscale filter to a still photo captured by CameraView.
-ms.date: 12/06/2026
+ms.date: 12/11/2026
 ---
 
 # Apply a grayscale photo effect
@@ -20,7 +20,7 @@ Override `ApplyPhotoEffect(CameraPhoto photo, CancellationToken token)`. It retu
 - **Input.** `photo.Stream` holds the encoded image (JPEG today; check `photo.ContentType` if your effect handles only some formats), positioned at its start. The toolkit owns it: read it before the returned task completes, and don't dispose it.
 - **Result.** Return a readable stream with the encoded result. To deliver the photo unchanged, return `photo.Stream` itself. When you return a new stream, the toolkit disposes the input. It moves a seekable result to its start and gives it to your app, which owns it from then on.
 - **Thread.** The toolkit calls the method on a background thread, once for each capture, before it raises `MediaCaptured` and before `CaptureImage` completes. Calls from the same view never overlap. A synchronous effect can return `ValueTask.FromResult`.
-- **Cancellation.** The token is canceled when your app cancels the capture. Pass it to the asynchronous calls you make and check it between expensive steps. A canceled capture delivers no photo. If your effect throws `OperationCanceledException` after the capture's token was canceled, `CaptureImage` throws `OperationCanceledException` and the view raises no event.
+- **Cancellation.** The token is canceled when your app cancels the capture or the camera handler disconnects, for example because the page closed. Pass it to the asynchronous calls you make and check it between expensive steps. A canceled capture delivers no photo. If your effect throws `OperationCanceledException` after the capture's token was canceled, `CaptureImage` throws `OperationCanceledException` and the view raises no event.
 - **Failure.** If the method throws, the capture fails: the view raises `MediaCaptureFailed` with the exception's message, and `CaptureImage` throws a `CameraException` whose `InnerException` is your exception. If it returns `null`, the capture fails the same way, with the message "The photo effect returned no stream."
 - **Orientation.** A photo can store its orientation in metadata (EXIF) instead of rotating its pixels. If your effect decodes and re-encodes the image, apply or copy that orientation, or the result can look sideways.
 

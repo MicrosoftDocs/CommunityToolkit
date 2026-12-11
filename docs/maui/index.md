@@ -2,7 +2,7 @@
 title: .NET MAUI Community Toolkit documentation
 author: bijington
 description: The .NET MAUI Community Toolkit is a collection of reusable elements for application development with .NET MAUI, including animations, behaviors, converters, effects, and helpers.
-ms.date: 11/20/2026
+ms.date: 12/11/2026
 ---
 
 # .NET Multi-platform App UI (.NET MAUI) Community Toolkit documentation
@@ -28,7 +28,7 @@ The .NET MAUI Community Toolkit supports the platforms officially supported by [
 
 These versions match the minimum versions of .NET MAUI 11.
 
-From the release after v17.0.0, the toolkit needs .NET MAUI 11.0.10 or later, because .NET MAUI 11.0.0 crashes on iOS 17 and earlier ([dotnet/maui#38662](https://github.com/dotnet/maui/pull/38662)). An app that references `Microsoft.Maui.Controls` 11.0.0 directly fails to restore with NU1605. Reference 11.0.10 or later.
+From CommunityToolkit.Maui v18.0.0, CommunityToolkit.Maui.Camera v9.0.0 and CommunityToolkit.Maui.MediaElement v13.0.0, the toolkit needs .NET MAUI 11.0.10 or later, because .NET MAUI 11.0.0 crashes on iOS 17 and earlier ([dotnet/maui#38662](https://github.com/dotnet/maui/pull/38662)). An app that references `Microsoft.Maui.Controls` 11.0.0 directly fails to restore with NU1605. Reference 11.0.10 or later.
 
 ## [Get started][get-started]
 
@@ -38,7 +38,7 @@ Follow the [Getting started guide][get-started] to install the **CommunityToolki
 
 ## [Camera scenarios](scenarios/index.md)
 
-Extend `CameraView` to scan barcodes, detect objects in preview frames, or apply effects to captured photos.
+Extend `CameraView` to scan barcodes, detect objects in preview frames, or apply effects to captured photos and the live preview.
 
 ## Open source
 

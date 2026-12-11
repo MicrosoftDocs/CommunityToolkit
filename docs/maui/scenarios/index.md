@@ -1,8 +1,8 @@
 ---
 title: Camera scenarios
 author: bijington
-description: Extend CameraView with shared frame analysis, native camera processing, or effects for captured photos.
-ms.date: 12/06/2026
+description: Extend CameraView with shared frame analysis, native camera processing, or effects for captured photos and the live preview.
+ms.date: 12/11/2026
 ---
 
 # Camera scenarios
@@ -32,7 +32,7 @@ You can assign a scenario or a photo effect in C# or use the property elements i
 </toolkit:CameraView>
 ```
 
-A scenario or photo effect inherits the `BindingContext` of its view, so its bindable properties can bind to your view model. Use one scenario instance for each `CameraView` that runs at the same time. If a second running view uses an instance that another view still has attached, the toolkit reports a `CameraScenarioException` through that view's `ErrorOccurred`, and its preview runs without the scenario. Reusing an instance on pages that are shown one after another is fine.
+A scenario or photo effect inherits the `BindingContext` of its view, so its bindable properties can bind to your view model. Use one scenario instance for each `CameraView` that runs at the same time. If a second running view uses an instance that another view still has attached, the toolkit reports a `CameraScenarioException` through that view's `ErrorOccurred`, and its preview runs without the scenario. Another view can reuse an instance once the earlier view has stopped its preview or left the page. When a new page replaces the old one before the old one is gone, give each page its own instance.
 
 ## Lifecycle and threading
 
@@ -52,6 +52,7 @@ Keep these rules in mind:
 - **Pairs.** Every `OnAttached` gets exactly one `OnDetached`, also when `OnAttached` throws. On Android, iOS and Mac Catalyst, a `PlatformCameraScenario` also gets an `OnDetached` call without `OnAttached` when the toolkit can't use what your create method returned, for example because CameraX can't bind the use case. Release only what exists.
 - **New sessions.** A session ends and a new one starts when the preview stops and starts again and when the app switches cameras. On Android, it also happens when the capture resolution or extension mode changes and when a video recording starts or stops. On iOS 15, it also happens when a recording that paused frame analysis stops: the new session gets a fresh create call and the current `Scenario`, so per-session state starts over. On iOS and Mac Catalyst, a second `StartCameraPreview` without a stop starts a new session. On Windows, each start that opens the camera does.
 - **No analysis after detach.** `AnalyzeFrame` doesn't run during or after `OnDetached`. The toolkit waits up to 1 second for a running call to return. If the call is still running, `OnDetached` runs anyway, so don't release what a slow call still uses without checking.
+- **Recording.** A `FrameAnalysisCameraScenario` pauses analysis while a video recording runs on Android and on iOS 15. Other platforms keep analyzing.
 - **Dispatch to the main thread.** Never wait for the main thread inside `AnalyzeFrame`. To call `CameraView` methods such as `StopCameraPreview`, or to show a result, dispatch first, for example with `MainThread.BeginInvokeOnMainThread`.
 - **Applying a change now.** The toolkit reads `Scenario` and `FrameAnalysisCameraScenario.FrameFormat` when it attaches the scenario. To apply a change now, call `StopCameraPreview` and then `StartCameraPreview`.
 
@@ -83,7 +84,7 @@ To unit-test an analyzer, create a frame with the `CameraFrame` constructor, set
 
 Complete this setup once, then follow one of the example guides. The guides use a .NET MAUI app named `CameraScenariosDemo`. If your project has a different name, substitute its namespace in the C# and XAML.
 
-1. Create a .NET MAUI app and add a version of the `CommunityToolkit.Maui.Camera` NuGet package that includes `CameraView.Scenario` and `CameraView.PhotoEffect`.
+1. Create a .NET MAUI app and add version 9.0.0 or later of the `CommunityToolkit.Maui.Camera` NuGet package.
 1. In *MauiProgram.cs*, add `using CommunityToolkit.Maui;` and call `builder.UseMauiCommunityToolkitCamera();` before `builder.Build()`.
 1. In *Platforms/Android/AndroidManifest.xml*, add the following element inside `<manifest>`, outside `<application>`:
 

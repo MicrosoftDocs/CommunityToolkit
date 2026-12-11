@@ -2,7 +2,7 @@
 title: Scan barcodes in shared code
 author: bijington
 description: Use FrameAnalysisCameraScenario and ZXing.Net to decode barcodes from CameraView preview frames.
-ms.date: 12/06/2026
+ms.date: 12/11/2026
 ---
 
 # Scan barcodes in shared code
@@ -12,7 +12,7 @@ Use `FrameAnalysisCameraScenario` to run the same decoder on Android, iOS, Mac C
 ## Add the scanner
 
 1. Complete the [example app setup](index.md#set-up-the-example-app).
-1. Install the `ZXing.Net` NuGet package in the app project. The toolkit sample uses version `0.16.10`.
+1. Install the `ZXing.Net` NuGet package in the app project. The toolkit sample uses version `0.16.11`.
 1. Copy the linked *SharedBarcodeScanningScenario.cs* file into the project root and change its namespace to `CameraScenariosDemo`. The file contains the decoder, its reusable pixel buffer, and the bindable command that reports the result.
 
 [SharedBarcodeScanningScenario.cs](https://github.com/CommunityToolkit/Maui/blob/15b2273b600678ed6d5b699e1b7e8b8228a8060e/samples/CommunityToolkit.Maui.Sample/SharedBarcodeScanningScenario.cs)

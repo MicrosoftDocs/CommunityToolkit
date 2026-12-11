@@ -2,7 +2,7 @@
 title: Live preview effects
 author: bijington
 description: Use CameraPreviewEffect to change what the CameraView live preview shows, for example a grayscale filter, while a scenario keeps scanning.
-ms.date: 12/08/2026
+ms.date: 12/11/2026
 ---
 
 # Live preview effects
@@ -25,7 +25,7 @@ To build without platform warnings (CA1416), mark your effect `[SupportedOSPlatf
 
 Override the hook of each platform you target.
 
-- **Android.** The toolkit calls `CreateRenderEffect()` on the main thread when the viewfinder starts showing the effect, and again after each `InvalidatePreviewEffect()` call. Keep it fast. Return a new `RenderEffect` from each call: the toolkit disposes the returned .NET object after it hands the native effect to the viewfinder. While an effect is set, the viewfinder draws through a `TextureView`.
+- **Android.** The toolkit calls `CreateRenderEffect()` on the main thread when the viewfinder starts showing the effect, and again after each `InvalidatePreviewEffect()` call. Keep it fast. Return a new `RenderEffect` from each call: the toolkit disposes the returned .NET object after it hands the native effect to the viewfinder. While an effect is set, the viewfinder draws through a `TextureView`. Setting the first effect while the preview runs makes the preview blink once.
 - **iOS and Mac Catalyst.** The toolkit calls `ApplyPreviewEffect` on the main thread for each drawn frame (up to 30 frames per second). The frame is borrowed: don't keep it after the method returns.
 
 ```csharp
@@ -50,7 +50,7 @@ public sealed class GrayscalePreviewEffect : CameraPreviewEffect
 #elif IOS || MACCATALYST
     public override CoreImage.CIImage? ApplyPreviewEffect(CoreImage.CIImage frame)
     {
-        using var filter = new CoreImage.CIColorControls { Image = frame, Saturation = 0 };
+        using var filter = new CoreImage.CIColorControls { InputImage = frame, Saturation = 0 };
         return filter.OutputImage;
     }
 #endif
@@ -60,7 +60,7 @@ public sealed class GrayscalePreviewEffect : CameraPreviewEffect
 ## Use it next to a scenario
 
 ```csharp
-camera.Scenario = new BrightObjectScenario(ShowBrightObject);
+camera.Scenario = CreateScenario();
 camera.PhotoEffect = new GrayscalePhotoEffect();
 
 #if ANDROID || IOS || MACCATALYST
@@ -71,13 +71,15 @@ if (OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSyste
 #endif
 ```
 
-`BrightObjectScenario` comes from [Detect objects in preview frames](object-detection.md), and `GrayscalePhotoEffect` from [Apply a grayscale photo effect](photo-effects.md).
+`CreateScenario` is the method from [Detect objects in preview frames](object-detection.md#connect-the-detector-to-the-page), and `GrayscalePhotoEffect` comes from [Apply a grayscale photo effect](photo-effects.md).
+
+On iOS 15, a preview effect can't run next to a `PlatformCameraScenario` whose output is an `AVCaptureVideoDataOutput`.
 
 A change applies at once, also while the preview runs. The one exception is turning an effect on during a recording on iOS and Mac Catalyst (see [Recording on iOS and Mac Catalyst](#recording-on-ios-and-mac-catalyst)). Set `PreviewEffect` to `null` to show the unchanged preview.
 
 ## Change a setting while the preview runs
 
-When a setting that the effect uses changes, call `InvalidatePreviewEffect()`. You can call it from any thread.
+When a setting that the effect uses changes, call `InvalidatePreviewEffect()`. It's `protected`: call it from your effect, for example in the setter of a property that the effect reads. You can call it from any thread.
 
 - **Android.** The toolkit calls `CreateRenderEffect()` again on the main thread. Calls made before that update runs share one update.
 - **iOS and Mac Catalyst.** `ApplyPreviewEffect` runs for every frame, so a new setting shows with the next frame. The call only matters after `ApplyPreviewEffect` threw: it makes the toolkit call it again.

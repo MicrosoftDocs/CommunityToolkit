@@ -2,7 +2,7 @@
 title: Detect objects in preview frames
 author: bijington
 description: Use FrameAnalysisCameraScenario to prepare CameraView preview frames for an object detection model.
-ms.date: 12/06/2026
+ms.date: 12/11/2026
 ---
 
 # Detect objects in preview frames

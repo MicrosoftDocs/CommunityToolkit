@@ -2,7 +2,7 @@
 title: FlipVerticalAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FlipVerticalAnimation flips a VisualElement vertically and then back to its original orientation.
-ms.date: 11/30/2026
+ms.date: 12/11/2026
 ---
 
 # FlipVerticalAnimation

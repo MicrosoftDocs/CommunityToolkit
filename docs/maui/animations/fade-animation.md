@@ -2,7 +2,7 @@
 title: FadeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FadeAnimation provides the ability to animate the opacity of a VisualElement from its original opacity to a specified new opacity and then back to the original.
-ms.date: 11/30/2026
+ms.date: 12/11/2026
 ---
 
 # FadeAnimation

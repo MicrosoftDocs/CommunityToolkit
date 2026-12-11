@@ -2,7 +2,7 @@
 title: TadaAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The TadaAnimation shrinks a VisualElement with a tilt, grows it while it wiggles and then settles it back to rest.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # TadaAnimation

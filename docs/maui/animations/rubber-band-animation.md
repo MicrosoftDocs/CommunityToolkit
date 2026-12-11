@@ -2,7 +2,7 @@
 title: RubberBandAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The RubberBandAnimation stretches a VisualElement wide and flat, then tall and thin, and wobbles it back to rest like a plucked rubber band.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # RubberBandAnimation

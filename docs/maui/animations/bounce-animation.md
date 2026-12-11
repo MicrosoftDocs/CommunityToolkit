@@ -2,7 +2,7 @@
 title: BounceAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The BounceAnimation hops a VisualElement up and down, with two smaller hops after the first.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # BounceAnimation

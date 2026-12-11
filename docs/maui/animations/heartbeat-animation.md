@@ -2,7 +2,7 @@
 title: HeartbeatAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The HeartbeatAnimation beats a VisualElement twice like a heart and then lets it relax.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # HeartbeatAnimation

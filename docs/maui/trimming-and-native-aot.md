@@ -2,7 +2,7 @@
 title: Trimming and Native AOT - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The .NET MAUI Community Toolkit packages are trim-safe and Native AOT-safe. Learn which platforms are supported, how to see trim warnings, the two features that need your attention, and a .NET MAUI issue with CollectionView item templates in fully trimmed Windows apps."
-ms.date: 11/13/2026
+ms.date: 12/11/2026
 ---
 
 # Trimming and Native AOT
@@ -12,7 +12,7 @@ The `CommunityToolkit.Maui`, `CommunityToolkit.Maui.Core`, `CommunityToolkit.Mau
 Two features need your attention:
 
 - [Validation behaviors](#validate-a-property-that-is-not-a-bindableproperty): `ValuePropertyName` must name a `BindableProperty`.
-- [Windows offline speech-to-text](#windows-offline-speech-to-text): it needs one project setting and isn't available with Native AOT.
+- [Windows speech recognition](#windows-offline-speech-to-text): `OfflineSpeechToText`, and `RecognizeAsync` of both `SpeechToText` and `OfflineSpeechToText`, need one project setting and aren't available with Native AOT.
 
 A fully trimmed Windows app may also need a workaround for a .NET MAUI issue: see [Windows CollectionView item templates](#windows-collectionview-item-templates).
 
@@ -122,7 +122,7 @@ When `ValuePropertyName` names something that isn't a `BindableProperty`, such a
 
 ## Windows offline speech-to-text
 
-On Windows, `OfflineSpeechToText` uses `System.Speech`, which needs built-in COM interop. Trimmed apps turn that off by default.
+On Windows, `OfflineSpeechToText` and the `RecognizeAsync` method of both `SpeechToText` and `OfflineSpeechToText` use `System.Speech`, which needs built-in COM interop. Trimmed apps turn that off by default.
 
 In a trimmed Windows app, with partial or full trimming, add this to the project file:
 
@@ -132,13 +132,13 @@ In a trimmed Windows app, with partial or full trimming, add this to the project
 </PropertyGroup>
 ```
 
-Without it, `OfflineSpeechToText` throws a `NotSupportedException` naming this setting when you start listening.
+Without it, `OfflineSpeechToText` throws a `NotSupportedException` naming this setting when you start listening, and `RecognizeAsync` returns a failed result with that exception.
 
-No other setting is needed with `TrimMode` set to `full`: the toolkit keeps the COM interfaces of `System.Speech`. It keeps them only when your app uses `OfflineSpeechToText`. If your app calls `System.Speech` directly in a fully trimmed build, for example `SpeechRecognitionEngine` or `SpeechSynthesizer`, it must keep those COM interfaces itself.
+No other setting is needed with `TrimMode` set to `full`: the toolkit keeps the COM interfaces of `System.Speech`. It keeps them only when your app uses `OfflineSpeechToText` or `SpeechToText.RecognizeAsync`. If your app calls `System.Speech` directly in a fully trimmed build, for example `SpeechRecognitionEngine` or `SpeechSynthesizer`, it must keep those COM interfaces itself.
 
 With `TrimMode` set to `full`, the trimmer also reports warnings from `System.Speech` itself, which isn't annotated for trimming. They don't come from the toolkit's code, and the toolkit's device tests run `OfflineSpeechToText` in a fully trimmed Windows app on every change.
 
-`OfflineSpeechToText` isn't available with Native AOT, which doesn't support built-in COM. Windows Native AOT isn't supported for another reason too (see [Supported platforms](#supported-platforms)). The online `SpeechToText` isn't affected.
+`OfflineSpeechToText` and `RecognizeAsync` aren't available with Native AOT, which doesn't support built-in COM. Windows Native AOT isn't supported for another reason too (see [Supported platforms](#supported-platforms)). Listening with the online `SpeechToText` isn't affected.
 
 ## Windows CollectionView item templates
 

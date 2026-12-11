@@ -2,7 +2,7 @@
 title: SwingAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The SwingAnimation swings a VisualElement like a sign hanging from its top edge.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # SwingAnimation

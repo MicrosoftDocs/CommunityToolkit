@@ -2,7 +2,7 @@
 title: WobbleAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The WobbleAnimation sways a VisualElement from side to side with a matching tilt, each sway smaller than the last.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # WobbleAnimation

@@ -2,7 +2,7 @@
 title: RotateAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The RotateAnimation turns a VisualElement by a specified angle from its own rotation and then returns it to the original rotation.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # RotateAnimation

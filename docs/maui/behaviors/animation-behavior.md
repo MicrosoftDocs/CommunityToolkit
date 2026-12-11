@@ -2,7 +2,7 @@
 title: AnimationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The AnimationBehavior is a Behavior that provides the ability to animate any VisualElement it is attached to.
-ms.date: 11/30/2026
+ms.date: 12/11/2026
 ---
 
 # AnimationBehavior

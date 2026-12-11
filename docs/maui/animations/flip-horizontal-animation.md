@@ -2,7 +2,7 @@
 title: FlipHorizontalAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FlipHorizontalAnimation flips a VisualElement horizontally and then back to its original orientation.
-ms.date: 11/30/2026
+ms.date: 12/11/2026
 ---
 
 # FlipHorizontalAnimation

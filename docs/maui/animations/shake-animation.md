@@ -2,7 +2,7 @@
 title: ShakeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The ShakeAnimation shakes a VisualElement sideways around its original position, with each swing smaller than the last.
-ms.date: 11/30/2026
+ms.date: 12/11/2026
 ---
 
 # ShakeAnimation

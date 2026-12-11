@@ -2,7 +2,7 @@
 title: ScaleAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The ScaleAnimation scales a VisualElement from its original scale to a specified scale and then back to the original.
-ms.date: 11/28/2026
+ms.date: 12/11/2026
 ---
 
 # ScaleAnimation

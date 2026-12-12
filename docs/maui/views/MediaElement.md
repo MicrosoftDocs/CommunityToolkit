@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/11/2026
+ms.date: 12/12/2026
 ---
 
 # MediaElement
@@ -84,6 +84,17 @@ public class MainActivity : MauiAppCompatActivity
 ```
 
 For a full example of this method included in an application please refer to the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Platforms/Android/MainActivity.cs)
+
+#### 2. Add `SupportsPictureInPicture` to Activity (optional)
+
+To let the user play video in picture-in-picture, add `SupportsPictureInPicture = true` to the same attribute. Without it, the `MediaElement` doesn't show its picture-in-picture button. For more information, see [Play video in picture-in-picture](#play-video-in-picture-in-picture).
+
+```csharp
+[Activity(Theme = "@style/Maui.SplashTheme", ResizeableActivity = true, SupportsPictureInPicture = true, MainLauncher = true, LaunchMode = LaunchMode.SingleTask)]
+public class MainActivity : MauiAppCompatActivity
+{
+}
+```
 
 ### [Mac Catalyst](#tab/mac)
 
@@ -334,29 +345,30 @@ The `Aspect` property determines how video media will be scaled to fit the displ
 
 ## Determine full screen state
 
-The `MediaElement` class defines a read-only bindable property named `FullScreenState`, of type `MediaElementScreenState`. This property indicates whether the `MediaElement` is shown full screen.
+The `MediaElement` class defines a read-only bindable property named `FullScreenState`, of type `MediaElementScreenState`. This property indicates where the video is shown: in the page, full screen, or in picture-in-picture.
 
 > [!NOTE]
-> The user enters and exits full screen with the full screen button of the platform's playback controls. The controls are hidden by default, so set `ShouldShowPlaybackControls` to `true` to let the user reach full screen.
+> The user enters and exits full screen and picture-in-picture with the buttons of the platform's playback controls. The controls are hidden by default, so set `ShouldShowPlaybackControls` to `true` to let the user reach them.
 
 The `MediaElementScreenState` enumeration defines the following members:
 
 - `Default` indicates that the `MediaElement` is shown in the page, where it's laid out.
 - `FullScreen` indicates that the `MediaElement` is shown full screen.
+- `PictureInPicture` indicates that the video plays in picture-in-picture. For more information, see [Play video in picture-in-picture](#play-video-in-picture-in-picture).
 
-To find out whether the `MediaElement` is full screen, compare `FullScreenState` with `MediaElementScreenState.FullScreen`. Don't compare it with `MediaElementScreenState.Default`: more members, such as picture-in-picture, might be added to the enumeration in the future.
+To find out where the video is shown, compare `FullScreenState` with `MediaElementScreenState.FullScreen` and `MediaElementScreenState.PictureInPicture`. Don't compare it with `MediaElementScreenState.Default`: more members might be added to the enumeration in the future.
 
-An app can't enter or exit full screen programmatically, and it can't set `FullScreenState`.
+An app can't enter or exit full screen or picture-in-picture programmatically, and it can't set `FullScreenState`.
 
-When `FullScreenState` changes, the `MediaElement` raises the `FullScreenStateChanged` event. Its `FullScreenStateChangedEventArgs` has the `PreviousState` and the `NewState`. `FullScreenStateChanged` is raised on the UI thread, once `FullScreenState` has its new value.
+When `FullScreenState` changes, the `MediaElement` raises the `FullScreenStateChanged` event. Its `FullScreenStateChangedEventArgs` has the `PreviousState` and the `NewState`. `FullScreenStateChanged` is raised on the UI thread, once `FullScreenState` has its new value. It's raised once per move: when the video goes from full screen to picture-in-picture, it's raised once, from `FullScreen` to `PictureInPicture`, with no `Default` in between.
 
 When `FullScreenState` changes:
 
-- On every platform, `FullScreenState` changes back to `Default` when the handler of the `MediaElement` is disconnected, for example when the user leaves its page while it's shown full screen.
+- On every platform, `FullScreenState` changes back to `Default` when the handler of the `MediaElement` is disconnected, for example when the user leaves its page while it's shown full screen or in picture-in-picture.
 - On Android, `FullScreenState` also changes to `Default` when the `MediaElement` is removed from the window while it's shown full screen.
 - On iOS and Mac Catalyst, `FullScreenState` changes when the full screen transition has finished. It doesn't change when the user cancels the transition, for example by releasing a swipe down on the full screen player before it's dismissed.
-- On iOS and Mac Catalyst, `FullScreenState` is `Default` while the video plays in picture-in-picture.
-- On every platform, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window is full screen on its own, for example when the app changes the presenter of its `AppWindow` on Windows, or when the user clicks the green button of the window on Mac Catalyst.
+- On every platform, `FullScreenState` changes to and from `PictureInPicture` once picture-in-picture has started or ended, not when the user only asks for it. A start that the platform refuses, or that fails, doesn't change it.
+- On every platform, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window is full screen or in compact overlay on its own, for example when the app changes the presenter of its `AppWindow` on Windows, or when the user clicks the green button of the window on Mac Catalyst.
 
 The following XAML shows a `MediaElement` with an event handler that's invoked when it enters or exits full screen:
 
@@ -374,6 +386,63 @@ The code-behind file has the handlers for the `MediaElement` events.
 ```csharp
 void OnFullScreenStateChanged(object? sender, FullScreenStateChangedEventArgs e) =>
 	System.Diagnostics.Debug.WriteLine($"Full Screen State Changed. Old State: {e.PreviousState}, New State: {e.NewState}");
+```
+
+## Play video in picture-in-picture
+
+In picture-in-picture, the video plays in a small window that stays on top while the user does something else. The `ShouldAllowPictureInPicture` property, of type `bool`, determines whether the user can play the video in picture-in-picture. The default is `true`.
+
+Only the user starts picture-in-picture: an app can't start or stop it programmatically. The ways in are:
+
+| | Android | iOS | Mac Catalyst | Windows |
+|---|---|---|---|---|
+| **Button** | A picture-in-picture button next to the full screen button | The picture-in-picture button of the player | The picture-in-picture button of the player | A picture-in-picture button next to the full screen button |
+| **Automatically** | When the user leaves the app while the video plays full screen | When the user leaves the app while the video plays full screen | No | No |
+| **Picture-in-picture window** | The system's floating window | The system's floating window | The system's floating window | The app's own window, shrunk to a small always-on-top window that shows only the video |
+
+Picture-in-picture needs the playback controls, so set `ShouldShowPlaybackControls` to `true`. On Android and Windows, the button shows only for media with a video, when `MediaWidth` and `MediaHeight` are greater than 0.
+
+Each platform needs this setup:
+
+- **Android:** add `SupportsPictureInPicture = true` to the `[Activity]` attribute of `MainActivity`. See [Platform specific initialization](#platform-specific-initialization). Without it, the button doesn't show, and picture-in-picture doesn't start when the user leaves the app.
+- **iOS and Mac Catalyst:** the `audio` value of `UIBackgroundModes` in `Info.plist`, which [Platform specific initialization](#platform-specific-initialization) already adds.
+- **Windows:** no setup is required.
+
+When picture-in-picture ends:
+
+- When the user returns to the app from picture-in-picture, the video goes back where it was on Android and Windows: in the page or full screen. On iOS and Mac Catalyst, it goes back in the page.
+- When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Windows, the close button of the window does this while picture-in-picture shows, and doesn't close the window.
+
+Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the automatic start. It doesn't end a picture-in-picture that is already showing: the button stays until the user leaves it.
+
+> [!NOTE]
+> On Android, the `MediaElement` sets the activity's picture-in-picture parameters. An app that has its own picture-in-picture code should set `ShouldAllowPictureInPicture` to `false`.
+
+> [!NOTE]
+> Apps that pause playback in a handler of the `Deactivated` or `Stopped` event of their `Window` also pause the video in picture-in-picture.
+
+The following XAML shows a `MediaElement` that the user can play in picture-in-picture, and one that the user can't, for example a short preview:
+
+```xaml
+<toolkit:MediaElement
+    x:Name="mediaElement"
+    ShouldShowPlaybackControls="True"
+    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    FullScreenStateChanged="OnFullScreenStateChanged"/>
+
+<toolkit:MediaElement
+    ShouldShowPlaybackControls="True"
+    ShouldAllowPictureInPicture="False"
+    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"/>
+```
+
+The code-behind file hides the rest of the page while the video is shown full screen or in picture-in-picture:
+
+```csharp
+void OnFullScreenStateChanged(object? sender, FullScreenStateChangedEventArgs e)
+{
+	commentsPanel.IsVisible = e.NewState is not (MediaElementScreenState.FullScreen or MediaElementScreenState.PictureInPicture);
+}
 ```
 
 ## Determine `MediaElement` status
@@ -522,12 +591,13 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | CurrentState | `MediaElementState` | Indicates the current status of the control. This is a read-only, bindable property. | `MediaElementState.None` |
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |
 | Position | `TimeSpan` | Describes the current progress through the media's playback time. This is a read-only, bindable property. If you want to set the `Position` use the `SeekTo()` method. | `TimeSpan.Zero` |
-| FullScreenState | `MediaElementScreenState` | Indicates whether the control is shown full screen. This is a read-only, bindable property. | `MediaElementScreenState.Default` |
+| FullScreenState | `MediaElementScreenState` | Indicates whether the video is shown in the page, full screen or in picture-in-picture. This is a read-only, bindable property. | `MediaElementScreenState.Default` |
 | ShouldAutoPlay | `bool` | Indicates whether media playback will begin automatically when the `Source` property is set. This is a bindable property. | `false` |
 | ShouldLoopPlayback | `bool` | Describes whether the currently loaded media source should resume playback from the start after reaching its end. This is a bindable property. | `false` |
 | ShouldKeepScreenOn | `bool` | Determines whether the device screen should stay on during media playback. This is a bindable property. | `false` |
 | ShouldMute | `bool` | Determines whether the audio is currently muted. This is a bindable property. | `false` |
 | ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `false` |
+| ShouldAllowPictureInPicture | `bool` | Determines whether the user can play the video in picture-in-picture. This is a bindable property. See [Play video in picture-in-picture](#play-video-in-picture-in-picture). | `true` |
 | Source | `MediaSource?` | The source of the media loaded into the control. A source without data, for example a `UriMediaSource` without a `Uri` or a `StreamMediaSource` without a stream, empties the player and reports `MediaElementState.None`, like a `null` source. | `null` |
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
 | MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
@@ -543,7 +613,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). |
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
-| FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the `MediaElement` entered or exited full screen. See [Determine full screen state](#determine-full-screen-state). |
+| FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the video entered or exited full screen or picture-in-picture. See [Determine full screen state](#determine-full-screen-state). |
 
 ## Methods
 

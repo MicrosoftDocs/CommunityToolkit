@@ -404,7 +404,7 @@ Picture-in-picture needs the playback controls, so set `ShouldShowPlaybackContro
 
 Each platform needs this setup:
 
-- **Android:** add `SupportsPictureInPicture = true` to the `[Activity]` attribute of `MainActivity`. See [Platform specific initialization](#platform-specific-initialization). Without it, the button doesn't show, and picture-in-picture doesn't start when the user leaves the app.
+- **Android:** add `SupportsPictureInPicture = true` to the `[Activity]` attribute of `MainActivity`. See [Platform specific initialization](#platform-specific-initialization). Without it, the button doesn't show, and picture-in-picture doesn't start when the user leaves the app. The button also doesn't show when the user has turned picture-in-picture off for the app in the device's settings.
 - **iOS and Mac Catalyst:** the `audio` value of `UIBackgroundModes` in `Info.plist`, which [Platform specific initialization](#platform-specific-initialization) already adds.
 - **Windows:** no setup is required.
 
@@ -413,7 +413,7 @@ When picture-in-picture ends:
 - When the user returns to the app from picture-in-picture, the video goes back where it was on Android and Windows: in the page or full screen. On iOS and Mac Catalyst, it goes back in the page.
 - When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Windows, the close button of the window does this while picture-in-picture shows, and doesn't close the window.
 
-Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the automatic start. It doesn't end a picture-in-picture that is already showing: the button stays until the user leaves it.
+Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the automatic start. It doesn't end a picture-in-picture that is already showing. On Windows, the button stays while picture-in-picture shows, so that the user can leave it.
 
 > [!NOTE]
 > On Android, the `MediaElement` sets the activity's picture-in-picture parameters. An app that has its own picture-in-picture code should set `ShouldAllowPictureInPicture` to `false`.

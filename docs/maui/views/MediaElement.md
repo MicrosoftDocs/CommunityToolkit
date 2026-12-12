@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 11/12/2026
+ms.date: 12/11/2026
 ---
 
 # MediaElement
@@ -146,7 +146,7 @@ A `MediaElement` can play remote media files using the HTTP and HTTPS URI scheme
 
 By default, the media that is defined by the `Source` property doesn't immediately start playing after the media is opened. To enable automatic media playback, set the `ShouldAutoPlay` property to `true`.
 
-Platform provided media playback controls are enabled by default, and can be disabled by setting the `ShouldShowPlaybackControls` property to `false`.
+Platform provided media playback controls are hidden by default. To show them, set the `ShouldShowPlaybackControls` property to `true`.
 
 ### Use Rich Media Notifications
 A `MediaElement` can show rich media notifications on Android, iOS, Mac Catalyst, and Windows when media is playing in the background. To enable rich media notifications, the following steps are required:
@@ -332,6 +332,50 @@ The `Aspect` property determines how video media will be scaled to fit the displ
 - `AspectFill` indicates that the video will be clipped so that it fills the display area, while preserving the aspect ratio.
 - `Fill` indicates that the video will be stretched to fill the display area.
 
+## Determine full screen state
+
+The `MediaElement` class defines a read-only bindable property named `FullScreenState`, of type `MediaElementScreenState`. This property indicates whether the `MediaElement` is shown full screen.
+
+> [!NOTE]
+> The user enters and exits full screen with the full screen button of the platform's playback controls. The controls are hidden by default, so set `ShouldShowPlaybackControls` to `true` to let the user reach full screen.
+
+The `MediaElementScreenState` enumeration defines the following members:
+
+- `Default` indicates that the `MediaElement` is shown in the page, where it's laid out.
+- `FullScreen` indicates that the `MediaElement` is shown full screen.
+
+To find out whether the `MediaElement` is full screen, compare `FullScreenState` with `MediaElementScreenState.FullScreen`. Don't compare it with `MediaElementScreenState.Default`: more members, such as picture-in-picture, might be added to the enumeration in the future.
+
+An app can't enter or exit full screen programmatically, and it can't set `FullScreenState`.
+
+When `FullScreenState` changes, the `MediaElement` raises the `FullScreenStateChanged` event. Its `FullScreenStateChangedEventArgs` has the `PreviousState` and the `NewState`. `FullScreenStateChanged` is raised on the UI thread, once `FullScreenState` has its new value.
+
+When `FullScreenState` changes:
+
+- On every platform, `FullScreenState` changes back to `Default` when the handler of the `MediaElement` is disconnected, for example when the user leaves its page while it's shown full screen.
+- On Android, `FullScreenState` also changes to `Default` when the `MediaElement` is removed from the window while it's shown full screen.
+- On iOS and Mac Catalyst, `FullScreenState` changes when the full screen transition has finished. It doesn't change when the user cancels the transition, for example by releasing a swipe down on the full screen player before it's dismissed.
+- On iOS and Mac Catalyst, `FullScreenState` is `Default` while the video plays in picture-in-picture.
+- On every platform, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window is full screen on its own, for example when the app changes the presenter of its `AppWindow` on Windows, or when the user clicks the green button of the window on Mac Catalyst.
+
+The following XAML shows a `MediaElement` with an event handler that's invoked when it enters or exits full screen:
+
+```xaml
+<toolkit:MediaElement
+    x:Name="mediaElement"
+    ShouldAutoPlay="True"
+    ShouldShowPlaybackControls="True"
+    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    FullScreenStateChanged="OnFullScreenStateChanged"/>
+```
+
+The code-behind file has the handlers for the `MediaElement` events.
+
+```csharp
+void OnFullScreenStateChanged(object? sender, FullScreenStateChangedEventArgs e) =>
+	System.Diagnostics.Debug.WriteLine($"Full Screen State Changed. Old State: {e.PreviousState}, New State: {e.NewState}");
+```
+
 ## Determine `MediaElement` status
 
 The `MediaElement` class defines a read-only bindable property named `CurrentState`, of type `MediaElementState`. This property indicates the current status of the control, such as whether the media is playing or paused, or if it's not yet ready to play the media.
@@ -478,11 +522,12 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | CurrentState | `MediaElementState` | Indicates the current status of the control. This is a read-only, bindable property. | `MediaElementState.None` |
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |
 | Position | `TimeSpan` | Describes the current progress through the media's playback time. This is a read-only, bindable property. If you want to set the `Position` use the `SeekTo()` method. | `TimeSpan.Zero` |
+| FullScreenState | `MediaElementScreenState` | Indicates whether the control is shown full screen. This is a read-only, bindable property. | `MediaElementScreenState.Default` |
 | ShouldAutoPlay | `bool` | Indicates whether media playback will begin automatically when the `Source` property is set. This is a bindable property. | `false` |
 | ShouldLoopPlayback | `bool` | Describes whether the currently loaded media source should resume playback from the start after reaching its end. This is a bindable property. | `false` |
 | ShouldKeepScreenOn | `bool` | Determines whether the device screen should stay on during media playback. This is a bindable property. | `false` |
 | ShouldMute | `bool` | Determines whether the audio is currently muted. This is a bindable property. | `false` |
-| ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `true` |
+| ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `false` |
 | Source | `MediaSource?` | The source of the media loaded into the control. A source without data, for example a `UriMediaSource` without a `Uri` or a `StreamMediaSource` without a stream, empties the player and reports `MediaElementState.None`, like a `null` source. | `null` |
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
 | MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
@@ -498,6 +543,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). |
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
+| FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the `MediaElement` entered or exited full screen. See [Determine full screen state](#determine-full-screen-state). |
 
 ## Methods
 

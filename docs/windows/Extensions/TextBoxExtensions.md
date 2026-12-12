@@ -61,15 +61,6 @@ In case you want to add a custom variable character you can use the `CustomMask`
 
 :::code language="csharp" source="~/../code-windows/components/Extensions/samples/TextBoxExtensions/TextBoxMaskSample.xaml.cs":::
 
-## Surface Dial support
-
-The `SurfaceDialOptions` property adds features from the Surface Dial control to a numeric `TextBox`. This enables you to modify the content of the `TextBox` when rotating the Surface Dial (increasing or decreasing the value) and optionally go to the next focus element by tapping the Surface Dial click button. The various options are set through the `SurfaceDialOptions` type, which is declared in XAML and used to set all the values to use for a given `TextBox` from a single place.
-Here is an example of the visual result when scrolling on a Surface Dial over a `TextBox`:
-
-:::code language="xaml" source="~/../code-windows/components/Extensions/samples/TextBoxExtensions/SurfaceDialOptionsSample.xaml":::
-
-:::code language="csharp" source="~/../code-windows/components/Extensions/samples/TextBoxExtensions/SurfaceDialOptionsSample.xaml.cs":::
-
 ## Examples
 
 You can find more examples in the [unit tests](https://github.com/windows-toolkit/WindowsCommunityToolkit/tree/rel/7.1.0/UnitTests).

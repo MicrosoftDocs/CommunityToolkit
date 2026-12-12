@@ -367,7 +367,7 @@ When `FullScreenState` changes:
 - On Android, `FullScreenState` also changes to `Default` when the `MediaElement` is removed from the window while it's shown full screen.
 - On Android and Windows, `FullScreenState` changes as soon as the `MediaElement` has moved into or out of full screen.
 - On iOS and Mac Catalyst, `FullScreenState` changes when the full screen transition has finished. It doesn't change when the user cancels the transition, for example by releasing a swipe down on the full screen player before it's dismissed.
-- On iOS and Mac Catalyst, `FullScreenState` is `Default` while the video plays in picture-in-picture.
+- On iOS, `FullScreenState` is `Default` while the video plays in picture-in-picture.
 - On every platform, `FullScreenState` follows the `MediaElement`, not the window: it doesn't change when the window is full screen on its own, for example when the app changes the presenter of its `AppWindow` on Windows, or when the user clicks the green button of the window on Mac Catalyst.
 
 The following XAML shows a `MediaElement` with an event handler that's invoked when it enters or exits full screen:

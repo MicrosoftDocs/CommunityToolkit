@@ -2,7 +2,7 @@
 title: NumericValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The NumericValidationBehavior is a Behavior that allows the user to determine if text input is a valid numeric value."
-ms.date: 04/16/2022
+ms.date: 12/11/2026
 ---
 
 # NumericValidationBehavior

@@ -2,7 +2,7 @@
 title: StateContainer - .NET MAUI Community Toolkit
 author: nicjay
 description: StateContainer bindable properties enable any Layout derived element to become state-aware
-ms.date: 12/12/2022
+ms.date: 12/04/2026
 ---
 
 # StateContainer
@@ -56,6 +56,32 @@ Below is an example UI created using XAML. This sample UI is connected to the be
 
 </ContentPage>
 ```
+
+> [!IMPORTANT]
+> In .NET MAUI 10.0.20 to 11.0.20, the XAML source generator (the default XAML inflator in .NET MAUI 11) mishandles `StateViews` when its only child is a `Layout`, such as a `VerticalStackLayout` or a `Grid`. It casts that child to `IList<View>` instead of adding it to `StateViews`, so the page throws an `InvalidCastException` in `InitializeComponent`. Two or more children, or a single child that isn't a `Layout`, work. The bug is fixed in .NET MAUI 11.0.30 ([dotnet/maui#40681](https://github.com/dotnet/maui/issues/40681)).
+>
+> Before .NET MAUI 11.0.30, use either workaround:
+>
+> - Wrap the layout in a `ContentView`, and set `StateView.StateKey` on the `ContentView`:
+>
+>   ```xml
+>   <toolkit:StateContainer.StateViews>
+>       <ContentView toolkit:StateView.StateKey="Loading">
+>           <VerticalStackLayout>
+>               <ActivityIndicator IsRunning="True" />
+>               <Label Text="Loading Content..." />
+>           </VerticalStackLayout>
+>       </ContentView>
+>   </toolkit:StateContainer.StateViews>
+>   ```
+>
+> - Compile the page with XamlC instead of the source generator, in the project file:
+>
+>   ```xml
+>   <ItemGroup>
+>       <MauiXaml Update="Pages\MyStatePage.xaml" Inflator="XamlC" />
+>   </ItemGroup>
+>   ```
 
 ### C# Markup
 

@@ -5,6 +5,8 @@ items:
   items:
     - name: Get started
       href: get-started.md
+    - name: Trimming and Native AOT
+      href: trimming-and-native-aot.md
 - name: "Alerts"
   items:   
     - name: Overview
@@ -17,8 +19,30 @@ items:
   items:   
     - name: Overview
       href: animations/index.md
+    - name: BounceAnimation
+      href: animations/bounce-animation.md
     - name: FadeAnimation
       href: animations/fade-animation.md
+    - name: FlipHorizontalAnimation
+      href: animations/flip-horizontal-animation.md
+    - name: FlipVerticalAnimation
+      href: animations/flip-vertical-animation.md
+    - name: HeartbeatAnimation
+      href: animations/heartbeat-animation.md
+    - name: RotateAnimation
+      href: animations/rotate-animation.md
+    - name: RubberBandAnimation
+      href: animations/rubber-band-animation.md
+    - name: ScaleAnimation
+      href: animations/scale-animation.md
+    - name: ShakeAnimation
+      href: animations/shake-animation.md
+    - name: SwingAnimation
+      href: animations/swing-animation.md
+    - name: TadaAnimation
+      href: animations/tada-animation.md
+    - name: WobbleAnimation
+      href: animations/wobble-animation.md
 - name: "Behaviors"
   items:
     - name: Overview
@@ -219,6 +243,34 @@ items:
       href: platform-specific/DialogFragment-customization.md
     - name: "Navigation Bar (Android)"
       href: platform-specific/navigation-bar.md
+- name: Scenarios
+  items:
+    - name: Camera scenarios
+      href: scenarios/index.md
+    - name: Scan barcodes in shared code
+      href: scenarios/shared-barcode-scanning.md
+    - name: Scan barcodes with platform APIs
+      href: scenarios/platform-barcode-scanning.md
+    - name: Detect objects in preview frames
+      href: scenarios/object-detection.md
+    - name: Apply a grayscale photo effect
+      href: scenarios/photo-effects.md
+    - name: Live preview effects
+      href: scenarios/preview-effects.md
+- name: Source generators
+  items:
+    - name: Overview
+      href: source-generators/index.md
+    - name: BindableProperty
+      href: source-generators/bindable-property.md
+    - name: AttachedBindableProperty
+      href: source-generators/attached-bindable-property.md
+    - name: XAML source generation
+      href: source-generators/xaml-source-generation.md
+    - name: Diagnostics
+      href: source-generators/diagnostics.md
+    - name: Upgrading from the experimental release
+      href: source-generators/upgrade-from-experimental.md
 - name: "Views"
   items:
     - name: Overview
@@ -227,6 +279,8 @@ items:
       href: views/AvatarView.md
     - name: "CameraView"
       href: views/camera-view.md
+    - name: "ColorPicker"
+      href: views/color-picker.md
     - name: "DrawingView"
       href: views/DrawingView.md
     - name: "Expander"
@@ -251,6 +305,8 @@ items:
           href: views/popup/popup-result.md
         - name: "Combining Popup features to provide a comprehensive example"
           href: views/popup/popup-complex.md
+    - name: "SegmentedControl"
+      href: views/segmented-control.md
     - name: SemanticOrderView
       href: views/semantic-order-view.md
 - name: C# Markup

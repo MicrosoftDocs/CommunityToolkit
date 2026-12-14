@@ -2,7 +2,7 @@
 title: RequiredStringValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The RequiredStringValidationBehavior is a Behavior that allows the user to determine if text input is equal to specific text."
-ms.date: 04/20/2022
+ms.date: 12/11/2026
 ---
 
 # RequiredStringValidationBehavior

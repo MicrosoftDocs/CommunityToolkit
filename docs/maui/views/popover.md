@@ -316,7 +316,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | --- | --- | --- | --- |
 | Arrow | Yes | Yes | No |
 | Follows an anchor that moves while open | Yes | Yes | No |
-| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do. Mac Catalyst isn't claimed yet | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
+| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do. | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
 On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.

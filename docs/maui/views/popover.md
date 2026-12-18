@@ -65,7 +65,7 @@ public partial class MyPage : ContentPage
 
 Keep these rules in mind:
 
-- Show a `Popover` only after its anchor has loaded and laid out.
+- Show a `Popover` once its anchor is in a window. An anchor that has not been arranged yet, for example in its `Loaded` event, is waited for.
 - Never add a `Popover` to a layout. `ShowAsync` fails for a `Popover` that has a parent.
 - A window shows one `Popover` at a time. Showing a second one fails with `InvalidPopoverOperationException`.
 - While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor.
@@ -96,6 +96,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 - `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow.
 - On Android, a gradient `Background` leaves the arrow in the theme color.
+- On iOS 26 and later (Liquid Glass), UIKit ignores the color of the native popover. The `Popover` colors its own view, so the body and the arrow still take your color.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
 ## Returning a value
@@ -277,7 +278,7 @@ On iPadOS with a hardware keyboard and on Mac Catalyst, the toolkit adds no key 
 `ShowAsync` throws `PopoverAnchorUnavailableException`, and `TryShowAsync` returns it, when the anchor:
 
 - is not in a window,
-- has not been laid out (its width or height is 0 or less),
+- has no size (its width or height is 0 after it was arranged),
 - is hidden, or one of its parents is (`IsVisible` is `false`),
 - or is entirely outside its window, for example scrolled out of view.
 
@@ -288,8 +289,9 @@ Lack of space is never a failure. The `Popover` shrinks instead. See [Placement 
 Nothing throws when the anchor becomes unusable while the `Popover` is open. The `Popover` closes instead:
 
 - With `AnchorUnloaded` when the anchor leaves its window, for example when the app navigates away from its page.
-- With `AnchorUnavailable` when the anchor or one of its parents is hidden, or the anchor's width or height becomes 0 or less.
+- With `AnchorUnavailable` when the anchor or one of its parents is hidden, or the anchor's width or height becomes 0.
 - With `AnchorUnavailable` on Android when the anchor is scrolled or moved out of view.
+- With `AnchorUnavailable` on Windows when the window changes size, because WinUI closes an open flyout then, even when `CanBeDismissedByTappingOutsideOfPopover` is `false`.
 
 ## Close reasons
 
@@ -310,7 +312,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | Follows an anchor that moves while open | Yes | Yes | No |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
-On Windows, WinUI keeps the `Popover` where it opened when the anchor moves. Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
+On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 
 ## Events
 

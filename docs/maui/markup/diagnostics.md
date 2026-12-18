@@ -13,7 +13,7 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 
 | ID | Severity | What's wrong | How to fix | Code fix |
 | -- | -------- | ------------ | ---------- | -------- |
-| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes |
+| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes |
 
 ## Typed bindings
 
@@ -23,14 +23,18 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 
 Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}`
 
+`{0}` is the method (`Bind getter`), `{1}` is the type the `getter` takes, `{2}` is the type of the `BindingContext`, `{3}` says where the `BindingContext` comes from, and `{4}` is `source` or `parameterSource`. For example:
+
+`The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
+
 A typed `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, and its message says where the `BindingContext` comes from.
 
 The analyzer proves the type in these cases:
 
 - The `BindingContext` is set in the object initializer of the view, or on a new local variable.
-- A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and then builds its `Content`.
+- A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and builds its `Content` there.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
-- The view is in an inline `ItemTemplate` of a `CollectionView` or `BindableLayout`, and the item type of its `ItemsSource` is not the type the `getter` takes.
+- The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` is not the type the `getter` takes.
 
 #### Set on the view
 
@@ -80,7 +84,7 @@ public class SettingsPage : ContentPage
 }
 ```
 
-The same applies when a base page, such as `BaseContentPage<TViewModel>`, sets the `BindingContext` from its constructor parameter, and the page is in your project.
+The same applies when a base page, such as `BaseContentPage<TViewModel>`, sets the `BindingContext` from its constructor parameter, and the base page is in your project.
 
 #### Inherited from a parent
 
@@ -115,7 +119,7 @@ new ContentPage
 Example that triggers it, where `Stories` is an `ObservableCollection<StoryModel>`:
 
 ```csharp
-new CollectionView
+Content = new CollectionView
 {
     ItemTemplate = new DataTemplate(() => new Label()
         .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text))
@@ -125,7 +129,7 @@ new CollectionView
 How to fix it:
 
 ```csharp
-new CollectionView
+Content = new CollectionView
 {
     ItemTemplate = new DataTemplate(() => new Label()
         .Bind(Label.TextProperty, static (StoryModel story) => story.Title))
@@ -138,15 +142,15 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 
 - you pass a `source` or a `parameterSource`, or the binding is on `BindableObject.BindingContextProperty`;
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
-- the type may match, such as a base class of the `BindingContext`'s type, or a `BindingContext` that may be `null`;
+- the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface, or the `BindingContext` may be `null`;
 - the view is built in a helper method, in a `DataTemplate` subclass, in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
 
-In those cases the `InvalidOperationException` at run time reports the mistake when the view appears.
+When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent.
 
 #### Code fixes
 
-The light bulb offers these fixes, only when the changed call has no compiler error and is no longer reported:
+The light bulb offers these fixes, only when the changed call compiles and is no longer reported:
 
 - **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter` and `setter`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks.
 
@@ -182,3 +186,8 @@ dotnet_diagnostic.MCTM001.severity = warning
 ```
 
 You can also add `MCTM001` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM001` around one call.
+
+## Related
+
+- [A `BindingContext` of the wrong type](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type): the cases the run-time check skips.
+- [`RemoveTypedBinding`](extensions/bindable-object-extensions.md#removetypedbinding): removes a typed binding and its check.

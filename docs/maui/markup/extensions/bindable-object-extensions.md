@@ -2,7 +2,7 @@
 title: BindableObject extensions - .NET MAUI Community Toolkit
 author: bijington
 description: The BindableObject extensions provide a series of extension methods that support configuring Bindings on a BindableObject.
-ms.date: 07/21/2026
+ms.date: 12/18/2026
 ---
 
 # BindableObject extensions
@@ -10,7 +10,7 @@ ms.date: 07/21/2026
 The `BindableObject` extensions provide a series of extension methods that support configuring `Binding`s on a `BindableObject`.
 
 > [!NOTE]
-> The typed `Bind`, `BindCommand` and gesture methods that take a `getter` are trim-safe and NativeAOT-safe. They build the .NET MAUI compiled binding (`TypedBinding<TSource, TProperty>`), so they use no reflection. Bindings that take a `string` path are not trim-safe.
+> The typed `Bind`, `BindCommand` and gesture methods that take a `getter` are trim-safe and NativeAOT-safe. They build the .NET MAUI compiled binding (`TypedBinding<TSource, TProperty>`), instead of a string-path `Binding`, so the trimmer keeps everything they use. Bindings that take a `string` path are not trim-safe.
 
 The extensions offer the following methods:
 
@@ -27,8 +27,8 @@ There are a number of overloads for the `Bind` method.
 A one way binding from a view model (`RegistrationViewModel`) property called `RegistrationCode` to the `Text` property of an `Label` can be created as follows:
 
 ```csharp
-new Entry()
-    .Bind(Label.TextProperty, 
+new Label()
+    .Bind(Label.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode)
 ```
 
@@ -40,7 +40,7 @@ A two way binding from a view model (`RegistrationViewModel`) property called `R
 new Entry()
     .Bind(Entry.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
-            setter: static (RegistrationViewModel vm, string code) => vm.RegistrationCode = code)
+            setter: static (RegistrationViewModel vm, string? code) => vm.RegistrationCode = code ?? string.Empty)
 ```
 
 #### Complex (Nested) Bindings Example
@@ -51,7 +51,7 @@ Using the below `ViewModel` class, we can create a nested two-way binding direct
 new Entry().Bind(
     Entry.TextProperty,
     getter: static (ViewModel vm) => vm.NestedObject.Text,
-    setter: static (ViewModel vm, string text) => vm.NestedObject.Text = text);
+    setter: static (ViewModel vm, string? text) => vm.NestedObject.Text = text ?? string.Empty);
 ```
 
 ```cs
@@ -107,21 +107,23 @@ new Label()
 
 #### Numbers and dates in two-way bindings
 
-A two-way binding to a number or a date shows and parses the value in the device's region format (`CultureInfo.CurrentCulture`), the same culture for both directions. In a region that uses a decimal comma, such as Germany or Turkey, a view model value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`. A `stringFormat` uses the same culture.
+A two-way binding between a text property such as `Entry.Text` and a number or a date parses the typed text in the culture it shows the value in. .NET MAUI shows most numbers, and any `stringFormat`, in `CultureInfo.CurrentCulture`, and `decimal` and `DateTime` values in `CultureInfo.CurrentUICulture`. For example, in a German region a `double` value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`.
 
 #### A BindingContext of the wrong type
 
 A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.
 
 ```csharp
+var label = new Label().Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title);
+
 // Throws: the BindingContext is a SettingsViewModel, but the getter takes a NewsViewModel
-new Label { BindingContext = new SettingsViewModel() }
-    .Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title);
+label.BindingContext = new SettingsViewModel();
 ```
 
 The binding does not check the `BindingContext` in these cases:
 
 - The binding has a `source`, because it then uses that object instead.
+- The binding is on `BindableObject.BindingContextProperty`.
 - A page has no view model of its own yet and inherits the one from its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
 - On Windows, a new `ListView` cell before it receives its item, and a `CollectionView` header or footer template before `Header` or `Footer` is set.
 
@@ -129,13 +131,15 @@ To fix the exception:
 
 - Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
 - Bind a container's `BindingContext` before you add the container to its parent.
-- To remove a typed binding together with its check, call `RemoveTypedBinding`. Plain `RemoveBinding` leaves the check in place.
+- To remove a typed binding together with its check, call [`RemoveTypedBinding`](#removetypedbinding).
+
+Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.
 
 > [!TIP]
-> When the compiler can prove that the `BindingContext` has another type, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
+> When the compiler can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
 
 > [!NOTE]
-> Exceptions that a `getter`, `setter` or `convert` method throws are caught and written to the debug output, and the binding shows its `fallbackValue` or the default value.
+> An exception that a `getter`, `setter` or `convert` method throws is caught and does not crash the app. After a `getter` or `convert` exception, the target shows the `fallbackValue` or the property's default value. .NET MAUI reports these exceptions only when diagnostics are on (`<EnableDiagnostics>true</EnableDiagnostics>`), through `BindingDiagnostics.BindingFailed` and the app's logger. An exception from a `convertBack` method still reaches your code.
 
 #### Default property
 
@@ -205,8 +209,7 @@ var entry = new Entry()
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
 
-> [!NOTE]
-> `RemoveBinding` now also stops a typed binding from writing values back to the source, so both methods remove the binding. Use `RemoveTypedBinding` to remove the `BindingContext` type check too.
+`RemoveBinding` also removes a typed binding and stops its write-back to the source. `RemoveTypedBinding` also removes the `BindingContext` type check.
 
 ## BindCommand
 
@@ -225,12 +228,12 @@ The above could also be written as:
 
 ```csharp
 new Button()
-    .Bind(Entry.CommandProperty,
+    .Bind(Button.CommandProperty,
             getter: static (RegistrationViewModel vm) => vm.SubmitCommand,
             mode: BindingMode.OneTime);
 ```
 
-`BindCommand` is trim-safe and NativeAOT-safe, like `Bind`. It and the gesture methods below throw `InvalidOperationException` for a `BindingContext` of the wrong type ([details](#a-bindingcontext-of-the-wrong-type)).
+The typed `BindCommand`, `BindTapGesture` and `BindSwipeGesture` also throw `InvalidOperationException` for a `BindingContext` of the wrong type ([details](#a-bindingcontext-of-the-wrong-type)).
 
 A `CommandParameter` binding can also be configured by supplying the `parameterGetter` argument:
 
@@ -245,23 +248,11 @@ new Button().BindCommand(
 
 ## Gesture Binding
 
-Gesture bindings allow us to create an `ClickGestureRecognizer`, `SwipeGestureRecognizer`, `TapGestureRecognizer`, attach it to any element that implements `IGestureRecognizer` and bind it to an `ICommand` in our ViewModel.
-
-### BindClickGesture
-
-The following example demonstrates how to create a `ClickGestureRecognizer` that requires `2` clicks to activate, attach it to a `Label` and bind it to an `ICommand` property called _ClickCommand_ in our ViewModel:
-
-```cs
-new Label()
-    .BindClickGesture(
-        static (ViewModel vm) => vm.ClickCommand,
-        commandBindingMode: BindingMode.OneTime,
-        numberOfClicksRequired: 2));
-```
+Gesture bindings allow us to create a `SwipeGestureRecognizer` or `TapGestureRecognizer`, attach it to any element that implements `IGestureRecognizer` and bind it to an `ICommand` in our ViewModel.
 
 ### BindSwipeGesture
 
-The following example demonstrates how to create a `SwipeGestureRecognizer` that requires `SwipeDirection.Up` for its `SwipeDirection` and a minumum 200-point distance for its `Threshold`, then attach it to a `Label` and bind it to an `ICommand` property called _SwipeCommand_ in our ViewModel:
+The following example demonstrates how to create a `SwipeGestureRecognizer` that requires `SwipeDirection.Up` for its `SwipeDirection` and a minimum 200-point distance for its `Threshold`, then attach it to a `Label` and bind it to an `ICommand` property called _SwipeCommand_ in our ViewModel:
 
 ```cs
 new Label()
@@ -274,14 +265,14 @@ new Label()
 
 ### BindTapGesture
 
-The following example demonstrates how to create a `ClickGestureRecognizer` that requires `2` taps to activate, attach it to a `Label` and bind it to an `ICommand` property called _TapCommand_ in our ViewModel:
+The following example demonstrates how to create a `TapGestureRecognizer` that requires `2` taps to activate, attach it to a `Label` and bind it to an `ICommand` property called _TapCommand_ in our ViewModel:
 
 ```cs
 new Label()
     .BindTapGesture(
         static (ViewModel vm) => vm.TapCommand,
         commandBindingMode: BindingMode.OneTime,
-        numberOfTapsRequired: 2));
+        numberOfTapsRequired: 2);
 ```
 
 ## AppThemeBinding

@@ -9,6 +9,9 @@ ms.date: 07/21/2026
 
 The `BindableObject` extensions provide a series of extension methods that support configuring `Binding`s on a `BindableObject`.
 
+> [!NOTE]
+> The typed `Bind`, `BindCommand` and gesture methods that take a `getter` are trim-safe and NativeAOT-safe. They build the .NET MAUI compiled binding (`TypedBinding<TSource, TProperty>`), so they use no reflection. Bindings that take a `string` path are not trim-safe.
+
 The extensions offer the following methods:
 
 ## Bind
@@ -75,6 +78,65 @@ new Entry().Bind(
     BindingBase.Create(static (ViewModel vm) => vm.NestedObject.Text, BindingMode.TwoWay));
 ```
 
+#### Computed values and the `handlers` parameter
+
+Use the overload that takes a `Func` getter and `handlers` when the value is computed. The getter calculates the value that is shown. Each `handlers` entry names one property to watch, and returns the object that owns that property. The binding updates when a watched property changes.
+
+```csharp
+new Label()
+    .Bind(Label.TextProperty,
+            getter: static (SettingsViewModel vm) => string.Format(CultureInfo.CurrentCulture, "{0} top stories will be fetched", vm.NumberOfTopStoriesToFetch),
+            handlers: [(static vm => vm, nameof(SettingsViewModel.NumberOfTopStoriesToFetch))]);
+```
+
+For a nested value, list one entry for each level of the path. The first entry returns the view model and names its property. The next entry returns the nested object and names the property on it:
+
+```csharp
+new Label()
+    .Bind(Label.TextProperty,
+            getter: static (ViewModel vm) => vm.NestedObject.Text.ToUpperInvariant(),
+            handlers:
+            [
+                (static vm => vm, nameof(ViewModel.NestedObject)),
+                (static vm => vm.NestedObject, nameof(NestedObject.Text))
+            ]);
+```
+
+> [!NOTE]
+> Each entry names a single property, such as `"NestedObject"`, not a dotted path such as `"NestedObject.Text"`. An entry whose getter does not return the object that owns the property does not see that object's changes.
+
+#### Numbers and dates in two-way bindings
+
+A two-way binding to a number or a date shows and parses the value in the device's region format (`CultureInfo.CurrentCulture`), the same culture for both directions. In a region that uses a decimal comma, such as Germany or Turkey, a view model value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`. A `stringFormat` uses the same culture.
+
+#### A BindingContext of the wrong type
+
+A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.
+
+```csharp
+// Throws: the BindingContext is a SettingsViewModel, but the getter takes a NewsViewModel
+new Label { BindingContext = new SettingsViewModel() }
+    .Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title);
+```
+
+The binding does not check the `BindingContext` in these cases:
+
+- The binding has a `source`, because it then uses that object instead.
+- A page has no view model of its own yet and inherits the one from its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
+- On Windows, a new `ListView` cell before it receives its item, and a `CollectionView` header or footer template before `Header` or `Footer` is set.
+
+To fix the exception:
+
+- Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
+- Bind a container's `BindingContext` before you add the container to its parent.
+- To remove a typed binding together with its check, call `RemoveTypedBinding`. Plain `RemoveBinding` leaves the check in place.
+
+> [!TIP]
+> When the compiler can prove that the `BindingContext` has another type, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
+
+> [!NOTE]
+> Exceptions that a `getter`, `setter` or `convert` method throws are caught and written to the debug output, and the binding shows its `fallbackValue` or the default value.
+
 #### Default property
 
 The `Bind` method can be called without specifying the property to set the binding up for, this will utilize the defaults provided by the library with the full list at the [GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/523ff96160889f0806f7686e25c5d651fa7d8b7e/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
@@ -132,16 +194,19 @@ new Label()
 
 ## RemoveTypedBinding
 
-The `RemoveTypedBinding` method removes a typed binding from a `BindableObject`. For typed bindings created with a `setter` (for example `TwoWay` or `OneWayToSource` bindings), use this method instead of `RemoveBinding` so that the handlers responsible for writing values back to the binding source are also detached.
+The `RemoveTypedBinding` method removes a typed binding from a `BindableObject`, together with the write-back to the binding source and the `BindingContext` type check.
 
 ```csharp
 var entry = new Entry()
     .Bind(Entry.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
-            setter: static (RegistrationViewModel vm, string code) => vm.RegistrationCode = code);
+            setter: static (RegistrationViewModel vm, string? code) => vm.RegistrationCode = code ?? string.Empty);
 
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
+
+> [!NOTE]
+> `RemoveBinding` now also stops a typed binding from writing values back to the source, so both methods remove the binding. Use `RemoveTypedBinding` to remove the `BindingContext` type check too.
 
 ## BindCommand
 
@@ -164,6 +229,8 @@ new Button()
             getter: static (RegistrationViewModel vm) => vm.SubmitCommand,
             mode: BindingMode.OneTime);
 ```
+
+`BindCommand` is trim-safe and NativeAOT-safe, like `Bind`. It and the gesture methods below throw `InvalidOperationException` for a `BindingContext` of the wrong type ([details](#a-bindingcontext-of-the-wrong-type)).
 
 A `CommandParameter` binding can also be configured by supplying the `parameterGetter` argument:
 

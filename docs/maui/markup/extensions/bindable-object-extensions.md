@@ -125,7 +125,7 @@ The binding does not check the `BindingContext` in these cases:
 - The binding has a `source`, because it then uses that object instead.
 - The binding is on `BindableObject.BindingContextProperty`.
 - A page has no view model of its own yet and inherits the one from its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
-- The object is one that .NET MAUI gives its owner's `BindingContext` without making the owner its parent, unless its `BindingContext` is set on it directly: a page's `SearchHandler` and `BackButtonBehavior`, a `Grid`'s `RowDefinitions` and `ColumnDefinitions`, `StateTrigger`s, and `Background`, `Fill` and `Stroke` brushes with their gradient stops. Image sources and `Shadow` get a parent, so they are still checked.
+- An object that .NET MAUI gives its owner's `BindingContext` without making the owner its parent: a page's `SearchHandler` and `BackButtonBehavior`, a `Grid`'s `RowDefinitions` and `ColumnDefinitions`, `StateTrigger`s, and `Background`, `Fill` and `Stroke` brushes with their gradient stops. They are checked only when their `BindingContext` is set on them directly. Image sources and `Shadow` get a parent, so they are still checked.
 - On Windows, a new `ListView` cell before it receives its item, and a `CollectionView` header or footer template before `Header` or `Footer` is set.
 
 To fix the exception:
@@ -165,7 +165,8 @@ The `Bind` method allows for a developer to supply the `Converter` that they wis
 new Entry()
     .Bind(Entry.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
-            converter: new TextCaseConverter { Type = TextCaseType.Upper });
+            converter: new TextCaseConverter { Type = TextCaseType.Upper },
+            targetNullValue: string.Empty);
 ```
 
 
@@ -189,9 +190,9 @@ The `convert` parameter is a `Func` that is required to convert the multiple bin
 ```csharp
 new Label()
     .Bind(Label.TextProperty,
-            binding1: BindingBase.Create((ViewModel vm) => vm.IsBusy),
-            binding2: BindingBase.Create((ViewModel vm) => vm.LabelText),
-            convert: ((bool IsBusy, string LabelText) values) => values.IsBusy ? string.Empty : values.LabelText)
+            binding1: BindingBase.Create(static (ViewModel vm) => vm.IsBusy),
+            binding2: BindingBase.Create(static (ViewModel vm) => vm.LabelText),
+            convert: ((bool IsBusy, string? LabelText) values) => values.IsBusy ? string.Empty : values.LabelText)
 ```
 
 ## RemoveTypedBinding
@@ -256,7 +257,7 @@ The following example demonstrates how to create a `SwipeGestureRecognizer` that
 new Label()
     .BindSwipeGesture(
         static (ViewModel vm) => vm.SwipeCommand,
-        commandBindingMode: BindingMode.OneTime,
+        mode: BindingMode.OneTime,
         direction: SwipeDirection.Up,
         threshold: 200);
 ```
@@ -269,7 +270,7 @@ The following example demonstrates how to create a `TapGestureRecognizer` that r
 new Label()
     .BindTapGesture(
         static (ViewModel vm) => vm.TapCommand,
-        commandBindingMode: BindingMode.OneTime,
+        mode: BindingMode.OneTime,
         numberOfTapsRequired: 2);
 ```
 

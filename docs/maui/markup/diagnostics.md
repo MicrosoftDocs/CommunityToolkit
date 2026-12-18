@@ -23,7 +23,13 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 
 Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}`
 
-`{0}` is the method and its getter parameter, such as `Bind getter` or `BindCommand parameterGetter`, `{1}` is the type the `getter` takes, `{2}` is the type of the `BindingContext`, `{3}` says where the `BindingContext` comes from, and `{4}` is `source` or `parameterSource`. For example:
+- `{0}`: the method and its getter parameter, such as `Bind getter` or `BindCommand parameterGetter`.
+- `{1}`: the type the `getter` takes.
+- `{2}`: the type of the `BindingContext`.
+- `{3}`: where the `BindingContext` comes from.
+- `{4}`: `source` or `parameterSource`.
+
+For example:
 
 `The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
 
@@ -146,7 +152,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - the view is built in a helper method, in a `DataTemplate` subclass, in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
 
-When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent.
+When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).
 
 #### Code fixes
 

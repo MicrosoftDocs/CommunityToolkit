@@ -87,7 +87,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 | Property | Description |
 | --- | --- |
 | `Placement` | The side of the anchor where the `Popover` prefers to appear. It is a preference. See [Placement and size](#placement-and-size). Default: `PopoverPlacement.Default`. |
-| `CanBeDismissedByTappingOutsideOfPopover` | Whether the user can dismiss the `Popover` by tapping or clicking outside of it, by pressing the back button on Android, or by pressing Escape on Windows. Default: `true`. |
+| `CanBeDismissedByTappingOutsideOfPopover` | Whether the user can dismiss the `Popover` by tapping or clicking outside of it, by pressing the back button on Android, or by pressing Escape on Windows or on Android 13 and later. Default: `true`. |
 
 > [!WARNING]
 > When `CanBeDismissedByTappingOutsideOfPopover` is `false`, none of those inputs close the `Popover`. Give its content a way to close it.
@@ -265,6 +265,7 @@ On Windows, WinUI places the `Popover` and tries the sides in the same order in 
 | --- | --- | --- | --- |
 | Android | Tap outside | Dismissed | Stays open |
 | Android | Back button | Dismissed | Consumed, stays open |
+| Android 13 and later | Escape | Dismissed | Stays open |
 | Windows | Click outside | Dismissed | Stays open |
 | Windows | Escape | Dismissed | Stays open |
 | iOS and Mac Catalyst | Tap outside | Dismissed | Stays open |
@@ -295,7 +296,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | `PopoverCloseReason` | Meaning | `WasDismissedByTappingOutsideOfPopover` |
 | --- | --- | --- |
 | `ClosedByApp` | Your code called `CloseAsync` or `TryCloseAsync`. | `false` |
-| `DismissedByUser` | The user tapped or clicked outside, pressed the back button on Android, or pressed Escape on Windows. | `true` |
+| `DismissedByUser` | The user tapped or clicked outside, pressed the back button on Android, or pressed Escape on Windows or on Android 13 and later. | `true` |
 | `AnchorUnloaded` | The anchor was removed from its window, for example because the app navigated away from its page. | `true` |
 | `WindowDestroyed` | The window of the anchor was destroyed. | `true` |
 | `AnchorUnavailable` | The anchor is still in its window, but the `Popover` can no longer point at it. See [When the anchor can't be used](#when-the-anchor-cant-be-used). | `true` |

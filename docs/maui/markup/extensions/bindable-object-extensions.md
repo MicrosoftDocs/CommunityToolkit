@@ -109,6 +109,8 @@ new Label()
 
 A two-way binding between a text property such as `Entry.Text` and a number or a date parses the typed text in the culture it shows the value in. .NET MAUI shows most numbers, and any `stringFormat`, in `CultureInfo.CurrentCulture`, and `decimal` and `DateTime` values in `CultureInfo.CurrentUICulture`. For example, in a German region a `double` value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`.
 
+To show and parse a `decimal` or a `DateTime` in the region's format, set a `stringFormat`: it formats with `CultureInfo.CurrentCulture`, and the typed text is parsed in the same culture.
+
 #### A BindingContext of the wrong type
 
 A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.
@@ -125,13 +127,14 @@ The binding does not check the `BindingContext` in these cases:
 - The binding has a `source`, because it then uses that object instead.
 - The binding is on `BindableObject.BindingContextProperty`.
 - A page has no view model of its own yet and inherits the one from its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
-- An object that .NET MAUI gives its owner's `BindingContext` without making the owner its parent: a page's `SearchHandler` and `BackButtonBehavior`, a `Grid`'s `RowDefinitions` and `ColumnDefinitions`, `StateTrigger`s, and `Background`, `Fill` and `Stroke` brushes with their gradient stops. They are checked only when their `BindingContext` is set on them directly. Image sources and `Shadow` get a parent, so they are still checked.
+- An object that .NET MAUI gives its owner's `BindingContext` without making the owner its parent, because .NET MAUI offers no public way back to the owner. Examples are a page's `SearchHandler` and `BackButtonBehavior`, a `Grid`'s `RowDefinitions` and `ColumnDefinitions`, `StateTrigger`s, and `Background`, `Fill` and `Stroke` brushes with their gradient stops; the check skips every object that inherits a `BindingContext` and has no parent element. They are checked only when their `BindingContext` is set on them directly. Image sources and `Shadow` get a parent, so they are still checked.
 - On Windows, a new `ListView` cell before it receives its item, and a `CollectionView` header or footer template before `Header` or `Footer` is set.
 
 To fix the exception:
 
 - Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
 - When a container gets its `BindingContext` from a binding, set that binding before you add the container to its parent.
+- When a child view gets its own view model in code later, set its `BindingContext` to `null` before you add it to its parent, so that it does not inherit its parent's view model first.
 - To remove a typed binding together with its check, call [`RemoveTypedBinding`](#removetypedbinding).
 
 Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.

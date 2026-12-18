@@ -72,7 +72,7 @@ Keep these rules in mind:
 - A window shows one `Popover` at a time. Showing a second one fails with `InvalidPopoverOperationException`.
 - While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor.
 - You can call `ShowAsync`, `CloseAsync` and the `Try` methods from any thread. They run on the anchor's dispatcher.
-- `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised, or until the show fails.
+- `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised, or until the show fails. Changes to `IsOpen` raise `PropertyChanged`, so it can be the source of a binding.
 
 ## Customizing a Popover
 
@@ -258,6 +258,7 @@ On Windows, WinUI places the `Popover` and tries the sides in the same order in 
 - The room for the arrow counts.
 - When no side fits, the `Popover` uses the side that shows the most of its content, and shrinks to fit.
 - The `Popover` always stays inside the window.
+- While it is open, Android places it again when its room changes, so it can move to another side. iOS and Mac Catalyst keep it on the side it opened on and shrink it, as UIKit does. Windows keeps it where it opened.
 - `Leading` and `Trailing` follow right-to-left layouts, including a direction that the anchor inherits.
 
 > [!IMPORTANT]
@@ -315,6 +316,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | --- | --- | --- | --- |
 | Arrow | Yes | Yes | No |
 | Follows an anchor that moves while open | Yes | Yes | No |
+| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | Stays on its side and shrinks to the room left there, as UIKit's own popovers do | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
 On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
@@ -330,7 +332,7 @@ On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `IsOpen` | `bool` | `true` from the call to `ShowAsync` or `TryShowAsync` until `Closed` is raised or the show fails, including while the `Popover` appears and closes. |
+| `IsOpen` | `bool` | `true` from the call to `ShowAsync` or `TryShowAsync` until `Closed` is raised or the show fails, including while the `Popover` appears and closes. Raises `PropertyChanged` when it changes. |
 | `Content`, `Padding`, `BackgroundColor`, `Background` | | Inherited from `ContentView`. |
 
 ## Methods

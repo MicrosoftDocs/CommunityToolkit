@@ -258,7 +258,7 @@ On Windows, WinUI places the `Popover` and tries the sides in the same order in 
 - The room for the arrow counts.
 - When no side fits, the `Popover` uses the side that shows the most of its content, and shrinks to fit.
 - The `Popover` always stays inside the window.
-- While it is open, Android places it again when its room changes, so it can move to another side. iOS and Mac Catalyst keep it on the side it opened on and shrink it, as UIKit does. Windows keeps it where it opened.
+- While it is open, Android places it again when its room changes, so it can move to another side. iOS keeps it on the side it opened on and shrinks it, as UIKit does. Windows keeps it where it opened when the anchor moves, and closes it with `AnchorUnavailable` when the window changes size.
 - `Leading` and `Trailing` follow right-to-left layouts, including a direction that the anchor inherits.
 
 > [!IMPORTANT]
@@ -316,7 +316,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | --- | --- | --- | --- |
 | Arrow | Yes | Yes | No |
 | Follows an anchor that moves while open | Yes | Yes | No |
-| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | Stays on its side and shrinks to the room left there, as UIKit's own popovers do | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
+| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do. Mac Catalyst isn't claimed yet | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
 On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.

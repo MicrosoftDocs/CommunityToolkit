@@ -170,7 +170,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` with an object that is in scope and has the type the `getter` takes. It offers up to three objects.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with an object that is in scope and has the type the `getter` takes. It offers up to three objects.
 
     ```csharp
     // Before, in a page whose BindingContext is a PersonViewModel

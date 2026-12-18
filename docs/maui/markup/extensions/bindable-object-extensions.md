@@ -125,21 +125,19 @@ The binding does not check the `BindingContext` in these cases:
 - The binding has a `source`, because it then uses that object instead.
 - The binding is on `BindableObject.BindingContextProperty`.
 - A page has no view model of its own yet and inherits the one from its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
+- The object is one that .NET MAUI gives its owner's `BindingContext` without making the owner its parent, unless its `BindingContext` is set on it directly: a page's `SearchHandler` and `BackButtonBehavior`, a `Grid`'s `RowDefinitions` and `ColumnDefinitions`, `StateTrigger`s, and `Background`, `Fill` and `Stroke` brushes with their gradient stops. Image sources and `Shadow` get a parent, so they are still checked.
 - On Windows, a new `ListView` cell before it receives its item, and a `CollectionView` header or footer template before `Header` or `Footer` is set.
 
 To fix the exception:
 
 - Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
-- Bind a container's `BindingContext` before you add the container to its parent.
+- When a container gets its `BindingContext` from a binding, set that binding before you add the container to its parent.
 - To remove a typed binding together with its check, call [`RemoveTypedBinding`](#removetypedbinding).
 
 Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.
 
 > [!TIP]
-> When the compiler can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
-
-> [!NOTE]
-> An exception that a `getter`, `setter` or `convert` method throws is caught and does not crash the app. After a `getter` or `convert` exception, the target shows the `fallbackValue` or the property's default value. .NET MAUI reports these exceptions only when diagnostics are on (`<EnableDiagnostics>true</EnableDiagnostics>`), through `BindingDiagnostics.BindingFailed` and the app's logger. An exception from a `convertBack` method still reaches your code.
+> When the analyzer can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
 
 #### Default property
 
@@ -209,7 +207,7 @@ var entry = new Entry()
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
 
-`RemoveBinding` also removes a typed binding and stops its write-back to the source. `RemoveTypedBinding` also removes the `BindingContext` type check.
+`RemoveBinding` also removes a typed binding and its write-back, but keeps the `BindingContext` type check, so the view still throws if its `BindingContext` later changes to another type.
 
 ## BindCommand
 
@@ -248,7 +246,7 @@ new Button().BindCommand(
 
 ## Gesture Binding
 
-Gesture bindings allow us to create a `SwipeGestureRecognizer` or `TapGestureRecognizer`, attach it to any element that implements `IGestureRecognizer` and bind it to an `ICommand` in our ViewModel.
+Gesture bindings allow us to create a `SwipeGestureRecognizer` or `TapGestureRecognizer`, attach it to any element that implements `IGestureRecognizers` and bind it to an `ICommand` in our ViewModel.
 
 ### BindSwipeGesture
 

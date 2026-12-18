@@ -13,7 +13,7 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 
 | ID | Severity | What's wrong | How to fix | Code fix |
 | -- | -------- | ------------ | ---------- | -------- |
-| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes |
+| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
 
 ## Typed bindings
 
@@ -23,7 +23,7 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 
 Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}`
 
-`{0}` is the method (`Bind getter`), `{1}` is the type the `getter` takes, `{2}` is the type of the `BindingContext`, `{3}` says where the `BindingContext` comes from, and `{4}` is `source` or `parameterSource`. For example:
+`{0}` is the method and its getter parameter, such as `Bind getter` or `BindCommand parameterGetter`, `{1}` is the type the `getter` takes, `{2}` is the type of the `BindingContext`, `{3}` says where the `BindingContext` comes from, and `{4}` is `source` or `parameterSource`. For example:
 
 `The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
 
@@ -31,10 +31,10 @@ A typed `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` reads the 
 
 The analyzer proves the type in these cases:
 
-- The `BindingContext` is set in the object initializer of the view, or on a new local variable.
+- The `BindingContext` is set in the object initializer of the view, or on a new local variable before `Bind` is called.
 - A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and builds its `Content` there.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
-- The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` is not the type the `getter` takes.
+- The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
 
 #### Set on the view
 
@@ -142,7 +142,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 
 - you pass a `source` or a `parameterSource`, or the binding is on `BindableObject.BindingContextProperty`;
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
-- the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface, or the `BindingContext` may be `null`;
+- the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method, in a `DataTemplate` subclass, in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
 
@@ -150,7 +150,7 @@ When the code hides a real mistake, the `InvalidOperationException` reports it a
 
 #### Code fixes
 
-The light bulb offers these fixes, only when the changed call compiles and is no longer reported:
+The light bulb offers these fixes only when the changed call compiles and is no longer reported:
 
 - **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter` and `setter`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks.
 
@@ -168,10 +168,10 @@ The light bulb offers these fixes, only when the changed call compiles and is no
 
     ```csharp
     // Before, in a page whose BindingContext is a PersonViewModel
-    new Label().Bind(Label.TextProperty, static (SettingsPage page) => page.Greeting);
+    Content = new Label().Bind(Label.TextProperty, static (SettingsPage page) => page.Greeting);
 
     // After
-    new Label().Bind(Label.TextProperty, static (SettingsPage page) => page.Greeting, source: this);
+    Content = new Label().Bind(Label.TextProperty, static (SettingsPage page) => page.Greeting, source: this);
     ```
 
 No code fix sets the `BindingContext`, because that changes every other binding on the view and its children.

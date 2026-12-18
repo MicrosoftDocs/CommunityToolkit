@@ -1,13 +1,13 @@
 ---
 title: Popover - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: The Popover view shows your own content next to another view, with an arrow that points at it.
+description: The Popover view shows your own content next to another view, its anchor, in each platform's native popover.
 ms.date: 12/18/2026
 ---
 
 # Popover
 
-The `Popover` shows your own content next to another view, the anchor. It points at the anchor with an arrow (except on Windows) and closes when the user taps outside of it. Use it for small, related content such as a menu, a quick editor or a short explanation.
+The `Popover` shows your own content next to another view, the anchor. It points at the anchor with an arrow (except on Windows) and, by default, closes when the user taps outside of it. Use it for small, related content such as a menu, a quick editor or a short explanation.
 
 It uses the native control of each platform:
 
@@ -21,9 +21,9 @@ It uses the native control of each platform:
 
 | | `Popover` | [`Popup`](Popup.md) |
 | --- | --- | --- |
-| Position | Next to an anchor view | Centered on the page |
+| Position | Next to an anchor view | Centered on the page, or aligned to an edge |
 | Arrow | Points at the anchor (not on Windows) | None |
-| Blocks the page | No. Tapping outside closes it. | Yes. It shows modally. |
+| How it shows | Over the page, in the platform's native popover. It isn't a page. | As a modal page |
 | Best for | Menus, quick edits, short explanations | Messages and forms that need the user's full attention |
 
 ## Showing a Popover
@@ -66,10 +66,10 @@ public partial class MyPage : ContentPage
 Keep these rules in mind:
 
 - Show a `Popover` only after its anchor has loaded and laid out.
-- Never add a `Popover` to a layout. It has no parent until it is shown.
-- A window shows one `Popover` at a time.
-- A `Popover` takes the `BindingContext` and styles of its anchor.
-- You can call `ShowAsync` and `CloseAsync` from any thread. They run on the anchor's dispatcher.
+- Never add a `Popover` to a layout. `ShowAsync` fails for a `Popover` that has a parent.
+- A window shows one `Popover` at a time. Showing a second one fails with `InvalidPopoverOperationException`.
+- While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor.
+- You can call `ShowAsync`, `CloseAsync` and the `Try` methods from any thread. They run on the anchor's dispatcher.
 - `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised.
 
 ## Customizing a Popover
@@ -100,7 +100,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 ## Returning a value
 
-Use `Popover<T>` to return a value. Call `CloseAsync(T)` from inside the `Popover`, for example from a button.
+Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` from inside the `Popover`, for example from a button. The example turns the button off first, because a second close while the first is running fails.
 
 ```xaml
 <toolkit:Popover
@@ -120,6 +120,8 @@ Use `Popover<T>` to return a value. Call `CloseAsync(T)` from inside the `Popove
 ```
 
 ```csharp
+using CommunityToolkit.Maui.Views;
+
 public partial class NamePopover : Popover<string>
 {
     public NamePopover() => InitializeComponent();
@@ -137,7 +139,7 @@ IPopoverResult<string> result = await new NamePopover().ShowAsync(ShowPopoverBut
 
 if (!result.WasDismissedByTappingOutsideOfPopover)
 {
-    string name = result.Result;
+    string? name = result.Result;
 }
 ```
 
@@ -148,13 +150,13 @@ if (!result.WasDismissedByTappingOutsideOfPopover)
 
 `IPopoverResult<T>` adds `Result`:
 
-- After `CloseAsync(T)`, it is the value you passed.
-- After `CloseAsync()` without a value, it is `default`.
+- After `CloseAsync(T)` or `TryCloseAsync(T)`, it is the value you passed.
+- After `CloseAsync()` or `TryCloseAsync()` without a value, it is `default`.
 - After a dismissal, it is `null` for a reference type or a `Nullable<T>`.
 - After a dismissal with a non-nullable value type such as `bool`, reading it throws an `InvalidCastException`, as `IPopupResult<T>.Result` does. Check `WasDismissedByTappingOutsideOfPopover` first.
 
 > [!NOTE]
-> `Popover<object>` has `CloseAsync(CancellationToken)` and `TryCloseAsync(CancellationToken)` overloads, so a call with only a token uses it as the token, not as the result.
+> `Popover<T>` declares its own `CloseAsync(CancellationToken)` and `TryCloseAsync(CancellationToken)`. So on a `Popover<object>`, a call with only a token uses it as the token, not as the result.
 
 ## Showing and closing a Popover without exceptions
 
@@ -167,9 +169,9 @@ if (!result.WasDismissedByTappingOutsideOfPopover)
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
-public async Task<string> ShowNamePopover(View anchor)
+public async Task<string> ShowNamePopoverAsync(View anchor, CancellationToken token)
 {
-    return await new NamePopover().TryShowAsync(anchor) switch
+    return await new NamePopover().TryShowAsync(anchor, token: token) switch
     {
         IPopoverResult<string> { WasDismissedByTappingOutsideOfPopover: true } result => $"Dismissed: {result.CloseReason}",
         IPopoverResult<string> result => $"Hello, {result.Result}!",
@@ -180,21 +182,27 @@ public async Task<string> ShowNamePopover(View anchor)
 }
 ```
 
-Put the dismissed arm before the `IPopoverResult<T>` arm. Reversing them is compiler error CS8510, and reading `Result` of a dismissed non-nullable value would throw.
+Put the dismissed arm before the `IPopoverResult<T>` arm. For a non-nullable value type `T`, reading `Result` of a dismissed `Popover` throws an `InvalidCastException`. Reversing the arms is also compiler error CS8510, because the first arm already matches every `IPopoverResult<T>`.
+
+The `switch` is exhaustive without a discard arm.
 
 ### What comes back for each failure
 
 | Situation | `ShowAsync` / `CloseAsync` | `TryShowAsync` / `TryCloseAsync` |
 | --- | --- | --- |
-| The `Popover` closes | The `IPopoverResult` | The `IPopoverResult` |
+| The `Popover` closes | `ShowAsync` returns the `IPopoverResult`. `CloseAsync` completes. | The `IPopoverResult` |
 | The anchor can't be used | `PopoverAnchorUnavailableException` | That exception |
 | The `Popover` is already open, has a parent, or another `Popover` is open in the window | `InvalidPopoverOperationException` | That exception |
 | `CloseAsync` when the `Popover` is not open or is already closing | `InvalidPopoverOperationException` | That exception |
-| The `CancellationToken` is canceled | `OperationCanceledException` | That exception |
+| The `CancellationToken` is canceled | `OperationCanceledException`. A `Popover` that is already shown stays open. | That exception |
 | The platform has no native popover | `PlatformNotSupportedException` | That exception |
 | The native popover fails to close | The platform's exception. The `Popover` is closed anyway. | That exception |
 
 An invalid argument, such as a `null` anchor, throws `ArgumentNullException` at the call. The `Try` methods never return it.
+
+### Converting to the non-generic union
+
+A `PopoverResultOrException<T>` converts implicitly to `PopoverResultOrException`, so a method that returns the non-generic union can return the generic one.
 
 ### Older C# versions
 
@@ -235,9 +243,11 @@ When the preferred side has no room, the `Popover` tries the other sides in this
 | Placement | Order |
 | --- | --- |
 | `Top` | Top, Bottom, Leading, Trailing |
-| `Bottom` and `Default` | Bottom, Top, Leading, Trailing |
+| `Bottom`, and `Default` on Android | Bottom, Top, Leading, Trailing |
 | `Leading` | Leading, Trailing, Top, Bottom |
 | `Trailing` | Trailing, Leading, Top, Bottom |
+
+On Windows, WinUI places the `Popover` and tries the sides in the same order in left-to-right layouts.
 
 - The room for the arrow counts.
 - When no side fits, the `Popover` uses the side that shows the most of its content, and shrinks to fit.
@@ -259,22 +269,26 @@ When the preferred side has no room, the `Popover` tries the other sides in this
 | Windows | Escape | Dismissed | Stays open |
 | iOS and Mac Catalyst | Tap outside | Dismissed | Stays open |
 
-On iOS, iPadOS and Mac Catalyst, the toolkit adds no key handling. A hardware keyboard key such as Escape does what the platform does, and the flag still blocks a dismissal when it is `false`.
+On iPadOS with a hardware keyboard and on Mac Catalyst, the toolkit adds no key handling. Escape does whatever the platform's own popover does.
 
 ## When the anchor can't be used
 
-`ShowAsync` throws `PopoverAnchorUnavailableException` when the anchor:
+`ShowAsync` throws `PopoverAnchorUnavailableException`, and `TryShowAsync` returns it, when the anchor:
 
 - is not in a window,
-- has not been laid out (its width or height is zero or less),
-- or one of its parents is hidden (`IsVisible` is `false`),
-- or it is entirely outside its window, for example scrolled out of view.
+- has not been laid out (its width or height is 0 or less),
+- is hidden, or one of its parents is (`IsVisible` is `false`),
+- or is entirely outside its window, for example scrolled out of view.
+
+An anchor whose `Opacity` is 0 still counts as visible.
 
 Lack of space is never a failure. The `Popover` shrinks instead. See [Placement and size](#placement-and-size).
 
-While the `Popover` is open and the anchor becomes unavailable, nothing throws. The `Popover` closes with `PopoverCloseReason.AnchorUnavailable`. This happens when the anchor or a parent is hidden, the anchor's size becomes zero, or the anchor is scrolled or moved out of view.
+Nothing throws when the anchor becomes unusable while the `Popover` is open. The `Popover` closes instead:
 
-Opacity is never treated as hidden.
+- With `AnchorUnloaded` when the anchor leaves its window, for example when the app navigates away from its page.
+- With `AnchorUnavailable` when the anchor or one of its parents is hidden, or the anchor's width or height becomes 0 or less.
+- With `AnchorUnavailable` on Android when the anchor is scrolled or moved out of view.
 
 ## Close reasons
 
@@ -292,11 +306,10 @@ Opacity is never treated as hidden.
 | Behavior | Android | iOS and Mac Catalyst | Windows |
 | --- | --- | --- | --- |
 | Arrow | Yes | Yes | No |
-| Follows an anchor that moves or scrolls while open | Yes | Yes | No |
-| Content grows while open | The `Popover` grows, and may move to another side | The `Popover` grows | WinUI re-places it, but once it has shrunk it stays shrunk |
+| Follows an anchor that moves while open | Yes | Yes | No |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
-On Windows, a `Popover` doesn't follow an anchor that moves. It closes with `AnchorUnloaded` when the anchor unloads, and with `AnchorUnavailable` when the anchor leaves the visible area.
+On Windows, WinUI keeps the `Popover` where it opened when the anchor moves. Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 
 ## Events
 
@@ -317,23 +330,24 @@ On Windows, a `Popover` doesn't follow an anchor that moves. It closes with `Anc
 | Method | Description |
 | --- | --- |
 | `ShowAsync(View anchor, PopoverOptions? options = null, CancellationToken token = default)` | Shows the `Popover` next to `anchor`. Returns an `IPopoverResult` (`IPopoverResult<T>` for `Popover<T>`) once it has closed. |
-| `TryShowAsync(View anchor, PopoverOptions? options = null, CancellationToken token = default)` | Like `ShowAsync`, but returns a `PopoverResultOrException` instead of throwing. |
+| `TryShowAsync(View anchor, PopoverOptions? options = null, CancellationToken token = default)` | Like `ShowAsync`, but returns a `PopoverResultOrException` (`PopoverResultOrException<T>` for `Popover<T>`) instead of throwing. |
 | `CloseAsync(CancellationToken token = default)` | Closes the `Popover`. The `Task` completes when the native popover has closed. |
 | `CloseAsync(T result, CancellationToken token = default)` | `Popover<T>` only. Closes the `Popover` with `result`. |
-| `TryCloseAsync(CancellationToken token = default)` | Like `CloseAsync`, but returns a `PopoverResultOrException` instead of throwing. |
+| `TryCloseAsync(CancellationToken token = default)` | Like `CloseAsync`, but returns a `PopoverResultOrException` (`PopoverResultOrException<T>` for `Popover<T>`) instead of throwing. |
 | `TryCloseAsync(T result, CancellationToken token = default)` | `Popover<T>` only. Like `CloseAsync(T)`, but returns a `PopoverResultOrException<T>` instead of throwing. |
 
 ## Types
 
-| Type | Description |
-| --- | --- |
-| `IPopoverResult`, `IPopoverResult<T>` | The result of a closed `Popover`: `CloseReason`, `WasDismissedByTappingOutsideOfPopover`, and for `IPopoverResult<T>` also `Result`. |
-| `PopoverResultOrException`, `PopoverResultOrException<T>` | What the `Try` methods return. |
-| `PopoverCloseReason` | Why a `Popover` closed. |
-| `PopoverPlacement` | The preferred side of the anchor. |
-| `PopoverOptions` | How the `Popover` is shown. |
-| `InvalidPopoverOperationException` | The `Popover` is in a state that doesn't allow the operation. |
-| `PopoverAnchorUnavailableException` | The anchor can't be used. Derives from `InvalidPopoverOperationException`. |
+| Type | Namespace | Description |
+| --- | --- | --- |
+| `Popover`, `Popover<T>` | `CommunityToolkit.Maui.Views` | The view that you show next to an anchor. |
+| `PopoverOptions` | `CommunityToolkit.Maui.Views` | How the `Popover` is shown. |
+| `InvalidPopoverOperationException` | `CommunityToolkit.Maui.Views` | The `Popover` is in a state that doesn't allow the operation. |
+| `PopoverAnchorUnavailableException` | `CommunityToolkit.Maui.Views` | The anchor can't be used. Derives from `InvalidPopoverOperationException`. |
+| `IPopoverResult`, `IPopoverResult<T>` | `CommunityToolkit.Maui.Core` | The result of a closed `Popover`: `CloseReason`, `WasDismissedByTappingOutsideOfPopover`, and for `IPopoverResult<T>` also `Result`. |
+| `PopoverResultOrException`, `PopoverResultOrException<T>` | `CommunityToolkit.Maui.Core` | What the `Try` methods return. |
+| `PopoverCloseReason` | `CommunityToolkit.Maui.Core` | Why a `Popover` closed. |
+| `PopoverPlacement` | `CommunityToolkit.Maui.Core` | The preferred side of the anchor. |
 
 ## Examples
 

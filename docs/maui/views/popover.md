@@ -48,6 +48,8 @@ Create a `Popover` in XAML or C#, then call `ShowAsync` with the view it points 
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
+namespace MyProject;
+
 public partial class MyPage : ContentPage
 {
     async void OnShowPopoverButtonClicked(object? sender, EventArgs e)
@@ -70,7 +72,7 @@ Keep these rules in mind:
 - A window shows one `Popover` at a time. Showing a second one fails with `InvalidPopoverOperationException`.
 - While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor.
 - You can call `ShowAsync`, `CloseAsync` and the `Try` methods from any thread. They run on the anchor's dispatcher.
-- `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised.
+- `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised, or until the show fails.
 
 ## Customizing a Popover
 
@@ -96,7 +98,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 - `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow.
 - On Android, a gradient `Background` leaves the arrow in the theme color.
-- On iOS 26 and later (Liquid Glass), UIKit ignores the color of the native popover. The `Popover` colors its own view, so the body and the arrow still take your color.
+- On iOS 26 and later (Liquid Glass), UIKit ignores the background color of the native popover. The `Popover` colors its own view instead, so the body and the arrow still take your color.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
 ## Returning a value
@@ -122,6 +124,8 @@ Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` f
 
 ```csharp
 using CommunityToolkit.Maui.Views;
+
+namespace MyProject;
 
 public partial class NamePopover : Popover<string>
 {
@@ -197,6 +201,7 @@ The `switch` is exhaustive without a discard arm.
 | `CloseAsync` when the `Popover` is not open or is already closing | `InvalidPopoverOperationException` | That exception |
 | The `CancellationToken` is canceled | `OperationCanceledException`. A `Popover` that is already shown stays open. | That exception |
 | The platform has no native popover | `PlatformNotSupportedException` | That exception |
+| The native popover can't be shown | The platform's exception | That exception |
 | The native popover fails to close | The platform's exception. The `Popover` is closed anyway. | That exception |
 
 An invalid argument, such as a `null` anchor, throws `ArgumentNullException` at the call. The `Try` methods never return it.
@@ -290,7 +295,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 
 - With `AnchorUnloaded` when the anchor leaves its window, for example when the app navigates away from its page.
 - With `AnchorUnavailable` when the anchor or one of its parents is hidden, or the anchor's width or height becomes 0.
-- With `AnchorUnavailable` on Android when the anchor is scrolled or moved out of view.
+- With `AnchorUnavailable` when the anchor is scrolled entirely out of view.
 - With `AnchorUnavailable` on Windows when the window changes size, because WinUI closes an open flyout then, even when `CanBeDismissedByTappingOutsideOfPopover` is `false`.
 
 ## Close reasons
@@ -325,7 +330,7 @@ On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `IsOpen` | `bool` | `true` from the call to `ShowAsync` or `TryShowAsync` until `Closed` is raised, including while the `Popover` appears and closes. |
+| `IsOpen` | `bool` | `true` from the call to `ShowAsync` or `TryShowAsync` until `Closed` is raised or the show fails, including while the `Popover` appears and closes. |
 | `Content`, `Padding`, `BackgroundColor`, `Background` | | Inherited from `ContentView`. |
 
 ## Methods

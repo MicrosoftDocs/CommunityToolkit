@@ -102,7 +102,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 - `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow, also on iOS 26 and later (Liquid Glass).
 - A gradient `Background` colors only the body. The arrow keeps the default color (on Android, the theme color).
-- `Opacity` fades the whole `Popover`, body and arrow included, and follows changes while it is open, for example a `FadeTo` before `CloseAsync`.
+- `Opacity` fades the whole `Popover`, body and arrow included, and follows changes while it is open, for example a `FadeTo` before `CloseAsync`. Set it back before you show the same `Popover` again.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
 ## Returning a value
@@ -320,13 +320,12 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | --- | --- | --- | --- |
 | Arrow | Yes | Yes | No |
 | Follows an anchor that moves while open | Yes | Yes | No |
-| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do. | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
+| Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
 - **Android:** the default color is read when the `Popover` opens and doesn't follow an app theme change while it is open. To follow one, set `BackgroundColor` with an `AppThemeBinding`.
+- **Windows:** once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 - **Other targets:** the plain `net11.0` build has no native popover. `ShowAsync` throws `PlatformNotSupportedException`.
-
-On Windows, once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 
 ## Events
 

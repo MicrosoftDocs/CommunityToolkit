@@ -2,7 +2,7 @@
 title: Popover - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The Popover view shows your own content next to another view, its anchor, in each platform's native popover.
-ms.date: 12/18/2026
+ms.date: 12/19/2026
 ---
 
 # Popover
@@ -25,6 +25,8 @@ It uses the native control of each platform:
 | Arrow | Points at the anchor (not on Windows) | None |
 | How it shows | Over the page, in the platform's native popover. It isn't a page. | As a modal page |
 | Best for | Menus, quick edits, short explanations | Messages and forms that need the user's full attention |
+
+`Popup` no longer anchors to a view ([CommunityToolkit/Maui#2434](https://github.com/CommunityToolkit/Maui/discussions/2434)). If you used a `Popup` anchored to a view, use a `Popover` instead.
 
 ## Showing a Popover
 
@@ -70,7 +72,7 @@ Keep these rules in mind:
 - Show a `Popover` once its anchor is in a window. An anchor that has not been arranged yet, for example in its `Loaded` event, is waited for.
 - Never add a `Popover` to a layout. `ShowAsync` fails for a `Popover` that has a parent.
 - A window shows one `Popover` at a time. Showing a second one fails with `InvalidPopoverOperationException`.
-- While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor.
+- While it is open, a `Popover` takes the `BindingContext`, resources and styles of its anchor, but not its `IsEnabled` or `InputTransparent`: a disabled anchor, such as a `Button` whose command is running, doesn't disable the `Popover`.
 - You can call `ShowAsync`, `CloseAsync` and the `Try` methods from any thread. They run on the anchor's dispatcher.
 - `IsOpen` is `true` from the call to `ShowAsync` until `Closed` is raised, or until the show fails. Changes to `IsOpen` raise `PropertyChanged`, so it can be the source of a binding.
 
@@ -99,6 +101,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 - `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow.
 - On Android, a gradient `Background` leaves the arrow in the theme color.
 - On iOS 26 and later (Liquid Glass), UIKit ignores the background color of the native popover. The `Popover` colors its own view instead, so the body and the arrow still take your color.
+- `Opacity` fades the whole `Popover`, body, arrow and shadow included, and follows changes while the `Popover` is open, for example `FadeTo` before `CloseAsync`.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
 ## Returning a value
@@ -229,7 +232,7 @@ The `Try` methods never return a `default` union.
 
 ## Cancellation
 
-- The token of `ShowAsync` stops the wait. It doesn't close the `Popover`. Call `CloseAsync` to close it.
+- The token of `ShowAsync` stops the wait. It doesn't close the `Popover`. Canceled before the `Popover` starts to appear, it also keeps the `Popover` from showing. Call `CloseAsync` to close it.
 - The token of `CloseAsync` cancels the close only if it is canceled before the close starts. The `Popover` then stays open.
 
 ## Placement and size
@@ -318,6 +321,10 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | Follows an anchor that moves while open | Yes | Yes | No |
 | Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do. | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
+
+- **Android:** the default color is read when the `Popover` opens and doesn't follow an app theme change while it is open. To follow one, set `BackgroundColor` with an `AppThemeBinding`.
+- **Mac Catalyst:** macOS draws the native popover. Opacity applies to the content and its background; whether it also fades the frame and arrow still needs a manual check.
+- **Other targets:** the plain `net11.0` build has no native popover. `ShowAsync` throws `PlatformNotSupportedException`.
 
 On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 

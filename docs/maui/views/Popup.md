@@ -2,7 +2,7 @@
 title: Popup - .NET MAUI Community Toolkit
 author: bijington
 description: The Popup view allows developers to build their own custom UI and present it to their users.
-ms.date: 12/11/2026
+ms.date: 12/19/2026
 ---
 
 # Popup
@@ -15,6 +15,9 @@ Popups are a common way of presenting information to a user that relates to thei
 The `Popup` view allows developers to build their own custom UI and present it to their users.
 
 The .NET MAUI Community Toolkit provides 2 approaches to create a `Popup` that can be shown in a .NET MAUI application. These approaches will depend on the use case. This page focuses on the simplest form of `Popup` - simply rendering an overlay in an application. For a more advanced approach, enabling the ability to return a result from the `Popup`, please refer to [Popup - Returning a result](./popup/popup-result.md).
+
+> [!NOTE]
+> To show content next to another view, with an arrow that points at it, use a [Popover](popover.md).
 
 ## Displaying a Popup
 

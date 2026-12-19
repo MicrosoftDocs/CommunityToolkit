@@ -26,7 +26,7 @@ It uses the native control of each platform:
 | How it shows | Over the page, in the platform's native popover. It isn't a page. | As a modal page |
 | Best for | Menus, quick edits, short explanations | Messages and forms that need the user's full attention |
 
-`Popup` no longer anchors to a view ([CommunityToolkit/Maui#2434](https://github.com/CommunityToolkit/Maui/discussions/2434)). If you used a `Popup` anchored to a view, use a `Popover` instead.
+`Popup` no longer anchors to a view ([CommunityToolkit/Maui#2434](https://github.com/CommunityToolkit/Maui/issues/2434)). If you used a `Popup` anchored to a view, use a `Popover` instead.
 
 ## Showing a Popover
 

@@ -54,6 +54,8 @@ namespace MyProject;
 
 public partial class MyPage : ContentPage
 {
+    public MyPage() => InitializeComponent();
+
     async void OnShowPopoverButtonClicked(object? sender, EventArgs e)
     {
         var popover = new Popover
@@ -98,10 +100,9 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 ## Appearance
 
-- `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow.
-- On Android, a gradient `Background` leaves the arrow in the theme color.
-- On iOS 26 and later (Liquid Glass), UIKit ignores the background color of the native popover. The `Popover` colors its own view instead, so the body and the arrow still take your color.
-- `Opacity` fades the whole `Popover`, body, arrow and shadow included, and follows changes while the `Popover` is open, for example `FadeTo` before `CloseAsync`.
+- `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow, also on iOS 26 and later (Liquid Glass).
+- A gradient `Background` colors only the body. The arrow keeps the default color (on Android, the theme color).
+- `Opacity` fades the whole `Popover`, body and arrow included, and follows changes while it is open, for example a `FadeTo` before `CloseAsync`.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
 ## Returning a value
@@ -190,7 +191,7 @@ public async Task<string> ShowNamePopoverAsync(View anchor, CancellationToken to
 }
 ```
 
-Put the dismissed arm before the `IPopoverResult<T>` arm. For a non-nullable value type `T`, reading `Result` of a dismissed `Popover` throws an `InvalidCastException`. Reversing the arms is also compiler error CS8510, because the first arm already matches every `IPopoverResult<T>`.
+Keep the dismissed arm first. For a non-nullable value type `T`, reading `Result` of a dismissed `Popover` throws an `InvalidCastException`. The `IPopoverResult<T>` arm matches every result, so an arm after it is error CS8510.
 
 The `switch` is exhaustive without a discard arm.
 
@@ -232,7 +233,7 @@ The `Try` methods never return a `default` union.
 
 ## Cancellation
 
-- The token of `ShowAsync` stops the wait. It doesn't close the `Popover`. Canceled before the `Popover` starts to appear, it also keeps the `Popover` from showing. Call `CloseAsync` to close it.
+- The token of `ShowAsync` stops the wait, but doesn't close the `Popover`: call `CloseAsync` for that. Canceled before the `Popover` starts to appear, it also keeps the `Popover` from showing.
 - The token of `CloseAsync` cancels the close only if it is canceled before the close starts. The `Popover` then stays open.
 
 ## Placement and size
@@ -261,7 +262,7 @@ On Windows, WinUI places the `Popover` and tries the sides in the same order in 
 - The room for the arrow counts.
 - When no side fits, the `Popover` uses the side that shows the most of its content, and shrinks to fit.
 - The `Popover` always stays inside the window.
-- While it is open, Android places it again when its room changes, so it can move to another side. iOS keeps it on the side it opened on and shrinks it, as UIKit does. Windows keeps it where it opened when the anchor moves, and closes it with `AnchorUnavailable` when the window changes size.
+- While it is open, each platform handles a change of room differently. See [Platform differences](#platform-differences).
 - `Leading` and `Trailing` follow right-to-left layouts, including a direction that the anchor inherits.
 
 > [!IMPORTANT]
@@ -323,10 +324,9 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |
 
 - **Android:** the default color is read when the `Popover` opens and doesn't follow an app theme change while it is open. To follow one, set `BackgroundColor` with an `AppThemeBinding`.
-- **Mac Catalyst:** macOS draws the native popover. Opacity applies to the content and its background; whether it also fades the frame and arrow still needs a manual check.
 - **Other targets:** the plain `net11.0` build has no native popover. `ShowAsync` throws `PlatformNotSupportedException`.
 
-On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and closes it when the window changes size (see [When the anchor can't be used](#when-the-anchor-cant-be-used)). Once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
+On Windows, once WinUI has shrunk a `Popover` to fit, it stays shrunk when its content grows.
 
 ## Events
 
@@ -340,7 +340,7 @@ On Windows, WinUI keeps the `Popover` where it opened when the anchor moves, and
 | Property | Type | Description |
 | --- | --- | --- |
 | `IsOpen` | `bool` | `true` from the call to `ShowAsync` or `TryShowAsync` until `Closed` is raised or the show fails, including while the `Popover` appears and closes. Raises `PropertyChanged` when it changes. |
-| `Content`, `Padding`, `BackgroundColor`, `Background` | | Inherited from `ContentView`. |
+| `Content`, `Padding`, `BackgroundColor`, `Background`, `Opacity` | | Inherited from `ContentView`. See [Appearance](#appearance). |
 
 ## Methods
 

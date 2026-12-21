@@ -7,7 +7,7 @@ ms.date: 12/19/2026
 
 # Popover
 
-The `Popover` shows your own content next to another view, the anchor. It points at the anchor with an arrow (except on Windows) and, by default, closes when the user taps outside of it. Use it for small, related content such as a menu, a quick editor or a short explanation.
+The `Popover` shows your own content next to another view, the anchor. It points at the anchor with an arrow and, by default, closes when the user taps outside of it. Use it for small, related content such as a menu, a quick editor or a short explanation.
 
 It uses the native control of each platform:
 
@@ -15,14 +15,14 @@ It uses the native control of each platform:
 | --- | --- |
 | Android | `PopupWindow` with an arrow that the toolkit draws |
 | iOS and Mac Catalyst | `UIPopoverPresentationController` |
-| Windows | WinUI `Flyout` (no arrow) |
+| Windows | WinUI `Flyout` with an arrow that the toolkit draws |
 
 ## Popover or Popup?
 
 | | `Popover` | [`Popup`](Popup.md) |
 | --- | --- | --- |
 | Position | Next to an anchor view | Centered on the page, or aligned to an edge |
-| Arrow | Points at the anchor (not on Windows) | None |
+| Arrow | Points at the anchor | None |
 | How it shows | Over the page, in the platform's native popover. It isn't a page. | As a modal page |
 | Best for | Menus, quick edits, short explanations | Messages and forms that need the user's full attention |
 
@@ -101,7 +101,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 ## Appearance
 
 - `BackgroundColor`, or a `Background` that is a `SolidColorBrush`, colors the body and the arrow, also on iOS 26 and later (Liquid Glass).
-- A gradient `Background` colors only the body. The arrow keeps the default color (on Android, the theme color).
+- A gradient `Background` colors only the body. The arrow keeps the default color (on Android and Windows, the theme color).
 - `Opacity` fades the whole `Popover`, body and arrow included, and follows changes while it is open, for example a `FadeTo` before `CloseAsync`. Set it back before you show the same `Popover` again.
 - Use `Padding` to space the content from the edge of the `Popover`.
 
@@ -260,6 +260,7 @@ When the preferred side has no room, the `Popover` tries the other sides in this
 On Windows, WinUI places the `Popover` and tries the sides in the same order in left-to-right layouts.
 
 - The room for the arrow counts.
+- On Windows, the `Popover` keeps room for its arrow on every side, so it stays about 10 units away from the edges of the window.
 - When no side fits, the `Popover` shrinks to fit. Android, iOS and Mac Catalyst then use the first side beside the anchor where wrapped text still shows completely, or else the side that shows the most of its content. Windows uses the preferred side, or the opposite one when that has more room.
 - The `Popover` always stays inside the window.
 - While it is open, each platform handles a change of room differently. See [Platform differences](#platform-differences).
@@ -318,7 +319,7 @@ Nothing throws when the anchor becomes unusable while the `Popover` is open. The
 
 | Behavior | Android | iOS and Mac Catalyst | Windows |
 | --- | --- | --- | --- |
-| Arrow | Yes | Yes | No |
+| Arrow | Yes | Yes | Yes |
 | Follows an anchor that moves while open | Yes | Yes | No |
 | Side while open, when its room changes (rotation, resized window, keyboard, grown content) | Moves to another side by the placement rules | iOS stays on its side and shrinks to the room left there, as UIKit's own popovers do | Stays where it opened. Closes with `AnchorUnavailable` when the window changes size |
 | Compact iPhone | n/a | Stays a `Popover` (it does not become a sheet) | n/a |

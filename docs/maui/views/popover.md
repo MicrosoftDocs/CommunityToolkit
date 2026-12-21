@@ -120,7 +120,7 @@ Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` f
 
     <VerticalStackLayout Spacing="8">
         <Entry x:Name="NameEntry" Placeholder="Your name" WidthRequest="200" />
-        <Button Text="OK" Clicked="OnOkButtonClicked" />
+        <Button x:Name="OkButton" Text="OK" Clicked="OnOkButtonClicked" />
     </VerticalStackLayout>
 
 </toolkit:Popover>
@@ -137,7 +137,7 @@ public partial class NamePopover : Popover<string>
 
     async void OnOkButtonClicked(object? sender, EventArgs e)
     {
-        ((Button)sender!).IsEnabled = false;
+        OkButton.IsEnabled = false;
         await TryCloseAsync(NameEntry.Text ?? string.Empty);
     }
 }

@@ -67,6 +67,8 @@ Opt in every control that you use, also controls that share a base class. A meth
 
 `Set` sets any `BindableProperty`, including attached properties, and returns the same object. It works without the attribute.
 
+Pass the property's own type, such as `0.5f` for a `float` property: .NET MAUI converts some other types, and can ignore a value that it can't convert, without an exception.
+
 ```csharp
 new Label()
     .Set(ToolTipProperties.TextProperty, "Order total")
@@ -96,6 +98,7 @@ No method is generated for a property that:
 * is a delegate, such as `Action<T>`;
 * has the name of a method or event of the control;
 * replaces a .NET MAUI property with `new` ([MCTM005](diagnostics.md#mctm005));
+* is declared by a base class outside .NET MAUI, when another control you opted in replaces it with `new` and another type, or makes it read-only;
 * has a type that the build can't see, such as one from another source generator;
 * is created by another source generator, for example from a field. CommunityToolkit.Maui's `[BindableProperty]` partial properties work, because the property itself is in your source;
 * already has a C# Markup method.

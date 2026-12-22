@@ -142,7 +142,7 @@ To fix the exception:
 Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.
 
 > [!TIP]
-> When the analyzer can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, the [`MCTM001`](../diagnostics.md#mctm001) analyzer reports the mistake as a build error instead.
+> When the analyzer can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, it reports the mistake as a build error instead: [`MCTM001`](../diagnostics.md#mctm001), or [`MCTM002`](../diagnostics.md#mctm002) in a `DataTemplate` subclass.
 
 #### Default property
 

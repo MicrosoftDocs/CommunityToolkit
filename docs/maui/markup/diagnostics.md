@@ -1,7 +1,7 @@
 ---
 title: Markup analyzer diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The diagnostic MCTM001 that the C# Markup analyzer reports for a typed binding whose BindingContext can never match, with the fix for each case."
+description: "The diagnostics MCTM001 and MCTM002 that the C# Markup analyzer reports for a typed binding whose BindingContext can never match, with the fix for each case."
 ms.date: 12/22/2026
 ---
 
@@ -14,6 +14,7 @@ The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typ
 | ID | Severity | What's wrong | How to fix | Code fix |
 | -- | -------- | ------------ | ---------- | -------- |
 | [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
+| [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
 
 ## Typed bindings
 
@@ -33,18 +34,16 @@ For example:
 
 `The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
 
-When a `DataTemplate` subclass is the `ItemTemplate` of one items view that it can't fit and of another that it fits, or may fit, the error is on the `new` in the wrong place, with the message below. A use in a `DataTemplateSelector` or a variable isn't seen, so the error is then on the binding.
-
-`StoryDataTemplate's Bind getter takes 'StoryModel', but each item of this CollectionView's ItemsSource is 'SettingsViewModel', which can never be 'StoryModel', so the binding throws InvalidOperationException; use a DataTemplate whose bindings take 'SettingsViewModel', or an ItemsSource of 'StoryModel' items`
-
-A typed `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, except for a `DataTemplate` subclass that is used in the wrong place, and its message says where the `BindingContext` comes from.
+A typed `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, and its message says where the `BindingContext` comes from.
 
 The analyzer proves the type in these cases:
 
 - The `BindingContext` is set in the object initializer of the view, or on a new local variable before `Bind` is called.
 - A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and builds its `Content` there.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
-- The view is in the `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes. The template is written inline, or it is a new object of a class that derives from `DataTemplate`.
+- The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
+
+For a class that derives from `DataTemplate`, see [`MCTM002`](#mctm002).
 
 #### Set on the view
 
@@ -146,42 +145,6 @@ Content = new CollectionView
 }.Bind(ItemsView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Stories);
 ```
 
-#### A DataTemplate subclass
-
-Example that triggers it, where `Stories` is an `ObservableCollection<StoryModel>`:
-
-```csharp
-class StoryDataTemplate() : DataTemplate(CreateLabel)
-{
-    static Label CreateLabel() => new Label()
-        .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text);
-}
-
-// In a page
-Content = new CollectionView()
-    .ItemTemplate(new StoryDataTemplate())
-    .Bind(ItemsView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Stories);
-```
-
-How to fix it:
-
-```csharp
-class StoryDataTemplate() : DataTemplate(CreateLabel)
-{
-    static Label CreateLabel() => new Label()
-        .Bind(Label.TextProperty, static (StoryModel story) => story.Title);
-}
-```
-
-The template and the page are usually in different files, so the analyzer checks them when the project builds. After a fix, build again to clear the error.
-
-In Visual Studio, **Start Debugging** (F5) and **Run Tests** skip analyzers by default. Choose **Build** > **Build Solution** to see the error, or set `<OptimizeImplicitlyTriggeredBuild>false</OptimizeImplicitlyTriggeredBuild>` in the project file.
-
-To see the error without a build, turn on full-solution analysis:
-
-- Visual Studio: **Tools** > **Options** > **Text Editor** > **C#** > **Advanced** > **Run background code analysis for** > **Entire solution**.
-- Visual Studio Code: set `dotnet.backgroundAnalysis.analyzerDiagnosticsScope` to `fullSolution`.
-
 #### What the analyzer does not report
 
 The analyzer reports only what it can prove, and never reports a binding that works. It stays silent when:
@@ -190,7 +153,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
-- the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its class derives from your own base template, runs code in its constructor, or creates the view in a method that has more than one `return` or keeps the view in a variable;
+- the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - the `ItemsSource` or `ItemTemplate` is a property of your own control, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
@@ -223,8 +186,6 @@ The light bulb offers these fixes only when the changed call compiles and is no 
     Content = new Label().Bind(Label.TextProperty, static (SettingsPage page) => page.Greeting, source: this);
     ```
 
-For a `DataTemplate` subclass, an editor may not offer these fixes, because that error comes from the build, and the error on a `new` in the wrong place has none. Its message says which type to use.
-
 No code fix sets the `BindingContext`, because that changes every other binding on the view and its children.
 
 #### Change the severity
@@ -237,6 +198,125 @@ dotnet_diagnostic.MCTM001.severity = warning
 ```
 
 You can also add `MCTM001` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM001` around one call.
+
+### MCTM002
+
+**DataTemplate subclass's typed binding can never take the items it's given** (Error, category `Usage`)
+
+This is [`MCTM001`](#mctm001)'s mistake in a view that a class derived from `DataTemplate` creates: a typed binding's `getter` takes a type that the template's items can never be, so the binding throws an `InvalidOperationException` at run time.
+
+The analyzer knows the items where a new object of the class is the `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout` with a typed `ItemsSource`, as for an inline template.
+
+#### Where the error is
+
+On the type in the binding, when the binding fits none of the places that use the template. The message is `MCTM001`'s:
+
+`The Bind getter takes 'CommentModel', but the BindingContext here is 'StoryModel' (an item of the ItemsSource of the CollectionView that uses StoryDataTemplate in NewsPage), which can never be 'CommentModel', so the binding throws InvalidOperationException; take 'StoryModel' instead, or pass the 'CommentModel' to bind to as source`
+
+On the `new` in the wrong place, when the binding fits another place, or the template is used where the analyzer can't tell the items. Changing the binding could break that place:
+
+`StoryDataTemplate's Bind getter takes 'StoryModel', but each item of this CollectionView's ItemsSource is 'CommentModel', which can never be 'StoryModel', so the binding throws InvalidOperationException; use a DataTemplate whose bindings take 'CommentModel', or an ItemsSource of 'StoryModel' items`
+
+The analyzer doesn't see a use in a `DataTemplateSelector` or a variable, so such a use doesn't move the error to the `new`.
+
+#### When it appears
+
+This error comes from building the project: the template and the page are usually in different files, so the analyzer checks them together at the end of the build. After a fix, build again to clear the error.
+
+In Visual Studio, **Start Debugging** (F5) and **Run Tests** skip analyzers by default. Choose **Build** > **Build Solution** to see the error, or set `<OptimizeImplicitlyTriggeredBuild>false</OptimizeImplicitlyTriggeredBuild>` in the project file.
+
+To see the error without a build, turn on full-solution analysis:
+
+- Visual Studio: **Tools** > **Options** > **Text Editor** > **C#** > **Advanced** > **Run background code analysis for** > **Entire solution**.
+- Visual Studio Code: set `dotnet.backgroundAnalysis.analyzerDiagnosticsScope` to `fullSolution`.
+
+#### The binding takes the wrong type
+
+Example that triggers it, where `Stories` is an `ObservableCollection<StoryModel>`:
+
+```csharp
+class StoryDataTemplate() : DataTemplate(CreateLabel)
+{
+    static Label CreateLabel() => new Label()
+        .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text);
+}
+
+// In a page
+Content = new CollectionView()
+    .ItemTemplate(new StoryDataTemplate())
+    .Bind(ItemsView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Stories);
+```
+
+How to fix it:
+
+```csharp
+class StoryDataTemplate() : DataTemplate(CreateLabel)
+{
+    static Label CreateLabel() => new Label()
+        .Bind(Label.TextProperty, static (StoryModel story) => story.Title);
+}
+```
+
+#### The template is used with the wrong items
+
+Example that triggers it, where `Stories` is an `ObservableCollection<StoryModel>` and `Comments` is an `ObservableCollection<CommentModel>`:
+
+```csharp
+class StoryDataTemplate() : DataTemplate(CreateLabel)
+{
+    static Label CreateLabel() => new Label()
+        .Bind(Label.TextProperty, static (StoryModel story) => story.Title);
+}
+
+// In a page
+Content = new VerticalStackLayout
+{
+    new CollectionView()
+        .ItemTemplate(new StoryDataTemplate())
+        .Bind(ItemsView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Stories),
+
+    new CollectionView()
+        .ItemTemplate(new StoryDataTemplate()) // The error is here: these items are comments
+        .Bind(ItemsView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Comments)
+};
+```
+
+How to fix it, with a template for the comments:
+
+```csharp
+class CommentDataTemplate() : DataTemplate(CreateLabel)
+{
+    static Label CreateLabel() => new Label()
+        .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text);
+}
+
+// In the second CollectionView
+.ItemTemplate(new CommentDataTemplate())
+```
+
+#### What MCTM002 does not report
+
+The analyzer follows the method or lambda that the class passes to `DataTemplate`. In addition to [what the analyzer does not report](#what-the-analyzer-does-not-report) for any binding, it stays silent when the template's class:
+
+- derives from your own base template, or runs code in its constructor;
+- creates the view in a method that has more than one `return`, or that keeps the view in a variable.
+
+#### Code fixes
+
+An error on the binding has the same two [code fixes](#code-fixes) as `MCTM001`. **`Change the binding's type`** is offered only when every place that uses the template gives the same item type. An editor may not offer either fix, because the error comes from the build; the message says which type to use.
+
+An error on a `new` has no code fix.
+
+#### Change the severity
+
+`MCTM002` is an error by default. Its severity is its own: changing `MCTM001`'s doesn't change it.
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM002.severity = warning
+```
+
+You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM002` around the line with the error.
 
 ## Related
 

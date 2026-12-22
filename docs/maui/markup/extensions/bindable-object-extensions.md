@@ -113,6 +113,31 @@ When `CultureInfo.CurrentCulture` and `CultureInfo.CurrentUICulture` use differe
 
 To show and parse a `decimal` or a `DateTime` in the region's format, set a `stringFormat`: it formats with `CultureInfo.CurrentCulture`, and the typed text is parsed in the same culture.
 
+#### When the view model limits an edit
+
+A view model can store another value than the one the user entered, for example because it caps a quantity, or ignore the edit. A typed two-way binding shows the stored value when the view model raises `PropertyChanged`, as every .NET MAUI binding does. Most view models raise nothing when the stored value stays the same. The control then keeps showing what the user entered: with `Quantity` capped at 10 and already 10, a tap on **+** leaves the `Stepper` at 11.
+
+To show the stored value, raise `PropertyChanged` in that case too. With `ObservableObject` from the MVVM Toolkit:
+
+```csharp
+public int Quantity
+{
+    get => quantity;
+    set
+    {
+        if (!SetProperty(ref quantity, Math.Min(value, 10)))
+        {
+            // The stored value stayed the same, so ask the control to show it again
+            OnPropertyChanged();
+        }
+    }
+}
+```
+
+When the control has the same limit, set it there too, for example `Maximum = 10` on the `Stepper`. The user then cannot go past it.
+
+In a property that is bound to an `Entry`, `Editor` or `SearchBar`, raising `PropertyChanged` every time replaces the text at every key. A view model that trims would then remove each space the user types.
+
 #### A BindingContext of the wrong type
 
 A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.

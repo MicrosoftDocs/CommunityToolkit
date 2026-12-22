@@ -109,6 +109,8 @@ new Label()
 
 A two-way binding between a text property such as `Entry.Text` and a number or a date parses the typed text in the culture it shows the value in. .NET MAUI shows most numbers, and any `stringFormat`, in `CultureInfo.CurrentCulture`, and `decimal` and `DateTime` values in `CultureInfo.CurrentUICulture`. For example, in a German region a `double` value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`.
 
+When `CultureInfo.CurrentCulture` and `CultureInfo.CurrentUICulture` use different decimal separators, for example on Windows in English with German regional settings, or when an app sets its own UI language, a `decimal` also accepts the region's separator, which is the one a numeric keyboard types on Android. With a German region and an English UI, a value of `2.5` shows as `2.5`, and typing `2,75` or `2.75` stores `2.75`. Group separators are not read in that case: typing `1,000` stores `1`. The `Entry` keeps the text as it was typed.
+
 To show and parse a `decimal` or a `DateTime` in the region's format, set a `stringFormat`: it formats with `CultureInfo.CurrentCulture`, and the typed text is parsed in the same culture.
 
 #### A BindingContext of the wrong type

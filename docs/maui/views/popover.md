@@ -262,6 +262,7 @@ On Windows, WinUI places the `Popover` and tries the sides in the same order in 
 - The room for the arrow counts.
 - On Windows, the `Popover` keeps room for its arrow on every side, so it stays about 10 units away from the edges of the window.
 - When no side fits, the `Popover` shrinks to fit. Android, iOS and Mac Catalyst then use the first side beside the anchor where wrapped text still shows completely, or else the side that shows the most of its content. Windows uses the preferred side, or the opposite one when that has more room.
+- When no side has room for at least 44 units of the `Popover`, for example when the anchor fills the window, the `Popover` opens over the anchor without an arrow, centered on it.
 - The `Popover` always stays inside the window.
 - While it is open, each platform handles a change of room differently. See [Platform differences](#platform-differences).
 - `Leading` and `Trailing` follow right-to-left layouts, including a direction that the anchor inherits.

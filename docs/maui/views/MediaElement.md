@@ -437,7 +437,7 @@ On Android, the button's tooltip and its name for screen readers are in English.
 
 When picture-in-picture ends:
 
-- On Android and Windows, the video goes back where it was when the user returns to the app: in the page or full screen. When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Android 12, the system can tell the app about the close late, so the video can play on for up to about 15 seconds before it pauses. On Windows, the close button of the window does this while picture-in-picture shows. Clicking it again closes the window.
+- On Android and Windows, the video goes back where it was when the user returns to the app: in the page or full screen. When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Windows, the close button of the window does this while picture-in-picture shows. Clicking it again closes the window. On Android 12, the video can play on for up to about 15 seconds after the close when the system has to start the Home screen again, because it then tells the app late.
 - On iOS and Mac Catalyst, the system decides what happens. Normally, the video goes back in the page, also when it was full screen before. It pauses when the user closes the picture-in-picture window, and plays on when the user selects the window's return button.
 
 When the app navigates during picture-in-picture:

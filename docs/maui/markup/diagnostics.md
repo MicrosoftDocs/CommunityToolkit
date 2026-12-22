@@ -153,7 +153,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
-- the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable;
+- the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - the `ItemsSource` or `ItemTemplate` is a property of your own control, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
@@ -213,7 +213,7 @@ On the type in the binding, when the binding fits none of the places that use th
 
 `The Bind getter takes 'CommentModel', but the BindingContext here is 'StoryModel' (an item of the ItemsSource of the CollectionView that uses StoryDataTemplate in NewsPage), which can never be 'CommentModel', so the binding throws InvalidOperationException; take 'StoryModel' instead, or pass the 'CommentModel' to bind to as source`
 
-On the `new` in the wrong place, when the binding fits another place, or the template is used where the analyzer can't tell the items. Changing the binding could break that place:
+On the `new` in the wrong place, when the binding fits another place, or the template is used where the analyzer can't tell the items, because changing the binding could break the other place. This error has its own message:
 
 `StoryDataTemplate's Bind getter takes 'StoryModel', but each item of this CollectionView's ItemsSource is 'CommentModel', which can never be 'StoryModel', so the binding throws InvalidOperationException; use a DataTemplate whose bindings take 'CommentModel', or an ItemsSource of 'StoryModel' items`
 
@@ -296,7 +296,7 @@ class CommentDataTemplate() : DataTemplate(CreateLabel)
 
 #### What MCTM002 does not report
 
-The analyzer follows the method or lambda that the class passes to `DataTemplate`. In addition to [what the analyzer does not report](#what-the-analyzer-does-not-report) for any binding, it stays silent when the template's class:
+The analyzer follows the method that the class passes to `DataTemplate`, or a lambda without a `{ }` body. In addition to [what the analyzer does not report](#what-the-analyzer-does-not-report) for any binding, it stays silent when the template's class:
 
 - derives from your own base template, or runs code in its constructor;
 - creates the view in a method that has more than one `return`, or that keeps the view in a variable.

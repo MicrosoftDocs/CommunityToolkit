@@ -331,6 +331,8 @@ items:
       href: markup/converters/func-converter.md
     - name: FuncMultiConverter
       href: markup/converters/func-multi-converter.md
+    - name: "GenerateMarkupExtensions"
+      href: markup/generate-markup-extensions.md
     - name: "Grid extensions"
       href: markup/extensions/grid-extensions.md
     - name: "Image extensions"
@@ -341,6 +343,8 @@ items:
       href: markup/extensions/label-extensions.md
     - name: "Object extensions"
       href: markup/extensions/object-extensions.md
+    - name: "Obsolete APIs"
+      href: markup/obsoletions.md
     - name: "Placeholder extensions"
       href: markup/extensions/placeholder-extensions.md
     - name: "SemanticProperty extensions"

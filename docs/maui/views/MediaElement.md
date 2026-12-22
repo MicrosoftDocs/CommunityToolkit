@@ -438,14 +438,12 @@ On Android, the button's tooltip and its name for screen readers are in English.
 When picture-in-picture ends:
 
 - On Android and Windows, the video goes back where it was when the user returns to the app: in the page or full screen. When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Windows, the close button of the window does this while picture-in-picture shows. Clicking it again closes the window.
-<!-- Waits for the iPad check: the next bullet, on iOS and Mac Catalyst. -->
-- On iOS and Mac Catalyst, the video normally goes back in the page, and the system decides whether closing the picture-in-picture window pauses it.
+- On iOS and Mac Catalyst, the system decides what happens. Normally, the video goes back in the page, also when it was full screen before. It pauses when the user closes the picture-in-picture window, and plays on when the user selects the window's return button.
 
 When the app navigates during picture-in-picture:
 
-<!-- Waits for the iPad check: the iOS and Mac Catalyst behavior in the next two bullets. -->
-- Picture-in-picture goes on when another page covers or hides the page of the `MediaElement`. The `MediaElement` doesn't navigate back to its page when picture-in-picture ends, so the video can keep playing on a page the user can't see. To pause it, handle `FullScreenStateChanged`.
-- When the page is popped, the media stops and `FullScreenState` changes to `Default`. On Android, the small window stays open and shows the app until the user expands or closes it.
+- Picture-in-picture goes on when another page covers or hides the page of the `MediaElement`. The `MediaElement` doesn't navigate back to its page when picture-in-picture ends, so the video can keep playing on a page the user can't see. To pause it, handle `FullScreenStateChanged`. On iOS, the system normally pauses the video when picture-in-picture ends on a hidden page, even when the user selects the return button.
+- When the page is popped, the media stops and `FullScreenState` changes to `Default`. On iOS and Mac Catalyst, the small window closes. On Android, it stays open and shows the app until the user expands or closes it.
 
 Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the automatic start. It doesn't end a picture-in-picture that is already showing. On Windows, the button stays while picture-in-picture shows, so that the user can leave it.
 

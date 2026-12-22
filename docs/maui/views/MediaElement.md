@@ -421,7 +421,7 @@ The user starts picture-in-picture: `MediaElement` has no method that starts or 
 | **Automatically** | When the user leaves the app while the video plays full screen | When the user leaves the app while the video plays full screen | No | No |
 | **Picture-in-picture window** | The system's floating window | The system's floating window | The system's floating window | The app's own window, shrunk to a small always-on-top window that shows only the video |
 
-On Android, picture-in-picture doesn't start automatically when the `MediaElement` is on a modal page or in a `Popup`. The button works there.
+On Android, picture-in-picture doesn't start automatically when the `MediaElement` is on a modal page, or in a `Popup` or `Popover`. The button works on a modal page and in a `Popup`.
 
 Picture-in-picture needs the playback controls, so set `ShouldShowPlaybackControls` to `true`. On Android and Windows, the button shows only for media with a video, when `MediaWidth` and `MediaHeight` are greater than 0.
 
@@ -437,7 +437,7 @@ On Android, the button's tooltip and its name for screen readers are in English.
 
 When picture-in-picture ends:
 
-- On Android and Windows, the video goes back where it was when the user returns to the app: in the page or full screen. When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Windows, the close button of the window does this while picture-in-picture shows. Clicking it again closes the window.
+- On Android and Windows, the video goes back where it was when the user returns to the app: in the page or full screen. When the user closes the picture-in-picture window, the video pauses and goes back in the page. On Android 12, the system can tell the app about the close late, so the video can play on for up to about 15 seconds before it pauses. On Windows, the close button of the window does this while picture-in-picture shows. Clicking it again closes the window.
 - On iOS and Mac Catalyst, the system decides what happens. Normally, the video goes back in the page, also when it was full screen before. It pauses when the user closes the picture-in-picture window, and plays on when the user selects the window's return button.
 
 When the app navigates during picture-in-picture:
@@ -448,7 +448,7 @@ When the app navigates during picture-in-picture:
 Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the automatic start. It doesn't end a picture-in-picture that is already showing. On Windows, the button stays while picture-in-picture shows, so that the user can leave it.
 
 > [!NOTE]
-> While a video plays full screen on Android, the `MediaElement` sets the activity's picture-in-picture aspect ratio and automatic start. Afterwards it turns the automatic start off, even if your app had turned it on. If your app starts picture-in-picture itself while a video is full screen, `FullScreenState` becomes `PictureInPicture`.
+> While a video plays full screen on Android, the `MediaElement` sets the activity's picture-in-picture aspect ratio, source rectangle and automatic start. Afterwards it turns the automatic start off, even if your app had turned it on. If your app starts picture-in-picture itself while a video is full screen, `FullScreenState` becomes `PictureInPicture`.
 
 If your app has its own picture-in-picture code on Android, turn the `MediaElement`'s picture-in-picture off on Android only, so that iOS users keep it:
 

@@ -2,7 +2,7 @@
 title: CharactersValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The CharactersValidationBehavior is a Behavior that allows the user to validate text input depending on specified parameters."
-ms.date: 04/20/2022
+ms.date: 12/11/2026
 ---
 
 # CharactersValidationBehavior

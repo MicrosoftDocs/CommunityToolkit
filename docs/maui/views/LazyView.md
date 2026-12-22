@@ -2,7 +2,7 @@
 title: LazyView - .NET MAUI Community Toolkit
 author: kphillpotts
 description: The LazyView control allows you to delay the initialization of a View.
-ms.date: 03/29/2023
+ms.date: 12/11/2026
 ---
 
 # LazyView
@@ -47,7 +47,7 @@ async void LoadLazyView_Clicked(object sender, EventArgs e)
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| HasLazyViewLoaded | bool| Gets the loaded status of the `LazyView`. |
+| HasLazyViewLoaded | bool| Gets the loaded status of the `LazyView`. This property is read-only, and its default binding mode is `BindingMode.OneWayToSource`. A binding without a `Mode` copies its value to the binding source. |
 
 
 ## Methods

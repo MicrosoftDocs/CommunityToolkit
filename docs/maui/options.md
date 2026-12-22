@@ -2,7 +2,7 @@
 title: Options - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: CommunityToolkit.Maui.Options allows to customize the CommunityToolkit.Maui.
-ms.date: 10/23/2026
+ms.date: 12/11/2026
 ---
 
 # CommunityToolkit.Maui.Options
@@ -23,7 +23,7 @@ builder.UseMauiCommunityToolkit(options =>
 
 ## SetShouldSuppressExceptionsInConverters
 
-When set to `true`, if a converter implementing `CommunityToolkit.Maui.Converters.BaseConverter` throws an `Exception`, the `Exception` will be caught, logged via `Debug.WriteLine()`, and a predetermined default value will be returned.
+When set to `true`, if a converter implementing `CommunityToolkit.Maui.Converters.BaseConverter` throws an `Exception`, the `Exception` will be caught, logged via `Trace.TraceInformation()`, and a predetermined default value will be returned.
 
 Default value is `false`.
 
@@ -75,7 +75,7 @@ var boolToColorBrushConverter = new BoolToObjectConverter
 ```
 
 ## SetShouldSuppressExceptionsInAnimations
-When set to `true`, if an `Animation` implementing `CommunityToolkit.Maui.Behaviors.AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Debug.WriteLine()`.
+When set to `true`, if an animation run by `AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Cancelling the token you pass to `AnimateCommand` never throws, with or without this option. From CommunityToolkit.Maui v18.0.0, the option also covers an exception that a `PropertyChanged` handler or the animation's `Easing` throws during the animation, because the animation's `Task` reports it. Through v17.0.0, that exception was thrown inside .NET MAUI's animation loop, where this option could not catch it.
 
 Default value is `false`.
 
@@ -92,7 +92,7 @@ builder.UseMauiCommunityToolkit(options =>
 
 ## SetShouldSuppressExceptionsInBehaviors
 
-When set to `true`, if a `Behavior` implementing `CommunityToolkit.Maui.Behaviors.BaseBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Debug.WriteLine()`.
+When set to `true`, if a `Behavior` implementing `CommunityToolkit.Maui.Behaviors.BaseBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Exceptions of `AnimationBehavior` animations are covered by [SetShouldSuppressExceptionsInAnimations](#setshouldsuppressexceptionsinanimations) instead.
 
 Default value is `false`.
 

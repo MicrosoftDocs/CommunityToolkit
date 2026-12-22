@@ -1,7 +1,7 @@
 ---
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM006, with the fix for each case."
+description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004 and MCTM006, with the fix for each case."
 ms.date: 12/22/2026
 ---
 
@@ -17,7 +17,6 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
 | [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`. For a property of a base class outside .NET MAUI, you can also opt the control in. | No |
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
-| [`MCTM005`](#mctm005) | Info | No method was generated for a property that replaces a .NET MAUI property. | Use `Set`. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 
 ## Typed bindings
@@ -401,45 +400,6 @@ new Badge().Set(Badge.SizeProperty, 24.0);
 The message names `.Invoke(...)` instead of `Set` when the property has no public `BindableProperty` field.
 
 It's also reported for `Text`, `FontSize` and the other names that C# Markup looks up, when the control's property has no public `BindableProperty` field. C# Markup's method then throws.
-
-### MCTM005
-
-`No method was generated for 'Menu.Margin', because it hides 'View.Margin' and Markup's Margin() sets the hidden property. Use .Set(Menu.MarginProperty, value).`
-
-The control replaces a .NET MAUI property with `new` and has its own `BindableProperty`. C# Markup's method for the .NET MAUI property still compiles on your control, and sets the property that the control replaced.
-
-```csharp
-using CommunityToolkit.Maui.Markup;
-
-namespace MyApp;
-
-[GenerateMarkupExtensions] // MCTM005
-public class Menu : ContentView
-{
-    public static new readonly BindableProperty MarginProperty =
-        BindableProperty.Create(nameof(Margin), typeof(Thickness), typeof(Menu), default(Thickness));
-
-    public new Thickness Margin
-    {
-        get => (Thickness)GetValue(MarginProperty);
-        set => SetValue(MarginProperty, value);
-    }
-
-    public bool IsOpen { get; set; }
-}
-```
-
-**Fix:**
-
-```csharp
-// Bad: sets View.Margin
-new Menu().Margin(5);
-
-// Good: sets Menu.Margin
-new Menu().Set(Menu.MarginProperty, new Thickness(5));
-```
-
-It's an Info diagnostic, so a command-line build doesn't print it. Your editor lists it. [MCTM003](#mctm003) reports each call that sets the replaced property.
 
 ### MCTM006
 

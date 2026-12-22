@@ -97,7 +97,7 @@ No method is generated for a property that:
 * is `[Obsolete]` or `[EditorBrowsable(EditorBrowsableState.Never)]`;
 * is a delegate, such as `Action<T>`;
 * has the name of a method or event of the control;
-* replaces a .NET MAUI property with `new` ([MCTM005](diagnostics.md#mctm005));
+* replaces a .NET MAUI property with `new` ([MCTM003](diagnostics.md#mctm003) warns about a call that sets the wrong property);
 * is declared by a base class outside .NET MAUI, when another control you opted in replaces it with `new` and another type, or makes it read-only;
 * has a type that the build can't see, such as one from another source generator;
 * is created by another source generator, for example from a field. CommunityToolkit.Maui's `[BindableProperty]` partial properties work, because the property itself is in your source;
@@ -107,7 +107,9 @@ Use `Set` or a plain assignment for these.
 
 ### Names that C# Markup already has
 
-C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw for a control that doesn't derive from the .NET MAUI class whose property they set.
+C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw a `NotSupportedException` for a control that doesn't derive from the .NET MAUI class whose property they set. For your controls and other libraries' controls, the message names the attribute to add.
+
+In earlier versions, `Text()` threw an `InvalidCastException` there, and `Text(null)` did nothing. Both now throw the `NotSupportedException`.
 
 Every project that calls these methods on such a control must opt it in. The build can't report a missing opt-in for them.
 

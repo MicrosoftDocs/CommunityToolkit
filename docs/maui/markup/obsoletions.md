@@ -18,7 +18,7 @@ Each obsolete API names its replacement, and is removed in the .NET 12 release.
 
 ## MCTM102
 
-The alignment methods of .NET MAUI's controls are now in the `CommunityToolkit.Maui.Markup` package. A call by the old, generated class name still compiles, with this warning.
+The alignment methods of .NET MAUI's controls are now in the `CommunityToolkit.Maui.Markup` package. A call by the old, generated class name still compiles, with this warning. Only a project whose code names one of the old classes, such as `TextAlignmentExtensions_Label`, gets them.
 
 ```csharp
 var label = new Label();

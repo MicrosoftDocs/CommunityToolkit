@@ -303,7 +303,7 @@ The analyzer follows the method that the class passes to `DataTemplate`, or a la
 
 #### Code fixes
 
-An error on the binding has the same two [code fixes](#code-fixes) as `MCTM001`. **`Change the binding's type`** is offered only when every place that uses the template gives the same item type. An editor may not offer either fix, because the error comes from the build; the message says which type to use.
+An error on the binding has the same two [code fixes](#code-fixes) as `MCTM001`. Neither is offered when the places that use the template give different item types. Even with one item type, an editor may not offer them, because the error comes from the build; the message says which type to use.
 
 An error on a `new` has no code fix.
 

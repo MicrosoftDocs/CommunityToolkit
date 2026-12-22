@@ -137,12 +137,35 @@ To fix the exception:
 - Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
 - When a container gets its `BindingContext` from a binding, set that binding before you add the container to its parent.
 - When a child view gets its own view model in code later, set its `BindingContext` to `null` before you add it to its parent, so that it does not inherit its parent's view model first.
+- When you swap a view together with its view model, set the new view's own `BindingContext` before you add it. See [Swap a view and its view model](#swap-a-view-and-its-view-model).
 - To remove a typed binding together with its check, call [`RemoveTypedBinding`](#removetypedbinding).
 
-Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.
+Fix the mistake instead of catching the exception. After the exception the view ignores later changes to the property you set, such as `BindingContext` or `Content`, and in an item template the app crashes the first time the item shows.
 
 > [!TIP]
 > When the analyzer can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, it reports the mistake as a build error instead: [`MCTM001`](../diagnostics.md#mctm001), or [`MCTM002`](../diagnostics.md#mctm002) in a `DataTemplate` subclass.
+
+##### Swap a view and its view model
+
+A wizard often shows each step in one host view, and each step has its own view and view model. When the host holds the view model, both orders throw: setting the host's `BindingContext` first throws from the old view, and setting its `Content` first throws from the new view.
+
+Give the new view its own `BindingContext` instead:
+
+```csharp
+stepHost.Content = new ShippingView { BindingContext = shippingViewModel };
+```
+
+When the host has to hold the view model, remove the old view first:
+
+```csharp
+stepHost.Content = null;
+stepHost.BindingContext = shippingViewModel;
+stepHost.Content = new ShippingView();
+```
+
+A control that creates its `Content` in `OnBindingContextChanged` has to replace the old content before it calls `base.OnBindingContextChanged()`, because the base method passes the new view model to the content.
+
+When a `BindableLayout` changes both its `ItemTemplate` and its `ItemsSource`, set `ItemsSource` to `null` first, then the new template, then the new items.
 
 #### Default property
 

@@ -147,16 +147,19 @@ Content = new CollectionView
 
 #### What the analyzer does not report
 
-The analyzer reports only what it can prove, and never reports a binding that works. It stays silent when:
+The analyzer reports only what your code shows. It stays silent when:
 
 - you pass a `source` or a `parameterSource`, or the binding is on `BindableObject.BindingContextProperty`;
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
+- you bind your own control, or a view you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. It also stays silent when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because it can't read that XAML;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
+
+It can still report a binding that works when a helper sets your own control's `BindingContext`, such as a view model locator that the control calls (`ViewModelLocator.Attach(this)`) or turns on in its XAML (`local:ViewModelLocator.AutoWireViewModel="True"`). Set the `BindingContext` in the control itself, or use `#pragma warning disable` around the reported call.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).
 

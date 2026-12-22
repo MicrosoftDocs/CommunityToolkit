@@ -49,7 +49,7 @@ class HeaderLayout : VerticalStackLayout
 }
 ```
 
-If a `Build()` method like this one runs again on [Hot Reload](../dotnet-hot-reload.md), call `Children.Clear()` first, or assign a new layout as `Content`. Otherwise the views are added a second time.
+`Children.Clear()` matters when `Build()` runs again on [Hot Reload](../dotnet-hot-reload.md): without it, the views are added a second time. In a page, assign a new layout as `Content` instead.
 
 ## IsClippedToBounds
 
@@ -61,7 +61,7 @@ new Grid().IsClippedToBounds(true);
 
 ## CascadeInputTransparent
 
-The `CascadeInputTransparent` method sets whether a layout's `InputTransparent` value also applies to its children. Pass `true` or `false`. The .NET MAUI default is `true`.
+The `CascadeInputTransparent` method sets whether an input-transparent layout makes its children input transparent too. It has no effect while `InputTransparent` is `false`. Pass `true` or `false`. The .NET MAUI default is `true`.
 
 The following example lets input pass through the layout itself, while the `Button` still responds to taps:
 
@@ -84,6 +84,10 @@ The `SafeAreaEdges` method sets how content avoids areas such as the notch, the 
 | `SafeAreaEdges(SafeAreaRegions uniformValue)` | All four edges |
 | `SafeAreaEdges(SafeAreaRegions horizontal, SafeAreaRegions vertical)` | `horizontal`: left and right. `vertical`: top and bottom |
 | `SafeAreaEdges(SafeAreaRegions left, SafeAreaRegions top, SafeAreaRegions right, SafeAreaRegions bottom)` | Each edge, in that order |
+
+For what each region value does, see the [Microsoft documentation](/dotnet/maui/user-interface/safe-area#safeareaedges-enum).
+
+The following example keeps content clear of the left and right insets and lets it run edge to edge at the top and bottom:
 
 ```csharp
 new Grid().SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None);

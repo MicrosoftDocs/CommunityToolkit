@@ -1,7 +1,7 @@
 ---
 title: FlexLayout extensions - .NET MAUI Community Toolkit
 author: danielftz
-description: The FlexLayout extensions provide a series of extension methods that support positioning Views in FlexLayouts.
+description: The FlexLayout extensions provide a series of extension methods that support configuring a FlexLayout and positioning Views in it.
 ms.date: 12/22/2026
 ---
 
@@ -103,7 +103,7 @@ new Label().Order(1);
 
 ## Position
 
-The `Position` method sets the `FlexLayout.Position` property.
+The `Position` method sets the `FlexLayout.Position` property. In .NET MAUI 11 it has almost no visible effect: it doesn't change how the `FlexLayout` arranges its children. To place a view at exact coordinates, use `AbsoluteLayout`.
 
 ```cs
 new FlexLayout().Position(FlexPosition.Relative);

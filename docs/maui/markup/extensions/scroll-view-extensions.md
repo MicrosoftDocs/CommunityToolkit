@@ -45,11 +45,13 @@ new ScrollView().VerticalScrollBarVisibility(ScrollBarVisibility.Always);
 
 ## CascadeInputTransparent
 
-The `CascadeInputTransparent` method sets whether a `ScrollView`'s `InputTransparent` value also applies to its children. Pass `true` or `false`. The .NET MAUI default is `true`.
+The `CascadeInputTransparent` method sets whether an input-transparent `ScrollView` makes its children input transparent too. It has no effect while `InputTransparent` is `false`. Pass `true` or `false`. The .NET MAUI default is `true`.
 
 ```csharp
-new ScrollView().CascadeInputTransparent(false);
+new ScrollView().InputTransparent(true).CascadeInputTransparent(false);
 ```
+
+To go edge to edge or avoid the keyboard, see [`SafeAreaEdges`](layout-extensions.md#safeareaedges).
 
 ## API
 

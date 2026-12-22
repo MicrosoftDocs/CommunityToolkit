@@ -39,6 +39,8 @@ class ProfilePage : ContentPage
 
 CommunityToolkit.Maui's `Expander` hides `Content` with its own property, so use `new Expander().Set(Expander.ContentProperty, view)` instead of `Content`.
 
+To go edge to edge or avoid the keyboard, see [`SafeAreaEdges`](layout-extensions.md#safeareaedges).
+
 ## API
 
 You can find the source code for the `Content` extension methods over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup).

@@ -76,7 +76,7 @@ new Grid()
 
 ## SafeAreaEdges
 
-The `SafeAreaEdges` method sets how content avoids areas such as the notch, the system bars and the on-screen keyboard. It works on layouts, `ContentPage`, `ContentView` (including `RefreshView`, `SwipeView` and `SwipeItemView`), `Border` and `ScrollView`.
+The `SafeAreaEdges` method sets how content avoids areas such as the notch, the system bars and the on-screen keyboard. It works on layouts, `ContentPage`, `ContentView` (including `RefreshView`, `SwipeView` and `SwipeItemView`), `Border` and `ScrollView`. Inside your own page or view, write `this.SafeAreaEdges(...)`.
 
 | Arguments | Edges covered |
 | --- | --- |

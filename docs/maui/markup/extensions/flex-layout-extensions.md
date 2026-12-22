@@ -103,10 +103,10 @@ new Label().Order(1);
 
 ## Position
 
-The `Position` method sets the `FlexLayout.Position` property. In .NET MAUI 11 it has almost no visible effect: it doesn't change how the `FlexLayout` arranges its children. To place a view at exact coordinates, use `AbsoluteLayout`.
+The `Position` method sets the `FlexLayout.Position` property. In .NET MAUI 11 it has almost no visible effect: it doesn't change how the `FlexLayout` arranges its children. .NET MAUI also ignores a value that is set before the `FlexLayout` has a parent, as in a fluent chain. To place a view at exact coordinates, use `AbsoluteLayout`.
 
 ```cs
-new FlexLayout().Position(FlexPosition.Relative);
+new FlexLayout().Position(FlexPosition.Absolute);
 ```
 
 ## Shrink

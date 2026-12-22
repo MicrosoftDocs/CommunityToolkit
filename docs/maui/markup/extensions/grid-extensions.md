@@ -71,23 +71,23 @@ new Grid
     {
         new Label()
             .Text("This Label is in Row 0 Column 0")
-            .Row(0).Column(0)
+            .Row(0).Column(0),
 
         new Label()
             .Text("This Label is in Row 0 Column 1")
-            .Row(0).Column(1)
+            .Row(0).Column(1),
 
         new Label()
             .Text("This Label is in Row 0 Column 2")
-            .Row(1).Column(2)
+            .Row(0).Column(2),
 
         new Label()
             .Text("This Label is in Row 1 Column 0")
-            .Row(1).Column(0)
+            .Row(1).Column(0),
 
         new Label()
             .Text("This Label is in Row 1 Column 1")
-            .Row(1).Column(1)
+            .Row(1).Column(1),
 
         new Label()
             .Text("This Label is in Row 1 Column 2")
@@ -158,9 +158,9 @@ class LoginPage : ContentPage
     
                 new Button()
                     .Text("Submit")
-                    .Row(Row.Password).RowSpan(All<Column>())
+                    .Row(Row.Submit).ColumnSpan(All<Column>())
             }
-        }
+        };
     }
 
     enum Row { Username, Password, Submit }

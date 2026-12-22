@@ -103,8 +103,7 @@ new Label().Order(1);
 
 ## Shrink
 
-The `Shrink` extension method allows you to indicate which `View` in `FlexLayout` is given priority in being displayed at their full sizes when the aggregate size of `Children` is greater than 
-on the main axis. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#shrink).
+The `Shrink` extension method allows you to indicate which `View` in a `FlexLayout` is given priority in being displayed at its full size when the aggregate size of the `Children` is greater than the size of the `FlexLayout` on the main axis. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#shrink).
 
 The following example sets the `ShrinkProperty` for a `Label` to `0f`
 

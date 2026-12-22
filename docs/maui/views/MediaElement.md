@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/11/2026
+ms.date: 12/22/2026
 ---
 
 # MediaElement
@@ -137,7 +137,7 @@ The following sections covers common usage scenarios for the `MediaElement`.
 A `MediaElement` can play remote media files using the HTTP and HTTPS URI schemes. This is accomplished by setting the `Source` property to the URI of the media file:
 
 ```xaml
-<toolkit:MediaElement Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+<toolkit:MediaElement Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4"
               ShouldShowPlaybackControls="True" />
 ```
 
@@ -145,6 +145,18 @@ A `MediaElement` can play remote media files using the HTTP and HTTPS URI scheme
 > When playing remote sources from HTTP endpoints, you will likely need to disable operating system security measures that prevent access to insecure web endpoints. This is true for at least iOS and Android.
 
 By default, the media that is defined by the `Source` property doesn't immediately start playing after the media is opened. To enable automatic media playback, set the `ShouldAutoPlay` property to `true`.
+
+While `ShouldAutoPlay` is `false`, a new `Source` doesn't start by itself, even when it replaces media that is playing. To start it, call `Play` after you set `Source`:
+
+```csharp
+mediaElement.Source = MediaSource.FromUri("https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4");
+mediaElement.Play();
+```
+
+Before the `MediaElement` has a handler, for example in the constructor of its page, `Play` does nothing. Set `ShouldAutoPlay` to `true` there instead.
+
+> [!NOTE]
+> Through CommunityToolkit.Maui.MediaElement v13.0.0, a new `Source` could start without `ShouldAutoPlay` on some platforms: on iOS, Mac Catalyst and Windows after an earlier call to `Play` without a source, and on iOS and Mac Catalyst when it replaced media that was playing. On Windows, a call to `Play` right after `Source` didn't start media that replaced other media. If your app relies on a source that starts by itself, set `ShouldAutoPlay` to `true`, or call `Play` after you set `Source`.
 
 Platform provided media playback controls are disabled by default, and can be enabled by setting the `ShouldShowPlaybackControls` property to `true`.
 
@@ -377,7 +389,7 @@ The following XAML shows a `MediaElement` with an event handler that's invoked w
     x:Name="mediaElement"
     ShouldAutoPlay="True"
     ShouldShowPlaybackControls="True"
-    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4"
     FullScreenStateChanged="OnFullScreenStateChanged" />
 ```
 
@@ -403,6 +415,32 @@ The `MediaElementState` enumeration defines the following members:
 - `Failed` indicates that the `MediaElement` failed to load or play the media. This can occur while trying to load a new media item, when attempting to play the media item or when the media playback is interrupted due to a failure. Use the `MediaFailed` event to retrieve additional details.
 
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
+
+## Follow the playback position
+
+The `MediaElement` class defines a read-only bindable property named `Position`, of type `TimeSpan`. This property is the current position in the media, as a time from its start. The `PositionChanged` event is raised each time it changes:
+
+```csharp
+mediaElement.PositionChanged += (sender, e) =>
+    Dispatcher.Dispatch(() => PositionLabel.Text = e.Position.ToString(@"hh\:mm\:ss"));
+```
+
+`PositionChanged` isn't always raised on the UI thread, so this example updates the `Label` through the page's `Dispatcher`.
+
+While the media plays, how often `Position` changes depends on the platform:
+
+|Platform  |How often `Position` changes  |
+|---------|---------|
+| Android | Every 200 milliseconds. |
+| iOS and Mac Catalyst | Every 0.2 seconds of media time, so it depends on `Speed`: about every 200 milliseconds at a `Speed` of 1, every 100 milliseconds at 2, and every 400 milliseconds at 0.5. |
+| Windows | Usually several times a second. Windows sets the pace. |
+
+Use `PositionChanged` to show progress, not to measure time. For media without a known duration, such as an internet radio stream, `Position` might not change while it plays on Android, iOS and Mac Catalyst.
+
+While the media is paused, stopped or buffering, `Position` changes only when it jumps, for example after a call to `SeekTo`. Setting `Source` to `null` resets `Position` and `Duration` to 0.
+
+> [!NOTE]
+> Through CommunityToolkit.Maui.MediaElement v13.0.0, `Position` was updated every 200 milliseconds on every platform.
 
 ## Handle exceptions thrown while the source changes
 
@@ -536,9 +574,9 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | Aspect | [Aspect](xref:Microsoft.Maui.Aspect) | Determines the scaling mode for the (visual) media that is currently loaded. This is a bindable property. | `Aspect.AspectFit` |
 | CurrentState | `MediaElementState` | Indicates the current status of the control. This is a read-only, bindable property. | `MediaElementState.None` |
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |
-| Position | `TimeSpan` | Describes the current progress through the media's playback time. This is a read-only, bindable property. If you want to set the `Position` use the `SeekTo()` method. | `TimeSpan.Zero` |
+| Position | `TimeSpan` | Describes the current progress through the media's playback time. This is a read-only, bindable property. If you want to set the `Position` use the `SeekTo()` method. See [Follow the playback position](#follow-the-playback-position). | `TimeSpan.Zero` |
 | FullScreenState | `MediaElementScreenState` | Indicates whether the control is shown full screen. This is a read-only, bindable property. See [Determine full screen state](#determine-full-screen-state). | `MediaElementScreenState.Default` |
-| ShouldAutoPlay | `bool` | Indicates whether media playback will begin automatically when the `Source` property is set. This is a bindable property. | `false` |
+| ShouldAutoPlay | `bool` | Indicates whether media playback will begin automatically when the `Source` property is set. When it's `false`, a new `Source` waits for a call to `Play`, even when it replaces media that is playing. This is a bindable property. | `false` |
 | ShouldLoopPlayback | `bool` | Describes whether the currently loaded media source should resume playback from the start after reaching its end. This is a bindable property. | `false` |
 | ShouldKeepScreenOn | `bool` | Determines whether the device screen should stay on during media playback. This is a bindable property. | `false` |
 | ShouldMute | `bool` | Determines whether the audio is currently muted. This is a bindable property. | `false` |
@@ -556,7 +594,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | MediaOpened | Occurs when the media stream has been validated and opened. |
 | MediaEnded | Occurs when the `MediaElement` finishes playing its media. |
 | MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). Since CommunityToolkit.Maui.MediaElement v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing. The `ErrorMessage` then names `ERROR_CODE_TIMEOUT`, error code 1003. |
-| PositionChanged | Occurs when the `Position` property value has changed. |
+| PositionChanged | Occurs when the `Position` property value has changed. How often depends on the platform. See [Follow the playback position](#follow-the-playback-position). |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 | FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the `MediaElement` entered or exited full screen. See [Determine full screen state](#determine-full-screen-state). |
 

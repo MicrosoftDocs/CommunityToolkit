@@ -138,6 +138,33 @@ When the control has the same limit, set it there too, for example `Maximum = 10
 
 In a property that is bound to an `Entry`, `Editor` or `SearchBar`, raising `PropertyChanged` every time replaces the text at every key. A view model that trims would then remove each space the user types.
 
+#### When the view model's value is outside the control's limits
+
+`Slider`, `Stepper` and `DatePicker` show the nearest value that their minimum and maximum allow. With a two-way binding, .NET MAUI can then write that value to the view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so binding a view model value of 50 before that can change it to 1.
+
+Markup writes a warning with `Trace.TraceWarning` when a two-way binding with a `setter` applies a value outside the limits the control has at that moment. It writes none when a limit changes after the value.
+
+To avoid this, set the minimum and maximum before you bind the value:
+
+```csharp
+new Slider { Maximum = 100 }
+    .Bind(Slider.ValueProperty,
+            getter: static (ViewModel vm) => vm.Volume,
+            setter: static (ViewModel vm, double volume) => vm.Volume = volume);
+```
+
+When a limit is bound too, bind it first, then set the other limit, and bind the value last. An object initializer runs before `Bind`, so use `Invoke` to set the other limit:
+
+```csharp
+new Slider()
+    .Bind(Slider.MaximumProperty,
+            getter: static (ViewModel vm) => vm.MaximumVolume)
+    .Invoke(static slider => slider.Minimum = -10)
+    .Bind(Slider.ValueProperty,
+            getter: static (ViewModel vm) => vm.Volume,
+            setter: static (ViewModel vm, double volume) => vm.Volume = volume);
+```
+
 #### A BindingContext of the wrong type
 
 A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.

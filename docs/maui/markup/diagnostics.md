@@ -33,7 +33,7 @@ For example:
 
 `The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
 
-When a `DataTemplate` subclass is used in a wrong place but fits, or may fit, another, the error is on the `new` in the wrong place, with this message:
+When a `DataTemplate` subclass is the `ItemTemplate` of one items view that it can't fit and of another that it fits, or may fit, the error is on the `new` in the wrong place, with the message below. A use in a `DataTemplateSelector` or a variable isn't seen, so the error is then on the binding.
 
 `StoryDataTemplate's Bind getter takes 'StoryModel', but each item of this CollectionView's ItemsSource is 'SettingsViewModel', which can never be 'StoryModel', so the binding throws InvalidOperationException; use a DataTemplate whose bindings take 'SettingsViewModel', or an ItemsSource of 'StoryModel' items`
 
@@ -192,6 +192,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its class derives from your own base template, runs code in its constructor, or creates the view in a method that has more than one `return` or keeps the view in a variable;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
+- the `ItemsSource` or `ItemTemplate` is a property of your own control, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).

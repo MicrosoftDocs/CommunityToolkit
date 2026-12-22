@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/11/2026
+ms.date: 12/22/2026
 ---
 
 # MediaElement
@@ -176,10 +176,10 @@ A `MediaElement` can show what is playing in the system media controls: the medi
 
 - A `UriMediaSource` with an `http` or `https` URI. Its `HttpHeaders` are sent with the download of the artwork, as they are for `Source`.
 - A `FileMediaSource` with the full path, or the file URI, of a local file.
-- A `ResourceMediaSource` for an image in the app package. For example, `MediaSource.FromResource("artwork.png")` reads `Resources/Raw/artwork.png`.
+- A `ResourceMediaSource` for an image in the app package. For example, `MediaSource.FromResource("artwork.png")` reads `Resources/Raw/artwork.png`. Put the image in `Resources/Raw`: on Android and Windows, an image in `Resources/Images` isn't found.
 - A `StreamMediaSource` with the image.
 
-In XAML, a string is converted as it is for `Source`: `embed://` for an image in the app package, `filesystem://` for a local file, and otherwise an absolute URI.
+In XAML, a string is converted as it is for `Source`: `embed://` for an image in the app package, `filesystem://` for a local file, and otherwise an absolute URI or a file path. The `embed://` and `filesystem://` prefixes only work in a string in XAML. In C# and in a binding, use a `MediaSource`, for example `MediaSource.FromResource("artwork.png")`.
 
 ```xaml
 <toolkit:MediaElement
@@ -197,11 +197,12 @@ In XAML, a string is converted as it is for `Source`: `embed://` for an image in
 MediaElement.MetadataTitle = "Title";
 MediaElement.MetadataArtist = "Artist";
 
-// A remote image, a local file, an image in the app package, or a stream
 MediaElement.MetadataArtworkSource = MediaSource.FromUri("https://www.myownpersonaldomain.com/image.jpg");
-MediaElement.MetadataArtworkSource = MediaSource.FromFile(Path.Combine(FileSystem.AppDataDirectory, "artwork.png"));
-MediaElement.MetadataArtworkSource = MediaSource.FromResource("artwork.png");
-MediaElement.MetadataArtworkSource = MediaSource.FromStream(artworkStream);
+
+// Or use a local file, an image in the app package, or a stream that your app has opened:
+// MediaElement.MetadataArtworkSource = MediaSource.FromFile(Path.Combine(FileSystem.AppDataDirectory, "artwork.png"));
+// MediaElement.MetadataArtworkSource = MediaSource.FromResource("artwork.png");
+// MediaElement.MetadataArtworkSource = MediaSource.FromStream(artworkStream);
 
 MediaElement.Source = MediaSource.FromUri("https://www.myownpersonaldomain.com/audio.mp3");
 ```
@@ -215,9 +216,11 @@ artwork.HttpHeaders["Authorization"] = "Bearer <token>";
 MediaElement.MetadataArtworkSource = artwork;
 ```
 
-A `StreamMediaSource` that can seek is read from its start each time the artwork is loaded, and the `MediaElement` leaves its position as it was. A stream that can't seek is read from its position to its end, so it gives the artwork only once. The `MediaElement` doesn't dispose the stream: it belongs to your app. Don't use the stream of `Source` as the artwork, because the player reads it. Such an artwork is left out.
+The stream of a `StreamMediaSource` is read once, from its start if it can seek and otherwise from its current position, and its image is kept. You can use the same `StreamMediaSource` for the next media. To show another image, set a new `StreamMediaSource`, even if you only changed the contents of the stream. Keep the stream open while it's the artwork, and dispose it when it's no longer needed: the `MediaElement` doesn't dispose it. Don't use the stream of `Source` as the artwork, because the player reads it. Such an artwork is left out.
 
-The artwork is loaded with the media. When `MetadataArtworkSource`, or a property of its `MediaSource` (such as the `Uri` of a `UriMediaSource`), changes while media is loaded, the `MediaElement` loads the new artwork and shows it for that media, which keeps playing. To give the next media its own artwork, set `MetadataArtworkSource` before you set `Source`.
+The artwork is loaded with the media. On Android, the media opens only once its artwork has loaded or failed to load, so artwork that downloads slowly delays the media.
+
+When `MetadataArtworkSource`, or a property of its `MediaSource` (such as the `Uri` of a `UriMediaSource`), changes while media is loaded, the `MediaElement` loads the new artwork and shows it for that media, together with the current `MetadataTitle` and `MetadataArtist`. The media keeps playing. If you set `MetadataArtworkSource` directly before or after a new `Source`, the artwork is used for the new media. To remove the artwork, set `MetadataArtworkSource` to `null`.
 
 Artwork that can't be loaded, for example a missing file or a URL that the server doesn't answer, is left out and logged as a warning. It never makes the media fail.
 
@@ -225,7 +228,12 @@ Artwork that can't be loaded, for example a missing file or a URL that the serve
 > You can set the metadata in either XAML or code behind. `MetadataTitle` and `MetadataArtist` are read when the media is loaded, so if you set them in code behind, set `Source` last. If you set the metadata in XAML or in the constructor, this note can be safely ignored.
 
 > [!NOTE]
-> `MetadataArtworkUrl`, a `string`, is obsolete: use `MetadataArtworkSource` instead. `MetadataArtworkUrl` still works. It's used while `MetadataArtworkSource` is `null`, and it reads the same strings as in earlier versions: an `http` or `https` URL, a file URI or the full path of a local file, a path relative to the app package (`images/cover.png` for `Resources/Raw/images/cover.png`), and on Windows an `ms-appx` or `ms-appdata` URI. It's read only when the media is loaded: a change of `MetadataArtworkUrl` doesn't change the artwork of the loaded media. Setting it in XAML gives the XAML warning XC0618, and in code the compiler warning CS0618.
+> `MetadataArtworkUrl`, a `string`, is obsolete and will be removed in the next .NET major release (.NET 12). Using it gives the compiler warning CS0618. Use `MetadataArtworkSource` instead:
+>
+> - An `http` or `https` URL, a file URI or the full path of a local file works in `MetadataArtworkSource` as it is.
+> - A path in the app package, such as `images/cover.png`, becomes `embed://images/cover.png` in XAML, or `MediaSource.FromResource("images/cover.png")` in C#.
+>
+> Until it's removed, `MetadataArtworkUrl` is used while `MetadataArtworkSource` is `null`, and ignored otherwise. A change of `MetadataArtworkUrl` doesn't update the loaded media. On iOS and Mac Catalyst, Now Playing reads it again at the next play or pause.
 
 ### Using TextureView
 
@@ -455,7 +463,7 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
 
 > [!NOTE]
-> Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since CommunityToolkit.Maui.MediaElement v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
+> Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since CommunityToolkit.Maui.MediaElement v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the artwork of the media is still loading: the media then opens once the artwork has loaded or failed to load.
 
 ## Implement custom transport controls
 
@@ -573,7 +581,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |
 | MetadataArtist | `string` | The artist of the media, shown in the system media controls. This is a bindable property. | `""` |
 | MetadataArtworkSource | `MediaSource?` | The artwork of the media, shown in the system media controls and as the poster of audio. Takes the same types of source as `Source`, and loads the artwork again when it changes while media is loaded. See [Using Metadata](#using-metadata). This is a bindable property. | `null` |
-| MetadataArtworkUrl | `string` | Obsolete: use `MetadataArtworkSource`. The URL of the artwork of the media, used while `MetadataArtworkSource` is `null`. This is a bindable property. | `""` |
+| MetadataArtworkUrl | `string` | Obsolete: use `MetadataArtworkSource`. Will be removed in the next .NET major release (.NET 12). The URL of the artwork of the media, used while `MetadataArtworkSource` is `null`. This is a bindable property. | `""` |
 | MetadataTitle | `string` | The title of the media, shown in the system media controls. This is a bindable property. | `""` |
 | Position | `TimeSpan` | Describes the current progress through the media's playback time. This is a read-only, bindable property. If you want to set the `Position` use the `SeekTo()` method. | `TimeSpan.Zero` |
 | FullScreenState | `MediaElementScreenState` | Indicates whether the control is shown full screen. This is a read-only, bindable property. See [Determine full screen state](#determine-full-screen-state). | `MediaElementScreenState.Default` |

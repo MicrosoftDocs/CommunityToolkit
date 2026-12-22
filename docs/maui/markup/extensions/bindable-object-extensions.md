@@ -113,6 +113,58 @@ When `CultureInfo.CurrentCulture` and `CultureInfo.CurrentUICulture` use differe
 
 To show and parse a `decimal` or a `DateTime` in the region's format, set a `stringFormat`: it formats with `CultureInfo.CurrentCulture`, and the typed text is parsed in the same culture.
 
+#### When the view model limits an edit
+
+A view model can store another value than the one the user entered, for example because it caps a quantity, or ignore the edit. A typed two-way binding shows the stored value when the view model raises `PropertyChanged`, as every .NET MAUI binding does. Most view models raise nothing when the stored value stays the same. The control then keeps showing what the user entered: with `Quantity` capped at 10 and already 10, a tap on **+** leaves the `Stepper` at 11.
+
+To show the stored value, raise `PropertyChanged` in that case too. With `ObservableObject` from the MVVM Toolkit:
+
+```csharp
+public int Quantity
+{
+    get => quantity;
+    set
+    {
+        if (!SetProperty(ref quantity, Math.Min(value, 10)))
+        {
+            // The stored value stayed the same, so ask the control to show it again
+            OnPropertyChanged();
+        }
+    }
+}
+```
+
+When the control has the same limit, set it there too, for example `Maximum = 10` on the `Stepper`. The user then cannot go past it.
+
+In a property that is bound to an `Entry`, `Editor` or `SearchBar`, raising `PropertyChanged` every time replaces the text at every key. A view model that trims would then remove each space the user types.
+
+#### When the view model's value is outside the control's limits
+
+`Slider`, `Stepper` and `DatePicker` show the nearest value that their minimum and maximum allow. With a two-way binding, .NET MAUI can then write that value to the view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so binding a view model value of 50 before that can change it to 1.
+
+Markup writes a warning with `Trace.TraceWarning` when a two-way binding with a `setter` applies a value outside the limits the control has at that moment. It writes none when a limit changes after the value.
+
+To avoid this, set the minimum and maximum before you bind the value:
+
+```csharp
+new Slider { Maximum = 100 }
+    .Bind(Slider.ValueProperty,
+            getter: static (ViewModel vm) => vm.Volume,
+            setter: static (ViewModel vm, double volume) => vm.Volume = volume);
+```
+
+When a limit is bound too, bind it first, then set the other limit, and bind the value last. An object initializer runs before `Bind`, so use `Invoke` to set the other limit:
+
+```csharp
+new Slider()
+    .Bind(Slider.MaximumProperty,
+            getter: static (ViewModel vm) => vm.MaximumVolume)
+    .Invoke(static slider => slider.Minimum = -10)
+    .Bind(Slider.ValueProperty,
+            getter: static (ViewModel vm) => vm.Volume,
+            setter: static (ViewModel vm, double volume) => vm.Volume = volume);
+```
+
 #### A BindingContext of the wrong type
 
 A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.
@@ -137,12 +189,35 @@ To fix the exception:
 - Give the view, or one of its parents, a `BindingContext` of the type the `getter` takes, or pass the object to bind to as `source`.
 - When a container gets its `BindingContext` from a binding, set that binding before you add the container to its parent.
 - When a child view gets its own view model in code later, set its `BindingContext` to `null` before you add it to its parent, so that it does not inherit its parent's view model first.
+- When you swap a view together with its view model, set the new view's own `BindingContext` before you add it. See [Swap a view and its view model](#swap-a-view-and-its-view-model).
 - To remove a typed binding together with its check, call [`RemoveTypedBinding`](#removetypedbinding).
 
-Fix the mistake instead of catching the exception. After the exception the view ignores later `BindingContext` changes, and in an item template the app crashes the first time the item shows.
+Fix the mistake instead of catching the exception. After the exception the view ignores later changes to the property you set, such as `BindingContext` or `Content`, and in an item template the app crashes the first time the item shows.
 
 > [!TIP]
 > When the analyzer can prove that the `BindingContext` has another type, such as `new Label { BindingContext = new SettingsViewModel() }.Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title)`, it reports the mistake as a build error instead: [`MCTM001`](../diagnostics.md#mctm001), or [`MCTM002`](../diagnostics.md#mctm002) in a `DataTemplate` subclass.
+
+##### Swap a view and its view model
+
+A wizard often shows each step in one host view, and each step has its own view and view model. When the host holds the view model, both orders throw: setting the host's `BindingContext` first throws from the old view, and setting its `Content` first throws from the new view.
+
+Give the new view its own `BindingContext` instead:
+
+```csharp
+stepHost.Content = new ShippingView { BindingContext = shippingViewModel };
+```
+
+When the host has to hold the view model, remove the old view first:
+
+```csharp
+stepHost.Content = null;
+stepHost.BindingContext = shippingViewModel;
+stepHost.Content = new ShippingView();
+```
+
+A control that creates its `Content` in `OnBindingContextChanged` has to replace the old content before it calls `base.OnBindingContextChanged()`, because the base method passes the new view model to the content.
+
+When a `BindableLayout` changes both its `ItemTemplate` and its `ItemsSource`, set `ItemsSource` to `null` first, then the new template, then the new items.
 
 #### Default property
 

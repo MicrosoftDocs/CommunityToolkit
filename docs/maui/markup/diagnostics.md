@@ -1,20 +1,21 @@
 ---
 title: Markup analyzer diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The diagnostics MCTM001 and MCTM002 that the C# Markup analyzer reports for a typed binding whose BindingContext can never match, with the fix for each case."
+description: "The diagnostics MCTM001, MCTM002 and MCTM007 that the C# Markup analyzers report for typed bindings and object initializers, with the fix for each case."
 ms.date: 12/22/2026
 ---
 
 # Markup analyzer diagnostics
 
-The `CommunityToolkit.Maui.Markup` package includes an analyzer that reports typed bindings that cannot work. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
+The `CommunityToolkit.Maui.Markup` package includes analyzers that report typed bindings that can't work, and suggest Markup methods in place of object initializers. Each message says what to change, and its help link opens the matching section on this page.
 
 ## All diagnostics
 
-| ID | Severity | What's wrong | How to fix | Code fix |
+| ID | Severity | What it reports | How to fix | Code fix |
 | -- | -------- | ------------ | ---------- | -------- |
 | [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
 | [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
+| [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
 
 ## Typed bindings
 
@@ -40,7 +41,7 @@ The analyzer proves the type in these cases:
 
 - The `BindingContext` is set in the object initializer of the view, or on a new local variable before `Bind` is called.
 - A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and builds its `Content` there.
-- The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
+- The view is a child of a parent built in the same expression, and the parent has the `BindingContext`. The parent can take the view in its initializer, or with `.Content(...)` or `.Children(...)`.
 - The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
 
 For a class that derives from `DataTemplate`, see [`MCTM002`](#mctm002).
@@ -153,6 +154,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
+- a constructor sets the content with a `this.Content(...)` statement instead of `Content = ...`;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
@@ -317,6 +319,141 @@ dotnet_diagnostic.MCTM002.severity = warning
 ```
 
 You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM002` around the line with the error.
+
+## Object initializers
+
+### MCTM007
+
+**Use Markup methods instead of an object initializer** (Info, category `Usage`)
+
+`MCTM007` suggests Markup's fluent methods where an object initializer sets properties that they can set. It's a suggestion, not an error. Object initializers are .NET MAUI's own syntax and keep working.
+
+It appears on the `new` of the object, with one of these messages:
+
+- `Set the properties of '{0}' with Markup methods instead of an object initializer`
+- `Set '{1}' of '{0}' with Markup methods`, when some properties stay in the initializer
+
+`{0}` is the type of the object, and `{1}` lists the properties that move.
+
+The editor shows it, but `dotnet build` doesn't list it unless you [raise its severity](#turn-mctm007-off-or-raise-it).
+
+#### An object that converts completely
+
+Before:
+
+```csharp
+Content = new VerticalStackLayout
+{
+    Spacing = 12,
+    Padding = 16,
+    Children =
+    {
+        new Label { Text = "Name", FontSize = 18 },
+        new Entry { Placeholder = "Your name", HeightRequest = 40 }
+    }
+};
+```
+
+After:
+
+```csharp
+Content = new VerticalStackLayout()
+    .Spacing(12)
+    .Padding(16)
+    .Children(
+        new Label().Text("Name").FontSize(18),
+        new Entry().Placeholder("Your name").Height(40));
+```
+
+The fix keeps the order of the properties, and converts the objects inside too. Some methods have a shorter name than the property, such as `Height` for `HeightRequest`.
+
+A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`.
+
+#### An object that converts partly
+
+In this example, `SectionLayout` is your own layout, and `Title` is a plain property that has no Markup method:
+
+```csharp
+class SectionLayout : VerticalStackLayout
+{
+    public string? Title { get; set; }
+}
+```
+
+Before:
+
+```csharp
+Content = new SectionLayout
+{
+    Title = "Profile",
+    Padding = 16,
+    Children = { new Label { Text = "Name" } }
+};
+```
+
+After:
+
+```csharp
+Content = new SectionLayout
+{
+    Title = "Profile"
+}
+.Padding(16)
+.Children(new Label().Text("Name"));
+```
+
+`Title` stays in the initializer. The properties after it move, because `Children` moves with them. When neither `Children` nor `Content` would move, an object that can only convert partly gets no suggestion.
+
+#### How to run the MCTM007 fix
+
+- **One object:** choose **Use Markup methods** from the light bulb. It converts the object and every object inside it.
+- **Many objects:** use Fix All on a file, a project or the solution.
+- **Command line:** run `dotnet format` on your app's project:
+
+    ```console
+    dotnet format analyzers <your app's project> --diagnostics MCTM007 --severity info
+    ```
+
+#### When MCTM007 stays silent
+
+You get no suggestion when:
+
+- **A property has no Markup method**, unless the object can [convert partly](#an-object-that-converts-partly). So one control gets a suggestion and the next one doesn't. Here, `PriceLabel.Currency` is a plain property of your own control:
+
+    ```csharp
+    var total = new Label { Text = "Total" }; // Suggestion
+    var price = new PriceLabel { Text = "9.99", Currency = "EUR" }; // No suggestion
+    ```
+
+    Some .NET MAUI properties have no Markup method yet, and behave the same way.
+- **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
+- **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
+- **A list belongs to a property that has a setter**, such as `ColumnDefinitions = { ... }`. A method could replace the list instead of adding to it.
+- **The code isn't an object initializer**, such as `label.Text = "Name";`, `grid.Add(view);` or `Grid.SetRow(view, 1);`.
+- **The file doesn't import `CommunityToolkit.Maui.Markup`** with a `using` or `global using` directive.
+
+#### Reading Content back can warn
+
+After the conversion, the compiler no longer knows that `Content` has a value. Code that reads it back can get warning CS8602:
+
+```csharp
+var label = new Label();
+var border = new Border().Content(label);
+
+border.Content.IsVisible = false; // Warning CS8602
+label.IsVisible = false; // No warning
+```
+
+Use the variable that holds the view.
+
+#### Turn MCTM007 off or raise it
+
+Set its severity in an `.editorconfig` file. Use `none` to turn it off, or `warning` to see it in every build:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM007.severity = none
+```
 
 ## Related
 

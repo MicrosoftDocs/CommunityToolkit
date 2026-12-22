@@ -25,6 +25,8 @@ new VerticalStackLayout().Children(
 
 `Children` adds to the existing children. It doesn't replace them.
 
+To convert the `Children = { ... }` initializers in your code, use the [`MCTM007`](../diagnostics.md#mctm007) code fix.
+
 To add a view for each item in a list, spread the list into the call:
 
 ```csharp

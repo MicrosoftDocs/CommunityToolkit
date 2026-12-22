@@ -221,7 +221,7 @@ The analyzer doesn't see a use in a `DataTemplateSelector` or a variable, so suc
 
 #### When it appears
 
-This error comes from building the project: the template and the page are usually in different files, so the analyzer checks them together at the end of the build. After a fix, build again to clear the error.
+This error comes from building the project: the template and the page are usually in different files, so the analyzer checks them together at the end of the build. Your editor shows the error after a build. After a fix, build again to clear it.
 
 In Visual Studio, **Start Debugging** (F5) and **Run Tests** skip analyzers by default. Choose **Build** > **Build Solution** to see the error, or set `<OptimizeImplicitlyTriggeredBuild>false</OptimizeImplicitlyTriggeredBuild>` in the project file.
 

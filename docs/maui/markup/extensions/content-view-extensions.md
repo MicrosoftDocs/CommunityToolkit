@@ -1,0 +1,44 @@
+---
+title: ContentView extensions - .NET MAUI Community Toolkit
+author: TheCodeTraveler
+description: The ContentView extensions provide extension methods that set the Content of ContentView, ContentPage, Border, ScrollView and ContentPresenter.
+ms.date: 12/22/2026
+---
+
+# ContentView extensions
+
+The `ContentView` extensions provide the `Content` method for controls that hold a single view.
+
+## Content
+
+The `Content` method sets a control's content and returns the control, so you can keep chaining. It works on:
+
+- `ContentView`, including `RefreshView`, `SwipeView` and `SwipeItemView`
+- `ContentPage`
+- `Border`
+- `ScrollView`
+- `ContentPresenter`
+
+```csharp
+new Border().Content(new Label().Text("Hello"));
+```
+
+Passing `null` clears the content.
+
+Inside a class that derives from one of these controls, write `this.Content(...)`. A call without `this.` doesn't compile.
+
+```csharp
+class ProfilePage : ContentPage
+{
+    public ProfilePage()
+    {
+        this.Content(new Label().Text("Profile"));
+    }
+}
+```
+
+CommunityToolkit.Maui's `Expander` hides `Content` with its own property, so use `new Expander().Set(Expander.ContentProperty, view)` instead of `Content`.
+
+## API
+
+You can find the source code for the `Content` extension methods over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup).

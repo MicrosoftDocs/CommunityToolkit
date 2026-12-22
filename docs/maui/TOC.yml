@@ -319,6 +319,8 @@ items:
       href: markup/extensions/bindable-layout-extensions.md
     - name: "BindableObject extensions"
       href: markup/extensions/bindable-object-extensions.md
+    - name: "ContentView extensions"
+      href: markup/extensions/content-view-extensions.md
     - name: "DynamicResourceHandler extensions"
       href: markup/extensions/dynamic-resource-handler-extensions.md
     - name: "Element extensions"
@@ -337,12 +339,18 @@ items:
       href: markup/extensions/itemsview-extensions.md
     - name: "Label extensions"
       href: markup/extensions/label-extensions.md
+    - name: "Layout extensions"
+      href: markup/extensions/layout-extensions.md
     - name: "Object extensions"
       href: markup/extensions/object-extensions.md
     - name: "Placeholder extensions"
       href: markup/extensions/placeholder-extensions.md
+    - name: "ScrollView extensions"
+      href: markup/extensions/scroll-view-extensions.md
     - name: "SemanticProperty extensions"
       href: markup/extensions/semantic-properties.md
+    - name: "StackLayout extensions"
+      href: markup/extensions/stack-layout-extensions.md
     - name: "Style<T>"
       href: markup/extensions/style.md
     - name: "TextAlignment extensions"

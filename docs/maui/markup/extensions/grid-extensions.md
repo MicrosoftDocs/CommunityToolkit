@@ -2,12 +2,14 @@
 title: Grid extensions - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The Grid extensions provide a series of extension methods that support configuring a Grid.
-ms.date: 05/17/2022
+ms.date: 12/22/2026
 ---
 
 # Grid extensions
 
 The `Grid` extensions provide a series of extension methods that support configuring a `Grid`.
+
+To add views to a `Grid` in a fluent chain, use [`Children`](layout-extensions.md#children).
 
 ## Defining Rows + Columns
 

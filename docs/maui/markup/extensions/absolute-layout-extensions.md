@@ -2,7 +2,7 @@
 title: AbsoluteLayout extensions - .NET MAUI Community Toolkit
 author: bijington
 description: The AbsoluteLayout extensions provide a series of extension methods that support positioning Views in AbsoluteLayouts.
-ms.date: 03/21/2022
+ms.date: 12/22/2026
 ---
 
 # AbsoluteLayout extensions
@@ -18,6 +18,12 @@ The `LayoutBounds` extension method allows you to set the position and size of a
 ## LayoutFlags
 
 The `LayoutFlags` extension method allows you to set a flag that indicates that the layout bounds position and size values for a child are proportional to the size of the `AbsoluteLayout`. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/absolutelayout#proportional-positioning-and-sizing).
+
+`LayoutFlags` replaces any flags that are already set. To combine flags, pass them in one call:
+
+```csharp
+new BoxView().LayoutFlags(AbsoluteLayoutFlags.PositionProportional, AbsoluteLayoutFlags.SizeProportional);
+```
 
 ## Syntax
 

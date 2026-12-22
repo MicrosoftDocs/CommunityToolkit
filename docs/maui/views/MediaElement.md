@@ -413,7 +413,7 @@ void OnFullScreenStateChanged(object? sender, FullScreenStateChangedEventArgs e)
 
 In picture-in-picture, the video plays in a small window that stays on top while the user does something else. The `ShouldAllowPictureInPicture` property, of type `bool`, determines whether the user can play the video in picture-in-picture. The default is `true`.
 
-Only the user starts picture-in-picture: an app can't start or stop it programmatically. The ways in are:
+The user starts picture-in-picture: `MediaElement` has no method that starts or stops it. The ways in are:
 
 | | Android | iOS | Mac Catalyst | Windows |
 |---|---|---|---|---|

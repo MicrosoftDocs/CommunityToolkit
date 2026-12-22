@@ -154,7 +154,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
-- a constructor sets the content with a `this.Content(...)` statement instead of `Content = ...`;
+- a page, view or layout sets its own `BindingContext` and adds its views with a `this.Content(...)` or `this.Children(...)` statement instead of `Content = ...`;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
@@ -326,7 +326,7 @@ You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma wa
 
 **Use Markup methods instead of an object initializer** (Info, category `Usage`)
 
-`MCTM007` suggests Markup's fluent methods where an object initializer sets properties that they can set. It's a suggestion, not an error. Object initializers are .NET MAUI's own syntax and keep working.
+`MCTM007` suggests Markup's fluent methods where an object initializer sets properties that they can set. It's a suggestion, not an error. Object initializers are standard C# and keep working.
 
 It appears on the `new` of the object, with one of these messages:
 
@@ -365,13 +365,15 @@ Content = new VerticalStackLayout()
         new Entry().Placeholder("Your name").Height(40));
 ```
 
-The fix keeps the order of the properties, and converts the objects inside too. Some methods have a shorter name than the property, such as `Height` for `HeightRequest`.
+The fix keeps the order of the properties, and converts the objects inside too. Views that are listed directly in a layout also move: `new Grid { first, second }` becomes `new Grid().Children(first, second)`.
+
+Some methods have another name than the property: `HeightRequest = 40` becomes `.Height(40)`, and `HorizontalOptions = LayoutOptions.Center` becomes `.CenterHorizontal()`.
 
 A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`.
 
 #### An object that converts partly
 
-In this example, `SectionLayout` is your own layout, and `Title` is a plain property that has no Markup method:
+In this example, `SectionLayout` is your own layout, and its `Title` property has no Markup method:
 
 ```csharp
 class SectionLayout : VerticalStackLayout
@@ -406,7 +408,7 @@ Content = new SectionLayout
 
 #### How to run the MCTM007 fix
 
-- **One object:** choose **Use Markup methods** from the light bulb. It converts the object and every object inside it.
+- **One object:** choose **Use Markup methods** from the light bulb. It converts the object, and every object inside it that has a suggestion too.
 - **Many objects:** use Fix All on a file, a project or the solution.
 - **Command line:** run `dotnet format` on your app's project:
 
@@ -418,17 +420,17 @@ Content = new SectionLayout
 
 You get no suggestion when:
 
-- **A property has no Markup method**, unless the object can [convert partly](#an-object-that-converts-partly). So one control gets a suggestion and the next one doesn't. Here, `PriceLabel.Currency` is a plain property of your own control:
+- **A property has no Markup method**, unless the object can [convert partly](#an-object-that-converts-partly). So one control gets a suggestion and the next one doesn't. Here, `PriceLabel` is your own control, and its `Currency` property has no Markup method:
 
     ```csharp
     var total = new Label { Text = "Total" }; // Suggestion
     var price = new PriceLabel { Text = "9.99", Currency = "EUR" }; // No suggestion
     ```
 
-    Some .NET MAUI properties have no Markup method yet, and behave the same way.
+    Some .NET MAUI properties have no Markup method either, and behave the same way.
 - **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
 - **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
-- **A list belongs to a property that has a setter**, such as `ColumnDefinitions = { ... }`. A method could replace the list instead of adding to it.
+- **A list belongs to a property that has a setter**, such as `ColumnDefinitions = { ... }`, unless the object can [convert partly](#an-object-that-converts-partly). A method could replace the list instead of adding to it.
 - **The code isn't an object initializer**, such as `label.Text = "Name";`, `grid.Add(view);` or `Grid.SetRow(view, 1);`.
 - **The file doesn't import `CommunityToolkit.Maui.Markup`** with a `using` or `global using` directive.
 

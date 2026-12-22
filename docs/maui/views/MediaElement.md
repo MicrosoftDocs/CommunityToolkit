@@ -473,7 +473,7 @@ The following XAML shows a `MediaElement` that the user can play in picture-in-p
 <toolkit:MediaElement
     x:Name="mediaElement"
     ShouldShowPlaybackControls="True"
-    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4"
     FullScreenStateChanged="OnFullScreenStateChanged"/>
 
 <VerticalStackLayout x:Name="commentsPanel">
@@ -483,7 +483,7 @@ The following XAML shows a `MediaElement` that the user can play in picture-in-p
 <toolkit:MediaElement
     ShouldShowPlaybackControls="True"
     ShouldAllowPictureInPicture="False"
-    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"/>
+    Source="https://test-videos.co.uk/vids/sintel/mp4/h264/1080/Sintel_1080_10s_30MB.mp4"/>
 ```
 
 The code-behind file hides a comments panel while the video is shown full screen:

@@ -155,7 +155,7 @@ The analyzer reports only what it can prove, and never reports a binding that wo
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
-- the `ItemsSource` or `ItemTemplate` is a property of your own control, because the control can change the items before the template gets them;
+- your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).

@@ -95,6 +95,27 @@ class SampleContentPage : ContentPage
 }
 ```
 
+## Controls from other libraries
+
+C# Markup's methods are written for .NET MAUI's controls. For your own controls, and for controls from libraries such as CommunityToolkit.Maui, add [`[GenerateMarkupExtensions]`](generate-markup-extensions.md), and your app gets methods for their properties:
+
+```csharp
+using CommunityToolkit.Maui.Markup;
+using CommunityToolkit.Maui.Views;
+
+[assembly: GenerateMarkupExtensions(typeof(Expander))]
+```
+
+```csharp
+new Expander().IsExpanded(true);
+```
+
+`Set` sets any bindable property that has no method, including attached properties:
+
+```csharp
+new Label().Set(ToolTipProperties.TextProperty, "Order total");
+```
+
 ## Converters
 
 The C# Markup package provides the ability to define [`IValueConverter`](xref:Microsoft.Maui.Controls.IValueConverter) and [`IMultiValueConverter`](xref:Microsoft.Maui.Controls.IMultiValueConverter) implementations inline when building your applications UI.

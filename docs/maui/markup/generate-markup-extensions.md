@@ -41,6 +41,8 @@ using CommunityToolkit.Maui.Views;
 [assembly: GenerateMarkupExtensions(typeof(Expander))]
 ```
 
+If the app is running when you opt in a control, restart it, because Hot Reload can't always register the control.
+
 Then chain the methods. They're in the `CommunityToolkit.Maui.Markup` namespace, like the rest of C# Markup:
 
 ```csharp
@@ -64,6 +66,8 @@ Opt in every control that you use, also controls that share a base class. A meth
 ## Set any bindable property
 
 `Set` sets any `BindableProperty`, including attached properties, and returns the same object. It works without the attribute.
+
+Pass the property's own type, such as `0.5f` for a `float` property: .NET MAUI converts some other types, and can ignore a value that it can't convert, without an exception.
 
 ```csharp
 new Label()
@@ -93,7 +97,8 @@ No method is generated for a property that:
 * is `[Obsolete]` or `[EditorBrowsable(EditorBrowsableState.Never)]`;
 * is a delegate, such as `Action<T>`;
 * has the name of a method or event of the control;
-* replaces a .NET MAUI property with `new` ([MCTM005](diagnostics.md#mctm005));
+* replaces a .NET MAUI property with `new` ([MCTM003](diagnostics.md#mctm003) warns about a call that sets the wrong property);
+* is declared by a base class outside .NET MAUI, when another control you opted in replaces it with `new` and another type, or makes it read-only;
 * has a type that the build can't see, such as one from another source generator;
 * is created by another source generator, for example from a field. CommunityToolkit.Maui's `[BindableProperty]` partial properties work, because the property itself is in your source;
 * already has a C# Markup method.
@@ -102,7 +107,11 @@ Use `Set` or a plain assignment for these.
 
 ### Names that C# Markup already has
 
-C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw for a control that doesn't derive from the .NET MAUI class whose property they set.
+C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw a `NotSupportedException` for a control that doesn't derive from the .NET MAUI class whose property they set. For your controls and other libraries' controls, the message names the attribute to add.
+
+In earlier versions, `Text()` on such a control could throw an `InvalidCastException` instead, and `Text(null)` could do nothing. Both now throw the `NotSupportedException`.
+
+Every project that calls these methods on such a control must opt it in. The build can't report a missing opt-in for them.
 
 Other names set something else, and the build warns with [MCTM004](diagnostics.md#mctm004):
 
@@ -121,6 +130,8 @@ The generated code hands C# Markup one function at launch, whatever the number o
 
 The generated methods are `internal`, so each app opts in the controls it uses. Text alignment methods for a library's own `ITextAlignment` controls stay `public`.
 
+If a UI library grants `InternalsVisibleTo` to your app, the app reuses the methods that the library generated for a shared base class. Opt in every control with that base class in the library's own project; opting it in only in your app isn't enough.
+
 ## Update from an earlier version
 
 Four cases can stop an app from compiling:
@@ -128,4 +139,4 @@ Four cases can stop an app from compiling:
 * **Your own extension method has the name and receiver of a new one**, such as your own `Set<T>`. A file that imports both namespaces reports [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution). Delete your method.
 * **Your own class has the name of a new C# Markup class** (`EntryExtensions`, `EditorExtensions`, `PickerExtensions`, `SearchBarExtensions` or `EntryCellExtensions`), and your code names it, as in `EntryExtensions.MaxLength(entry, 10)`. A file that imports both namespaces reports [CS0104](/dotnet/csharp/language-reference/compiler-messages/using-directive-errors#namespace-and-type-naming-conflicts). Write your class's namespace or add a `using` alias. Calls of your extension methods, such as `entry.MaxLength(10)`, aren't affected.
 * **A file imports an old text alignment class with `using static`**, such as `using static CommunityToolkit.Maui.Markup.TextAlignmentExtensions_Label;`, and has no `using CommunityToolkit.Maui.Markup;`. A call such as `label.TextCenter()` reports CS1061. Add `using CommunityToolkit.Maui.Markup;`. For `TextLeft` and `TextRight`, add `using CommunityToolkit.Maui.Markup.LeftToRight;` or `.RightToLeft;`, the namespace of the class that you import.
-* **Your app treats warnings as errors, and a call sets a property that your control replaces with `new`.** The build reports [MCTM003](diagnostics.md#mctm003). Use the call in the message.
+* **Your app treats warnings as errors.** The build can report [MCTM003](diagnostics.md#mctm003) where a call set the wrong property (use `.Set(...)` as the message says), [MCTM102](obsoletions.md#MCTM102) for a text alignment call by class name, and [MCTM103](obsoletions.md#MCTM103) for text alignment on an `EntryCell`. Suppressing CS0618 doesn't cover `MCTM102` and `MCTM103`.

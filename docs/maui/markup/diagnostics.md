@@ -1,7 +1,7 @@
 ---
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM007, with the fix for each case."
+description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 and MCTM007, with the fix for each case."
 ms.date: 12/22/2026
 ---
 
@@ -15,9 +15,8 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | -- | -------- | ------------ | ---------- | -------- |
 | [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
 | [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
-| [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`, or opt the control in. | No |
+| [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`. For a property of a base class outside .NET MAUI, you can also opt the control in. | No |
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
-| [`MCTM005`](#mctm005) | Info | No method was generated for a property that replaces a .NET MAUI property. | Use `Set`. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
 
@@ -152,17 +151,20 @@ Content = new CollectionView
 
 #### What the analyzer does not report
 
-The analyzer reports only what it can prove, and never reports a binding that works. It stays silent when:
+The analyzer reports only what your code shows. It stays silent when:
 
 - you pass a `source` or a `parameterSource`, or the binding is on `BindableObject.BindingContextProperty`;
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
+- you bind your own control, or a view you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. It also stays silent when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because it can't read that XAML;
 - a page, view or layout sets its own `BindingContext` and adds its views with a `this.Content(...)` or `this.Children(...)` statement instead of `Content = ...`;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
+
+It can still report a binding that works when a helper sets your own control's `BindingContext`, such as a view model locator that the control calls (`ViewModelLocator.Attach(this)`) or turns on in its XAML (`local:ViewModelLocator.AutoWireViewModel="True"`). Set the `BindingContext` in the control itself, or use `#pragma warning disable` around the reported call.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).
 
@@ -400,45 +402,6 @@ new Badge().Set(Badge.SizeProperty, 24.0);
 The message names `.Invoke(...)` instead of `Set` when the property has no public `BindableProperty` field.
 
 It's also reported for `Text`, `FontSize` and the other names that C# Markup looks up, when the control's property has no public `BindableProperty` field. C# Markup's method then throws.
-
-### MCTM005
-
-`No method was generated for 'Menu.Margin', because it hides 'View.Margin' and Markup's Margin() sets the hidden property. Use .Set(Menu.MarginProperty, value).`
-
-The control replaces a .NET MAUI property with `new` and has its own `BindableProperty`. C# Markup's method for the .NET MAUI property still compiles on your control, and sets the property that the control replaced.
-
-```csharp
-using CommunityToolkit.Maui.Markup;
-
-namespace MyApp;
-
-[GenerateMarkupExtensions] // MCTM005
-public class Menu : ContentView
-{
-    public static new readonly BindableProperty MarginProperty =
-        BindableProperty.Create(nameof(Margin), typeof(Thickness), typeof(Menu), default(Thickness));
-
-    public new Thickness Margin
-    {
-        get => (Thickness)GetValue(MarginProperty);
-        set => SetValue(MarginProperty, value);
-    }
-
-    public bool IsOpen { get; set; }
-}
-```
-
-**Fix:**
-
-```csharp
-// Bad: sets View.Margin
-new Menu().Margin(5);
-
-// Good: sets Menu.Margin
-new Menu().Set(Menu.MarginProperty, new Thickness(5));
-```
-
-It's an Info diagnostic, so a command-line build doesn't print it. Your editor lists it. [MCTM003](#mctm003) reports each call that sets the replaced property.
 
 ### MCTM006
 

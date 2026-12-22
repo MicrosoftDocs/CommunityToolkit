@@ -448,7 +448,7 @@ Setting `ShouldAllowPictureInPicture` to `false` hides the button and stops the 
 > [!NOTE]
 > While a video plays full screen on Android, the `MediaElement` sets the activity's picture-in-picture aspect ratio and automatic start. Afterwards it turns the automatic start off, even if your app had turned it on. If your app starts picture-in-picture itself while a video is full screen, `FullScreenState` becomes `PictureInPicture`.
 
-An app with its own picture-in-picture code on Android should turn the `MediaElement`'s off on Android only, so that iOS users keep it:
+If your app has its own picture-in-picture code on Android, turn the `MediaElement`'s picture-in-picture off on Android only, so that iOS users keep it:
 
 ```xaml
 <toolkit:MediaElement ShouldAllowPictureInPicture="{OnPlatform Default=True, Android=False}" />

@@ -2,7 +2,7 @@
 title: Expander - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Expander control provides an expandable container to host any content."
-ms.date: 11/07/2026
+ms.date: 12/11/2026
 ---
 
 # Expander
@@ -127,6 +127,116 @@ Content = new Expander
 }.CenterHorizontal();
 ```
 
+## Animate expanding and collapsing
+
+By default, the `Content` appears and disappears at once. Add an `ExpanderAnimationBehavior` to the `Behaviors` of the `Expander` to make it open and close smoothly. The `Expander` grows or shrinks over time. The `Content` keeps its full size, and the `Expander` cuts off the part of it that isn't shown.
+
+In XAML:
+
+```xml
+<toolkit:Expander>
+    <toolkit:Expander.Behaviors>
+        <toolkit:ExpanderAnimationBehavior />
+    </toolkit:Expander.Behaviors>
+    <toolkit:Expander.Header>
+        <Label Text="Shipping"
+               FontAttributes="Bold" />
+    </toolkit:Expander.Header>
+    <VerticalStackLayout Padding="10">
+        <Label Text="Orders ship within two business days." />
+        <Label Text="Returns are free for 30 days." />
+    </VerticalStackLayout>
+</toolkit:Expander>
+```
+
+Expanding and collapsing each have their own length and easing:
+
+```xml
+<toolkit:ExpanderAnimationBehavior ExpandingLength="400"
+                                   ExpandingEasing="{x:Static Easing.CubicOut}"
+                                   CollapsingLength="200"
+                                   CollapsingEasing="{x:Static Easing.CubicIn}" />
+```
+
+In C#:
+
+```csharp
+using CommunityToolkit.Maui.Behaviors;
+using CommunityToolkit.Maui.Views;
+
+var expander = new Expander
+{
+    Header = new Label
+    {
+        Text = "Shipping",
+        FontAttributes = FontAttributes.Bold
+    },
+    Content = new VerticalStackLayout
+    {
+        Padding = new Thickness(10),
+        Children =
+        {
+            new Label { Text = "Orders ship within two business days." },
+            new Label { Text = "Returns are free for 30 days." }
+        }
+    }
+};
+
+expander.Behaviors.Add(new ExpanderAnimationBehavior
+{
+    ExpandingLength = 400,
+    ExpandingEasing = Easing.CubicOut,
+    CollapsingLength = 200,
+    CollapsingEasing = Easing.CubicIn
+});
+```
+
+### ExpanderAnimationBehavior properties
+
+|Property  |Type  |Description  |
+|---------|---------|---------|
+| `ExpandingLength` | `uint` | How long the expand animation takes, in milliseconds. The default is 250. With 0, the `Expander` expands at once. |
+| `ExpandingEasing` | `Easing` | How the speed of the expand animation changes over time. The default is `Easing.Linear`, a steady speed. |
+| `CollapsingLength` | `uint` | How long the collapse animation takes, in milliseconds. The default is 250. With 0, the `Expander` collapses at once. |
+| `CollapsingEasing` | `Easing` | How the speed of the collapse animation changes over time. The default is `Easing.Linear`, a steady speed. |
+
+### How the animation behaves
+
+- A tap during an animation reverses it from the height it reached. So does a change of `IsExpanded` from code or a binding, except the changes listed below that show at once.
+- `IsExpanded` changes at once. `Command` and `ExpandedChanged` run when the animation starts, not when it ends.
+- The `Content` stays visible until a collapse ends.
+- While it animates, the `Expander` cuts off anything its `Header` and `Content` draw outside its edges, such as a `Shadow`. At rest, it cuts off nothing.
+- Removing the behavior from `Behaviors` gives the `Expander` back the `ExpansionController` it had before. If that's `null`, the default, the `Expander` changes at once again.
+
+These changes show at once, without an animation:
+
+- A change before the first layout of the `Expander`, such as `IsExpanded="True"` in XAML.
+- A change that a new `BindingContext` makes, as in a recycled `CollectionView` item.
+- A change that code makes on a thread other than the UI thread.
+- Every change while the system's animations are off, for example with Reduce Motion on iOS and Mac Catalyst, "Remove animations" on Android, or "Animation effects" off on Windows.
+
+### In lists
+
+- **`CollectionView`:** the item grows and shrinks along with the `Expander`, except in the Windows case below.
+- **`ListView` on iOS and Mac Catalyst:** the row changes its height only when the animation ends, so it jumps at the end. Use a `CollectionView` instead.
+- **Windows, with the older `CollectionView` handler** (`<UseWindowsCollectionView2Handler>false</UseWindowsCollectionView2Handler>` in the project file): the tapped row of a `GridItemsLayout`, or the tapped item of a horizontal `LinearItemsLayout`, changes its height only when the animation ends.
+
+### Custom animations with `IExpansionController`
+
+`ExpanderAnimationBehavior` animates the height of the `Expander`. For another animation, such as a fade, implement `IExpansionController` (namespace `CommunityToolkit.Maui`) and set it as the `ExpansionController` of the `Expander`. `ExpanderAnimationBehavior` is an `IExpansionController` too: it sets `ExpansionController` to itself when you add it, and restores the earlier value when you remove it.
+
+| Method | When the `Expander` calls it |
+|---------|---------|
+| `Task ExpandContentAsync(Expander expander, CancellationToken token)` | `IsExpanded` became `true`. The `Content` is already visible. |
+| `Task CollapseContentAsync(Expander expander, CancellationToken token)` | `IsExpanded` became `false`. The `Expander` hides the `Content` when the returned `Task` ends. |
+
+- The `Expander` calls them on the UI thread, right after `IsExpanded` changes. It doesn't wait for the `Task` before it runs `Command` and raises `ExpandedChanged`.
+- It doesn't call them for a change before the first layout, for a change that a new `BindingContext` makes, or for a change that code makes on a thread other than the UI thread. Those show at once. It still calls them while the system's animations are off.
+- While the `Task` runs, the `Expander` shows the whole `Content` and cuts off anything that its `Header` and `Content` draw outside its edges. So with your own controller, the height changes when an expand starts and when a collapse ends.
+- If the `Task` still runs, the next change of `IsExpanded`, or a new `BindingContext`, cancels its token, and only the latest change shows its state. A new `BindingContext` cancels it even when `IsExpanded` keeps its value, and then the `Expander` calls neither method.
+- When the `Task` ends, even if it fails, the `Expander` shows the state of `IsExpanded`. It writes an exception from either method to `System.Diagnostics.Trace`.
+- The `Expander` doesn't set back the properties your controller animates, such as `Opacity` or `TranslationY`. Set them back to their resting values when your animation ends. After a cancel, set them back as soon as the animation stops, before you await anything else, because the next change doesn't wait for a cancelled `Task`.
+
 ## Accessibility
 
 Keyboard and screen reader users can expand and collapse an `Expander` through its `Header` whenever a tap on the `Header` can: while the `Header` is visible, enabled and not input transparent. While a tap can't toggle the `Expander`, it offers no action to the keyboard or to a screen reader.
@@ -159,6 +269,7 @@ The accessibility support changes what UI automation finds:
 `CommandParameter` | `object` | The parameter that's passed to `Command`.
 `Direction` | `ExpandDirection` | Defines the expander direction.
 `Content` | `IView?` | Defines the content to be displayed when the `Expander` expands.
+`ExpansionController` | `IExpansionController?` | Animates the `Content` when `IsExpanded` changes. The default is `null`: the `Content` appears and disappears at once. `ExpanderAnimationBehavior` sets it. See [Animate expanding and collapsing](#animate-expanding-and-collapsing).
 `Header` | `IView?` | Defines the header content.
 `IsExpanded` | `bool` | Determines if the `Expander` is expanded. This property uses the `TwoWay` binding mode, and has a default value of `false`.
 
@@ -169,7 +280,12 @@ The `ExpandDirection` enumeration defines the following members:
 | `Down` | Indicates that the `Expander` content is under the header. |
 | `Up` | Indicates that the `Expander` content is above the header. |
 
-The `Expander` control also defines an `ExpandedChanged` event that's fired when `IsExpanded` changes: when the `Expander` header is tapped, or activated from the keyboard or by assistive technology, and when code changes `IsExpanded`.
+The `Expander` control also defines two events. Both are raised for every change of `IsExpanded`: when the `Expander` header is tapped, or activated from the keyboard or by assistive technology, and when code or a binding changes `IsExpanded`.
+
+- `ExpandedChanging` is raised just before `IsExpanded` changes, so `IsExpanded` still has its old value in the handler. Its `State` is `ExpanderState.Expanding` or `ExpanderState.Collapsing`. It can't cancel the change.
+- `ExpandedChanged` is raised after `IsExpanded` has changed and `Command` has run.
+
+Both run on the thread that sets `IsExpanded`, before the setter returns. With `ExpanderAnimationBehavior`, `ExpandedChanged` doesn't wait for the animation to end.
 
 ### ExpandedChangedEventArgs
 
@@ -181,10 +297,20 @@ Event argument which contains `Expander` `IsExpanded` state.
 |---------|---------|---------|
 | IsExpanded | `bool` | Determines if the `Expander` is expanded. |
 
+### ExpandedChangingEventArgs
+
+Event argument which says whether the `Expander` is about to expand or to collapse. `ExpandedChangingEventArgs` and `ExpanderState` are in the `CommunityToolkit.Maui.Core` namespace.
+
+#### Properties
+
+|Property  |Type  |Description  |
+|---------|---------|---------|
+| State | `ExpanderState` | `Expanding` when `IsExpanded` changes to `true`, `Collapsing` when it changes to `false`. |
+
 ## Examples
 
 You can find an example of this feature in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Views/Expander/).
 
 ## API
 
-You can find the source code for `Expander` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Views/Expander).
+You can find the source code for `Expander` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Views/Expander). The source code for [`ExpanderAnimationBehavior`](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Behaviors/ExpanderAnimationBehavior.shared.cs) and [`IExpansionController`](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Interfaces/IExpansionController.shared.cs) is there too.

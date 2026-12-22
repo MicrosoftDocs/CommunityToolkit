@@ -421,6 +421,8 @@ The user starts picture-in-picture: `MediaElement` has no method that starts or 
 | **Automatically** | When the user leaves the app while the video plays full screen | When the user leaves the app while the video plays full screen | No | No |
 | **Picture-in-picture window** | The system's floating window | The system's floating window | The system's floating window | The app's own window, shrunk to a small always-on-top window that shows only the video |
 
+On Android, picture-in-picture doesn't start automatically when the `MediaElement` is on a modal page or in a `Popup`. The button works there.
+
 Picture-in-picture needs the playback controls, so set `ShouldShowPlaybackControls` to `true`. On Android and Windows, the button shows only for media with a video, when `MediaWidth` and `MediaHeight` are greater than 0.
 
 Each platform needs this setup:
@@ -430,6 +432,8 @@ Each platform needs this setup:
 - **Windows:** no setup is required.
 
 On Windows, the app's window becomes the picture-in-picture window, in the bottom-right corner of the display. The user can move it but can't resize it. The button is called **Enter MiniView**, which is Windows' own name for picture-in-picture, in the user's language.
+
+On Android, the button's tooltip and its name for screen readers are in English. To translate them, add a string named `ctk_mediaelement_picture_in_picture` to your app's Android resources, for example in *Platforms/Android/Resources/values-tr/strings.xml* for Turkish.
 
 When picture-in-picture ends:
 

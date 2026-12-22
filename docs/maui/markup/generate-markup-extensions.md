@@ -41,6 +41,8 @@ using CommunityToolkit.Maui.Views;
 [assembly: GenerateMarkupExtensions(typeof(Expander))]
 ```
 
+After you add the attribute to the first control of a project, restart the app, because Hot Reload can't register it.
+
 Then chain the methods. They're in the `CommunityToolkit.Maui.Markup` namespace, like the rest of C# Markup:
 
 ```csharp
@@ -104,6 +106,8 @@ Use `Set` or a plain assignment for these.
 
 C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw for a control that doesn't derive from the .NET MAUI class whose property they set.
 
+Every project that calls these methods on a control must opt it in. The build can't report a missing opt-in for them.
+
 Other names set something else, and the build warns with [MCTM004](diagnostics.md#mctm004):
 
 | Name | What C# Markup's method sets |
@@ -120,6 +124,8 @@ The generated code hands C# Markup one function at launch, whatever the number o
 ## UI libraries
 
 The generated methods are `internal`, so each app opts in the controls it uses. Text alignment methods for a library's own `ITextAlignment` controls stay `public`.
+
+If a UI library grants `InternalsVisibleTo` to your app, the app reuses the methods that the library generated for a shared base class. Opt in every control with that base class in the library.
 
 ## Update from an earlier version
 

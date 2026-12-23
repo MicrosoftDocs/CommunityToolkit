@@ -475,7 +475,7 @@ The light bulb offers a fix only when the changed call compiles without new warn
 
 - **`Only read with mode: BindingMode.OneWay`**, when the property can be bound `OneWay`.
 
-With `OneWay`, a value that your code sets on the control stays, and the control no longer shows the source's next value. The same happens when the user changes a `Slider`, a `Stepper`, or the selection of a `CollectionView` or a `RadioButtonGroup`. For a `Slider`, a `Stepper` and a `CollectionView`, the fix's title says so. A `OneWayToSource` binding showed nothing, and starts to show the source's value.
+With `OneWay`, a value that your code sets on the control stays, and the control no longer shows the source's next value. The same happens when the user changes a `Slider`, a `Stepper`, or the selection of a `CollectionView` or a `RadioButtonGroup`. The fix's title says so for these controls. A `OneWayToSource` binding showed nothing, and starts to show the source's value.
 
 #### When to suppress MCTM010
 

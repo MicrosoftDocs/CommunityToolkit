@@ -1,15 +1,31 @@
 ---
 title: FlexLayout extensions - .NET MAUI Community Toolkit
 author: danielftz
-description: The FlexLayout extensions provide a series of extension methods that support positioning Views in FlexLayouts.
-ms.date: 04/06/2022
+description: The FlexLayout extensions provide a series of extension methods that support configuring a FlexLayout and positioning Views in it.
+ms.date: 12/22/2026
 ---
 
 # FlexLayout extensions
 
-The FlexLayout extensions provide a series of extension methods that support positioning a `View` in a `FlexLayout`.
+The FlexLayout extensions provide a series of extension methods that support configuring a `FlexLayout` and positioning a `View` in it. To add views, see [`Children`](layout-extensions.md#children).
 
 The extensions offer the following methods:
+
+## AlignContent
+
+The `AlignContent` method sets how the lines of a wrapping `FlexLayout` are distributed on the cross axis.
+
+```cs
+new FlexLayout().AlignContent(FlexAlignContent.Center);
+```
+
+## AlignItems
+
+The `AlignItems` method sets how the children of a `FlexLayout` are aligned on the cross axis.
+
+```cs
+new FlexLayout().AlignItems(FlexAlignItems.Center);
+```
 
 ## AlignSelf
 
@@ -23,7 +39,7 @@ new Label().AlignSelf(FlexAlignSelf.Stretch);
 
 ## Basis
 
-The `Basis` extension method allows you to set the amount of space that's allocated to a `View` in `FlexLayout` on the main axis. The size can be specified in device-independent units, as a percentage of the size of the `FlexLayout` or based on the `View`'s requested width or height. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#basis).
+The `Basis` extension method allows you to set the amount of space that's allocated to a `View` in `FlexLayout` on the main axis. The size can be specified in device-independent units, as a fraction from 0 to 1 of the `FlexLayout` size, or based on the `View`'s requested width or height. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#basis).
 
 The following example sets the `BasisProperty` for a `Label` to `new FlexBasis(50)`
 
@@ -33,10 +49,28 @@ new Label().Basis(50);
 
 There is an additional overload for `Basis` that accepts both `float length` and `bool isRelative`.
 
-The following example sets the `BasisProperty` for a `Label` to `new FlexBasis(50, true)`:
+When `isRelative` is `true`, `length` is a fraction from 0 to 1. A value outside that range throws an `ArgumentException`.
+
+The following example makes a `Label` take half of the `FlexLayout`:
 
 ```cs
-new Label().Basis(50, true);
+new Label().Basis(0.5f, isRelative: true);
+```
+
+## BasisPercentage
+
+The `BasisPercentage` method sets the basis of a `View` as a percentage of the `FlexLayout` size, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. `50` is half, not `0.5`. A value outside that range throws an `ArgumentException`.
+
+```cs
+new Label().BasisPercentage(50);
+```
+
+## Direction
+
+The `Direction` method sets the direction in which a `FlexLayout` arranges its children.
+
+```cs
+new FlexLayout().Direction(FlexDirection.Column);
 ```
 
 ## Grow
@@ -47,6 +81,14 @@ The following example sets the `GrowProperty` for a `Label` to `1f`
 
 ```cs
 new Label().Grow(1f);
+```
+
+## JustifyContent
+
+The `JustifyContent` method sets how the children of a `FlexLayout` are distributed on the main axis.
+
+```cs
+new FlexLayout().JustifyContent(FlexJustify.SpaceBetween);
 ```
 
 ## Order
@@ -61,13 +103,20 @@ new Label().Order(1);
 
 ## Shrink
 
-The `Shrink` extension method allows you to indicate which `View` in `FlexLayout` is given priority in being displayed at their full sizes when the aggregate size of `Children` is greater than 
-on the main axis. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#shrink).
+The `Shrink` extension method allows you to indicate which `View` in a `FlexLayout` is given priority in being displayed at its full size when the aggregate size of the `Children` is greater than the size of the `FlexLayout` on the main axis. For further detail refer to the [Microsoft documentation](/dotnet/maui/user-interface/layouts/flexlayout#shrink).
 
 The following example sets the `ShrinkProperty` for a `Label` to `0f`
 
 ```cs
 new Label().Shrink(0f);
+```
+
+## Wrap
+
+The `Wrap` method sets whether a `FlexLayout` wraps its children onto more lines.
+
+```cs
+new FlexLayout().Wrap(FlexWrap.Wrap);
 ```
 
 ## API

@@ -2,7 +2,7 @@
 title: TextAlignment extensions - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The TextAlignment extensions provide a series of extension methods that support configuring the text alignment of controls implementing ITextAlignment.
-ms.date: 05/18/2022
+ms.date: 12/22/2026
 ---
 
 # TextAlignment extensions
@@ -164,3 +164,50 @@ using CommunityToolkit.Maui.Markup.RightToLeft;
 
 new Label().TextRight()
 ```
+
+## Your own controls
+
+A class that implements `ITextAlignment` itself gets the same extension methods. It gets the methods for each alignment property that has a setter your app's code can use. `TextCenter` sets both properties, so it needs both setters.
+
+```cs
+public class Badge : View, ITextAlignment
+{
+    public TextAlignment HorizontalTextAlignment { get; set; }
+    public TextAlignment VerticalTextAlignment { get; set; }
+}
+
+// ...
+
+new Badge().TextCenter()
+```
+
+A generic control works the same way, and you don't need to pass type arguments:
+
+```cs
+public class Box<T> : View, ITextAlignment
+{
+    public TextAlignment HorizontalTextAlignment { get; set; }
+    public TextAlignment VerticalTextAlignment { get; set; }
+}
+
+// ...
+
+new Box<int>().TextCenter()
+```
+
+On a class that derives from a generic control, the methods return the generic type, here `Box<int>`. To get the derived type back, pass the type arguments:
+
+```cs
+public class IntBox : Box<int>;
+
+// ...
+
+Box<int> box = new IntBox().TextCenter();
+IntBox intBox = new IntBox().TextCenter<IntBox, int>();
+```
+
+A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make it a top-level `public` or `internal` class.
+
+Call these methods as extension methods, such as `new Badge().TextCenter()`. Don't call them through the generated class, because its name changes when a second control has the same class name.
+
+In a UI library, give each control that gets these methods its own class name, `internal` ones included. Adding a second one with the same class name breaks apps and packages built against the older version: calls to these methods on the first control throw `TypeLoadException` until the caller is rebuilt.

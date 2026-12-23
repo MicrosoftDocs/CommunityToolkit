@@ -28,12 +28,12 @@ Here are some brief examples showing how common tasks can be achieved through th
 C# Markup allows us to define the binding fluently and therefore chain multiple methods together to reduce the verbosity of our code:
 
 ```csharp
-new Entry().Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode)
+new Entry().BindTwoWay(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode);
 ```
 
-`Entry.Text` is two-way, so Markup also writes what the user types back to `RegistrationCode`.
+`BindTwoWay` shows `RegistrationCode` and writes what the user types back to it. [`Bind`](extensions/bindable-object-extensions.md#bind) only reads, unless you pass a `setter`.
 
-For further details on the possible options for the `Bind` method refer to the [`BindableObject` extensions documentation](extensions/bindable-object-extensions.md).
+For further details on the possible options for both methods refer to the [`BindableObject` extensions documentation](extensions/bindable-object-extensions.md).
 
 ### Sizing
 
@@ -81,7 +81,7 @@ class SampleContentPage : ContentPage
                  .TextColor(Colors.Black)
                  .Height(44)
                  .Margin(5, 5)
-                 .Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode));
+                 .BindTwoWay(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode));
     }
 
     enum Row { TextEntry }

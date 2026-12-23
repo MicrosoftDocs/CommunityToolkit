@@ -16,6 +16,8 @@ The extensions offer the following methods:
 
 ## Bind
 
+`Bind` reads the source, and writes back only through a `setter` that you pass. [`BindTwoWay`](#bindtwoway) reads and writes the property that its lambda names.
+
 The `Bind` method offers a number of overloads providing different convenience around the setup of a `Binding`. For further information of the possibilities of `Binding` data in a .NET MAUI application refer to the [Microsoft documentation](/dotnet/maui/fundamentals/data-binding/).
 
 ### Example
@@ -34,80 +36,29 @@ new Label()
 
 #### Two way binding
 
-A two-way binding also writes what the user enters back to the view model. You don't need a `setter`:
-
-```csharp
-new Entry()
-    .Bind(Entry.TextProperty,
-            getter: static (RegistrationViewModel vm) => vm.RegistrationCode)
-```
-
-Markup writes back when both of these are true:
-
-- The binding writes to its source: the property is two-way by default, such as `Entry.Text`, or you pass `mode: BindingMode.TwoWay` or `mode: BindingMode.OneWayToSource`.
-- [Markup can write](#what-markup-can-write) the property or field that the `getter` reads.
-
-Pass a `setter` when you want your own write logic, for example to trim the text:
+To write the user's edits back with your own logic, pass a `setter`. This one trims the text:
 
 ```csharp
 new Entry()
     .Bind(Entry.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
-            setter: static (RegistrationViewModel vm, string? code) => vm.RegistrationCode = code?.Trim() ?? string.Empty)
+            setter: static (RegistrationViewModel vm, string? code) => vm.RegistrationCode = code?.Trim() ?? string.Empty);
 ```
 
-The overloads that take [`handlers`](#computed-values-and-the-handlers-parameter) need a `setter` to write back.
+When the `setter` would only store the value in the property that the `getter` reads, use [`BindTwoWay`](#bindtwoway) instead.
 
-##### What Markup can write
-
-The `getter` has to read a property or a field, such as `vm.RegistrationCode` or `vm.NestedObject.Text`:
-
-- A property needs a setter that is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class writes back. An `internal` setter also counts when it belongs to another project.
-- The setter can't be `init`-only, and a field can't be `readonly`.
-- When the member belongs to a `struct`, the property or field that holds the `struct` has to be writable too.
-
-A public property with a private setter, `{ get; private set; }`, only shows the value, also when you bind it inside its own class. Pass a `setter` there.
-
-A number is rounded to the member's type, such as an `int` bound to a `Stepper`:
-
-```csharp
-new Stepper()
-    .Bind(Stepper.ValueProperty,
-            getter: static (ViewModel vm) => vm.Quantity)
-```
-
-Markup doesn't write a value that the member can't hold.
-
-Markup can't undo every conversion in a `getter`, for example an enum read as a number. Pass a `setter` that converts the value back:
-
-```csharp
-new Picker()
-    .Bind(Picker.SelectedIndexProperty,
-            getter: static (ViewModel vm) => (int)vm.Kind,
-            setter: static (ViewModel vm, int index) => vm.Kind = (Kind)index)
-```
+Without a `setter`, `Bind` only reads, also on a property that is two-way by default, such as `Entry.Text`. [`MCTM010`](../diagnostics.md#mctm010) warns about that at build time. To only read, pass `mode: BindingMode.OneWay`.
 
 A `getter` that returns the item itself, such as `static (Story story) => story`, only reads, like `{Binding .}` in XAML. Passing a `setter` with it throws an `InvalidOperationException`.
-
-##### When Markup can't write
-
-Some two-way bindings have nothing that Markup can write to, for example a get-only property, a `readonly` field or a captured variable. Then:
-
-- Nothing throws. The control only shows the value. What the user enters stays in the control until the source's next change.
-- A `OneWayToSource` binding does nothing.
-- [`MCTM010`](../diagnostics.md#mctm010) warns at build time when the property is .NET MAUI's own, or when you pass the mode. With an explicit mode, a `getter` that returns the item itself is the error [`MCTM008`](../diagnostics.md#mctm008).
-- The build can't know the default mode of other properties, such as your own control's. For a two-way one, Markup writes a message with `Trace.TraceWarning` at run time, once for each property and member. The overloads that take `handlers` write none, and neither does a `getter` that returns the item itself.
-
-To only read, pass `mode: BindingMode.OneWay`.
 
 #### Complex (Nested) Bindings Example
 
 Using the below `ViewModel` class, we can create a nested two-way binding directly to `ViewModel.NestedObject.Text`:
 
 ```csharp
-new Entry().Bind(
+new Entry().BindTwoWay(
     Entry.TextProperty,
-    getter: static (ViewModel vm) => vm.NestedObject.Text);
+    static (ViewModel vm) => vm.NestedObject.Text);
 ```
 
 When `NestedObject` is `null`, nothing is written.
@@ -165,6 +116,8 @@ new Label()
 
 #### Numbers and dates in two-way bindings
 
+The next three sections apply to every two-way binding: `BindTwoWay`, and `Bind` with a `setter`.
+
 A two-way binding between a text property such as `Entry.Text` and a number or a date parses the typed text in the culture it shows the value in. .NET MAUI shows most numbers, and any `stringFormat`, in `CultureInfo.CurrentCulture`, and `decimal` and `DateTime` values in `CultureInfo.CurrentUICulture`. For example, in a German region a `double` value of `2.5` shows as `2,5`, and typing `3,25` stores `3.25`.
 
 When `CultureInfo.CurrentCulture` and `CultureInfo.CurrentUICulture` use different decimal separators, for example on Windows in English with German regional settings, or when an app sets its own UI language, a `decimal` also accepts the region's separator, which is the one a numeric keyboard types on Android. With a German region and an English UI, a value of `2.5` shows as `2.5`, and typing `2,75` or `2.75` stores `2.75`. Group separators are not read in that case: typing `1,000` stores `1`. The `Entry` keeps the text as it was typed.
@@ -206,8 +159,8 @@ To avoid this, set the minimum and maximum before you bind the value:
 
 ```csharp
 new Slider { Maximum = 100 }
-    .Bind(Slider.ValueProperty,
-            getter: static (ViewModel vm) => vm.Volume);
+    .BindTwoWay(Slider.ValueProperty,
+            static (ViewModel vm) => vm.Volume);
 ```
 
 When a limit is bound too, bind it first, then set the other limit, and bind the value last. An object initializer runs before `Bind`, so use `Invoke` to set the other limit:
@@ -217,15 +170,15 @@ new Slider()
     .Bind(Slider.MaximumProperty,
             getter: static (ViewModel vm) => vm.MaximumVolume)
     .Invoke(static slider => slider.Minimum = -10)
-    .Bind(Slider.ValueProperty,
-            getter: static (ViewModel vm) => vm.Volume);
+    .BindTwoWay(Slider.ValueProperty,
+            static (ViewModel vm) => vm.Volume);
 ```
 
-A `DatePicker` writes the date back without its time of day, even when nobody edits it. To only show the date, pass `mode: BindingMode.OneWay`.
+A two-way binding on `DatePicker.Date` writes the date back without its time of day, even when nobody edits it. To only show the date, use `Bind` with `mode: BindingMode.OneWay`.
 
 #### A BindingContext of the wrong type
 
-A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. It throws when `Bind` is called, and again if the `BindingContext` changes later.
+A typed binding reads the `BindingContext` of the view, or of a parent. It throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type that the `getter` or the `sourceProperty` lambda takes. It throws when `Bind` or `BindTwoWay` is called, and again if the `BindingContext` changes later.
 
 ```csharp
 var label = new Label().Bind(Label.TextProperty, static (NewsViewModel vm) => vm.Title);
@@ -281,19 +234,21 @@ When a `BindableLayout` changes both its `ItemTemplate` and its `ItemsSource`, s
 
 The `Bind` method can be called without specifying the property to set the binding up for, this will use the control's [default bindable property](#default-bindable-properties).
 
-The default property to bind for an `Entry` is the text property. So the [two-way example](#two-way-binding) could be written as:
+The default property to bind for an `Entry` is the text property. So a one-way binding to it can be written as:
 
 ```csharp
 new Entry()
-    .Bind(static (RegistrationViewModel vm) => vm.RegistrationCode)
+    .Bind(static (RegistrationViewModel vm) => vm.RegistrationCode, mode: BindingMode.OneWay);
 ```
 
-This overload also takes `convert` and `convertBack`:
+Without a `setter`, this overload only reads too. To read and write the default property, use [`BindTwoWay`](#default-property-with-bindtwoway).
+
+This overload also takes `convert`:
 
 ```csharp
 new Label()
     .Bind(static (RegistrationViewModel vm) => vm.RegistrationCode,
-            convert: static (string? code) => $"Code: {code}")
+            convert: static (string? code) => $"Code: {code}");
 ```
 
 The default property of some types is a command, for example `Button`, `ImageButton`, `RefreshView`, `SearchBar` and the gesture recognizers. Binding any other value to it throws an `ArgumentException`, so pass the property, such as `RefreshView.IsRefreshingProperty`.
@@ -328,19 +283,18 @@ new Entry()
 
 See [`TextCaseConverter`](../../converters/text-case-converter.md) for the documentation on it's full usage.
 
-A two-way binding writes back through the converter's `ConvertBack`. `TextCaseConverter` doesn't support it, so this sample only reads. The build can't see that a converter has no `ConvertBack`, so no diagnostic warns about it.
+A `Bind` with a `setter` writes back through the converter's `ConvertBack`. `TextCaseConverter` doesn't support it, so this sample only reads.
 
 ##### Inline conversion
 
 ```csharp
-new Entry()
-    .Bind(Entry.TextProperty,
+new Label()
+    .Bind(Label.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
-            convert: static (string? text) => text?.ToUpperInvariant() ?? string.Empty,
-            convertBack: static (string? text) => text?.ToLowerInvariant() ?? string.Empty);
+            convert: static (string? text) => text?.ToUpperInvariant() ?? string.Empty);
 ```
 
-With `convert`, a two-way binding needs `convertBack` to write back. Without it, the binding acts as [when Markup can't write](#when-markup-cant-write).
+To convert in both directions, use [`BindTwoWay` with `convert` and `convertBack`](#convert-and-convertback).
 
 #### Multiple Bindings
 
@@ -356,14 +310,115 @@ new Label()
             convert: ((bool IsBusy, string? LabelText) values) => values.IsBusy ? string.Empty : values.LabelText)
 ```
 
+## BindTwoWay
+
+`BindTwoWay` binds a property of the control and a property of the source both ways. A change of either one updates the other. It is trim-safe and NativeAOT-safe.
+
+```csharp
+new Entry()
+    .BindTwoWay(Entry.TextProperty,
+            static (RegistrationViewModel vm) => vm.RegistrationCode);
+```
+
+The lambda's parameter is called `sourceProperty`. It names the property or field to read and write, so there is no `setter` to write.
+
+`BindTwoWay` is always two-way, also for a property of the control that is one-way by default. It has no `mode`.
+
+Write the type of the lambda's parameter, such as `(RegistrationViewModel vm) =>`.
+
+### When to use Bind or BindTwoWay
+
+| You want to | Use |
+| -- | -- |
+| Only show a value | `Bind` |
+| Read and write one property or field | `BindTwoWay` |
+| Read and write, and convert the value both ways | `BindTwoWay` with `convert` and `convertBack` |
+| Run your own write logic, such as trimming the text | `Bind` with a `setter` |
+| Use an `IValueConverter`, a `stringFormat`, `targetNullValue` or `fallbackValue` in a two-way binding | `Bind` with a `setter` |
+| Only write to the source | `Bind` with a `setter` and `mode: BindingMode.OneWayToSource` |
+
+### convert and convertBack
+
+`convert` turns the source's value into the control's value. `convertBack` does the reverse. `BindTwoWay` needs both or neither.
+
+```csharp
+new Picker()
+    .BindTwoWay(Picker.SelectedIndexProperty,
+            static (ViewModel vm) => vm.Kind,
+            convert: static (Kind kind) => (int)kind,
+            convertBack: static (int index) => (Kind)index);
+```
+
+### Default property with BindTwoWay
+
+Leave out the control's property to bind its [default property](#default-bindable-properties), such as `Entry.Text` or `Picker.SelectedIndex`:
+
+```csharp
+new Entry()
+    .BindTwoWay(static (RegistrationViewModel vm) => vm.RegistrationCode);
+```
+
+This overload has no `convert`. To convert, pass the property.
+
+A default property that is a command, as on `SearchBar` or `RefreshView`, throws an `ArgumentException` for any other value. So does a type without a default property, such as a layout. Name the property, such as `SearchBar.TextProperty`.
+
+### Another source
+
+By default, `BindTwoWay` reads the control's `BindingContext`. Pass `source` to bind to another object:
+
+```csharp
+var viewModel = new RegistrationViewModel();
+
+var entry = new Entry()
+    .BindTwoWay(Entry.TextProperty,
+            static (RegistrationViewModel vm) => vm.RegistrationCode,
+            source: viewModel);
+```
+
+### What the lambda can name
+
+The lambda has to read one property or field of its parameter, such as `vm.RegistrationCode` or `vm.NestedObject.Text`. These throw an `InvalidOperationException`, and [`MCTM008`](../diagnostics.md#mctm008) reports them at build time:
+
+- the item itself, such as `static (string tag) => tag`;
+- a calculated value, such as `vm.FirstName + vm.LastName`;
+- a cast, such as `(double)vm.Quantity`;
+- an indexer, such as `vm.Names[0]`;
+- an object from outside the lambda, such as a captured variable. Pass that object as `source`.
+
+To read one of these, use `Bind`. A calculated value needs the [`handlers`](#computed-values-and-the-handlers-parameter) overload.
+
+A number is converted to the member's type, so an `int` works on a `Stepper`:
+
+```csharp
+new Stepper()
+    .BindTwoWay(Stepper.ValueProperty,
+            static (ViewModel vm) => vm.Quantity);
+```
+
+A value that the member can't hold isn't written. An enum on a number needs `convert` and `convertBack`.
+
+### What BindTwoWay can't write
+
+`BindTwoWay` writes the property or field when:
+
+- the property's setter is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class is written;
+- the setter isn't `init`-only, and the field isn't `readonly`;
+- for a member of a `struct`, the property or field that holds the `struct` can be written too.
+
+A public property with a private setter, `{ get; private set; }`, isn't written, also when you bind it inside its own class. Use `Bind` with a `setter` there.
+
+When the source can't be written, nothing throws. The control only shows the value, and [`MCTM012`](../diagnostics.md#mctm012) warns at build time.
+
+Some control properties never get an edit from the user, such as `Label.Text`. [`MCTM013`](../diagnostics.md#mctm013) warns when you bind one of them two-way.
+
 ## RemoveTypedBinding
 
 The `RemoveTypedBinding` method removes a typed binding from a `BindableObject`, together with the write-back to the binding source and the `BindingContext` type check.
 
 ```csharp
 var entry = new Entry()
-    .Bind(Entry.TextProperty,
-            getter: static (RegistrationViewModel vm) => vm.RegistrationCode);
+    .BindTwoWay(Entry.TextProperty,
+            static (RegistrationViewModel vm) => vm.RegistrationCode);
 
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```

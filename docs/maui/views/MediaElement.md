@@ -174,7 +174,7 @@ A `MediaElement` can show what is playing in the system media controls: the medi
 
 `MetadataArtworkSource` is a `MediaSource`, like `Source`, and it takes the same types of source (see [Understand MediaSource types](#understand-mediasource-types)):
 
-- A `UriMediaSource` with an `http` or `https` URI. Its `HttpHeaders` are sent with the download of the artwork, as they are for `Source`.
+- A `UriMediaSource` with an `http` or `https` URI. Its `HttpHeaders` are sent with the download of the artwork, as they are for `Source`. A `content://` URI on Android isn't supported: open the image and use a `StreamMediaSource`.
 - A `FileMediaSource` with the full path, or the file URI, of a local file.
 - A `ResourceMediaSource` for an image in the app package. For example, `MediaSource.FromResource("artwork.png")` reads `Resources/Raw/artwork.png`. Put the image in `Resources/Raw`: on Android and Windows, an image in `Resources/Images` isn't found.
 - A `StreamMediaSource` with the image.

@@ -338,7 +338,7 @@ The final change involves binding the `CameraFlashMode` property of the `CameraV
 The `CameraView` provides the ability to programmatically change resolution for images captured from the current camera.
 
 > [!NOTE]
-> The resolution can also change the preview. On Android, the preview uses a size that fits within it and has the photo's shape. While a video is recorded, it uses the largest preview size that fits instead. On iOS and Mac Catalyst, the camera uses one format for the preview and photos.
+> The resolution can also change the preview. On Android, the preview uses a size that fits within it and prefers one with the photo's shape. While a video is recorded, it uses the largest preview size that fits instead. On iOS and Mac Catalyst, the camera uses one format for the preview and photos.
 
 The `SelectedCamera` property also provides the `SupportedResolutions` which makes it possible to determine which resolutions the current camera supports.
 

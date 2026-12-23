@@ -2,7 +2,7 @@
 title: Upgrading from the experimental bindable property generators - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What changed in the BindableProperty and AttachedBindableProperty generators since they were experimental, and what to change in your code."
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # Upgrading from the experimental release
@@ -142,11 +142,12 @@ What to change: nothing, if you meant the method of the named type. If you relie
 
 ## 10. New diagnostics
 
-[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) flag incorrect or invalid usage on your line, and each message says how to fix it. The rules below also flag code that built in v17.0.0, so the build can fail after the upgrade. [`MCTSG043`](diagnostics.md#mctsg043) is a Warning, so it fails the build only when your project treats warnings as errors:
+[`MCTSG005` to `MCTSG044`](diagnostics.md#all-diagnostics) flag incorrect or invalid usage on your line, and each message says how to fix it. The rules below also flag code that built in v17.0.0, so the build can fail after the upgrade. [`MCTSG043`](diagnostics.md#mctsg043) is a Warning, so it fails the build only when your project treats warnings as errors:
 
 - [`MCTSG011`](diagnostics.md#mctsg011), [`MCTSG012`](diagnostics.md#mctsg012), [`MCTSG023`](diagnostics.md#mctsg023), [`MCTSG024`](diagnostics.md#mctsg024) and [`MCTSG025`](diagnostics.md#mctsg025): a qualified `nameof` callback, such as `nameof(Helpers.OnChanged)`, that names a method the generated code cannot call. The method is not static, has the wrong signature, is marked `[Conditional]` or is a `partial` method without an implementation, or the type is file-local or an unbound generic. In v17.0.0, the build accepted it only when the host or its base class also had a static method of that name, and the generated code then called that method instead of the named one. See [section 9](#9-a-callback-named-with-a-qualified-nameof-calls-that-types-method).
 - [`MCTSG040`](diagnostics.md#mctsg040): an attribute line in a `*XmlDocumentation` option that uses a name the generated file cannot reach. In v17.0.0, the build accepted such code because the line never reached the compiler: the generator wrote no documentation for an accessor set to `AccessModifier.None`, and the compiler skips a line inside a disabled `#if`.
 - [`MCTSG043`](diagnostics.md#mctsg043) (Warning): a default value that is a static field or property holding a mutable object, such as a `List<T>`. In v17.0.0, the build accepted it, but every object shared that one instance.
+- [`MCTSG044`](diagnostics.md#mctsg044): a callback lambda that uses an ambiguous name (v18.0.0 reports `MCTSG010`). For example, `Path` is ambiguous when your file has `using Microsoft.Maui.Controls.Shapes;` and the project has a global `using` for `System.IO`. In v17.0.0, the generated file saw only the global directive, so the build accepted it. Write the full name. If the directive in your file is an alias or is inside your namespace, the lambda now uses the type from your file, sometimes without an error.
 
 What to change: fix the line the rule reports. Its message and its [section](diagnostics.md) give the fix, and most rules have a code fix.
 

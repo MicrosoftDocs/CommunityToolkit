@@ -2,7 +2,7 @@
 title: AttachedBindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [AttachedBindableProperty<T>] attribute generates an attached BindableProperty with its Get and Set methods."
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # AttachedBindableProperty attribute
@@ -24,7 +24,7 @@ Rules:
 - The name is a valid C# identifier that does not start with a lower case letter, such as `Rating` ([`MCTSG008`](diagnostics.md#mctsg008)).
 - `T` is not a nullable type. Set `IsNullable` instead.
 
-[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG044`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 
@@ -177,6 +177,8 @@ Name each callback with `nameof`. The callback is a `static` method, or a `stati
 | `DefaultValueCreatorMethodName` | `static object {MethodName}(BindableObject bindable)` |
 
 Errors for a callback that cannot be used are [`MCTSG010`](diagnostics.md#mctsg010) to [`MCTSG012`](diagnostics.md#mctsg012), [`MCTSG023`](diagnostics.md#mctsg023) to [`MCTSG025`](diagnostics.md#mctsg025) and [`MCTSG039`](diagnostics.md#mctsg039).
+
+A callback option can also hold code, such as a lambda. The rules are the same as for [`[BindableProperty]`](bindable-property.md#code-in-a-callback-string), and [`MCTSG044`](diagnostics.md#mctsg044) reports code that does not compile.
 
 ## XML documentation
 

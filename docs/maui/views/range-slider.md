@@ -245,11 +245,10 @@ The thumbs can share a place, but they never cross or push each other. A press o
 
 A screen reader names each thumb with `SemanticProperties.Description` followed by the thumb's description, such as "Price, Lowest price". `SemanticProperties.Hint` applies to both thumbs. The screen reader reads the value as a number, not as a percentage.
 
-`LowerThumbDescription` and `UpperThumbDescription` default to "Range start" and "Range end". Only Android translates these defaults. In an app with more than one language, set both from your localized resources:
+`LowerThumbDescription` and `UpperThumbDescription` default to "Range start" and "Range end". Only Android translates these defaults. In an app with more than one language, add `xmlns:strings="clr-namespace:MyProject.Resources.Strings"` to the page and set both from your localized resources:
 
 ```xaml
 <toolkit:RangeSlider
-    xmlns:strings="clr-namespace:MyProject.Resources.Strings"
     SemanticProperties.Description="{x:Static strings:AppResources.Price}"
     LowerThumbDescription="{x:Static strings:AppResources.LowestPrice}"
     UpperThumbDescription="{x:Static strings:AppResources.HighestPrice}" />
@@ -308,7 +307,8 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
 - **Android:** In a page that scrolls, a drag starts at the first sideways movement, or for a tap, when the finger lifts.
 - **Android with Material 3:** The gaps beside the thumbs stay, and so do the small corners at the inner ends of the track.
 - **Android:** A translucent `SelectedRangeColor` shows the track through it only when the selected range is thinner than the track.
-- **Android:** When the track is thicker than a thumb, a thumb at an end has no track beyond it, the thumbs move inward, and the ends of the selected range stay straight unless you set a radius.
+- **Android:** The track keeps its length when you change its thickness. So the thicker the track is, the further from its ends the thumbs stop.
+- **Android:** When the track is thicker than a thumb, a thumb at an end has no track beyond it, and the ends of the selected range stay straight unless you set a radius.
 - **iOS and Mac Catalyst:** When you set a thumb color back to `null`, the thumb returns to the system's color, not to a color set with `UISlider.Appearance`.
 
 ## Coming from the Xamarin Community Toolkit

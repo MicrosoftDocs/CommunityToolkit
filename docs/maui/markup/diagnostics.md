@@ -1,13 +1,13 @@
 ---
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 and MCTM007, with the fix for each case."
+description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 to MCTM008 and MCTM010, with the fix for each case."
 ms.date: 12/23/2026
 ---
 
 # Markup diagnostics
 
-The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It reports typed bindings that cannot work, calls that set the wrong property, and controls that [`[GenerateMarkupExtensions]`](generate-markup-extensions.md) can't fully cover. It also suggests Markup methods in place of object initializers. Each message says what to change, and its help link opens the matching section on this page.
+The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It reports typed bindings that cannot work or cannot write back, calls that set the wrong property, and controls that [`[GenerateMarkupExtensions]`](generate-markup-extensions.md) can't fully cover. It also suggests Markup methods in place of object initializers. Each message says what to change, and its help link opens the matching section on this page.
 
 ## All diagnostics
 
@@ -19,6 +19,8 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
+| [`MCTM008`](#mctm008) | Error | A typed binding's `getter` returns the item itself, and the binding is asked to write back. | Remove the `setter`, or use `mode: BindingMode.OneWay`. | Yes |
+| [`MCTM010`](#mctm010) | Warning | A typed binding writes back to its source, but can't. | Pass a `setter` or `convertBack`, or use `mode: BindingMode.OneWay`. | Yes |
 
 ## Typed bindings
 
@@ -154,7 +156,7 @@ Content = new CollectionView
 The analyzer reports only what your code shows. It stays silent when:
 
 - you pass a `source` or a `parameterSource`, or the binding is on `BindableObject.BindingContextProperty`;
-- Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
+- you bind `OneWayToSource` without a `setter`, or with a converter, because Markup may create no binding then;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
 - you bind your own control, or a view you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. It also stays silent when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because it can't read that XAML;
@@ -325,6 +327,166 @@ dotnet_diagnostic.MCTM002.severity = warning
 ```
 
 You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM002` around the line with the error.
+
+### MCTM008
+
+**Typed binding can't write back the item itself** (Error, category `Usage`)
+
+A `getter` that returns the item itself, such as `static (string tag) => tag`, only reads, like `{Binding .}` in XAML. There is no property to write to. `MCTM008` reports a call that asks this binding to write back.
+
+It has one of these messages:
+
+- `The {0} returns the item itself, which nothing can write back, so this call throws at run time. Remove the {1}.` The call passes a `setter` or `parameterSetter`.
+- `The {0} returns the item itself, which nothing can write back, so {1}. Use {2}: BindingMode.OneWay.` The call passes `BindingMode.TwoWay` or `BindingMode.OneWayToSource`. `{1}` is `the control only shows the value` or `the binding does nothing`.
+
+Examples that trigger it, in a template whose items are strings:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (string tag) => tag, mode: BindingMode.TwoWay);
+
+new Entry()
+    .Bind(Entry.TextProperty,
+            getter: static (string tag) => tag,
+            setter: static (string tag, string? text) => { });
+```
+
+How to fix them, when the control only needs to show the item:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (string tag) => tag, mode: BindingMode.OneWay);
+```
+
+To let the user edit the value, make the items a class with a property, and bind that property:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (TagViewModel tag) => tag.Name);
+```
+
+#### MCTM008 code fixes
+
+- **`Remove the setter`**, or **`Remove the setter and use mode: BindingMode.OneWay`** when the property writes back.
+- **`Only read with mode: BindingMode.OneWay`**.
+
+A `parameterSetter` or `parameterBindingMode` gets the same fixes under its own name.
+
+#### When to suppress MCTM008
+
+Don't suppress it for a `setter`, because the call throws. For an explicit mode the binding only reads, so passing `BindingMode.OneWay` is clearer than suppressing.
+
+### MCTM010
+
+**Typed binding can't write back** (Warning, category `Usage`)
+
+Message: `This binding should write back, but {0}, so {1}. {2}`
+
+- `{0}`: why it can't write back.
+- `{1}`: `the control only shows the value` or `the binding does nothing`.
+- `{2}`: what to change.
+
+It appears when the binding writes to its source and has no way to. That is when the property is .NET MAUI's own and two-way or one-way-to-source by default, or when you pass `BindingMode.TwoWay` or `BindingMode.OneWayToSource`. At run time nothing throws, as described in [When Markup can't write](extensions/bindable-object-extensions.md#when-markup-cant-write).
+
+#### A getter Markup can't write
+
+`Markup can't write to PersonViewModel.FullName`, where `FullName` is get-only:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (PersonViewModel vm) => vm.FullName);
+```
+
+How to fix it: pass a `setter` with your own write logic, or only read:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (PersonViewModel vm) => vm.FullName, mode: BindingMode.OneWay);
+```
+
+For what counts as writable, see [What Markup can write](extensions/bindable-object-extensions.md#what-markup-can-write).
+
+When the `getter` reads something other than its parameter, such as a captured variable, the message says to read the value from the parameter.
+
+#### A convert without a convertBack
+
+`there is a convert and no convertBack`:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty,
+            getter: static (PersonViewModel vm) => vm.FirstName,
+            convert: static (string? name) => name?.ToUpperInvariant());
+```
+
+How to fix it: add a `convertBack`, or pass `mode: BindingMode.OneWay`.
+
+#### Handlers without a setter
+
+`there is no setter, which the overloads with handlers need`:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty,
+            getter: static (PersonViewModel vm) => vm.FirstName,
+            handlers: [(static vm => vm, nameof(PersonViewModel.FirstName))]);
+```
+
+How to fix it: pass a `setter`, or pass `mode: BindingMode.OneWay`.
+
+#### The item itself on a two-way property
+
+`the getter returns the item itself, which nothing can write back`:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (string tag) => tag);
+```
+
+How to fix it: pass `mode: BindingMode.OneWay`, or bind a property of the item.
+
+#### What MCTM010 does not report
+
+- A property of your app or of another library that is two-way only by default. Markup writes a `Trace.TraceWarning` at run time instead, except in the overloads that take `handlers`.
+- A `converter` whose `ConvertBack` doesn't write. The build can't see inside it.
+- A `getter` that isn't a lambda written in the call, or a mode that isn't a constant.
+- A get-only property of a referenced assembly, because the build can't always see its setter.
+
+#### MCTM010 code fixes
+
+The light bulb offers a fix only when the changed call compiles without new warnings and is no longer reported:
+
+- **`Pass a setter that writes back`**, when your code at the call can write what the `getter` reads. For example:
+
+    ```csharp
+    // Before
+    new Entry()
+        .Bind(Entry.TextProperty,
+                static (PersonViewModel vm) => vm.FirstName,
+                [(static vm => vm, nameof(PersonViewModel.FirstName))]);
+
+    // After
+    new Entry()
+        .Bind(Entry.TextProperty,
+                static (PersonViewModel vm) => vm.FirstName,
+                [(static vm => vm, nameof(PersonViewModel.FirstName))],
+                setter: static (vm, value) => { if (value is not null) vm.FirstName = value; });
+    ```
+
+- **`Only read with mode: BindingMode.OneWay`**, when the property can be bound `OneWay`.
+
+A OneWay binding behaves differently in one way. A value that code or the user sets on the control can stay, and replace the binding. For `Slider.Value`, `Stepper.Value` and the selection of a `CollectionView` or `CarouselView`, the fix's title says so.
+
+#### When to suppress MCTM010
+
+Suppress it when the control has to show the value and keep its `TwoWay` binding. For example, `RefreshView.IsRefreshing` set by code stays set with a `OneWay` binding, but not with a `TwoWay` one:
+
+```csharp
+#pragma warning disable MCTM010
+var refreshView = new RefreshView()
+    .Bind(RefreshView.IsRefreshingProperty, static (FeedViewModel vm) => vm.IsLoading);
+#pragma warning restore MCTM010
+```
 
 ## Replaced properties
 
@@ -633,3 +795,4 @@ In the project file:
 
 - [A `BindingContext` of the wrong type](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type): the cases the run-time check skips.
 - [`RemoveTypedBinding`](extensions/bindable-object-extensions.md#removetypedbinding): removes a typed binding and its check.
+- [What Markup can write](extensions/bindable-object-extensions.md#what-markup-can-write): the members a typed binding writes back to.

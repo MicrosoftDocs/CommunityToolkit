@@ -2,7 +2,7 @@
 title: BindableObject extensions - .NET MAUI Community Toolkit
 author: bijington
 description: The BindableObject extensions provide a series of extension methods that support configuring Bindings on a BindableObject.
-ms.date: 07/21/2026
+ms.date: 12/23/2026
 ---
 
 # BindableObject extensions
@@ -64,6 +64,26 @@ class NestedObject
     public string Text { get; set; } = string.Empty;
 }
 ```
+
+#### Bind to the item itself
+
+To bind to the whole `BindingContext` instead of one of its properties, return it from the `getter`. This is the typed equivalent of `{Binding .}` in XAML. For example, a `Button` in an item template can pass its item to a command of the page's view model:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(new DataTemplate(() =>
+        new Button()
+            .Bind(Button.TextProperty, static (Story story) => story.Title)
+            .BindCommand(
+                static (NewsViewModel vm) => vm.OpenCommand,
+                source: newsViewModel,
+                parameterGetter: static (Story story) => story)));
+```
+
+It also works with the `parameterGetter` of `BindTapGesture` and `BindSwipeGesture`.
+
+> [!NOTE]
+> The item itself has no property to write back to. A `setter`, `BindingMode.TwoWay` or `BindingMode.OneWayToSource` throws an `InvalidOperationException`.
 
 #### Compiled Bindings
 

@@ -121,6 +121,7 @@ Other names set something else, and the build warns with [MCTM004](diagnostics.m
 | `Row`, `Column` | The `Grid` position |
 | `Order`, `Grow` | The `FlexLayout` value |
 | `Size` of type `double` | Width and height |
+| `Spacing` of type `double`, on a control that derives from `Grid` | `RowSpacing` and `ColumnSpacing` |
 
 ## App launch
 

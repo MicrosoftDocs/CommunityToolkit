@@ -109,7 +109,7 @@ new Grid()
 - A comma separates two rows or columns. A number always has a decimal point, such as `"2.5*"`, in every culture.
 - Don't build the text from numbers. `$"{width},*"` writes a decimal comma in some cultures. Pass the numbers instead: `.ColumnDefinitions(width, Star)`.
 - Pass the text on its own. Next to other lengths, as in `.RowDefinitions("1,5*", Star)`, .NET MAUI converts it, and the first row becomes `15*`.
-- A value that isn't `Auto`, a star value or a number throws a `FormatException`. A negative number throws an `ArgumentException`. An empty text sets no rows or columns.
+- A value that isn't `Auto`, a star value or a number throws a `FormatException`. A negative number throws an `ArgumentException`. An empty text sets no rows or columns, and `null` throws an `ArgumentNullException`.
 
 ### `Rows.Define` and `Columns.Define`
 
@@ -127,12 +127,16 @@ Don't pass XAML text to them. `Rows.Define("Auto,*")` throws a `FormatException`
 
 ### A collection that you have
 
-`RowDefinitions` and `ColumnDefinitions` also take a `RowDefinitionCollection` or `ColumnDefinitionCollection`:
+`RowDefinitions` and `ColumnDefinitions` also take a `RowDefinitionCollection` or `ColumnDefinitionCollection`. This helps when a row changes later:
 
 ```csharp
-var rows = Rows.Define(Auto, Star);
+var detailsRow = new RowDefinition(0);
 
-new Grid().RowDefinitions(rows);
+new Grid()
+    .RowDefinitions([new RowDefinition(Star), detailsRow]);
+
+// Later, when the details open
+detailsRow.Height = 200;
 ```
 
 The `Grid` keeps the collection itself, not a copy. Give each `Grid` its own, because a row that you add to a shared collection appears in every `Grid` that uses it.

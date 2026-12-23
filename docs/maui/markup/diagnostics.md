@@ -508,6 +508,7 @@ Content = new Grid()
 - `= Rows.Define(...)`, `= new RowDefinitionCollection { ... }`, `= new() { ... }` and `= [...]` replace the rows, so they convert on derived classes too.
 - The fix writes lengths when each element is only a length: `new RowDefinition()`, `new RowDefinition(x)` or `new RowDefinition { Height = x }`. With a variable, a name or a binding among them, `= { ... }` stays as it is, and a new collection moves as it is: `.RowDefinitions(new RowDefinitionCollection { named })`.
 - It writes `Auto`, `Star` and `Stars(2)` where `using static CommunityToolkit.Maui.Markup.GridRowsColumns;` makes them available, and otherwise `GridLength.Auto` and so on. It never adds a `using`.
+- A `Style`, implicit or set on the same `Grid`, that sets `RowDefinitions` or `ColumnDefinitions` replaces rows or columns that were added with `= { ... }`, but not ones set with the methods. So the fix changes a `Grid` that has both.
 - Columns work the same way. Comments between the definitions stay.
 
 #### An object that converts partly

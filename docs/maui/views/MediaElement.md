@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # MediaElement
@@ -365,6 +365,7 @@ When `FullScreenState` changes:
 
 - On every platform, `FullScreenState` changes back to `Default` when the handler of the `MediaElement` is disconnected, for example when the user leaves its page while it's shown full screen.
 - On Android, `FullScreenState` also changes to `Default` when the `MediaElement` is removed from the window while it's shown full screen.
+- On Android and Windows, `FullScreenState` also changes to `Default` when navigation covers, hides or pops the page of the `MediaElement`. See [Play media while the user navigates](#play-media-while-the-user-navigates).
 - On Android and Windows, `FullScreenState` changes as soon as the `MediaElement` has moved into or out of full screen.
 - On iOS and Mac Catalyst, `FullScreenState` changes when the full screen transition has finished. It doesn't change when the user cancels the transition, for example by releasing a swipe down on the full screen player before it's dismissed.
 - On iOS, `FullScreenState` is `Default` while the video plays in picture-in-picture.
@@ -421,6 +422,63 @@ This doesn't apply to the events that the player raises after the change has end
 
 > [!NOTE]
 > Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since CommunityToolkit.Maui.MediaElement v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
+
+## Play media while the user navigates
+
+When the user or the app navigates, a `MediaElement` reacts to what happens to its page:
+
+|What happens to the page  |Video  |Audio without video  |Full screen (Android and Windows)  |
+|---------|---------|---------|---------|
+| Another page covers it, including a modal page | Pauses | Keeps playing | Ends |
+| It's hidden, because the user or the app switches to another tab or flyout item | Pauses | Keeps playing | Ends |
+| It's popped, or another page replaces it as the `Detail` of a `FlyoutPage` | Stops | Stops | Ends |
+| A [`Popup`](Popup.md) of the .NET MAUI Community Toolkit, an alert, an action sheet or a prompt opens over it | Keeps playing | Keeps playing | Doesn't change |
+
+- Media that's still opening when its page is covered or hidden is handled once it has opened: video pauses, and audio plays.
+- Video that plays in picture-in-picture keeps playing while its page is covered or hidden. If picture-in-picture ends during that time, the video pauses.
+- On iOS and Mac Catalyst, only the user can exit full screen, so navigation doesn't end it there.
+
+### Resume when the user comes back
+
+Playback doesn't resume by itself, and full screen isn't entered again. To resume it, call `Play` when the page is shown:
+
+```csharp
+protected override void OnNavigatedTo(NavigatedToEventArgs args)
+{
+    base.OnNavigatedTo(args);
+    mediaElement.Play();
+}
+```
+
+`OnNavigatedTo` is also called the first time that the page is shown and after a `Popup` over it closes, and `Play` also resumes media that the user paused.
+
+### Keep playing during navigation
+
+To keep video playing while its page is covered or hidden, call `SetShouldPauseOnNavigation` with `false` in your *MauiProgram.cs* file. The setting applies to every `MediaElement` in the app:
+
+```csharp
+.UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: false, static options =>
+{
+    options.SetShouldPauseOnNavigation(false);
+})
+```
+
+The `MediaElement` then doesn't pause or stop its media during navigation. Two things still happen:
+
+- Full screen ends on Android and Windows, so that the video doesn't stay in front of the new page.
+- Media stops when its page is popped, because .NET MAUI disconnects the handler of the `MediaElement`. To keep it playing, also set `HandlerProperties.DisconnectPolicy` to `Manual` on the `MediaElement`. Your app must then stop the media and call `DisconnectHandler` on the handler when it no longer needs the `MediaElement`.
+
+### Shell pages from dependency injection
+
+By default, all media, including audio, stops on a Shell page that meets both of these conditions, when Shell switches to another flyout item or `TabBar`:
+
+- The page is set through the `ContentTemplate` of its `ShellContent`.
+- The page is registered with the app's services, for example with `AddTransient` or `AddSingleton`.
+
+.NET MAUI removes such a page from the window on that switch, so the `MediaElement` can't tell it from a popped page. This also applies to a page registered with `AddSingleton`, even though the same page is shown again later. A switch between the tabs of one `TabBar` doesn't remove the page, so audio keeps playing there.
+
+> [!NOTE]
+> Through CommunityToolkit.Maui.MediaElement v13.0.0, a `MediaElement` didn't react to navigation: video kept playing on a covered or hidden page, and media on a popped page with the `Manual` disconnect policy played until the app stopped it. If your app relies on that, call `SetShouldPauseOnNavigation(false)`.
 
 ## Implement custom transport controls
 
@@ -545,8 +603,8 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `false` |
 | Source | `MediaSource?` | The source of the media loaded into the control. A source without data, for example a `UriMediaSource` without a `Uri` or a `StreamMediaSource` without a stream, empties the player and reports `MediaElementState.None`, like a `null` source. | `null` |
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
-| MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
-| MediaWidth | `int` | The width of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
+| MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. On Android, iOS and Mac Catalyst, it goes back to 0 when a new `Source` starts to open. | `0` |
+| MediaWidth | `int` | The width of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. On Android, iOS and Mac Catalyst, it goes back to 0 when a new `Source` starts to open. | `0` |
 | Volume | `double` | Determines the media's volume, which is represented on a linear scale between 0 and 1. This is a bindable property. | `1` |
 
 ## Events
@@ -565,8 +623,8 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 |Event  |Description  |
 |---------|---------|
 | Play | Starts playing the loaded media. On Android, iOS and Mac Catalyst, media that played to its end starts again from its start. |
-| Pause | Pauses playback of the current media. |
-| Stop | Stops playback and resets the position of the current media to 0 (on Windows, only when the media can seek). |
+| Pause | Pauses playback of the current media. On iOS and Mac Catalyst, media that's still opening then doesn't start by itself, even when `ShouldAutoPlay` is `true`. |
+| Stop | Stops playback and resets the position of the current media to 0 (on Windows, only when the media can seek). On iOS and Mac Catalyst, media that's still opening then doesn't start by itself, even when `ShouldAutoPlay` is `true`. |
 | SeekTo | Takes a `TimeSpan` value to set the `Position` property to and takes a `CancellationToken` to cancel the `Task`. A position outside of the media is clamped to it: a position before the start seeks to the start, and a position beyond `Duration` seeks to the end. The seek then completes and raises `SeekCompleted` like any other. On iOS and Mac Catalyst, it throws an `InvalidOperationException` while the media isn't ready to play yet. On Windows, a `SeekTo` while no media is loaded, or while the loaded media can't seek, seeks nothing: its task completes, and `SeekCompleted` isn't raised. |
 
 ## Examples

@@ -196,7 +196,7 @@ Keyboard and screen reader changes raise only the value changed events. They don
 | Up, Down | Increases or decreases the value. On Android, they move the focus |
 | Page Up, Page Down | Large step |
 | Home, End | Moves the thumb as far as it can go toward `Minimum` or `Maximum` |
-| Screen reader up and down | Large step |
+| Screen reader up and down | Large step on Android, iOS and Mac Catalyst. On Windows, the screen reader chooses the step |
 
 A small step goes to the next step, or is 1% of the range without `StepSize`. A large step is 5% of the range without `StepSize`. With `StepSize`, it's one step when the range has at most 20 steps, and otherwise about a twentieth of the number of steps.
 
@@ -309,6 +309,7 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
 - **Android:** A translucent `SelectedRangeColor` shows the track through it only when the selected range is thinner than the track.
 - **Android:** The track keeps its length when you change its thickness. So the thicker the track is, the further from its ends the thumbs stop.
 - **Android:** When the track is thicker than a thumb, a thumb at an end has no track beyond it, and the ends of the selected range stay straight unless you set a radius.
+- **Android:** When the control is higher than the slider needs, `BackgroundColor` and touch cover only the slider's own height, in the middle.
 - **iOS and Mac Catalyst:** When you set a thumb color back to `null`, the thumb returns to the system's color, not to a color set with `UISlider.Appearance`.
 
 ## Coming from the Xamarin Community Toolkit

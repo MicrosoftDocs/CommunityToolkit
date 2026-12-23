@@ -310,6 +310,7 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
 - **Android:** The track keeps its length when you change its thickness. So the thicker the track is, the further from its ends the thumbs stop.
 - **Android:** When the track is thicker than a thumb, a thumb at an end has no track beyond it, and the ends of the selected range stay straight unless you set a radius.
 - **Android:** When the control is higher than the slider needs, `BackgroundColor` and touch cover only the slider's own height, in the middle.
+- **iOS and Mac Catalyst:** Holding a key moves the thumb once. Press the key again for the next step.
 - **iOS and Mac Catalyst:** When you set a thumb color back to `null`, the thumb returns to the system's color, not to a color set with `UISlider.Appearance`.
 
 ## Coming from the Xamarin Community Toolkit

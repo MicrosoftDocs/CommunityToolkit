@@ -402,7 +402,11 @@ The final change involves binding the `ImageCaptureResolution` property of the `
 <toolkit:CameraView PreviewAspect="AspectFill" />
 ```
 
-The preview is never stretched: `Fill` works like `AspectFill`, and `Center` works like `AspectFit`. The property doesn't change photos or videos. On Android, iOS and Mac Catalyst the bars are black, or have the `BackgroundColor` of the `CameraView`.
+The preview is never stretched: `Fill` works like `AspectFill`, and `Center` works like `AspectFit`. The property doesn't change photos or videos.
+
+On Android, iOS and Mac Catalyst the bars are black, or have the `BackgroundColor` of the `CameraView`. While a `PreviewEffect` runs on iOS or Mac Catalyst, a transparent or gradient background shows as black bars.
+
+Scaling that your app sets on the native preview itself, for example the `ScaleType` of the `PreviewView` in its own `CameraViewHandler`, stays until you set `PreviewAspect`.
 
 > [!NOTE]
 > On Windows, some cameras use different shapes for the preview and for photos. A photo can then contain more than the preview shows, also with `AspectFit`.
@@ -875,7 +879,7 @@ A caller that awaits a cancelled `StartCameraPreview` or `StartVideoRecording` g
 
 If your app sets `CameraViewHandler.PlatformViewFactory`, the `CameraView` shows the camera in the platform view that your factory returns:
 
-- **Android:** the `PreviewView` keeps what your app set on it, such as its `ImplementationMode`, and it keeps its `ScaleType` until you set [`PreviewAspect`](#previewaspect). On Android 12 (API 31) and later, while a `PreviewEffect` is set, the `CameraView` switches it to `ImplementationMode.Compatible`, because a `SurfaceView` doesn't show the effect. The `CameraView` gives your mode back when the preview session ends. On Android 8.0 and 8.1 (API 26 and 27), the `PreviewView` that the `CameraView` creates itself renders through a `TextureView` (`ImplementationMode.Compatible`), because removing a `SurfaceView` preview there can crash the app. To use a `SurfaceView` there anyway, return your own `PreviewView` from the factory.
+- **Android:** the `PreviewView` keeps what your app set on it, such as its `ImplementationMode`, and it keeps its `ScaleType` until you set [`PreviewAspect`](#previewaspect). On Android 12 (API 31) and later, while a `PreviewEffect` is set, the `CameraView` switches it to `ImplementationMode.Compatible`, because a `SurfaceView` doesn't show the effect. The `CameraView` gives your mode back when the preview session ends. The `CameraView` doesn't clip your `PreviewView`: when it fills the view (the CameraX default, or `AspectFill`), set its `OutlineProvider` to `ViewOutlineProvider.Bounds` and `ClipToOutline` to `true`, so that the picture doesn't draw over the views around it. On Android 8.0 and 8.1 (API 26 and 27), the `PreviewView` that the `CameraView` creates itself renders through a `TextureView` (`ImplementationMode.Compatible`), because removing a `SurfaceView` preview there can crash the app. To use a `SurfaceView` there anyway, return your own `PreviewView` from the factory.
 - **iOS and Mac Catalyst:** the `CameraView` adds its preview to the `UIView`, behind the subviews of your app, and the preview follows the size of the `UIView`. [`PreviewAspect`](#previewaspect) scales the preview inside the `UIView`, and the bars next to it are always black.
 - **Windows:** only a `MediaPlayerElement` can show the preview, and it keeps what your app set on it, such as its `Stretch`, until you set [`PreviewAspect`](#previewaspect), which then sets the `Stretch`. With any other element, the camera works without a visible preview, and a warning is written to the trace output.
 

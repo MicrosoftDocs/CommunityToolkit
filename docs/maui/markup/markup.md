@@ -2,7 +2,7 @@
 title: .NET MAUI Community Toolkit - Markup
 author: bijington
 description: C# Markup is a set of fluent helper methods and classes designed to simplify the process of building declarative .NET Multi-platform App UI (.NET MAUI) user interfaces in code.
-ms.date: 12/22/2026
+ms.date: 12/23/2026
 ---
 
 # C# Markup
@@ -28,7 +28,7 @@ Here are some brief examples showing how common tasks can be achieved through th
 C# Markup allows us to define the binding fluently and therefore chain multiple methods together to reduce the verbosity of our code:
 
 ```csharp
-new Entry().Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string text) => vm.RegistrationCode = text)
+new Entry().Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string? text) => vm.RegistrationCode = text ?? string.Empty)
 ```
 
 For further details on the possible options for the `Bind` method refer to the [`BindableObject` extensions documentation](extensions/bindable-object-extensions.md).
@@ -45,11 +45,9 @@ For further details on the possible options for the `Size` method refer to the [
 
 ### In-depth example
 
-This example creates a [`Grid`](xref:Microsoft.Maui.Controls.Grid) object, with child [`Label`](xref:Microsoft.Maui.Controls.Label) and [`Entry`](xref:Microsoft.Maui.Controls.Entry) objects. The `Label` displays text, and the `Entry` data binds to the `RegistrationCode` property of the viewmodel. Each child view is set to appear in a specific row in the `Grid`, and the `Entry` spans all the columns in the `Grid`. In addition, the height of the `Entry` is set, along with its keyboard, colors, the font size of its text, and its `Margin`. 
+This example creates a [`Grid`](xref:Microsoft.Maui.Controls.Grid) with a [`Label`](xref:Microsoft.Maui.Controls.Label) and an [`Entry`](xref:Microsoft.Maui.Controls.Entry). The `Label` displays text, and the `Entry` data binds to the `RegistrationCode` property of the view model. Each view is set to appear in a row and a column of the `Grid`. The `Entry` also gets a keyboard, colors, a font size, a height and a margin.
 
-C# Markup extensions also allow developers to define names for Columns and Rows (e.g. `Column.Input`) using an `enum`.
-
-C# Markup enables this to be defined using its fluent API:
+An `enum` gives the rows and columns names, such as `Column.Input`. The [`Grid` extensions](extensions/grid-extensions.md) define them, and [`Children`](extensions/layout-extensions.md#children) adds the views:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
@@ -60,17 +58,13 @@ class SampleContentPage : ContentPage
 {
     public SampleContentPage()
     {
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(
-                (Row.TextEntry, 36)),
-
-            ColumnDefinitions = Columns.Define(
+        Content = new Grid()
+            .RowDefinitions(
+                (Row.TextEntry, Auto))
+            .ColumnDefinitions(
                 (Column.Description, Star),
-                (Column.Input, Stars(2))),
-
-            Children =
-            {
+                (Column.Input, Stars(2)))
+            .Children(
                 new Label()
                     .Text("Code:")
                     .Row(Row.TextEntry).Column(Column.Description),
@@ -85,9 +79,7 @@ class SampleContentPage : ContentPage
                  .TextColor(Colors.Black)
                  .Height(44)
                  .Margin(5, 5)
-                 .Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string text) => vm.RegistrationCode = text)
-            }
-        };
+                 .Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string? text) => vm.RegistrationCode = text ?? string.Empty));
     }
 
     enum Row { TextEntry }

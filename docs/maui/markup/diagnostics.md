@@ -478,6 +478,38 @@ A new `FormattedString` that holds only spans passes them to the method: `Format
 
 On a control that you [opted in](generate-markup-extensions.md), [the methods that C# Markup already has](generate-markup-extensions.md#names-that-c-markup-already-has), such as `Text` and `TextColor`, set the bindable property. Code that you added to the property's setter doesn't run, as with a XAML binding or style. Put such code in the `propertyChanged` of the `BindableProperty`.
 
+#### Rows and columns of a Grid
+
+The fix also moves a `Grid`'s rows and columns to [`RowDefinitions` and `ColumnDefinitions`](extensions/grid-extensions.md#rows-and-columns).
+
+Before:
+
+```csharp
+Content = new Grid
+{
+    RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition() },
+    ColumnDefinitions = Columns.Define(80, Star),
+    RowSpacing = 8,
+    ColumnSpacing = 8
+};
+```
+
+After:
+
+```csharp
+Content = new Grid()
+    .RowDefinitions(Auto, Star)
+    .ColumnDefinitions(80, Star)
+    .RowSpacing(8)
+    .ColumnSpacing(8);
+```
+
+- `RowDefinitions = { ... }` adds rows, so it converts on .NET MAUI's own `Grid` only. A class that derives from `Grid` may add rows in its constructor, and the method would replace them.
+- `= Rows.Define(...)`, `= new RowDefinitionCollection { ... }`, `= new() { ... }` and `= [...]` replace the rows, so they convert on derived classes too.
+- The fix writes lengths when each element is only a length: `new RowDefinition()`, `new RowDefinition(x)` or `new RowDefinition { Height = x }`. With a variable, a name or a binding among them, `= { ... }` stays as it is, and a new collection moves as it is: `.RowDefinitions(new RowDefinitionCollection { named })`.
+- It writes `Auto`, `Star` and `Stars(2)` where `using static CommunityToolkit.Maui.Markup.GridRowsColumns;` makes them available, and otherwise `GridLength.Auto` and so on. It never adds a `using`.
+- Columns work the same way. Comments between the definitions stay.
+
 #### An object that converts partly
 
 In this example, `SectionLayout` is your own layout, and its `Title` property has no Markup method:
@@ -537,9 +569,9 @@ You get no suggestion when:
     Some .NET MAUI properties have no Markup method either, and behave the same way.
 - **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
 - **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
-- **A list belongs to a property that has a setter**, such as `ColumnDefinitions = { ... }`, unless the object can [convert partly](#an-object-that-converts-partly). A method could replace the list instead of adding to it.
+- **A list belongs to a property that has a setter**, such as `Points = { ... }` on a `Polygon`, unless the object can [convert partly](#an-object-that-converts-partly). A method could replace the list instead of adding to it. [Rows and columns of a `Grid`](#rows-and-columns-of-a-grid) are the exception.
 - **C# Markup's method isn't the right one for the property**, unless the object can [convert partly](#an-object-that-converts-partly):
-    - Your code has its own extension method with that name, or the control has its own method with it. The new call could use yours.
+    - Your code has its own extension method with that name, or the control has its own method, event or delegate with it. The new call could use yours.
     - The control replaces a .NET MAUI property with `new`. The method would set the .NET MAUI property.
     - The method does something else, such as `Scale`, which sets `ScaleX` and `ScaleY`.
     - The method is obsolete, such as the text alignment methods of an `EntryCell`.

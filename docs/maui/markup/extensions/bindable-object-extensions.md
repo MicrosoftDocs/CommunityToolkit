@@ -62,7 +62,7 @@ The overloads that take [`handlers`](#computed-values-and-the-handlers-parameter
 
 The `getter` has to read a property or a field, such as `vm.RegistrationCode` or `vm.NestedObject.Text`:
 
-- A property needs a setter that is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class writes back.
+- A property needs a setter that is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class writes back. An `internal` setter also counts when it belongs to another project.
 - The setter can't be `init`-only, and a field can't be `readonly`.
 - When the member belongs to a `struct`, the property or field that holds the `struct` has to be writable too.
 
@@ -77,6 +77,15 @@ new Stepper()
 ```
 
 Markup doesn't write a value that the member can't hold.
+
+The `getter` can't convert the member to a type that Markup can't undo, such as an enum read as a number. Pass a `setter` there:
+
+```csharp
+new Picker()
+    .Bind(Picker.SelectedIndexProperty,
+            getter: static (ViewModel vm) => (int)vm.Kind,
+            setter: static (ViewModel vm, int index) => vm.Kind = (Kind)index)
+```
 
 A `getter` that returns the item itself, such as `static (Story story) => story`, only reads, like `{Binding .}` in XAML. Passing a `setter` with it throws an `InvalidOperationException`.
 
@@ -201,6 +210,8 @@ new Slider { Maximum = 100 }
             getter: static (ViewModel vm) => vm.Volume);
 ```
 
+A `DatePicker` writes the date back without its time of day, even when nobody edits it. To only show the date, pass `mode: BindingMode.OneWay`.
+
 When a limit is bound too, bind it first, then set the other limit, and bind the value last. An object initializer runs before `Bind`, so use `Invoke` to set the other limit:
 
 ```csharp
@@ -284,6 +295,8 @@ new Label()
     .Bind(static (RegistrationViewModel vm) => vm.RegistrationCode,
             convert: static (string? code) => $"Code: {code}")
 ```
+
+The default property of some types is a command, for example `Button`, `ImageButton`, `RefreshView`, `SearchBar` and the gesture recognizers. Binding any other value to it throws an `ArgumentException`, so pass the property, such as `RefreshView.IsRefreshingProperty`.
 
 You can also pass a string path:
 

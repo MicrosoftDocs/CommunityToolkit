@@ -383,7 +383,7 @@ Don't suppress it for a `setter`, because the call throws. With an explicit mode
 Message: `This binding should write back, but {0}, so {1}. {2}`
 
 - `{0}`: why it can't write back.
-- `{1}`: `the control only shows the value` or `the binding does nothing`.
+- `{1}`: `the control only shows the value` or `the binding does nothing`. For a view model of another project: `the control may only show the value` or `the binding may do nothing`.
 - `{2}`: what to change.
 
 It appears when a binding should write back and has no way to: the property is .NET MAUI's own and two-way or one-way-to-source by default, or you pass `BindingMode.TwoWay` or `BindingMode.OneWayToSource`. At run time nothing throws, as described in [When Markup can't write](extensions/bindable-object-extensions.md#when-markup-cant-write).
@@ -408,9 +408,28 @@ For what counts as writable, see [What Markup can write](extensions/bindable-obj
 
 When the `getter` reads something other than its parameter, such as a captured variable, the message says to read the value from the parameter.
 
+#### A setter the build doesn't see
+
+`the build sees no setter of LibraryViewModel.Name that your code can use`, where `LibraryViewModel` belongs to another project or library.
+
+The message says that the control *may* only show the value, because Markup also writes another project's `internal` setter, which the build can't see.
+
+How to fix it: pass a `setter`, or pass `mode: BindingMode.OneWay`.
+
+#### A getter that converts the member
+
+`the getter converts PersonViewModel.Kind to another type, which Markup can't undo`:
+
+```csharp
+new Picker()
+    .Bind(Picker.SelectedIndexProperty, static (PersonViewModel vm) => (int)vm.Kind);
+```
+
+How to fix it: pass a `setter` that converts the value back, or pass `mode: BindingMode.OneWay`.
+
 #### A convert without a convertBack
 
-`there is a convert and no convertBack`:
+`there is a convert and no convertBack`, or `there is a convert, and neither a setter nor a convertBack`:
 
 ```csharp
 new Entry()
@@ -450,7 +469,7 @@ How to fix it: pass `mode: BindingMode.OneWay`, or bind a property of the item.
 - A property of your app or of another library that is two-way only by default. Markup writes a `Trace.TraceWarning` at run time instead, except in the overloads that take `handlers`, and for a `getter` that returns the item itself.
 - A `converter` whose `ConvertBack` doesn't write. The build can't see inside it.
 - A `getter` or `convert` that isn't written in the call, or a mode that isn't a constant.
-- A property of another project or library that has no setter the build can see, such as `{ get; }` or `{ get; private set; }`.
+- A control property that only .NET MAUI can set, such as `VisualElement.Width`, when no `setter` can be passed either.
 
 #### MCTM010 code fixes
 
@@ -475,7 +494,7 @@ The light bulb offers a fix only when the changed call compiles without new warn
 
 - **`Only read with mode: BindingMode.OneWay`**, when the property can be bound `OneWay`.
 
-With `OneWay`, a value that your code sets on the control stays, and the control no longer shows the source's next value. The same happens when the user changes a `Slider`, a `Stepper`, or the selection of a `CollectionView` or a `RadioButtonGroup`. The fix's title says so for these controls. A `OneWayToSource` binding showed nothing, and starts to show the source's value.
+With `OneWay`, a value that your code sets on the control stays, and the control no longer shows the source's next value. The same happens when the user changes a `Slider`, a `Stepper`, the selection of a `CollectionView` or a `RadioButtonGroup`, `SearchHandler.Query`, or `IsOpen` of a `DatePicker`, `TimePicker` or `Picker`. The fix's title says so for these controls. A `OneWayToSource` binding showed nothing, and starts to show the source's value.
 
 #### When to suppress MCTM010
 

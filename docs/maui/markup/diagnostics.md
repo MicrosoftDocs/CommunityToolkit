@@ -352,6 +352,8 @@ If the replaced property belongs to a base class outside .NET MAUI, you can opt 
 new SfButton().CornerRadius(8); // Sets SfButton.CornerRadius, not ButtonBase.CornerRadius
 ```
 
+If a UI library grants `InternalsVisibleTo` to your app, opt the control in [in the library's project too](generate-markup-extensions.md#ui-libraries).
+
 If you want to set the base class's property, say so with a cast:
 
 ```csharp

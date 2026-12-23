@@ -209,3 +209,5 @@ IntBox intBox = new IntBox().TextCenter<IntBox, int>();
 A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make it a top-level `public` or `internal` class.
 
 Call these methods as extension methods, such as `new Badge().TextCenter()`. Don't call them through the generated class, because its name changes when a second control has the same class name.
+
+In a UI library, give each control that gets these methods its own class name, `internal` ones included. Adding a second one with the same class name breaks apps and packages built against the older version: calls to these methods on the first control throw `TypeLoadException` until the caller is rebuilt.

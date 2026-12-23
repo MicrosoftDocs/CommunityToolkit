@@ -61,7 +61,7 @@ CS1955 ("cannot be used like a method") means that the project doesn't opt in th
 
 Delete helpers of your own that set the same properties, or their calls can report [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution).
 
-Opt in every control that you use, also controls that share a base class. A method of a shared base class can't know that a control you didn't opt in replaces the property with `new`. [MCTM003](diagnostics.md#mctm003) warns about a call that sets the wrong property.
+Opt in every control that you use, also controls that share a base class. A method of a shared base class can't know that a control you didn't opt in replaces the property with `new`. [MCTM003](diagnostics.md#mctm003) warns about a call that sets the wrong property, except when the method comes from [a UI library whose internals your app uses](#ui-libraries).
 
 ## Set any bindable property
 
@@ -130,7 +130,7 @@ The generated code hands C# Markup one function at launch, whatever the number o
 
 The generated methods are `internal`, so each app opts in the controls it uses. Text alignment methods for a library's own `ITextAlignment` controls stay `public`.
 
-If a UI library grants `InternalsVisibleTo` to your app, the app reuses the methods that the library generated for a shared base class. Opt in every control with that base class in the library's own project; opting it in only in your app isn't enough.
+If a UI library grants `InternalsVisibleTo` to your app, the app reuses the methods that the library generated for a shared base class. Opt in every control with that base class in the library's own project too; opting it in only in your app isn't enough. Otherwise a call such as `new SfButton().CornerRadius(8)` sets the base class's property, the control's own property doesn't change, and the build doesn't warn.
 
 ## Update from an earlier version
 

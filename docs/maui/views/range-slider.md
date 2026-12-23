@@ -333,7 +333,7 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
 
 The thumb size, thumb radius, thumb view, border color and value label properties have no equivalent.
 
-The Xamarin control also keeps the values that your app sets in range and on a step. This control doesn't, as described in [How values behave](#how-values-behave).
+The Xamarin control also changes the values that your app sets, so that they are in range and on a step. This control never changes them, as described in [How values behave](#how-values-behave).
 
 ## Examples
 

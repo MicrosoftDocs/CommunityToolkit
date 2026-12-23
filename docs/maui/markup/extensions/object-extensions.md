@@ -33,7 +33,7 @@ The `Invoke` method runs an `Action` on an object and returns the same object.
 
 One benefit is the ability to fluently configure other parts of your application.
 
-To add an event handler, use the [`On<Event>` methods](events.md). Use `Invoke` and `+=` for a handler that you must remove later with `-=`, and for the events of your own controls and of other libraries:
+To add an event handler, use the [`On<Event>` methods](events.md). Use `Invoke` and `+=` for a handler that you must remove later with `-=`, and for the events that your own controls or other libraries' controls declare:
 
 ```csharp
 new CollectionView()

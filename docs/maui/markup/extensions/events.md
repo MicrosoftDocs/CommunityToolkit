@@ -15,7 +15,7 @@ new Button()
     .OnClicked(() => viewModel.RefreshAsync());
 ```
 
-There are no methods for the events of gesture recognizers, or for the events that .NET MAUI's obsolete controls declare, such as `ListView.ItemTapped`. To handle a tap on a view, use `TapGesture`.
+There are no methods for the events that .NET MAUI's obsolete controls declare, such as `ListView.ItemTapped`, or for the events of gesture recognizers. For gestures, use `TapGesture`, `PanGesture`, `PinchGesture` or `SwipeGesture`. For another recognizer, such as `PointerGestureRecognizer`, use `Invoke` and `+=`.
 
 ## Handlers
 
@@ -27,9 +27,9 @@ Every event takes these handlers:
 | The event args, when they have data | `.OnTextChanged(e => viewModel.Search(e.NewTextValue))` |
 | The control and the event args | `.OnCompleted((entry, e) => entry.Unfocus())` |
 
-The control has its own type, so you don't cast `sender`. A handler with one parameter always gets the event args, never the control.
+The control has its own type, so you don't cast `sender`. A handler with one parameter always gets the event args, never the control. Events without data, such as `Clicked` and `Loaded`, take no handler with one parameter. To get the control, use `(button, _) => ...`.
 
-You can also pass a method with the same parameters, as in `.OnClicked(Refresh)`.
+You can also pass a method with the same parameters, as in `.OnClicked(Refresh)`. An event handler that you already have, such as `void HandleClicked(object? sender, EventArgs e)`, works too: `.OnClicked(HandleClicked)`.
 
 > [!IMPORTANT]
 > `-=` can't remove a handler that an `On<Event>` method added. When you must remove a handler later, add it with `+=`:
@@ -107,7 +107,7 @@ public SearchPage(SearchViewModel viewModel)
 
 `SearchBar.OnSearchButtonPressed()` and `SwipeItemView.OnInvoked()` without an argument are .NET MAUI's own methods, which raise the event.
 
-C# Markup has no `On<Event>` methods for the events of your own controls or of other libraries. Use `Invoke` and `+=` there. Do the same when a control from another library declares its own version of a .NET MAUI event, such as `Focused`: `OnFocused` adds the handler to .NET MAUI's event, which that control may never raise.
+The methods also work on your own controls, and on other libraries' controls, for the events that they inherit from .NET MAUI's controls. For an event that such a control declares itself, use `Invoke` and `+=`. Do the same when a control from another library declares its own version of a .NET MAUI event, such as `Focused`: `OnFocused` adds the handler to .NET MAUI's event, which that control may never raise.
 
 ## When a handler doesn't compile
 
@@ -115,9 +115,11 @@ The compiler's message often names the wrong cause:
 
 | Error | Cause | Fix |
 | ----- | ----- | --- |
-| CS1503 | You passed a method that has an optional parameter, such as `Task RefreshAsync(CancellationToken token = default)`. | Use a lambda: `() => RefreshAsync()`. |
+| CS1593 | The lambda has one parameter, but the event has no data, as in `.OnClicked(button => ...)`. | Use `() => ...`, or `(button, _) => ...` when you need the control. |
+| CS1503 | You passed a method that has an optional parameter, such as `Task RefreshAsync(CancellationToken token = default)`, or an `EventHandler` variable. | Use a lambda, `() => RefreshAsync()`. For a variable, pass `handler.Invoke`. |
 | CS0029, CS0311, CS1643 or CS1662 | The lambda declares the control as `object? sender`, or the control doesn't have the event. | Leave out the parameter types, as in `(button, e) => ...`, and check that the control has the event. |
 | CS1501, CS1660 or CS0103 | You called the method in your own page without `this`. | `this.OnAppearing(...)`. |
+| CS1501, and `this` is there | The handler doesn't fit, for the same reason as CS1593 or CS1503. | Use the fix for CS1593 or CS1503. |
 | CS0121 | Another library has a method with the same name. | Call it as `ButtonExtensions.OnClicked(button, ...)`, or import only one of the namespaces. |
 
 ## Good to know
@@ -128,7 +130,7 @@ The compiler's message often names the wrong cause:
 - On Android, `HybridWebView` raises `RawMessageReceived` and `WebResourceRequested` on a background thread. Use `Dispatcher` to change the UI.
 - Async work in a `Window`'s `Deactivated`, `Stopped` or `Destroying` handler may not finish before the operating system suspends or ends the app.
 - A page that adds a handler to an event of `Application` or `Window` stays in memory as long as the `Application` or `Window` does.
-- `Application.RequestedThemeChanged` is the exception: .NET MAUI keeps its handlers only while the object that they belong to is in memory. Pass a method of your `App` class, page or service. A lambda that uses a local variable stops running after a garbage collection.
+- `Application.RequestedThemeChanged` is the exception: .NET MAUI keeps its handlers only while the object that they belong to is in memory. Pass a method of your `App` class, page or service. A lambda that uses a local variable or a parameter of the method around it stops running after a garbage collection.
 
 ## API
 

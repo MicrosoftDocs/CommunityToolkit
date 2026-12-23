@@ -610,7 +610,7 @@ dotnet_diagnostic.MCTM007.severity = none
 
 **Async handler for an event that doesn't wait for it** (Error, category `Usage`)
 
-Message: `Pass {0} a handler that isn't async. .NET MAUI uses what a '{1}' handler sets as soon as the handler returns, and an async handler returns at its first await. If yours sets everything before that, use '.Invoke({2} => {2}.{3} += ...)' instead.`
+Message: `Pass {0} a handler that isn't async. .NET MAUI uses what a '{1}' handler sets as soon as the handler returns, and an async handler returns at its first await. If yours sets nothing after that, use '.Invoke({2} => {2}.{3} += ...)' instead.`
 
 - `{0}`: the C# Markup method, such as `OnNavigating`.
 - `{1}`: the event, such as `WebView.Navigating`.
@@ -649,7 +649,7 @@ new HybridWebView()
     });
 ```
 
-When you must wait for the answer, cancel first, then ask, and open the page yourself. An async handler that sets everything before its first `await` works, but you add it to the event itself. In this example, `AskToAllowAsync` also makes `IsAllowed` accept the address, so the second navigation goes through:
+When you must wait for the answer, cancel first, then ask, and open the page yourself. An async handler that sets nothing after its first `await` works, but you add it to the event itself. In this example, `AskToAllowAsync` also makes `IsAllowed` accept the address, so the second navigation goes through:
 
 ```csharp
 new WebView()
@@ -673,8 +673,8 @@ new WebView()
 
 The light bulb offers one of these fixes:
 
-- **`Remove 'async'`**, when the `async` lambda awaits nothing.
-- **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`.
+- **`Remove 'async'`**, when the `async` lambda has nothing to await.
+- **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`. It also adds the `await` that a lambda such as `e => SaveAsync(e.Url)` lacks.
 
 The second fix is not offered when:
 

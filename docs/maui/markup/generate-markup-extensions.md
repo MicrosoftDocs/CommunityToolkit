@@ -83,7 +83,7 @@ new Label()
 | `bool` | Takes a value: `.IsExpanded(true)`. |
 | `float` | Takes a `double`. |
 | `enum` | Takes the enum. |
-| `SaveCommand` and `SaveCommandParameter` | `SaveCommand(command)`, `SaveCommandParameter(parameter)` and `SaveCommand(command, parameter)`, which sets the parameter first. |
+| `SaveCommand` and `SaveCommandParameter` | `SaveCommand(saveCommand)`, `SaveCommandParameter(saveCommandParameter)` and `SaveCommand(saveCommand, saveCommandParameter)`, which sets the parameter first. |
 
 * The methods return the type you call them on, so a chain keeps a derived type.
 * They cover the properties that the control and its base classes outside .NET MAUI declare. For a property that .NET MAUI declares, use C# Markup's method, `Set` or a plain assignment.

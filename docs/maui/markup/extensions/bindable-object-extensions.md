@@ -329,7 +329,7 @@ new Button().BindCommand(
 
 `DefaultBindableProperties` holds the property that `Bind` uses when you don't name one, and the command and command parameter properties that `BindCommand` and the gesture bindings use. The full list of built-in defaults is in the [GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
 
-A type without its own default uses the default of its closest base type. For example, `Ellipse` uses the `Fill` property of `Shape`.
+A type without its own default uses the default of its closest base type. For example, `Ellipse` uses the `Fill` property of `Shape`. So a default that you register for a base type, such as `View`, doesn't change a type that has its own, such as `Label` or `Polygon`.
 
 ### Built-in defaults
 
@@ -337,8 +337,17 @@ Some examples:
 
 | Type | Default property |
 | --- | --- |
-| `Entry` | `Text` |
-| `Shape` | `Fill` |
+| `Label`, `Entry`, `Editor`, `Span` | `Text` |
+| `Image` | `Source` |
+| `CollectionView` | `ItemsSource` |
+| `CheckBox`, `RadioButton` | `IsChecked` |
+| `Switch` | `IsToggled` |
+| `Slider`, `Stepper` | `Value` |
+| `Picker` | `SelectedIndex` |
+| `Button`, `ImageButton`, `RefreshView`, `SwipeItem`, `ToolbarItem` | `Command` |
+| `MenuItem` | `Text` |
+| `SearchBar` | `SearchCommand` |
+| `Shape`, such as `Ellipse`, `Rectangle` and `RoundRectangle` | `Fill` |
 | `Path` | `Data` |
 | `Polygon`, `Polyline` | `Points` |
 | `Line` | `Stroke` |
@@ -347,6 +356,9 @@ Some examples:
 | `LongPressGestureRecognizer` | `Command` |
 
 `BindCommand` works with types such as `Button`, `CheckBox`, `SearchBar`, `SearchHandler`, `BackButtonBehavior` and `LongPressGestureRecognizer`.
+
+> [!NOTE]
+> In .NET MAUI, the command of `SearchHandler`, and the command and command parameter of `BackButtonBehavior`, bind once per `BindingContext`. To follow later changes, pass `BindingMode.OneWay` as the `mode`, or as the `commandBindingMode` and `parameterBindingMode` when you also bind a parameter.
 
 The following example runs a command on a long press:
 
@@ -361,7 +373,7 @@ label.GestureRecognizers.Add(new LongPressGestureRecognizer()
 
 Register a default for your own control, or replace a built-in one. Do it before the first `Bind` call that relies on it. Registering a type again replaces its default.
 
-`Register<TBindable>` names the type, so the property can be inherited or attached:
+`Register<TBindable>` names the type, so the property can be one that another type declares, or an attached property:
 
 ```csharp
 DefaultBindableProperties.Register<RatingView>(RatingView.RatingProperty);
@@ -375,7 +387,7 @@ DefaultBindableProperties.Register(RatingView.RatingProperty, StepperView.StepPr
 ```
 
 > [!NOTE]
-> `Entry.PlaceholderProperty` and `SearchBar.TextProperty` are declared by other types, so passing them to `Register` doesn't change `Entry` or `SearchBar`. Use `Register<TBindable>` for them.
+> `Entry.PlaceholderProperty` and `SearchBar.TextProperty` are declared by other types, so passing them to `Register` doesn't change `Entry` or `SearchBar`. Use `Register<TBindable>` for them. The same goes for `Button.CommandProperty` and `ImageButton.CommandProperty`: use `RegisterForCommand<TBindable>`.
 
 ### Register default command properties
 

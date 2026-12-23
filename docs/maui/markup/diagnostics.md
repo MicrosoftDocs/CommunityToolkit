@@ -2,7 +2,7 @@
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 and MCTM007, with the fix for each case."
-ms.date: 12/22/2026
+ms.date: 12/23/2026
 ---
 
 # Markup diagnostics
@@ -476,6 +476,8 @@ Some methods have another name than the property: `HeightRequest = 40` becomes `
 
 A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`.
 
+On a control that you [opted in](generate-markup-extensions.md), [the methods that C# Markup already has](generate-markup-extensions.md#names-that-c-markup-already-has), such as `Text` and `TextColor`, set the bindable property. Code that you added to the property's setter doesn't run, as with a XAML binding or style. Put such code in the `propertyChanged` of the `BindableProperty`.
+
 #### An object that converts partly
 
 In this example, `SectionLayout` is your own layout, and its `Title` property has no Markup method:
@@ -536,6 +538,12 @@ You get no suggestion when:
 - **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
 - **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
 - **A list belongs to a property that has a setter**, such as `ColumnDefinitions = { ... }`, unless the object can [convert partly](#an-object-that-converts-partly). A method could replace the list instead of adding to it.
+- **C# Markup's method isn't the right one for the property**, unless the object can [convert partly](#an-object-that-converts-partly):
+    - Your code has its own extension method with that name, or the control has its own method with it. The new call could use yours.
+    - The control replaces a .NET MAUI property with `new`. The method would set the .NET MAUI property.
+    - The method does something else, such as `Scale`, which sets `ScaleX` and `ScaleY`.
+    - The method is obsolete, such as the text alignment methods of an `EntryCell`.
+- **A view in a list reads `BindingContext`, `IsEnabled`, `InputTransparent` or `Parent` of another view in that list.** Inside `Children(...)`, the other view has no parent yet.
 - **The code isn't an object initializer**, such as `label.Text = "Name";`, `grid.Add(view);` or `Grid.SetRow(view, 1);`.
 - **The file doesn't import `CommunityToolkit.Maui.Markup`** with a `using` or `global using` directive.
 

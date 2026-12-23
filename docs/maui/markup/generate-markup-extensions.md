@@ -2,7 +2,7 @@
 title: Generate Markup methods for any control - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Use [GenerateMarkupExtensions] to get C# Markup methods for your own controls and for controls from other libraries, and Set for any bindable property.
-ms.date: 12/22/2026
+ms.date: 12/23/2026
 ---
 
 # Generate Markup methods for any control
@@ -136,7 +136,16 @@ If a UI library grants `InternalsVisibleTo` to your app, the app reuses the meth
 
 Four cases can stop an app from compiling:
 
-* **Your own extension method has the name and receiver of a new one**, such as your own `Set<T>` or `Content`. A file that imports both namespaces reports [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution). Delete your method.
+* **Your own extension method has the name of a new one and the same or similar parameters**, such as your own `Set<T>` or `Children(this Layout, params View[])`. A file that imports both namespaces reports [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution). Delete your method.
 * **Your own class has the name of a new C# Markup class**, such as `LayoutExtensions`, `ContentPageExtensions` or `EntryExtensions`, and your code names it, as in `EntryExtensions.MaxLength(entry, 10)`. A file that imports both namespaces reports [CS0104](/dotnet/csharp/language-reference/compiler-messages/using-directive-errors#namespace-and-type-naming-conflicts). Write your class's namespace or add a `using` alias. Calls of your extension methods, such as `entry.MaxLength(10)`, aren't affected.
 * **A file imports an old text alignment class with `using static`**, such as `using static CommunityToolkit.Maui.Markup.TextAlignmentExtensions_Label;`, and has no `using CommunityToolkit.Maui.Markup;`. A call such as `label.TextCenter()` reports CS1061. Add `using CommunityToolkit.Maui.Markup;`. For `TextLeft` and `TextRight`, add `using CommunityToolkit.Maui.Markup.LeftToRight;` or `.RightToLeft;`, the namespace of the class that you import.
 * **Your app treats warnings as errors.** The build can report [MCTM003](diagnostics.md#mctm003) where a call set the wrong property (use `.Set(...)` as the message says), [MCTM102](obsoletions.md#MCTM102) for a text alignment call by class name, and [MCTM103](obsoletions.md#MCTM103) for text alignment on an `EntryCell`. Suppressing CS0618 doesn't cover `MCTM102` and `MCTM103`.
+
+.NET MAUI has a class named `LayoutExtensions` too. Code that names it, as in `LayoutExtensions.ComputeFrame(view, bounds)`, and imports both namespaces also reports CS0104. Write `Microsoft.Maui.Layouts.LayoutExtensions`.
+
+Two cases compile, but can call C# Markup's method instead of yours:
+
+* **Your own extension method takes a base class, and you call it on a derived one.** For example, `this.Content(...)` in your own page no longer calls your `Content(this ContentPage, View)`, and `new VerticalStackLayout().Spacing(8)` no longer calls your `Spacing(this StackBase, double)`.
+* **Your own `Children` method takes an `IEnumerable<IView>` or an array.** For example, `.Children([first, second])`, `.Children(labels)` with a `Label[]`, and `.Children(first, second)` when your method takes `params IView[]`, can call C# Markup's method.
+
+This matters only when your method does something more, such as clearing the layout first. Then rename it. Calls from the namespace of your extension class, or from a namespace inside it, still use your method.

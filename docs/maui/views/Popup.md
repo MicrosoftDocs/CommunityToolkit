@@ -2,7 +2,7 @@
 title: Popup - .NET MAUI Community Toolkit
 author: bijington
 description: The Popup view allows developers to build their own custom UI and present it to their users.
-ms.date: 12/19/2026
+ms.date: 12/23/2026
 ---
 
 # Popup
@@ -136,12 +136,14 @@ There are 2 different ways that a `Popup` can be closed:
 
 ### 1. Programmatically closing a Popup
 
-There are 3 options to close a `Popup` programmatically:
+There are 4 options to close a `Popup` programmatically:
 
 1. In a `ContentPage`, use the `this.ClosePopupAsync()` extension method
 2. In an app using `Shell`, use `Shell.Current.ClosePopupAsync()` extension method
 3. Use the `PopupService`
     - Please refer to the [**PopupService** documentation](./popup-service.md).
+4. If your popup inherits from `Popup` or `Popup<T>`, call its `CloseAsync()` method, from inside the popup or with a reference to it
+    - A popup made from another view, such as the `ContentView` above, doesn't have this method.
 
 In the example below, we demonstrate how to use `this.ClosePopupAsync()` in a `ContentPage`. To learn how to use `PopupService` to close a Popup, please refer to the [**PopupService** documentation](./popup-service.md). 
 
@@ -183,6 +185,22 @@ public class MyPage : ContentPage
 
 By default a user can tap outside of the `Popup` to dismiss it. This can be controlled through the use of the `PopupOptions.CanBeDismissedByTappingOutsideOfPopup` property, or the `CanBeDismissedByTappingOutsideOfPopup` property of the `Popup`. Setting either property to `false` will prevent a user from being able to dismiss the `Popup` by tapping outside of it: the `Popup` is dismissed only while both are `true`. See [PopupOptions](./popup/popup-options.md) for more details.
 
+### Closing a Popup more than once
+
+Users tap a button twice, or tap outside of the `Popup` right before the app closes it. A second `CloseAsync` of the `Popup` is safe:
+
+| Second call | While another call, or a tap outside, closes the `Popup` | After the `Popup` has closed |
+| --- | --- | --- |
+| `CloseAsync` of the `Popup` | Waits until the `Popup` has closed | Does nothing |
+| `ClosePopupAsync` or `TryClosePopupAsync` | Waits, and returns the result the `Popup` closed with. Another `Popup` below it stays open. | If another `Popup` is on top, closes that one. Otherwise `ClosePopupAsync` throws, and `TryClosePopupAsync` returns, a `PopupNotFoundException` when no modal page is left, or a `PopupBlockedException` when the top modal page isn't a popup. |
+
+- The `Popup` returns the result of whatever closed it first, and ignores the results of the other calls. If a tap outside came first, `WasDismissedByTappingOutsideOfPopup` is `true` and the value you passed is not returned.
+- Use `CloseAsync` of the `Popup` to close one specific `Popup`: it never closes another one. It throws a `PopupBlockedException` when another page or `Popup` is above it, and a `PopupNotFoundException` when the `Popup` has not been shown.
+- To close two popups with `ClosePopupAsync`, `await` the first call before you make the second one.
+- The code after a repeated `CloseAsync` runs too. Do work that must happen once, such as navigating to another page, after `await ShowPopupAsync(...)`.
+
+Through v18.0.0, `CloseAsync` threw a `PopupNotFoundException` or `PopupBlockedException` when it was called again. A `ClosePopupAsync` called while the `Popup` was still closing threw the same exceptions, or closed another `Popup` below it.
+
 ### Navigation removes the Popup
 
 A `Popup` is displayed on a modal page, so navigation can remove it without a call to `CloseAsync`. For example, Shell navigates to another route, other code calls `PopModalAsync`, or the `Page` of the `Window` is replaced. After .NET MAUI has removed the `Popup`, the task that `ShowPopupAsync` returned completes with an `IPopupResult` whose `WasDismissedByTappingOutsideOfPopup` is `true`, like when the user dismisses the `Popup` by tapping outside of it, and `Closed` is raised once. Earlier versions left that task pending and never raised `Closed`.
@@ -196,7 +214,7 @@ A `Popup` is displayed on a modal page, so navigation can remove it without a ca
 
 ### Closing on the INavigation you pass
 
-`ClosePopupAsync` and `TryClosePopupAsync` close the most recent popup on the `INavigation` that you pass in. They don't fall back to `Shell.Current`. An `INavigation` that shows no modal page (for example a stale one) gives `PopupNotFoundException`. One whose top modal page isn't a popup gives `PopupBlockedException`. `ClosePopupAsync` throws the exception and `TryClosePopupAsync` returns it.
+`ClosePopupAsync` and `TryClosePopupAsync` close the most recent popup on the `INavigation` that you pass in. They don't fall back to `Shell.Current`. An `INavigation` that shows no modal page (for example a stale one) gives `PopupNotFoundException`. One whose top modal page isn't a popup gives `PopupBlockedException`. `ClosePopupAsync` throws the exception and `TryClosePopupAsync` returns it. For a popup that is still closing, see [Closing a Popup more than once](#closing-a-popup-more-than-once).
 
 > [!IMPORTANT]
 > This is a behavior change in CommunityToolkit.Maui v18.0.0 for `ClosePopupAsync` and `IPopupService.ClosePopupAsync`. Through v17.0.0, they could close a popup found through `Shell.Current`.
@@ -260,10 +278,11 @@ The `switch` is exhaustive without a discard arm.
 | Situation | Returned |
 | --- | --- |
 | The popup closes | The `IPopupResult` or `IPopupResult<T>` |
+| Another call is already closing the popup | The result that the popup closed with |
 | Navigation removes the popup without `CloseAsync` | A dismissed result (`WasDismissedByTappingOutsideOfPopup` is `true`), not an exception |
 | The `INavigation` shows no modal page when closing | `PopupNotFoundException` |
 | The top modal page isn't a popup when closing, for example another page is above the popup | `PopupBlockedException` |
-| The `CancellationToken` is canceled | `OperationCanceledException`. A popup that is already shown stays open. |
+| The `CancellationToken` is canceled | `OperationCanceledException`. This call does not close a popup that is already shown. |
 | The app cancels the navigation, for example in `Shell.Navigating`, `Window.ModalPopping` or `Application.ModalPopping` | `OperationCanceledException` |
 | An exception is thrown while the popup starts, for example in `OnInitializing` | That exception |
 

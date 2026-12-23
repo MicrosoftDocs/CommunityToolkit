@@ -2,7 +2,7 @@
 title: Popover - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The Popover view shows your own content next to another view, its anchor, in each platform's native popover.
-ms.date: 12/19/2026
+ms.date: 12/23/2026
 ---
 
 # Popover
@@ -107,7 +107,7 @@ await popover.ShowAsync(ShowPopoverButton, new PopoverOptions
 
 ## Returning a value
 
-Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` from inside the `Popover`, for example from a button. The example turns the button off first, because a second close while the first is running fails.
+Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` from inside the `Popover`, for example from a button.
 
 ```xaml
 <toolkit:Popover
@@ -120,7 +120,7 @@ Use `Popover<T>` to return a value. Call `CloseAsync(T)` or `TryCloseAsync(T)` f
 
     <VerticalStackLayout Spacing="8">
         <Entry x:Name="NameEntry" Placeholder="Your name" WidthRequest="200" />
-        <Button x:Name="OkButton" Text="OK" Clicked="OnOkButtonClicked" />
+        <Button Text="OK" Clicked="OnOkButtonClicked" />
     </VerticalStackLayout>
 
 </toolkit:Popover>
@@ -137,7 +137,6 @@ public partial class NamePopover : Popover<string>
 
     async void OnOkButtonClicked(object? sender, EventArgs e)
     {
-        OkButton.IsEnabled = false;
         await TryCloseAsync(NameEntry.Text ?? string.Empty);
     }
 }
@@ -166,6 +165,14 @@ if (!result.WasDismissedByTappingOutsideOfPopover)
 
 > [!NOTE]
 > `Popover<T>` declares its own `CloseAsync(CancellationToken)` and `TryCloseAsync(CancellationToken)`. So on a `Popover<object>`, a call with only a token uses it as the token, not as the result.
+
+## Closing a Popover more than once
+
+Users tap a button twice, or tap outside of the `Popover` right before the app closes it. A second `CloseAsync` or `TryCloseAsync` is safe, as it is for a [`Popup`](Popup.md#closing-a-popup-more-than-once):
+
+- While the `Popover` is closing, a second call waits until it has closed. After it has closed, a second call does nothing. In both cases, `TryCloseAsync` returns the result that the `Popover` closed with.
+- The `Popover` returns the result of whatever closed it first, and ignores the results of the other calls. If a tap outside came first, `WasDismissedByTappingOutsideOfPopover` is `true` and the value you passed is not returned.
+- The code after a repeated `CloseAsync` or `TryCloseAsync` runs too. Do work that must happen once, such as navigating to another page, after `await ShowAsync(...)`.
 
 ## Showing and closing a Popover without exceptions
 
@@ -202,8 +209,10 @@ The `switch` is exhaustive without a discard arm.
 | The `Popover` closes | `ShowAsync` returns the `IPopoverResult`. `CloseAsync` completes. | The `IPopoverResult` |
 | The anchor can't be used | `PopoverAnchorUnavailableException` | That exception |
 | The `Popover` is already open, has a parent, or another `Popover` is open in the window | `InvalidPopoverOperationException` | That exception |
-| `CloseAsync` when the `Popover` is not open or is already closing | `InvalidPopoverOperationException` | That exception |
-| The `CancellationToken` is canceled | `OperationCanceledException`. A `Popover` that is already shown stays open. | That exception |
+| `CloseAsync` when the `Popover` is already closing | Waits until the `Popover` has closed | The `IPopoverResult` that the `Popover` closed with |
+| `CloseAsync` when the `Popover` has already closed | Does nothing | The `IPopoverResult` that the `Popover` closed with |
+| `CloseAsync` when the `Popover` has not been shown, or could not be shown | `InvalidPopoverOperationException` | That exception |
+| The `CancellationToken` is canceled | `OperationCanceledException`. This call does not close a `Popover` that is already shown. | That exception |
 | The platform has no native popover | `PlatformNotSupportedException` | That exception |
 | The native popover can't be shown | The platform's exception | That exception |
 | The native popover fails to close | The platform's exception. The `Popover` is closed anyway. | That exception |
@@ -234,7 +243,7 @@ The `Try` methods never return a `default` union.
 ## Cancellation
 
 - The token of `ShowAsync` stops the wait, but doesn't close the `Popover`: call `CloseAsync` for that. Canceled before the `Popover` starts to appear, it also keeps the `Popover` from showing.
-- The token of `CloseAsync` cancels the close only if it is canceled before the close starts. The `Popover` then stays open.
+- The token of `CloseAsync` works only until that call starts to close the `Popover`. A close that has already started is not stopped. When the call waits for an earlier close, the token stops the wait.
 
 ## Placement and size
 

@@ -2,7 +2,7 @@
 title: PopupService - .NET MAUI Community Toolkit
 author: bijington
 description: The PopupService provides a mechanism for displaying Popups within an application using the MVVM pattern.
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # PopupService
@@ -195,7 +195,7 @@ async Task OnCancel()
 }
 ```
 
-This will result in the most recently displayed `Popup` being closed.
+This will result in the most recently displayed `Popup` being closed. For a second call, for example after a double tap, see [Closing a Popup more than once](Popup.md#closing-a-popup-more-than-once).
 
 ### Returning a result
 

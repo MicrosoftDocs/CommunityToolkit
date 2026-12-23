@@ -60,8 +60,8 @@ class LoginPage : ContentPage
     {
         Content = new Grid()
             .RowDefinitions(
-                (Row.Username, 30),
-                (Row.Password, 30),
+                (Row.Username, Auto),
+                (Row.Password, Auto),
                 (Row.Submit, Star))
             .ColumnDefinitions(
                 (Column.Description, Star),
@@ -190,7 +190,7 @@ When each row holds something different, as in a form, use [named rows](#named-r
 
 ## Row
 
-`Row` sets the row of a view. A second argument sets how many rows the view spans.
+`Row` sets the row of a view. With numbers, a second argument sets how many rows the view spans: `.Row(0, 2)`. With names, it is the last row that the view covers: `.Row(Row.Header, Row.Body)`.
 
 ```csharp
 new Grid()
@@ -208,7 +208,7 @@ new Grid()
 
 ## Column
 
-`Column` sets the column of a view. A second argument sets how many columns the view spans.
+`Column` sets the column of a view. With numbers, a second argument sets how many columns the view spans: `.Column(0, 2)`. With names, it is the last column that the view covers: `.Column(Column.Label, Column.Input)`.
 
 ```csharp
 new Grid()
@@ -255,10 +255,21 @@ new Grid()
     .Children(
         new Label()
             .Text("This Label spans every Column")
-            .Row(Row.Header).Column(Column.Label).ColumnSpan(All<Column>()),
+            .Row(Row.Header).Column(Column.Label).ColumnSpan(All<Column>()));
 
-        new BoxView()
-            .Row(Row.Header).Column(Column.Label).RowSpan(All<Row>()));
+// ...
+
+enum Row { Header, Body }
+
+enum Column { Label, Input }
+```
+
+This `Button` spans every row:
+
+```csharp
+new Button()
+    .Text("This Button spans every Row")
+    .Row(Row.Header).Column(Column.Label).RowSpan(All<Row>());
 
 // ...
 

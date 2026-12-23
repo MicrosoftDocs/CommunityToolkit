@@ -194,8 +194,14 @@ be set last. If you set the metadata in XAML or in constructor this note can be 
 
 ### Using TextureView
 
-A `MediaElement` can use `TextureView` on Android Platform. The platform default behavior is to use `SurfaceView`. Using Texture View adds support
-to allow transparencies and other effects. This is set by changing the builder to use
+On Android, a `MediaElement` shows its video in a `SurfaceView` or a `TextureView`. The default depends on the Android version:
+
+- **Android 11 (API 30) and later:** `SurfaceView`.
+- **Android 8.0 through 10 (API 26 through 29):** `TextureView`. On these versions, removing a `SurfaceView` while it moves, for example during an animation or a scroll, can crash the app. Android 11 fixed this.
+
+Through CommunityToolkit.Maui.MediaElement v13.0.0, the default was `SurfaceView` on every Android version. If your app uses v13.0.0 or earlier, choose `TextureView` yourself, as shown below. To do that only on Android 8.0 through 10, call `SetDefaultAndroidViewType` only when `OperatingSystem.IsAndroid() && !OperatingSystem.IsAndroidVersionAtLeast(30)` is `true`.
+
+A `TextureView` also supports transparencies and other effects. To use it on every Android version, change the builder to use
 
 ```csharp
 .UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: false, static options => 
@@ -218,11 +224,15 @@ var mediaElement = new MediaElement
 ```
 
 > [!IMPORTANT]
-> We do not recommend using TextureView unless you have a specific need for it. It has possible performance related issues if enabled and is recommended only for those that need transparencies and other advanced features.
+> On Android 11 and later, we do not recommend using TextureView unless you have a specific need for it. It has possible performance related issues if enabled and is recommended only for those that need transparencies and other advanced features.
+
+To use a `SurfaceView` on Android 8.0 through 10 anyway, set `AndroidViewType.SurfaceView` in the same way. Removing the `MediaElement` can then crash the app on these versions.
 
 ### Display video inside a `Border` on Android 10 and 11
 
-On Android 10 and 11 (API 29 and 30), the video of a `MediaElement` that uses the default `SurfaceView` isn't visible when the `MediaElement` is inside a .NET MAUI `Border`: the audio plays, but the area of the video shows the background of the page. The `Border` draws its content into a hardware layer, and on these Android versions a `SurfaceView` can't show its video through that layer. For more information, see [dotnet/maui#40186](https://github.com/dotnet/maui/issues/40186).
+On Android 10 and 11 (API 29 and 30), the video of a `MediaElement` that uses a `SurfaceView` isn't visible when the `MediaElement` is inside a .NET MAUI `Border`: the audio plays, but the area of the video shows the background of the page. The `Border` draws its content into a hardware layer, and on these Android versions a `SurfaceView` can't show its video through that layer. For more information, see [dotnet/maui#40186](https://github.com/dotnet/maui/issues/40186).
+
+This happens by default on Android 11, and through CommunityToolkit.Maui.MediaElement v13.0.0 also on Android 10. In later versions, a `MediaElement` on Android 10 uses a `TextureView` by default, so it happens there only when your app chooses `SurfaceView`.
 
 To display the video, either:
 

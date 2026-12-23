@@ -1,6 +1,6 @@
 ---
 title: RangeSlider - .NET MAUI Community Toolkit
-author: stephenquan
+author: TheCodeTraveler
 description: "The RangeSlider is a slider with two thumbs that lets the user select a range of numbers, such as a lowest and a highest price."
 ms.date: 12/23/2026
 ---

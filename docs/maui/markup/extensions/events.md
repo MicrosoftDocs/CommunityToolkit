@@ -37,19 +37,23 @@ You can also pass a method with the same parameters, as in `.OnClicked(Refresh)`
 > `-=` can't remove a handler that an `On<Event>` method added. A page that adds a handler to something that lives longer, such as `Application`, `Window` or `Shell`, stays in memory as long as that does, and the handler keeps running after the page is closed. Add such a handler with `+=`, and remove it with `-=`:
 >
 > ```csharp
+> Window? window;
+>
 > protected override void OnAppearing()
 > {
 >     base.OnAppearing();
->     Shell.Current.Navigated += HandleNavigated;
+>     // The page's own Window can still be null here
+>     window = Shell.Current.Window;
+>     window?.Resumed += HandleResumed;
 > }
 >
 > protected override void OnDisappearing()
 > {
->     Shell.Current.Navigated -= HandleNavigated;
+>     window?.Resumed -= HandleResumed;
 >     base.OnDisappearing();
 > }
 >
-> async void HandleNavigated(object? sender, ShellNavigatedEventArgs e) => await viewModel.RefreshAsync();
+> async void HandleResumed(object? sender, EventArgs e) => await viewModel.RefreshAsync();
 > ```
 >
 > Inside a method chain, use [`Invoke`](object-extensions.md#invoke) and `+=`.
@@ -93,13 +97,15 @@ public AppShell()
 {
     this.OnNavigating(async e =>
     {
-        if (CurrentPage is EditPage editPage && !await editPage.CanLeaveAsync())
+        if (e.Source is not ShellNavigationSource.Push && CurrentPage is EditPage editPage && !await editPage.CanLeaveAsync())
         {
             e.Cancel();
         }
     });
 }
 ```
+
+`ShellNavigationSource.Push` means that a page opens on top, so the edit page stays open. Popups and modal pages count too: without the check, a question on one runs this handler again and again.
 
 Add the handler once, in your `Shell`, as here. When each page adds its own, the pages that are already closed ask too.
 

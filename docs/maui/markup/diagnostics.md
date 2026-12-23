@@ -19,7 +19,7 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
-| [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the handler sets nothing after its first `await` |
+| [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
 
 ## Typed bindings
 
@@ -676,9 +676,9 @@ The light bulb offers one of these fixes:
 - **`Remove 'async'`**, when the `async` lambda has nothing to await.
 - **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`. It also adds the `await` that a lambda such as `e => SaveAsync(e.Url)` lacks.
 
-Neither fix is offered when the handler contains a directive such as `#if`, because that can hide an `await` or a value of another platform. The second fix is not offered either when:
+Neither fix is offered when the handler has `#if` code for another platform, because that can hide an `await` or a value. The second fix is also not offered when:
 
-- the handler could set a value after its first `await`;
+- the code could set a value below the first `await`, even in another `if` branch, or in the same loop as an `await`;
 - the handler is a method that needs more than the control and the event args;
 - the lambda is only a call with `?.`, such as `() => viewModel?.SaveAsync()`;
 - the handler is a method whose code is in an interface or another project, and that method takes the event args;

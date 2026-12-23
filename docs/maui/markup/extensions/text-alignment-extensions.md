@@ -2,7 +2,7 @@
 title: TextAlignment extensions - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The TextAlignment extensions provide a series of extension methods that support configuring the text alignment of controls implementing ITextAlignment.
-ms.date: 05/18/2022
+ms.date: 12/22/2026
 ---
 
 # TextAlignment extensions
@@ -164,3 +164,23 @@ using CommunityToolkit.Maui.Markup.RightToLeft;
 
 new Label().TextRight()
 ```
+
+## Your own controls
+
+A class that implements `ITextAlignment` itself gets the same extension methods. It gets the methods for each alignment property that has a setter your app's code can use.
+
+```cs
+public class Badge : View, ITextAlignment
+{
+    public TextAlignment HorizontalTextAlignment { get; set; }
+    public TextAlignment VerticalTextAlignment { get; set; }
+}
+
+// ...
+
+new Badge().TextCenter()
+```
+
+A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make the class `internal` or move it out.
+
+Call these methods as extension methods, such as `new Badge().TextCenter()`. Don't call them through the generated class, because its name changes when a second control has the same class name.

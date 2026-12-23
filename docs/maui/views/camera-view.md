@@ -2,7 +2,7 @@
 title: CameraView - .NET MAUI Community Toolkit
 author: bijington
 description: "The CameraView provides the ability to connect to a camera, display a preview from the camera, take photos, and record videos."
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # CameraView
@@ -338,7 +338,7 @@ The final change involves binding the `CameraFlashMode` property of the `CameraV
 The `CameraView` provides the ability to programmatically change resolution for images captured from the current camera.
 
 > [!NOTE]
-> This will not change the resolution displayed in the preview from the camera.
+> The resolution can also change the preview. On Android, the preview uses a size that fits within it and has the photo's shape. On iOS and Mac Catalyst, the camera uses one format for the preview and photos.
 
 The `SelectedCamera` property also provides the `SupportedResolutions` which makes it possible to determine which resolutions the current camera supports.
 
@@ -390,6 +390,22 @@ The final change involves binding the `ImageCaptureResolution` property of the `
 
 </ContentPage>
 ```
+
+## PreviewAspect
+
+`PreviewAspect` sets how the live preview fits the `CameraView` when the camera picture has another shape:
+
+- `AspectFit` (default) shows the whole picture, with bars next to it.
+- `AspectFill` fills the view and cuts off the edges that don't fit. A photo then contains more than the preview shows.
+
+```xaml
+<toolkit:CameraView PreviewAspect="AspectFill" />
+```
+
+The preview is never stretched: `Fill` works like `AspectFill`, and `Center` works like `AspectFit`. The property doesn't change photos or videos. On Android, iOS and Mac Catalyst the bars are black, or have the `BackgroundColor` of the `CameraView`.
+
+> [!NOTE]
+> On Windows, some cameras use different shapes for the preview and for photos. A photo can then contain more than the preview shows, also with `AspectFit`.
 
 ## CaptureImage
 
@@ -859,9 +875,9 @@ A caller that awaits a cancelled `StartCameraPreview` or `StartVideoRecording` g
 
 If your app sets `CameraViewHandler.PlatformViewFactory`, the `CameraView` shows the camera in the platform view that your factory returns:
 
-- **Android:** the `PreviewView` keeps what your app set on it, such as its `ScaleType` and `ImplementationMode`. On Android 12 (API 31) and later, while a `PreviewEffect` is set, the `CameraView` switches it to `ImplementationMode.Compatible`, because a `SurfaceView` doesn't show the effect. The `CameraView` gives your mode back when the preview session ends. On Android 8.0 and 8.1 (API 26 and 27), the `PreviewView` that the `CameraView` creates itself renders through a `TextureView` (`ImplementationMode.Compatible`), because removing a `SurfaceView` preview there can crash the app. To use a `SurfaceView` there anyway, return your own `PreviewView` from the factory.
-- **iOS and Mac Catalyst:** the `CameraView` adds its preview to the `UIView`, behind the subviews of your app, and the preview follows the size of the `UIView`.
-- **Windows:** only a `MediaPlayerElement` can show the preview, and it keeps what your app set on it, such as its `Stretch`. With any other element, the camera works without a visible preview, and a warning is written to the trace output.
+- **Android:** the `PreviewView` keeps what your app set on it, such as its `ScaleType` and `ImplementationMode`, except that once you set [`PreviewAspect`](#previewaspect), it sets the `ScaleType`. On Android 12 (API 31) and later, while a `PreviewEffect` is set, the `CameraView` switches it to `ImplementationMode.Compatible`, because a `SurfaceView` doesn't show the effect. The `CameraView` gives your mode back when the preview session ends. On Android 8.0 and 8.1 (API 26 and 27), the `PreviewView` that the `CameraView` creates itself renders through a `TextureView` (`ImplementationMode.Compatible`), because removing a `SurfaceView` preview there can crash the app. To use a `SurfaceView` there anyway, return your own `PreviewView` from the factory.
+- **iOS and Mac Catalyst:** the `CameraView` adds its preview to the `UIView`, behind the subviews of your app, and the preview follows the size of the `UIView`. [`PreviewAspect`](#previewaspect) scales the preview inside the `UIView`.
+- **Windows:** only a `MediaPlayerElement` can show the preview, and it keeps what your app set on it, such as its `Stretch`, until you set [`PreviewAspect`](#previewaspect), which then sets the `Stretch`. With any other element, the camera works without a visible preview, and a warning is written to the trace output.
 
 The view stays your app's. When the handler disconnects, the `CameraView` releases the camera, and on iOS and Mac Catalyst it removes its preview from the `UIView`, but it doesn't dispose your view.
 
@@ -874,11 +890,12 @@ Use `CameraView.Scenario` to add shared frame analysis or native camera processi
 | Property | Type | Description | Default Value |
 |---------|---------|---------|---------|
 | `CameraFlashMode` | `CameraFlashMode` | Gets or sets the flash mode for the camera. This is a bindable property. | `CameraFlashMode.Off` |
-| `ImageCaptureResolution` | `Size` | Gets or sets the resolution for image capture. Does not affect the preview resolution. This is a bindable property. | `Size.Zero` |
+| `ImageCaptureResolution` | `Size` | Gets or sets the resolution for image capture. This is a bindable property. | `Size.Zero` |
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
 | `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
 | `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
+| `PreviewAspect` | `Aspect` | Gets or sets how the live preview fits the view. This is a bindable property. | `Aspect.AspectFit` |
 | `PreviewEffect` | `CameraPreviewEffect?` | Gets or sets the [preview effect](../scenarios/preview-effects.md) that changes what the live preview shows. A change applies at once, except that turning it on during a recording on iOS or Mac Catalyst can wait until the recording ends. Not supported on Windows. This is a bindable property. | `null` |
 | `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md) that processes the live preview. A change applies the next time a preview session starts. This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |

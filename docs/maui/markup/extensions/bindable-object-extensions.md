@@ -62,32 +62,32 @@ The overloads that take [`handlers`](#computed-values-and-the-handlers-parameter
 
 The `getter` has to read a property or a field, such as `vm.RegistrationCode` or `vm.NestedObject.Text`:
 
-- A property needs a setter that is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class writes back. An `internal` setter is written even when the view model is in another assembly.
+- A property needs a setter that is `public`, `internal` or `protected internal`, or at least as accessible as its getter. For example, a `private` property bound in its own class writes back.
 - The setter can't be `init`-only, and a field can't be `readonly`.
 - When the member belongs to a `struct`, the property or field that holds the `struct` has to be writable too.
 
 A public property with a private setter, `{ get; private set; }`, only shows the value, also when you bind it inside its own class. Pass a `setter` there.
 
-The `getter` can read the member as a wider type, such as an `int` as a `double` for a `Stepper`:
+A number is rounded to the member's type, such as an `int` bound to a `Stepper`:
 
 ```csharp
 new Stepper()
     .Bind(Stepper.ValueProperty,
-            getter: static (ViewModel vm) => (double)vm.Quantity)
+            getter: static (ViewModel vm) => vm.Quantity)
 ```
 
-Markup rounds the number to the member's type, and doesn't write a value that the member can't hold.
+Markup doesn't write a value that the member can't hold.
 
 A `getter` that returns the item itself, such as `static (Story story) => story`, only reads, like `{Binding .}` in XAML. Passing a `setter` with it throws an `InvalidOperationException`.
 
 ##### When Markup can't write
 
-A binding can write to its source while Markup has nothing to write to, for example with a get-only property, a `readonly` field or a captured variable. Then:
+Some two-way bindings have nothing that Markup can write to, for example a get-only property, a `readonly` field or a captured variable. Then:
 
 - Nothing throws. The control only shows the value. What the user enters stays in the control until the source's next change.
 - A `OneWayToSource` binding does nothing.
-- [`MCTM010`](../diagnostics.md#mctm010) warns at build time when the property is .NET MAUI's own, or when you pass the mode. An item itself bound with an explicit mode is the error [`MCTM008`](../diagnostics.md#mctm008).
-- The build can't know the default mode of other properties, such as your own control's. For a two-way one, Markup writes a message with `Trace.TraceWarning` at run time, once for each property and member. The overloads that take `handlers` write none.
+- [`MCTM010`](../diagnostics.md#mctm010) warns at build time when the property is .NET MAUI's own, or when you pass the mode. With an explicit mode, a `getter` that returns the item itself is the error [`MCTM008`](../diagnostics.md#mctm008).
+- The build can't know the default mode of other properties, such as your own control's. For a two-way one, Markup writes a message with `Trace.TraceWarning` at run time, once for each property and member. The overloads that take `handlers` write none, and neither does a `getter` that returns the item itself.
 
 To only read, pass `mode: BindingMode.OneWay`.
 
@@ -308,13 +308,14 @@ new Entry()
     .Bind(Entry.TextProperty,
             getter: static (RegistrationViewModel vm) => vm.RegistrationCode,
             converter: new TextCaseConverter { Type = TextCaseType.Upper },
-            targetNullValue: string.Empty);
+            targetNullValue: string.Empty,
+            mode: BindingMode.OneWay);
 ```
 
 
 See [`TextCaseConverter`](../../converters/text-case-converter.md) for the documentation on it's full usage.
 
-A two-way binding writes back through the converter's `ConvertBack`. Without a `setter`, a `ConvertBack` that throws `NotImplementedException` writes nothing. To only read, pass `mode: BindingMode.OneWay`.
+A two-way binding writes back through the converter's `ConvertBack`. `TextCaseConverter` doesn't support it, so this sample only reads. The build can't see that a converter has no `ConvertBack`, so no diagnostic warns about it.
 
 ##### Inline conversion
 

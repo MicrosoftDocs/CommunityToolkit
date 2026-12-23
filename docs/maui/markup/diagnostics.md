@@ -20,7 +20,7 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM008`](#mctm008) | Error | A typed binding's `getter` returns the item itself, and the binding is asked to write back. | Remove the `setter`, or use `mode: BindingMode.OneWay`. | Yes |
-| [`MCTM010`](#mctm010) | Warning | A typed binding writes back to its source, but can't. | Pass a `setter` or `convertBack`, or use `mode: BindingMode.OneWay`. | Yes |
+| [`MCTM010`](#mctm010) | Warning | A typed binding should write back to its source, but can't. | Pass a `setter` or `convertBack`, or use `mode: BindingMode.OneWay`. | Yes |
 
 ## Typed bindings
 
@@ -374,7 +374,7 @@ A `parameterSetter` or `parameterBindingMode` gets the same fixes under its own 
 
 #### When to suppress MCTM008
 
-Don't suppress it for a `setter`, because the call throws. For an explicit mode the binding only reads, so passing `BindingMode.OneWay` is clearer than suppressing.
+Don't suppress it for a `setter`, because the call throws. With an explicit mode the binding only reads, or does nothing for `OneWayToSource`, so passing `BindingMode.OneWay` is clearer than suppressing.
 
 ### MCTM010
 
@@ -386,7 +386,7 @@ Message: `This binding should write back, but {0}, so {1}. {2}`
 - `{1}`: `the control only shows the value` or `the binding does nothing`.
 - `{2}`: what to change.
 
-It appears when the binding writes to its source and has no way to. That is when the property is .NET MAUI's own and two-way or one-way-to-source by default, or when you pass `BindingMode.TwoWay` or `BindingMode.OneWayToSource`. At run time nothing throws, as described in [When Markup can't write](extensions/bindable-object-extensions.md#when-markup-cant-write).
+It appears when a binding should write back and has no way to: the property is .NET MAUI's own and two-way or one-way-to-source by default, or you pass `BindingMode.TwoWay` or `BindingMode.OneWayToSource`. At run time nothing throws, as described in [When Markup can't write](extensions/bindable-object-extensions.md#when-markup-cant-write).
 
 #### A getter Markup can't write
 
@@ -447,10 +447,10 @@ How to fix it: pass `mode: BindingMode.OneWay`, or bind a property of the item.
 
 #### What MCTM010 does not report
 
-- A property of your app or of another library that is two-way only by default. Markup writes a `Trace.TraceWarning` at run time instead, except in the overloads that take `handlers`.
+- A property of your app or of another library that is two-way only by default. Markup writes a `Trace.TraceWarning` at run time instead, except in the overloads that take `handlers`, and for a `getter` that returns the item itself.
 - A `converter` whose `ConvertBack` doesn't write. The build can't see inside it.
-- A `getter` that isn't a lambda written in the call, or a mode that isn't a constant.
-- A get-only property of a referenced assembly, because the build can't always see its setter.
+- A `getter` or `convert` that isn't written in the call, or a mode that isn't a constant.
+- A property of another project or library that has no setter the build can see, such as `{ get; }` or `{ get; private set; }`.
 
 #### MCTM010 code fixes
 
@@ -475,11 +475,11 @@ The light bulb offers a fix only when the changed call compiles without new warn
 
 - **`Only read with mode: BindingMode.OneWay`**, when the property can be bound `OneWay`.
 
-A OneWay binding behaves differently in one way. A value that code or the user sets on the control can stay, and replace the binding. For `Slider.Value`, `Stepper.Value` and the selection of a `CollectionView` or `CarouselView`, the fix's title says so.
+With `OneWay`, a value that your code sets on the control stays, and the control no longer shows the source's next value. The same happens when the user changes a `Slider`, a `Stepper`, or the selection of a `CollectionView` or a `RadioButtonGroup`. For a `Slider`, a `Stepper` and a `CollectionView`, the fix's title says so. A `OneWayToSource` binding showed nothing, and starts to show the source's value.
 
 #### When to suppress MCTM010
 
-Suppress it when the control has to show the value and keep its `TwoWay` binding. For example, `RefreshView.IsRefreshing` set by code stays set with a `OneWay` binding, but not with a `TwoWay` one:
+Suppress it when the `TwoWay` binding is what you want although it can't write back. For example, `IsLoading` is get-only here, and your page starts the spinner with `refreshView.IsRefreshing = true`. A `TwoWay` binding stops the spinner when `IsLoading` changes to `false`. A `OneWay` one never does.
 
 ```csharp
 #pragma warning disable MCTM010

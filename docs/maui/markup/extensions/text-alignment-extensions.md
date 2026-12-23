@@ -167,7 +167,7 @@ new Label().TextRight()
 
 ## Your own controls
 
-A class that implements `ITextAlignment` itself gets the same extension methods. It gets the methods for each alignment property that has a setter your app's code can use.
+A class that implements `ITextAlignment` itself gets the same extension methods. It gets the methods for each alignment property that has a setter your app's code can use. `TextCenter` sets both properties, so it needs both setters.
 
 ```cs
 public class Badge : View, ITextAlignment
@@ -181,6 +181,8 @@ public class Badge : View, ITextAlignment
 new Badge().TextCenter()
 ```
 
-A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make the class `internal` or move it out.
+For a generic control that isn't `sealed`, pass the type arguments: `new Box<int>().TextCenter<Box<int>, int>()`.
+
+A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make it a top-level `public` or `internal` class.
 
 Call these methods as extension methods, such as `new Badge().TextCenter()`. Don't call them through the generated class, because its name changes when a second control has the same class name.

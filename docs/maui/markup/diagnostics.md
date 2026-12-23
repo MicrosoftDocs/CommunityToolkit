@@ -39,7 +39,7 @@ A typed `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` reads the 
 The analyzer proves the type in these cases:
 
 - The `BindingContext` is set in the object initializer of the view, or on a new local variable before `Bind` is called.
-- A page or view sets its `BindingContext` in its constructor, or in the constructor of a base class in your project, and builds its `Content` there.
+- A page or view sets its `BindingContext` in its constructor, or passes it to the constructor of a base class in the same project, and builds its `Content` there. `this.Content(...)`, and `this.Children(...)` in a layout, work too.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
 - The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
 
@@ -93,7 +93,34 @@ public class SettingsPage : ContentPage
 }
 ```
 
-The same applies when a base page, such as `BaseContentPage<TViewModel>`, sets the `BindingContext` from its constructor parameter, and the base page is in your project.
+The same applies when a base page sets the `BindingContext` from its constructor parameter, also when one base page passes it on to another:
+
+```csharp
+public abstract class BasePage : ContentPage
+{
+    protected BasePage(object viewModel)
+    {
+        BindingContext = viewModel;
+    }
+}
+
+public abstract class BasePage<TViewModel>(TViewModel viewModel) : BasePage(viewModel)
+    where TViewModel : class;
+
+public class SettingsPage : BasePage<SettingsViewModel>
+{
+    public SettingsPage(SettingsViewModel viewModel) : base(viewModel)
+    {
+        Shell.SetNavBarIsVisible(this, false);
+
+        // The error is here: the BindingContext is a SettingsViewModel
+        Content = new Entry()
+            .Bind(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
+    }
+}
+```
+
+Other statements can come before the `Content`, such as `Shell.SetNavBarIsVisible(this, false)`, or a call to your own method that only sets the `Title`. The analyzer reads your methods, property setters and event handlers to see whether they could replace the `BindingContext`.
 
 #### Inherited from a parent
 
@@ -153,13 +180,14 @@ The analyzer reports only what your code shows. It stays silent when:
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
+- code that runs while the page is built could replace the `BindingContext`, such as a view model locator (`ViewModelLocator.Attach(this)`), an attached property that turns one on, a behavior, or an override of `OnBindingContextChanged`;
+- that code can't be read: a `virtual` method, or a method in another project or library that gets the page;
+- the base page is in another project or library;
 - you bind your own control, or a view you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. It also stays silent when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because it can't read that XAML;
 - the template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`;
 - the `CollectionView` or other items view is kept in a field, a property or a variable, because later code can give it other items;
 - your own control declares the `ItemsSource` or `ItemTemplate` property itself, because the control can change the items before the template gets them;
 - the page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, because the binding is not checked until the page has its own.
-
-It can still report a binding that works when a helper sets your own control's `BindingContext`, such as a view model locator that the control calls (`ViewModelLocator.Attach(this)`) or turns on in its XAML (`local:ViewModelLocator.AutoWireViewModel="True"`). Set the `BindingContext` in the control itself, or use `#pragma warning disable` around the reported call.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases the run-time check skips](extensions/bindable-object-extensions.md#a-bindingcontext-of-the-wrong-type).
 

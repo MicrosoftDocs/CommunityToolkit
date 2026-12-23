@@ -2,7 +2,7 @@
 title: Behaviors - .NET MAUI Community Toolkit
 author: bijington
 description: The .NET MAUI Community Toolkit provides a collection of pre-built, reusable behaviors to make developers lives easier.
-ms.date: 03/30/2022
+ms.date: 12/11/2026
 ---
 
 # .NET MAUI Behaviors
@@ -21,6 +21,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable beh
 | [`CharactersValidationBehavior`](characters-validation-behavior.md) | The `CharactersValidationBehavior` is a `Behavior` that allows the user to validate text input depending on specified parameters. |
 | [`EmailValidationBehavior`](email-validation-behavior.md) | The `EmailValidationBehavior` is a `Behavior` that allows users to determine whether or not text input is a valid e-mail address. |
 | [`EventToCommandBehavior`](event-to-command-behavior.md) | The `EventToCommandBehavior` is a `behavior` that allows the user to invoke a `Command` through an `Event`. It is designed to associate Commands to events exposed by controls that were not designed to support Commands. It allows you to map any arbitrary event on a control to a Command. |
+| [`ExpanderAnimationBehavior`](../views/Expander.md#animate-expanding-and-collapsing) | The `ExpanderAnimationBehavior` is a `Behavior` that makes an `Expander` open and close smoothly instead of at once. |
 | [`IconTintColorBehavior`](icon-tint-color-behavior.md) | The `IconTintColorBehavior` is a `behavior` that allows you to tint an image. |
 | [`ImageTouchBehavior`](image-touch-behavior.md) | The `ImageTouchBehavior` extends the `TouchBehavior` by providing the ability to customize `Image` elements based on touch, mouse click and hover events. |
 | [`MaskedBehavior`](masked-behavior.md) | The `MaskedBehavior` is a `Behavior` that allows the user to define an input mask for data entry. |

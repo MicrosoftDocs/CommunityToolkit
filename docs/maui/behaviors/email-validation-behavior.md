@@ -2,7 +2,7 @@
 title: EmailValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The EmailValidationBehavior is a Behavior that allows users to determine whether or not text input is a valid e-mail address."
-ms.date: 04/20/2022
+ms.date: 12/11/2026
 ---
 
 # EmailValidationBehavior

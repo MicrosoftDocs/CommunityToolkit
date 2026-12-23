@@ -2,7 +2,7 @@
 title: TextValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The TextValidationBehavior is a Behavior that allows the user to validate a given text depending on specified parameters."
-ms.date: 11/10/2026
+ms.date: 12/11/2026
 ---
 
 # TextValidationBehavior

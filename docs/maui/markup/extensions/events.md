@@ -15,6 +15,8 @@ new Button()
     .OnClicked(() => viewModel.RefreshAsync());
 ```
 
+When the view model has a command, use [`BindCommand`](bindable-object-extensions.md#bindcommand) instead.
+
 There are no methods for the events that .NET MAUI's obsolete controls declare, such as `ListView.ItemTapped`, or for the events of gesture recognizers. For gestures, use `TapGesture`, `PanGesture`, `PinchGesture` or `SwipeGesture`. For another recognizer, such as `PointerGestureRecognizer`, use `Invoke` and `+=`.
 
 ## Handlers
@@ -32,12 +34,25 @@ The control has its own type, so you don't cast `sender`. A handler with one par
 You can also pass a method with the same parameters, as in `.OnClicked(Refresh)`. An event handler that you already have, such as `void HandleClicked(object? sender, EventArgs e)`, works too: `.OnClicked(HandleClicked)`.
 
 > [!IMPORTANT]
-> `-=` can't remove a handler that an `On<Event>` method added. When you must remove a handler later, add it with `+=`:
+> `-=` can't remove a handler that an `On<Event>` method added. A page that adds a handler to something that lives longer, such as `Application`, `Window` or `Shell`, stays in memory as long as that does, and the handler keeps running after the page is closed. Add such a handler with `+=`, and remove it with `-=`:
 >
 > ```csharp
-> new CollectionView()
->     .Invoke(collectionView => collectionView.SelectionChanged += HandleSelectionChanged);
+> protected override void OnAppearing()
+> {
+>     base.OnAppearing();
+>     Shell.Current.Navigated += HandleNavigated;
+> }
+>
+> protected override void OnDisappearing()
+> {
+>     Shell.Current.Navigated -= HandleNavigated;
+>     base.OnDisappearing();
+> }
+>
+> async void HandleNavigated(object? sender, ShellNavigatedEventArgs e) => await viewModel.RefreshAsync();
 > ```
+>
+> Inside a method chain, use [`Invoke`](object-extensions.md#invoke) and `+=`.
 
 ## Async handlers
 
@@ -51,6 +66,8 @@ new CollectionView()
 An exception in an async handler surfaces as it does in an `async void` event handler: if nothing catches it, the app can crash. Catch the exceptions you expect in the handler.
 
 A method that returns a `ValueTask` needs `async` and `await` in the lambda. Without them, nothing awaits it.
+
+Always return a task. When the view model can be `null`, write `() => viewModel?.SaveAsync() ?? Task.CompletedTask`. A handler that returns `null` throws a `NullReferenceException`.
 
 ## Events that need an answer right away
 
@@ -72,16 +89,38 @@ new WebView()
 `Shell.OnNavigating` does take async handlers. The navigation waits for them, so `Cancel()` works after an `await`:
 
 ```csharp
-shell.OnNavigating(async e =>
+public AppShell()
 {
-    if (!await viewModel.CanLeaveAsync())
+    this.OnNavigating(async e =>
+    {
+        if (CurrentPage is EditPage editPage && !await editPage.CanLeaveAsync())
+        {
+            e.Cancel();
+        }
+    });
+}
+```
+
+Add the handler once, in your `Shell`, as here. When each page adds its own, the pages that are already closed ask too.
+
+Return the `Task`: the navigation doesn't wait for an `async void` method.
+
+To open another page instead, call `Cancel()` first, then `GoToAsync`:
+
+```csharp
+this.OnNavigating(async e =>
+{
+    if (e.Target.Location.OriginalString.Contains("account", StringComparison.Ordinal) && !await viewModel.IsSignedInAsync())
     {
         e.Cancel();
+        await GoToAsync("//login");
     }
 });
 ```
 
 The navigation doesn't wait, and `Cancel()` does nothing, when `CanCancel` is `false`, for example when your code sets `Shell.CurrentItem`. Use `GoToAsync` for a navigation that a handler must be able to stop.
+
+An async handler can't stop the Android back button on the first page of a tab. Override `OnBackButtonPressed` on that page instead.
 
 ## Handle a new binding context
 
@@ -91,6 +130,8 @@ The navigation doesn't wait, and `Cancel()` does nothing, when `CanCancel` is `f
 new Border()
     .OnBindingContextChanged((Border border, Item item) => border.Stroke = item.Color);
 ```
+
+To pass a method, write the type arguments: `.OnBindingContextChanged<Border, Item>(ShowItem)`.
 
 The handler runs only when the binding context changes after this call, and only when the new one has that type.
 
@@ -117,10 +158,12 @@ The compiler's message often names the wrong cause:
 | ----- | ----- | --- |
 | CS1593 | The lambda has one parameter, but the event has no data, as in `.OnClicked(button => ...)`. | Use `() => ...`, or `(button, _) => ...` when you need the control. |
 | CS1503 | You passed a method that has an optional parameter, such as `Task RefreshAsync(CancellationToken token = default)`, or an `EventHandler` variable. | Use a lambda, `() => RefreshAsync()`. For a variable, pass `handler.Invoke`. |
+| CS1503 from `OnBindingContextChanged` | You passed a method that takes the new binding context. | Write the type arguments, `.OnBindingContextChanged<Border, Item>(ShowItem)`. |
+| CS0407, or CS1503 for a method with parameters | You passed a method that returns a `ValueTask`. | Use a lambda, `async () => await SaveAsync()`. |
 | CS0029, CS0311, CS1643 or CS1662 | The lambda declares the control as `object? sender`, or the control doesn't have the event. | Leave out the parameter types, as in `(button, e) => ...`, and check that the control has the event. |
 | CS1501, CS1660 or CS0103 | You called the method in your own page without `this`. | `this.OnAppearing(...)`. |
 | CS1501, and `this` is there | The handler doesn't fit, for the same reason as CS1593 or CS1503. | Use the fix for CS1593 or CS1503. |
-| CS0121 | Another library has a method with the same name. | Call it as `ButtonExtensions.OnClicked(button, ...)`, or import only one of the namespaces. |
+| CS0121 | Another library has a method with the same name. | Use the full name, `CommunityToolkit.Maui.Markup.ButtonExtensions.OnClicked(button, ...)`, or import only one of the namespaces. |
 
 ## Good to know
 
@@ -129,8 +172,7 @@ The compiler's message often names the wrong cause:
 - `Slider.ValueChanged` and `Stepper.ValueChanged` are also raised when a new `Minimum` or `Maximum` moves the value.
 - On Android, `HybridWebView` raises `RawMessageReceived` and `WebResourceRequested` on a background thread. Use `Dispatcher` to change the UI.
 - Async work in a `Window`'s `Deactivated`, `Stopped` or `Destroying` handler may not finish before the operating system suspends or ends the app.
-- A page that adds a handler to an event of `Application` or `Window` stays in memory as long as the `Application` or `Window` does.
-- `Application.RequestedThemeChanged` is the exception: .NET MAUI keeps its handlers only while the object that they belong to is in memory. Pass a method of your `App` class, page or service. A lambda that uses a local variable or a parameter of the method around it stops running after a garbage collection.
+- A page can use `OnRequestedThemeChanged` and never remove its handler: .NET MAUI keeps the handlers of `Application.RequestedThemeChanged` only while the object that they belong to is in memory. Pass a method of your `App` class, page or service. A lambda that uses a local variable or a parameter of the method around it stops running after a garbage collection.
 
 ## API
 

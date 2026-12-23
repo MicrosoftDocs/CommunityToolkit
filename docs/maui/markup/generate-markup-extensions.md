@@ -142,7 +142,7 @@ Four cases can stop an app from compiling:
 * **A file imports an old text alignment class with `using static`**, such as `using static CommunityToolkit.Maui.Markup.TextAlignmentExtensions_Label;`, and has no `using CommunityToolkit.Maui.Markup;`. A call such as `label.TextCenter()` reports CS1061. Add `using CommunityToolkit.Maui.Markup;`. For `TextLeft` and `TextRight`, add `using CommunityToolkit.Maui.Markup.LeftToRight;` or `.RightToLeft;`, the namespace of the class that you import.
 * **Your app treats warnings as errors.** The build can report [MCTM003](diagnostics.md#mctm003) where a call set the wrong property (use `.Set(...)` as the message says), [MCTM102](obsoletions.md#MCTM102) for a text alignment call by class name, and [MCTM103](obsoletions.md#MCTM103) for text alignment on an `EntryCell`. Suppressing CS0618 doesn't cover `MCTM102` and `MCTM103`.
 
-.NET MAUI has a class named `LayoutExtensions` too. Code that names it, as in `LayoutExtensions.ComputeFrame(view, bounds)`, and imports both namespaces also reports CS0104. Write `Microsoft.Maui.Layouts.LayoutExtensions`.
+.NET MAUI has classes named `LayoutExtensions` and `WindowExtensions` too. Code that names one, as in `LayoutExtensions.ComputeFrame(view, bounds)` or `WindowExtensions.CaptureAsync(window)`, and imports both namespaces also reports CS0104. Write `Microsoft.Maui.Layouts.LayoutExtensions` or `Microsoft.Maui.WindowExtensions`.
 
 Two cases compile, but can call C# Markup's method instead of yours:
 

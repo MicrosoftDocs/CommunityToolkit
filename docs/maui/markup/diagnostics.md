@@ -414,7 +414,7 @@ When the `getter` reads something other than its parameter, such as a captured v
 
 The message says that the control *may* only show the value, because Markup also writes another project's `internal` setter, which the build can't see.
 
-How to fix it: pass a `setter`, or pass `mode: BindingMode.OneWay`.
+How to fix it: give the property a public setter, pass a `setter`, or pass `mode: BindingMode.OneWay`. If the property has an `internal` setter, the binding already writes back: make that setter public, or suppress the warning.
 
 #### A getter that converts the member
 

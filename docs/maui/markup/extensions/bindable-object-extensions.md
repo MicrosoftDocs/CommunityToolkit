@@ -78,7 +78,7 @@ new Stepper()
 
 Markup doesn't write a value that the member can't hold.
 
-The `getter` can't convert the member to a type that Markup can't undo, such as an enum read as a number. Pass a `setter` there:
+Markup can't undo every conversion in a `getter`, for example an enum read as a number. Pass a `setter` that converts the value back:
 
 ```csharp
 new Picker()
@@ -210,8 +210,6 @@ new Slider { Maximum = 100 }
             getter: static (ViewModel vm) => vm.Volume);
 ```
 
-A `DatePicker` writes the date back without its time of day, even when nobody edits it. To only show the date, pass `mode: BindingMode.OneWay`.
-
 When a limit is bound too, bind it first, then set the other limit, and bind the value last. An object initializer runs before `Bind`, so use `Invoke` to set the other limit:
 
 ```csharp
@@ -222,6 +220,8 @@ new Slider()
     .Bind(Slider.ValueProperty,
             getter: static (ViewModel vm) => vm.Volume);
 ```
+
+A `DatePicker` writes the date back without its time of day, even when nobody edits it. To only show the date, pass `mode: BindingMode.OneWay`.
 
 #### A BindingContext of the wrong type
 

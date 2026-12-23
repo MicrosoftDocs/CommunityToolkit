@@ -2,7 +2,7 @@
 title: BindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [BindableProperty] attribute generates a BindableProperty and the property body for a partial property."
-ms.date: 12/11/2026
+ms.date: 12/23/2026
 ---
 
 # BindableProperty attribute
@@ -16,7 +16,7 @@ Rules:
 - Its type can be stored as `object`: no pointer, `ref` or `ref struct` types ([`MCTSG038`](diagnostics.md#mctsg038)).
 - It is not an indexer, a static property or an explicit interface implementation.
 
-[`MCTSG005` to `MCTSG043`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
+[`MCTSG005` to `MCTSG044`](diagnostics.md#all-diagnostics) report every case the generator cannot handle.
 
 ## Syntax
 
@@ -180,6 +180,28 @@ public partial class BindablePropertyDemoGauge : Label
 ```
 
 A name that cannot be used is reported as an error on the attribute argument: not found ([`MCTSG010`](diagnostics.md#mctsg010)), not accessible ([`MCTSG039`](diagnostics.md#mctsg039)), not `static` ([`MCTSG011`](diagnostics.md#mctsg011)), wrong signature ([`MCTSG012`](diagnostics.md#mctsg012)), and the cases in [`MCTSG023`](diagnostics.md#mctsg023) to [`MCTSG025`](diagnostics.md#mctsg025).
+
+### Code in a callback string
+
+A callback option can also hold code, such as a lambda:
+
+```csharp
+// Card.xaml contains <Label x:Name="TitleLabel" />
+public partial class Card : ContentView
+{
+    public Card() => InitializeComponent();
+
+    [BindableProperty(PropertyChangedMethodName = "(bindable, oldValue, newValue) => ((Card)bindable).TitleLabel.Text = (string)newValue")]
+    public partial string Title { get; set; }
+}
+```
+
+The code can use what your file can use, except a `file`-local type: its `using` directives, the private members of the class, and members that source generators write, such as `x:Name` elements. The code is static, so reach instance members through `bindable`, as the example does. Code that does not compile is reported on the argument ([`MCTSG044`](diagnostics.md#mctsg044)).
+
+Prefer `nameof` and a method. The editor does not complete or refactor code inside a string. It can also report a `using` directive as unnecessary (`IDE0005`) when only such code needs it. Keep that directive.
+
+> [!NOTE]
+> In v18.0.0, callback code cannot use everything listed here. The example above builds there, but setting `Title` throws a `NullReferenceException`. Use a later release.
 
 ## Attributes you put on the property
 

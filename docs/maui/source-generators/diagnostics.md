@@ -1,15 +1,15 @@
 ---
 title: Bindable property generator diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The diagnostics MCTSG005 to MCTSG043 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
-ms.date: 12/11/2026
+description: "The diagnostics MCTSG005 to MCTSG044 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
+ms.date: 12/23/2026
 ---
 
 # Bindable property generator diagnostics
 
-The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG043`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
+The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report the diagnostics `MCTSG005` to `MCTSG044`. All use the category `BindablePropertyGenerator`. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page.
 
-- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in v17.0.0, such as [`MCTSG011`](#mctsg011), [`MCTSG012`](#mctsg012), [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024), [`MCTSG025`](#mctsg025) and [`MCTSG040`](#mctsg040). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
+- **Error** rules report code that cannot work as written. The rule adds an error on your line that says how to fix it. For a callback, the compiler error in the generated file stays until you fix the callback. Some Error rules report code that built in v17.0.0, such as [`MCTSG011`](#mctsg011), [`MCTSG012`](#mctsg012), [`MCTSG023`](#mctsg023), [`MCTSG024`](#mctsg024), [`MCTSG025`](#mctsg025), [`MCTSG040`](#mctsg040) and [`MCTSG044`](#mctsg044). They are listed in [Upgrading from the experimental release](upgrade-from-experimental.md#10-new-diagnostics).
 - **Warning** rules report code that builds, but is clearly wrong at run time.
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
@@ -60,6 +60,7 @@ In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, 
 | [`MCTSG041`](#mctsg041) | Error | A member uses the name that the generator reserves for the factory, `Create{PropertyName}Property`. | Remove or rename the member. | Yes |
 | [`MCTSG042`](#mctsg042) | Info | Documentation is set for the `Get` or `Set` method of an accessor set to `AccessModifier.None`, which the generator does not write. | Remove the documentation setting, or give the accessor another accessibility. | Yes |
 | [`MCTSG043`](#mctsg043) | Warning | The default value is a static field or property that holds a mutable object, so every object shares one instance. | Give each object its own instance, for example `[.. source]` for a collection. | Yes, for a collection |
+| [`MCTSG044`](#mctsg044) | Error | The code in a callback option, such as a lambda, does not compile. | Correct the code, or move it to a `static` method and name that method with `nameof`. | No |
 
 ## Property declaration
 
@@ -1048,6 +1049,7 @@ What the rule leaves alone:
 - A `const`.
 - A static returned through a local variable or a helper method, such as `Copy(Shared)`.
 - A `return` inside a lambda, an anonymous method or a local function in the creator.
+- A creator written as [code in the callback string](bindable-property.md#code-in-a-callback-string), such as `"bindable => Shared"`.
 - A static property with its own getter, because it may build a new instance on every read.
 - An initializer that is ignored because a creator is set ([`MCTSG022`](#mctsg022)).
 
@@ -1374,6 +1376,57 @@ Code fix titles:
 - `Make 'OnChanged' internal`
 
 The fix is not offered for a member from a referenced assembly.
+
+### MCTSG044
+
+**Callback code does not compile** (Error)
+
+Message: `The code in {0} does not compile: {1}; correct the code, or move it to a static method and name that method with nameof`
+
+A callback string can hold code, such as a lambda. The generator copies it unchanged into a generated file that repeats the using directives of your file, and the compiler checks it there. Correct the code, or move it to a static method and name that method with nameof, so that the editor checks, completes and refactors it like any other code.
+
+Example that triggers it:
+
+```csharp
+public partial class Host : View
+{
+    [BindableProperty(PropertyChangedMethodName = "(bindable, oldValue, newValue) => Aply((string)newValue)")]
+    public partial string Text { get; set; }
+
+    static void Apply(string text)
+    {
+    }
+}
+```
+
+How to fix it:
+
+```csharp
+public partial class Host : View
+{
+    [BindableProperty(PropertyChangedMethodName = nameof(OnTextChanged))]
+    public partial string Text { get; set; }
+
+    static void OnTextChanged(BindableObject bindable, object oldValue, object newValue) => Apply((string)newValue);
+
+    static void Apply(string text)
+    {
+    }
+}
+```
+
+`{1}` is the compiler's own error, here `CS0103: The name 'Aply' does not exist in the current context`. Unless it is a syntax error, the build also shows it in the generated file with the copied code, for example `MyApp.Host-InlineCallbacks.g.cs`. Both errors go away together.
+
+Common causes:
+
+- A semicolon after the lambda.
+- A missing `using` directive. The IDE can report a directive as unnecessary (`IDE0005`) when only a callback string needs it.
+- A `file`-local type. No other file can use one, so remove `file`, or move the code to a `static` method of the class that has the property.
+- A name that two `using` directives provide (`CS0104`). Write the full name.
+
+Code fix: none. Only you know what the code should do.
+
+See [Code in a callback string](bindable-property.md#code-in-a-callback-string).
 
 ## Declared fields and accessors
 

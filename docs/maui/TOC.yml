@@ -327,6 +327,8 @@ items:
       href: markup/extensions/dynamic-resource-handler-extensions.md
     - name: "Element extensions"
       href: markup/extensions/element-extensions.md
+    - name: "Event extensions"
+      href: markup/extensions/events.md
     - name: "FlexLayout extensions"
       href: markup/extensions/flex-layout-extensions.md
     - name: FuncConverter

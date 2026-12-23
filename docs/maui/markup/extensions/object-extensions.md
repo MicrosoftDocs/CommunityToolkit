@@ -2,7 +2,7 @@
 title: Object extensions - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The Object Extensions provide a series of extension methods that support configuring any object.
-ms.date: 11/05/2022
+ms.date: 12/23/2026
 ---
 
 # Object extensions
@@ -29,11 +29,11 @@ Content = new Label()
 
 ## Invoke
 
-The `Invoke` method allows you to perform an `Action` against. 
+The `Invoke` method runs an `Action` on an object and returns the same object.
 
-One benefit is the ability to fluently subscribe event handlers or configure other parts of your application.
+One benefit is the ability to fluently configure other parts of your application.
 
-This example subscribes the `SelectionChanged` event on the `CollectionView`.
+To add an event handler, use the [`On<Event>` methods](events.md). Use `Invoke` and `+=` for a handler that you must remove later with `-=`, and for the events of your own controls and of other libraries:
 
 ```csharp
 new CollectionView()

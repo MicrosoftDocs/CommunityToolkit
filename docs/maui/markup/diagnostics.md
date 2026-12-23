@@ -1,13 +1,13 @@
 ---
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 and MCTM007, with the fix for each case."
+description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006, MCTM007 and MCTM011, with the fix for each case."
 ms.date: 12/23/2026
 ---
 
 # Markup diagnostics
 
-The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It reports typed bindings that cannot work, calls that set the wrong property, and controls that [`[GenerateMarkupExtensions]`](generate-markup-extensions.md) can't fully cover. It also suggests Markup methods in place of object initializers. Each message says what to change, and its help link opens the matching section on this page.
+The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It reports typed bindings that cannot work, calls that set the wrong property, async handlers that .NET MAUI doesn't wait for, and controls that [`[GenerateMarkupExtensions]`](generate-markup-extensions.md) can't fully cover. It also suggests Markup methods in place of object initializers. Each message says what to change, and its help link opens the matching section on this page.
 
 ## All diagnostics
 
@@ -19,6 +19,7 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
+| [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the handler sets nothing after its first `await` |
 
 ## Typed bindings
 
@@ -601,6 +602,94 @@ Set its severity in an `.editorconfig` file. Use `none` to turn it off, or `warn
 ```ini
 [*.cs]
 dotnet_diagnostic.MCTM007.severity = none
+```
+
+## Event handlers
+
+### MCTM011
+
+**Async handler for an event that doesn't wait for it** (Error, category `Usage`)
+
+Message: `Pass {0} a handler that isn't async. .NET MAUI uses what a '{1}' handler sets as soon as the handler returns, and an async handler returns at its first await. If yours sets everything before that, use '.Invoke({2} => {2}.{3} += ...)' instead.`
+
+- `{0}`: the C# Markup method, such as `OnNavigating`.
+- `{1}`: the event, such as `WebView.Navigating`.
+- `{2}`: the control, such as `webView`.
+- `{3}`: the event's name, such as `Navigating`.
+
+It reports an async handler for these events: `WebView.Navigating`, `Window.ModalPopping`, `Application.ModalPopping`, `Window.Backgrounding`, `HybridWebView.WebViewInitializing` and `HybridWebView.WebResourceRequested`. An async handler is an `async` lambda, a lambda that only returns a `Task` or `ValueTask`, or a method that is `async` or returns a `Task`.
+
+Example that triggers it:
+
+```csharp
+new WebView()
+    .OnNavigating(async e => e.Cancel = !await viewModel.CanOpenAsync(e.Url));
+```
+
+.NET MAUI reads `Cancel` while `CanOpenAsync` is still running, so the page opens anyway.
+
+How to fix it: decide without waiting.
+
+```csharp
+new WebView()
+    .OnNavigating(e => e.Cancel = !viewModel.IsAllowed(e.Url));
+```
+
+For `HybridWebView.WebResourceRequested`, `SetResponse` takes a `Task` for content that is still loading:
+
+```csharp
+new HybridWebView()
+    .OnWebResourceRequested(e =>
+    {
+        if (e.Uri.AbsolutePath is "/data.json")
+        {
+            e.Handled = true;
+            e.SetResponse(200, "OK", "application/json", viewModel.OpenDataAsync());
+        }
+    });
+```
+
+When you must wait for the answer, cancel first, then ask, and open the page yourself. An async handler that sets everything before its first `await` works, but you add it to the event itself. In this example, `AskToAllowAsync` also makes `IsAllowed` accept the address, so the second navigation goes through:
+
+```csharp
+new WebView()
+    .Invoke(webView => webView.Navigating += async (_, e) =>
+    {
+        if (viewModel.IsAllowed(e.Url))
+        {
+            return;
+        }
+
+        e.Cancel = true;
+
+        if (await viewModel.AskToAllowAsync(e.Url))
+        {
+            webView.Source = e.Url;
+        }
+    });
+```
+
+#### Code fixes
+
+The light bulb offers one of these fixes:
+
+- **`Remove 'async'`**, when the `async` lambda awaits nothing.
+- **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`.
+
+The second fix is not offered when:
+
+- the handler could set a value after its first `await`;
+- the lambda is only a call with `?.`, such as `() => viewModel?.SaveAsync()`;
+- the handler is a method whose code is in an interface or another project, and that method takes the event args;
+- you wrote the call as `WebViewExtensions.OnNavigating(webView, ...)`.
+
+#### Change the severity
+
+`MCTM011` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM011.severity = warning
 ```
 
 ## Suppress a diagnostic

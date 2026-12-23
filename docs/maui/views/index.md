@@ -28,7 +28,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable vie
 | [`Map (Removed)`](Map.md) | The Windows `Map` implementation was removed in the .NET 11 release. Use the `Map` control from .NET MAUI instead. |
 | [`MediaElement`](MediaElement.md) | The `MediaElement` is a view for playing multimedia such as audio and video. |
 | [`Popup`](Popup.md) | The `Popup` view allows developers to build their own custom UI and present it to their users. |
-| [`RangeSlider`](range-slider.md) | The `RangeSlider` is a slider with two thumbs, with which the user selects a range of numbers. |
+| [`RangeSlider`](range-slider.md) | The `RangeSlider` is a slider with two thumbs that lets the user select a range of numbers. |
 | [`RatingView`](RatingView.md) | The `RatingView` is an ItemTemplate designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms. |
 | [`SegmentedControl`](segmented-control.md) | The `SegmentedControl` shows a horizontal row of mutually exclusive text segments, of which at most one is selected. |
 | [`SemanticOrderView`](semantic-order-view.md) | The `SemanticOrderView` provides the ability to control the order of VisualElements for screen readers and improve the Accessibility of an application. |

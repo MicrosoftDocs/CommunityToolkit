@@ -1,13 +1,13 @@
 ---
 title: RangeSlider - .NET MAUI Community Toolkit
 author: stephenquan
-description: "The RangeSlider is a slider with two thumbs, with which the user selects a range of numbers, such as a lowest and a highest price."
+description: "The RangeSlider is a slider with two thumbs that lets the user select a range of numbers, such as a lowest and a highest price."
 ms.date: 12/23/2026
 ---
 
 # RangeSlider
 
-The `RangeSlider` is a slider with two thumbs, with which the user selects a range of numbers, such as a lowest and a highest price. The whole line is the track. The part between the two thumbs is the selected range.
+The `RangeSlider` is a slider with two thumbs that lets the user select a range of numbers, such as a lowest and a highest price. The whole line is the track. The part between the two thumbs is the selected range.
 
 | Platform | Control |
 | --- | --- |
@@ -165,7 +165,7 @@ A value that your app sets isn't rounded to a step. A `StepSize` that isn't fini
 
 ## Events and commands
 
-`LowerValueChanged` and `UpperValueChanged` are raised after the value changed, whether the user moved the thumb or your app set the property.
+`LowerValueChanged` and `UpperValueChanged` are raised after the value changed: when the user moved the thumb, when your app set the property, and when a value that nothing has set followed `Minimum` or `Maximum`.
 
 A drag runs in this order:
 
@@ -233,7 +233,7 @@ A thumb whose color you don't set keeps the platform's color. On Windows the col
 - A negative or non-finite size is ignored, and .NET MAUI logs a warning.
 - The thumbs keep their size. The control grows when the track or the selected range needs more height, unless you set `HeightRequest`.
 
-The thumbs hide the ends of the selected range, unless the track is thicker than they are. With Material 3 they show beside the gap.
+The thumbs hide the ends of the selected range, unless the track is thicker than they are. With Material 3 the ends show beside the gap, and on iOS 26 and later they show through a pressed thumb.
 
 ### Size and position
 
@@ -266,7 +266,7 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
     FlowDirection="RightToLeft" />
 ```
 
-`Minimum` must be lower than `Maximum`. Otherwise the user can't move the thumbs. Analyzer `MCT006` warns when both are numbers in XAML or in a C# object initializer. For other values, such as bindings, the control writes one trace warning when the range stays reversed for five seconds. To show the highest value on the left, set `FlowDirection` to `RightToLeft`.
+`Minimum` must be lower than `Maximum`. Otherwise the user can't move the thumbs. Analyzer `MCT006` warns when both are numbers in XAML or in a C# object initializer. For other values, such as bindings, the control writes one trace warning when the range stays reversed for five seconds.
 
 ## Properties
 
@@ -309,7 +309,6 @@ To show the highest value on the left, set `FlowDirection` to `RightToLeft`. Dra
 - **Android with Material 3:** The gaps beside the thumbs stay, and so do the small corners at the inner ends of the track.
 - **Android:** A translucent `SelectedRangeColor` shows the track through it only when the selected range is thinner than the track.
 - **Android:** When the track is thicker than a thumb, a thumb at an end has no track beyond it, the thumbs move inward, and the ends of the selected range stay straight unless you set a radius.
-- **Windows:** A thumb color fills the dot inside the thumb.
 - **iOS and Mac Catalyst:** When you set a thumb color back to `null`, the thumb returns to the system's color, not to a color set with `UISlider.Appearance`.
 
 ## Coming from the Xamarin Community Toolkit

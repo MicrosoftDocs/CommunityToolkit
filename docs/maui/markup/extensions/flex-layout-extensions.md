@@ -59,7 +59,7 @@ new Label().Basis(0.5f, isRelative: true);
 
 ## BasisPercentage
 
-The `BasisPercentage` method sets the basis of a `View` as a percentage of the `FlexLayout` size, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. A value outside that range throws an `ArgumentException`.
+The `BasisPercentage` method sets the basis of a `View` as a percentage of the `FlexLayout` size, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. `50` is half, not `0.5`. A value outside that range throws an `ArgumentException`.
 
 ```cs
 new Label().BasisPercentage(50);

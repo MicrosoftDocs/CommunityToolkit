@@ -107,7 +107,7 @@ Use `Set` or a plain assignment for these.
 
 ### Names that C# Markup already has
 
-C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect` and `IsOpaque` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw a `NotSupportedException` for a control that doesn't derive from the .NET MAUI class whose property they set. For your controls and other libraries' controls, the message names the attribute to add.
+C# Markup's methods for `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `Source`, `Aspect`, `IsOpaque` and `SafeAreaEdges` work on a control you opted in, when the control has the matching public `BindableProperty` field. Without the attribute, they throw a `NotSupportedException` for a control that doesn't derive from the .NET MAUI class whose property they set. For your controls and other libraries' controls, the message names the attribute to add.
 
 In earlier versions, `Text()` on such a control could throw an `InvalidCastException` instead, and `Text(null)` could do nothing. Both now throw the `NotSupportedException`.
 

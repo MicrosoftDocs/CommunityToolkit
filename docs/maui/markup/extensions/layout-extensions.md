@@ -80,6 +80,8 @@ new Grid()
 
 The `SafeAreaEdges` method sets how content avoids areas such as the notch, the system bars and the on-screen keyboard. It works on layouts, `ContentPage`, `ContentView` (including `RefreshView`, `SwipeView` and `SwipeItemView`), `Border` and `ScrollView`. Inside your own page or view, write `this.SafeAreaEdges(...)`.
 
+A custom view can also implement `ISafeAreaElement` without deriving from one of these classes. Give it a public `SafeAreaEdges` property with a setter, backed by a public `SafeAreaEdgesProperty` field, and [opt it in](../generate-markup-extensions.md#names-that-c-markup-already-has). Without the attribute, `SafeAreaEdges` throws a `NotSupportedException`.
+
 | Arguments | Edges covered |
 | --- | --- |
 | `SafeAreaEdges(SafeAreaEdges safeAreaEdges)` | The edges in the value you pass |

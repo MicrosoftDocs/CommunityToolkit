@@ -25,17 +25,33 @@ new Border().Content(new Label().Text("Hello"));
 
 Passing `null` clears the content.
 
-Inside a class that derives from one of these controls, write `this.Content(...)`. A call without `this.` doesn't compile.
+Inside a class that derives from one of these controls, such as your own page, assign `Content`:
 
 ```csharp
 class ProfilePage : ContentPage
 {
     public ProfilePage()
     {
-        this.Content(new Label().Text("Profile"));
+        Content = new VerticalStackLayout()
+            .Children(new Label().Text("Profile"));
     }
 }
 ```
+
+Use `this.Content(...)` to set the content at the end of a chain on the page or view itself. A call without `this.` doesn't compile.
+
+```csharp
+class SettingsPage : ContentPage
+{
+    public SettingsPage()
+    {
+        this.SafeAreaEdges(SafeAreaRegions.Container)
+            .Content(new Label().Text("Settings"));
+    }
+}
+```
+
+[`MCTM001`](../diagnostics.md#mctm001) checks the bindings inside `Content = ...`. Inside `this.Content(...)`, it doesn't check a binding that gets its `BindingContext` from that page or view.
 
 CommunityToolkit.Maui's `Expander` hides `Content` with its own property, so use `new Expander().Set(Expander.ContentProperty, view)` instead of `Content`.
 

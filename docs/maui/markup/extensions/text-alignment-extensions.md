@@ -181,7 +181,30 @@ public class Badge : View, ITextAlignment
 new Badge().TextCenter()
 ```
 
-For a generic control that isn't `sealed`, pass the type arguments: `new Box<int>().TextCenter<Box<int>, int>()`.
+A generic control works the same way, and you don't need to pass type arguments:
+
+```cs
+public class Box<T> : View, ITextAlignment
+{
+    public TextAlignment HorizontalTextAlignment { get; set; }
+    public TextAlignment VerticalTextAlignment { get; set; }
+}
+
+// ...
+
+new Box<int>().TextCenter()
+```
+
+On a class that derives from a generic control, the methods return the generic type, here `Box<int>`. To get the derived type back, pass the type arguments:
+
+```cs
+public class IntBox : Box<int>;
+
+// ...
+
+Box<int> box = new IntBox().TextCenter();
+IntBox intBox = new IntBox().TextCenter<IntBox, int>();
+```
 
 A class gets no methods if it's `private`, `protected` or `file`, or is nested in such a class or in a generic class. To get them, make it a top-level `public` or `internal` class.
 

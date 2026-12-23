@@ -2,7 +2,7 @@
 title: BindableObject extensions - .NET MAUI Community Toolkit
 author: bijington
 description: The BindableObject extensions provide a series of extension methods that support configuring Bindings on a BindableObject.
-ms.date: 12/22/2026
+ms.date: 12/23/2026
 ---
 
 # BindableObject extensions
@@ -221,7 +221,7 @@ When a `BindableLayout` changes both its `ItemTemplate` and its `ItemsSource`, s
 
 #### Default property
 
-The `Bind` method can be called without specifying the property to set the binding up for, this will utilize the defaults provided by the library with the full list at the [GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/523ff96160889f0806f7686e25c5d651fa7d8b7e/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
+The `Bind` method can be called without specifying the property to set the binding up for, this will use the control's [default bindable property](#default-bindable-properties).
 
 The default property to bind for an `Entry` is the text property. So the above example could be written as:
 
@@ -292,7 +292,7 @@ entry.RemoveTypedBinding(Entry.TextProperty);
 
 ## BindCommand
 
-The `BindCommand` method provides a helpful way of configuring a binding to a default provided by the library with the full list at the [GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/523ff96160889f0806f7686e25c5d651fa7d8b7e/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
+The `BindCommand` method provides a helpful way of configuring a binding to the control's [default command and command parameter properties](#default-bindable-properties).
 
 The default command to bind for an `Button` is the `Command` property. So the following example sets up a binding to that property.
 
@@ -324,6 +324,72 @@ new Button().BindCommand(
 
 > [!NOTE]
 > When a `parameterGetter` is supplied without also supplying `parameterHandlers`, a `parameterSetter` or an explicit `parameterBindingMode`, the `CommandParameter` binding defaults to `BindingMode.OneTime`.
+
+## Default bindable properties
+
+`DefaultBindableProperties` holds the property that `Bind` uses when you don't name one, and the command and command parameter properties that `BindCommand` and the gesture bindings use. The full list of built-in defaults is in the [GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
+
+A type without its own default uses the default of its closest base type. For example, `Ellipse` uses the `Fill` property of `Shape`.
+
+### Built-in defaults
+
+Some examples:
+
+| Type | Default property |
+| --- | --- |
+| `Entry` | `Text` |
+| `Shape` | `Fill` |
+| `Path` | `Data` |
+| `Polygon`, `Polyline` | `Points` |
+| `Line` | `Stroke` |
+| `BaseShellItem`, such as `ShellContent` and `Tab` | `Title` |
+| `ShellContentQueryParameter` | `Value` |
+| `LongPressGestureRecognizer` | `Command` |
+
+`BindCommand` works with types such as `Button`, `CheckBox`, `SearchBar`, `SearchHandler`, `BackButtonBehavior` and `LongPressGestureRecognizer`.
+
+The following example runs a command on a long press:
+
+```csharp
+var label = new Label().Text("Long press to reset");
+
+label.GestureRecognizers.Add(new LongPressGestureRecognizer()
+    .BindCommand(static (ViewModel vm) => vm.ResetCommand, mode: BindingMode.OneTime));
+```
+
+### Register a default property
+
+Register a default for your own control, or replace a built-in one. Do it before the first `Bind` call that relies on it. Registering a type again replaces its default.
+
+`Register<TBindable>` names the type, so the property can be inherited or attached:
+
+```csharp
+DefaultBindableProperties.Register<RatingView>(RatingView.RatingProperty);
+DefaultBindableProperties.Register<Polygon>(VisualElement.BackgroundProperty);
+```
+
+`Register` without a type argument registers each property for the type that declares it:
+
+```csharp
+DefaultBindableProperties.Register(RatingView.RatingProperty, StepperView.StepProperty);
+```
+
+> [!NOTE]
+> `Entry.PlaceholderProperty` and `SearchBar.TextProperty` are declared by other types, so passing them to `Register` doesn't change `Entry` or `SearchBar`. Use `Register<TBindable>` for them.
+
+### Register default command properties
+
+`RegisterForCommand<TBindable>` names the type that gets the command property and its command parameter property:
+
+```csharp
+DefaultBindableProperties.RegisterForCommand<CardView>(CardView.CommandProperty, CardView.CommandParameterProperty);
+```
+
+`RegisterForCommand` without a type argument takes `(commandProperty, parameterProperty)` pairs and registers each one for the type that declares the command property:
+
+```csharp
+DefaultBindableProperties.RegisterForCommand((CardView.CommandProperty, CardView.CommandParameterProperty));
+```
 
 ## Gesture Binding
 

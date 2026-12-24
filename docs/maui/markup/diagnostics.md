@@ -180,7 +180,7 @@ The analyzer reports only what your code shows. It stays silent when:
 - Markup creates no binding, such as a `OneWayToSource` binding without a `setter`;
 - the type may match, such as a `getter` that takes a class derived from the `BindingContext`'s declared type, or an interface that the `BindingContext`'s type may implement, or the `BindingContext` may be `null`;
 - the view is built in a helper method or in a compiled control from another library, or the `BindingContext` is set later, for example in `OnAppearing`;
-- code that runs while the page is built could replace the `BindingContext`, such as a view model locator (`ViewModelLocator.Attach(this)`), an attached property that turns one on, a behavior, or an override of `OnBindingContextChanged`;
+- code that runs while the page is built could replace the `BindingContext`, such as a view model locator (`ViewModelLocator.Attach(this)`), an attached property that turns one on, a behavior, an override of `OnBindingContextChanged`, or a method, a control or an event handler that gives a view its own `BindingContext`;
 - that code can't be read: a `virtual` method, or a method in another project or library that gets the page;
 - the base page is in another project or library;
 - you bind your own control, or a view you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. It also stays silent when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because it can't read that XAML;

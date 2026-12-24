@@ -291,6 +291,8 @@ items:
       href: views/Map.md 
     - name: "MediaElement"
       href: views/MediaElement.md
+    - name: "RangeSlider"
+      href: views/range-slider.md
     - name: "RatingView"
       href: views/RatingView.md
     - name: "Popup"

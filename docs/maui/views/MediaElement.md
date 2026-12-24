@@ -437,10 +437,11 @@ When the user or the app navigates, a `MediaElement` reacts to what happens to i
 - Media that's still opening when its page is covered or hidden is handled once it has opened: video pauses, and audio plays.
 - Video that plays in picture-in-picture keeps playing while its page is covered or hidden. If picture-in-picture ends during that time, the video pauses.
 - On iOS and Mac Catalyst, only the user can exit full screen, so navigation doesn't end it there.
+- On iOS and Mac Catalyst, audio also stops when Shell switches to another flyout item or `TabBar`. For more information, see [Shell flyout items on iOS and Mac Catalyst](#shell-flyout-items-on-ios-and-mac-catalyst).
 
 ### Resume when the user comes back
 
-Playback doesn't resume by itself, and full screen isn't entered again. To resume it, call `Play` when the page is shown:
+Paused video doesn't resume by itself, and full screen isn't entered again. To resume playback, call `Play` when the page is shown:
 
 ```csharp
 protected override void OnNavigatedTo(NavigatedToEventArgs args)
@@ -463,10 +464,20 @@ To keep video playing while its page is covered or hidden, call `SetShouldPauseO
 })
 ```
 
-The `MediaElement` then doesn't pause or stop its media during navigation. Two things still happen:
+The `MediaElement` then doesn't pause or stop its media during navigation. Three things still happen:
 
 - Full screen ends on Android and Windows, so that the video doesn't stay in front of the new page.
 - Media stops when its page is popped, because .NET MAUI disconnects the handler of the `MediaElement`. To keep it playing, also set `HandlerProperties.DisconnectPolicy` to `Manual` on the `MediaElement`. Your app must then stop the media and call `DisconnectHandler` on the handler when it no longer needs the `MediaElement`.
+- On iOS and Mac Catalyst, media stops when [Shell switches to another flyout item or `TabBar`](#shell-flyout-items-on-ios-and-mac-catalyst).
+
+### Shell flyout items on iOS and Mac Catalyst
+
+On iOS and Mac Catalyst, .NET MAUI by default disconnects the handlers of a page when Shell switches to another flyout item or `TabBar`. This releases the player of the `MediaElement`, so all its media stops, audio included, whatever value `SetShouldPauseOnNavigation` has. A switch between the tabs of one `TabBar` doesn't disconnect the handlers.
+
+When the user comes back, the media opens again at its start:
+
+- Video that was paused because its page was hidden stays paused, even when `ShouldAutoPlay` is `true`. It plays when your app calls `Play` or the user plays it.
+- Other media, such as audio, plays from its start when `ShouldAutoPlay` is `true`. With `SetShouldPauseOnNavigation(false)`, this includes video.
 
 ### Shell pages from dependency injection
 

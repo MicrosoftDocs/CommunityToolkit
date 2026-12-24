@@ -186,7 +186,7 @@ If the user moves one thumb while the other value can't be shown, the other valu
 
 ### Keyboard and screen readers
 
-Keyboard and screen reader changes raise only the value changed events. They don't raise `DragStarted` or `DragCompleted`, and don't run the commands. If those users need the same result, also handle `LowerValueChanged` and `UpperValueChanged`.
+Keyboard and screen reader changes raise only the value changed events. They don't raise `DragStarted` or `DragCompleted`, and don't run the commands. If those users need the same result, add a button for it, or also handle `LowerValueChanged` and `UpperValueChanged`.
 
 | Key or action | Result |
 | --- | --- |

@@ -2,7 +2,7 @@
 title: Views - .NET MAUI Community Toolkit
 author: jfversluis
 description: The .NET MAUI Community Toolkit extends .NET MAUI controls.
-ms.date: 12/11/2026
+ms.date: 12/19/2026
 ---
 
 # Views
@@ -27,6 +27,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable vie
 | [`LazyView`](LazyView.md) | The `LazyView` control allows you to delay the initialization of a View.|
 | [`Map (Removed)`](Map.md) | The Windows `Map` implementation was removed in the .NET 11 release. Use the `Map` control from .NET MAUI instead. |
 | [`MediaElement`](MediaElement.md) | The `MediaElement` is a view for playing multimedia such as audio and video. |
+| [`Popover`](popover.md) | The `Popover` shows your own content next to another view, its anchor, in each platform's native popover. |
 | [`Popup`](Popup.md) | The `Popup` view allows developers to build their own custom UI and present it to their users. |
 | [`RatingView`](RatingView.md) | The `RatingView` is an ItemTemplate designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms. |
 | [`SegmentedControl`](segmented-control.md) | The `SegmentedControl` shows a horizontal row of mutually exclusive text segments, of which at most one is selected. |

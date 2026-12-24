@@ -293,6 +293,8 @@ items:
       href: views/MediaElement.md
     - name: "RatingView"
       href: views/RatingView.md
+    - name: "Popover"
+      href: views/popover.md
     - name: "Popup"
       items:
         - name: Overview

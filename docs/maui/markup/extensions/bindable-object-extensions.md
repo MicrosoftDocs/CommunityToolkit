@@ -2,7 +2,7 @@
 title: BindableObject extensions - .NET MAUI Community Toolkit
 author: bijington
 description: The BindableObject extensions provide a series of extension methods that support configuring Bindings on a BindableObject.
-ms.date: 12/23/2026
+ms.date: 12/24/2026
 ---
 
 # BindableObject extensions
@@ -251,7 +251,7 @@ new Label()
             convert: static (string? code) => $"Code: {code}");
 ```
 
-The default property of some types is a command, for example `Button`, `ImageButton`, `RefreshView`, `SearchBar` and the gesture recognizers. Binding any other value to it throws an `ArgumentException`, so pass the property, such as `RefreshView.IsRefreshingProperty`.
+The default property of some types is a command, for example `Button`, `ImageButton`, `RefreshView`, `SearchBar` and the gesture recognizers. Binding any other value to it throws an `ArgumentException`, and [`MCTM008`](../diagnostics.md#mctm008) reports it at build time, so pass the property, such as `RefreshView.IsRefreshingProperty`.
 
 You can also pass a string path:
 
@@ -360,7 +360,7 @@ new Entry()
 
 This overload has no `convert`. To convert, pass the property. For a `Picker`'s selected item, pass `Picker.SelectedItemProperty`.
 
-A default property that is a command, as on `SearchBar` or `RefreshView`, throws an `ArgumentException` for any other value. So does a type without a default property, such as a layout. Name the property, such as `SearchBar.TextProperty`.
+A default property that is a command, as on `SearchBar` or `RefreshView`, throws an `ArgumentException` for any other value. So does a type without a default property, such as a layout. [`MCTM008`](../diagnostics.md#mctm008) reports both at build time. Name the property, such as `SearchBar.TextProperty`.
 
 ### Another source
 
@@ -395,7 +395,9 @@ new Stepper()
             static (ViewModel vm) => vm.Quantity);
 ```
 
-A value that the member can't hold isn't written. An enum on a number needs `convert` and `convertBack`, and [`MCTM012`](../diagnostics.md#mctm012) warns without them.
+A number is converted the same way when `convertBack` takes another number type than the control's, such as an `int` from a `Slider`.
+
+A value that the member can't hold isn't written. An enum on a number needs `convert` and `convertBack`, and so does a `DateOnly`, `TimeOnly` or `DateTimeOffset` on a `DatePicker` or `TimePicker`. [`MCTM012`](../diagnostics.md#mctm012) warns without them.
 
 ### What BindTwoWay can't write
 

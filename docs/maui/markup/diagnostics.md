@@ -2,7 +2,7 @@
 title: Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The build-time diagnostics of the C# Markup package, MCTM001 to MCTM004, MCTM006 to MCTM008, MCTM010, MCTM012 and MCTM013, with the fix for each case."
-ms.date: 12/23/2026
+ms.date: 12/24/2026
 ---
 
 # Markup diagnostics
@@ -19,7 +19,7 @@ The `CommunityToolkit.Maui.Markup` package checks your code while it builds. It 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that Markup methods can set. | Run the code fix. | Yes |
-| [`MCTM008`](#mctm008) | Error | A typed binding always throws, because there is nothing to write back to. | Name a property in `BindTwoWay`, remove the `setter`, or use `Bind`. | For most cases |
+| [`MCTM008`](#mctm008) | Error | A typed binding call always throws at run time. | Name the property to bind, name a property in the `BindTwoWay` lambda, or remove the `setter`. | For most cases |
 | [`MCTM010`](#mctm010) | Warning | `Bind` never writes back, although the binding says or implies that it does. | Use `BindTwoWay`, pass a `setter`, or use `mode: BindingMode.OneWay`. | Yes |
 | [`MCTM012`](#mctm012) | Warning | `BindTwoWay` can't write to the source's property. | Make the setter accessible, or use `Bind`. | Yes |
 | [`MCTM013`](#mctm013) | Warning | The control's property can't be bound two-way. | Use `Bind`, or `Bind` with a `setter`. | Yes |
@@ -81,7 +81,7 @@ public class SettingsPage : ContentPage
         BindingContext = viewModel;
 
         Content = new Entry()
-            .Bind(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
+            .BindTwoWay(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
     }
 }
 ```
@@ -96,7 +96,7 @@ public class SettingsPage : ContentPage
         BindingContext = viewModel;
 
         Content = new Entry()
-            .Bind(Entry.TextProperty, static (SettingsViewModel settings) => settings.Title);
+            .BindTwoWay(Entry.TextProperty, static (SettingsViewModel settings) => settings.Title);
     }
 }
 ```
@@ -330,9 +330,9 @@ You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma wa
 
 ### MCTM008
 
-**Binding has nothing to write back to** (Error, category `Usage`)
+**Typed binding call throws at run time** (Error, category `Usage`)
 
-The call always throws, because it asks to write back and there is nothing to write to.
+The call always throws. It asks to write back and there is nothing to write to, or it names no control property and no default property takes the value.
 
 #### Bind with a setter
 
@@ -382,9 +382,12 @@ new Entry()
 
 #### A default property that can't be bound
 
-On `SearchBar`, `RefreshView` and `SearchHandler` the default property is a command, and a layout has none. `BindTwoWay` without a property then always throws.
+The default property of some controls is a command, as on `Button`, `SearchBar`, `RefreshView` and `SearchHandler`, and a layout has none. `Bind` or `BindTwoWay` without a property then always throws, unless the value is a command and the default property takes one. With `convert`, the value is what `convert` returns.
 
-For example: `SearchBar's default property is SearchCommand, which BindTwoWay can't bind to 'Email', so the call throws at run time. Name the property, such as SearchBar.TextProperty.`
+For example:
+
+- `SearchBar's default property is SearchCommand, which BindTwoWay can't bind to 'Email', so the call throws at run time. Name the property, such as SearchBar.TextProperty.`
+- `Grid has no default property, so this Bind call throws at run time. Name the property to bind.`
 
 ```csharp
 // Bad
@@ -394,9 +397,17 @@ new SearchBar()
 // Good
 new SearchBar()
     .BindTwoWay(SearchBar.TextProperty, static (RegistrationViewModel vm) => vm.RegistrationCode);
+
+// Bad
+new RefreshView()
+    .Bind(static (FeedViewModel vm) => vm.IsRefreshing);
+
+// Good
+new RefreshView()
+    .Bind(RefreshView.IsRefreshingProperty, static (FeedViewModel vm) => vm.IsRefreshing, mode: BindingMode.OneWay);
 ```
 
-A type that your app [registers a default property](extensions/bindable-object-extensions.md#register-a-default-property) for isn't reported.
+A type that your app [registers a default property](extensions/bindable-object-extensions.md#register-a-default-property) for isn't reported. Nothing is reported here when a referenced project or package uses the Markup package, because it could register one.
 
 #### When to suppress MCTM008
 
@@ -416,7 +427,7 @@ Don't suppress it, because the call throws.
 | No `setter`, and the property is one-way to source by default | `VisualElement.Width only writes to the source by default, but this Bind has no setter, so it does nothing. Pass a setter.` |
 | Two-way, with a `setter` and a `convert` but no `convertBack` | `This Bind has a convert but no convertBack, so its setter never runs. Pass a convertBack, or only read with mode: BindingMode.OneWay.` |
 
-The message leaves out `Use BindTwoWay` when `BindTwoWay` couldn't write the property either, or when the call passes an option that `BindTwoWay` lacks, such as `stringFormat`. With a `convert` and no `convertBack`, it asks for both a `setter` and a `convertBack`. For a string or an object on `Picker.SelectedIndex`, it also names `Picker.SelectedItemProperty`. When the `getter` returns the item itself, the message names no property. It tells you to pass a source object with a property, or to only read.
+The message leaves out `Use BindTwoWay` when `BindTwoWay` couldn't write the property either, or when the call passes an option that `BindTwoWay` lacks, such as `stringFormat`. With a `convert` and no `convertBack`, it asks for both a `setter` and a `convertBack`. When the control gives back a number, date or time that the source can't take, a `setter` alone isn't enough, so it asks for `convert` and `convertBack` too. For a string or an object on `Picker.SelectedIndex`, it also names `Picker.SelectedItemProperty`. When the `getter` returns the item itself, the message names no property. It tells you to pass a source object with a property, or to only read.
 
 ```csharp
 // Bad: what the user types is lost
@@ -485,9 +496,11 @@ new Entry()
 
 A property isn't reported when [`BindTwoWay` can write it](extensions/bindable-object-extensions.md#what-bindtwoway-cant-write), such as a private property bound in its own class. An `override` with only a getter isn't reported when the base property has a setter.
 
-#### A number that the source can't take
+#### A number, date or time that the source can't take
 
 A control property that is a number gives back a number. An enum can't take it, and neither can an object. A string or an `object` can't take the position of an item, such as `Picker.SelectedIndex`.
+
+`DatePicker.Date` gives back a `DateTime`, and `TimePicker.Time` a `TimeSpan`. A `DateOnly`, `TimeOnly` or `DateTimeOffset` can't take either one, and a `DateTime` can't take a time, nor a `TimeSpan` a date. A string or an `object` isn't reported for a date or a time.
 
 Pass `convert` and `convertBack`, with the control's property if the call names none. For a string or an object on `Picker.SelectedIndex`, you can name `Picker.SelectedItemProperty` instead.
 
@@ -503,11 +516,26 @@ new Picker()
     .BindTwoWay(Picker.SelectedItemProperty, static (ViewModel vm) => vm.City);
 ```
 
+For a `DateOnly Birthday` property, the message is `BindTwoWay can't write to 'Birthday': DatePicker.Date is a date. Pass the control's property, convert and convertBack.`
+
+```csharp
+// Bad
+new DatePicker()
+    .BindTwoWay(static (PersonViewModel vm) => vm.Birthday);
+
+// Good
+new DatePicker()
+    .BindTwoWay(DatePicker.DateProperty,
+            static (PersonViewModel vm) => vm.Birthday,
+            convert: static date => (DateTime?)date.ToDateTime(TimeOnly.MinValue),
+            convertBack: static date => DateOnly.FromDateTime(date ?? DateTime.Today));
+```
+
 #### MCTM012 code fixes
 
-- **`Use Bind to only read`**.
+- **`Use Bind to only read`**. For a number, date or time, only when the control can show the value: an enum on a number, a `DateOnly` on a `DatePicker`, or a `TimeOnly` on a `TimePicker`.
 - **`Use Bind with a setter`**, when the code with the call can use the setter.
-- **`Bind Picker.SelectedItemProperty`**, for a string or an object on `Picker.SelectedIndex`. An enum gets `Use Bind to only read`.
+- **`Bind Picker.SelectedItemProperty`**, for a string or an object on `Picker.SelectedIndex`.
 - **`Make the setter of '{property}' accessible`**, when the setter is `private` or `protected` and is in your solution. It edits the class that declares the property, so it has no **Fix All**.
 
 #### When to suppress MCTM012
@@ -518,7 +546,7 @@ Suppress it for an `internal` setter in another project. The binding does write 
 
 **The control's property can't be bound two-way** (Warning, category `Usage`)
 
-`BindTwoWay` is used on a property that can't send an edit back. A call without a property is checked against the control's default property. For example, `Label`'s is `Text`, and `CollectionView`'s is `ItemsSource`, not `SelectedItem`.
+`BindTwoWay` is used on a property that the user can't change, or that is read-only. A call without a property is checked against the control's default property. For example, `Label`'s is `Text`, and `CollectionView`'s is `ItemsSource`, not `SelectedItem`.
 
 #### The user can't change the property
 

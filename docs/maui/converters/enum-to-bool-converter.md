@@ -2,7 +2,7 @@
 title: EnumToBoolConverter - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The EnumToBoolConverter is a one way converter that allows you to convert an Enum to a corresponding bool based on whether it is equal to a set of supplied enum values."
-ms.date: 11/10/2026
+ms.date: 12/24/2026
 ---
 
 # EnumToBoolConverter
@@ -148,13 +148,13 @@ class EnumToBoolConverterPage : ContentPage
                     .Bind(
                         Picker.ItemsSourceProperty, 
                         static (ViewModel vm) => vm.Platforms)
-                    .Bind(
+                    .BindTwoWay(
                         Picker.SelectedItemProperty,
                         static (ViewModel vm) => vm.SelectedPlatform),
 
                 new Label()
                     .Text("I am visible when the Picker value is Windows.")
-                    .Bind(
+                    .Bind<Label, ViewModel, MyDevicePlatform, MyDevicePlatform, bool>(
                         Label.IsVisibleProperty,
                         static (ViewModel vm) => vm.SelectedPlatform,
                         converter: new EnumToBoolConverter(),

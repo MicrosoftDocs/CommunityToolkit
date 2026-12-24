@@ -2,7 +2,7 @@
 title: StringToListConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The StringToListConverter is a one way converter that returns a set of substrings by splitting the input string based on one or more separators."
-ms.date: 03/30/2022
+ms.date: 12/24/2026
 ---
 
 # StringToListConverter
@@ -130,14 +130,14 @@ class StringToListConverterPage : ContentPage
             Children =    
             {
                 new Entry { Placeholder = "Enter some text separated by ',' or '.' or ';'" }
-                    .Bind(
+                    .BindTwoWay(
                         Entry.TextProperty, 
                         static (ViewModel vm) => vm.MyValue),
 
                 new CollectionView
                 {
                     ItemTemplate = new DataTemplate(() => new Label().Bind(Label.TextProperty, path: Binding.SelfPath))
-                }.Bind(
+                }.Bind<CollectionView, ViewModel, string, IEnumerable<string>>(
                     CollectionView.ItemsSourceProperty,
                     static (ViewModel vm) => vm.MyValue,
                     converter: new StringToListConverter

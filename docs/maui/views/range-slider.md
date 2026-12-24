@@ -127,7 +127,7 @@ public class SearchPage : ContentPage
 ## How values behave
 
 - `LowerValue` and `UpperValue` bind `TwoWay` by default.
-- Until something sets them, `LowerValue` equals `Minimum` and `UpperValue` equals `Maximum`, and they follow them. A value set in XAML, code, a `Style`, a binding or by the user stops that.
+- Until something sets them, `LowerValue` equals `Minimum` and `UpperValue` equals `Maximum`, and they follow them. A value set in XAML, code, a `Style`, a binding or by the user stops that. When what set it goes away, for example because a `DataTrigger` ends, the value follows again.
 - The control never changes a value that your app set, even one outside the range. Only the thumb is drawn at the nearest valid place.
 - A value changes when the user moves a thumb.
 
@@ -223,6 +223,8 @@ Every color and size property is `null` by default, which gives the platform's o
 `LowerThumbColor` and `UpperThumbColor` color the thumbs. `TrackColor` colors the track outside the thumbs, and `SelectedRangeColor` colors the selected range.
 
 A thumb whose color you don't set keeps the platform's color. On Windows the color fills the dot inside the thumb, as on `Slider`.
+
+While the control is disabled, it has the platform's disabled look, so the colors that a `Disabled` visual state sets have no effect. Only iOS and Mac Catalyst keep the track colors, at half strength.
 
 ### Thickness and corner radius
 

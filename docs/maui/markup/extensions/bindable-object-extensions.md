@@ -320,11 +320,11 @@ new Entry()
             static (RegistrationViewModel vm) => vm.RegistrationCode);
 ```
 
-The lambda's parameter is called `sourceProperty`. It names the property or field to read and write, so there is no `setter` to write.
+`BindTwoWay` takes the lambda as `sourceProperty`. It names the property or field to read and write, so you don't write a `setter`.
 
 `BindTwoWay` is always two-way, also for a property of the control that is one-way by default. It has no `mode`.
 
-Write the type of the lambda's parameter, such as `(RegistrationViewModel vm) =>`.
+Write the type of the lambda's parameter, such as `(RegistrationViewModel vm) =>`. Without it, the call usually doesn't compile (CS0411).
 
 ### When to use Bind or BindTwoWay
 
@@ -358,7 +358,7 @@ new Entry()
     .BindTwoWay(static (RegistrationViewModel vm) => vm.RegistrationCode);
 ```
 
-This overload has no `convert`. To convert, pass the property.
+This overload has no `convert`. To convert, pass the property. For a `Picker`'s selected item, pass `Picker.SelectedItemProperty`.
 
 A default property that is a command, as on `SearchBar` or `RefreshView`, throws an `ArgumentException` for any other value. So does a type without a default property, such as a layout. Name the property, such as `SearchBar.TextProperty`.
 
@@ -385,7 +385,7 @@ The lambda has to read one property or field of its parameter, such as `vm.Regis
 - an indexer, such as `vm.Names[0]`;
 - an object from outside the lambda, such as a captured variable. Pass that object as `source`.
 
-To read one of these, use `Bind`. A calculated value needs the [`handlers`](#computed-values-and-the-handlers-parameter) overload.
+To read one of these, use `Bind`. A calculated value and an indexer need the [`handlers`](#computed-values-and-the-handlers-parameter) overload.
 
 A number is converted to the member's type, so an `int` works on a `Stepper`:
 
@@ -395,7 +395,7 @@ new Stepper()
             static (ViewModel vm) => vm.Quantity);
 ```
 
-A value that the member can't hold isn't written. An enum on a number needs `convert` and `convertBack`.
+A value that the member can't hold isn't written. An enum on a number needs `convert` and `convertBack`, and [`MCTM012`](../diagnostics.md#mctm012) warns without them.
 
 ### What BindTwoWay can't write
 

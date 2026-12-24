@@ -130,7 +130,7 @@ An async handler can't stop the Android back button on the first page of a tab. 
 
 ## Handle a new binding context
 
-`OnBindingContextChanged` has a version that gives you the new binding context with its type. Write the types of both parameters:
+`OnBindingContextChanged` has a version that gives you the new binding context with its type. Write the types of both parameters. Without them, the second parameter is the event args, as in every other `On<Event>` method:
 
 ```csharp
 new Border()
@@ -140,6 +140,8 @@ new Border()
 To pass a method, write the type arguments: `.OnBindingContextChanged<Border, Item>(ShowItem)`.
 
 The handler runs only when the binding context changes after this call, and only when the new one has that type.
+
+In a list, .NET MAUI can give a cell another item while an async handler waits. After an `await`, check that `border.BindingContext` is still your item before you change the control.
 
 ## In your own page or control
 

@@ -205,7 +205,7 @@ Through v18.0.0, `CloseAsync` threw a `PopupNotFoundException` or `PopupBlockedE
 
 A `Popup` is displayed on a modal page, so navigation can remove it without a call to `CloseAsync`. For example, Shell navigates to another route, other code calls `PopModalAsync`, or the `Page` of the `Window` is replaced. After .NET MAUI has removed the `Popup`, the task that `ShowPopupAsync` returned completes with an `IPopupResult` whose `WasDismissedByTappingOutsideOfPopup` is `true`, like when the user dismisses the `Popup` by tapping outside of it, and `Closed` is raised once. Earlier versions left that task pending and never raised `Closed`.
 
-.NET MAUI also removes a `Popup` that a page displays in `OnAppearing` while a modal page above that page closes. `ShowPopupAsync` then returns the same dismissed result. Through v18.0.0, it never completed in this case.
+.NET MAUI also removes a `Popup` that a page displays in `OnAppearing` while a modal page above that page closes. `ShowPopupAsync` then returns the same dismissed result. Through v18.0.0, it never completed in this case, or threw an `OperationCanceledException`.
 
 ### Navigation that the app cancels
 

@@ -676,7 +676,7 @@ The light bulb offers one of these fixes:
 - **`Remove 'async'`**, when the `async` lambda has nothing to await.
 - **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`. It also adds the `await` that a lambda such as `e => SaveAsync(e.Url)` lacks.
 
-Neither fix is offered when the handler has `#if` code for another platform, because that can hide an `await` or a value. The second fix is also not offered when:
+Neither fix is offered when the handler has `#if` code for another platform, because that can hide an `await` or a value. The first fix is also not offered when a function inside the lambda, such as the one in `Dispatcher.Dispatch(async () => ...)`, could set the value. The second fix is also not offered when:
 
 - the code could set a value below the first `await`, even in another `if` branch, or in the same loop as an `await`;
 - the handler is a method that needs more than the control and the event args;

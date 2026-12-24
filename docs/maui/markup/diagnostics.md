@@ -364,7 +364,7 @@ Message: `BindTwoWay needs a lambda that names one property or field, such as vm
 | -- | -- | -- |
 | returns the item itself | Use `Bind` to only read it. | `Use Bind to only read` |
 | reads an object from outside the lambda | Pass that object as `source`, or use `Bind` to only read it. | `Use Bind to only read` |
-| converts the member to another type, such as `int` to `double` | Name the property without the conversion. An enum, a conversion that your own type defines, or a call that already converts needs `convert` and `convertBack` with its own type. | `Remove the cast`, for a cast without converters, and `Use Bind to only read` |
+| converts the member to another type, such as `int` to `double` | Name the property without the conversion. An enum, a conversion that your own type defines, or a call that already converts needs `convert` and `convertBack` with its own type. | `Remove the cast`, when the property needs no converters, and `Use Bind to only read` |
 | calculates a value | Name the property, and calculate in `convert` and `convertBack`. Pass the control's property too, if the call names none. | None |
 | reads through an indexer, such as `vm.Names[0]` | Give the view model a property for it, or pass that object as `source`. | None |
 

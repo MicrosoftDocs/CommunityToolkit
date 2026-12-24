@@ -364,7 +364,7 @@ Message: `BindTwoWay needs a lambda that names one property or field, such as vm
 | -- | -- | -- |
 | returns the item itself | Use `Bind` to only read it. | `Use Bind to only read` |
 | reads an object from outside the lambda | Pass that object as `source`, or use `Bind` to only read it. | `Use Bind to only read` |
-| converts the member to another type, such as `int` to `double` | Name the property without the conversion. An enum, or a call that already converts, needs `convert` and `convertBack` with its own type. | `Remove the cast`, for a cast without converters, and `Use Bind to only read` |
+| converts the member to another type, such as `int` to `double` | Name the property without the conversion. An enum, a conversion that your own type defines, or a call that already converts needs `convert` and `convertBack` with its own type. | `Remove the cast`, for a cast without converters, and `Use Bind to only read` |
 | calculates a value | Name the property, and calculate in `convert` and `convertBack`. Pass the control's property too, if the call names none. | None |
 | reads through an indexer, such as `vm.Names[0]` | Give the view model a property for it, or pass that object as `source`. | None |
 
@@ -416,7 +416,7 @@ Don't suppress it, because the call throws.
 | No `setter`, and the property is one-way to source by default | `VisualElement.Width only writes to the source by default, but this Bind has no setter, so it does nothing. Pass a setter.` |
 | Two-way, with a `setter` and a `convert` but no `convertBack` | `This Bind has a convert but no convertBack, so its setter never runs. Pass a convertBack, or only read with mode: BindingMode.OneWay.` |
 
-The message leaves out `Use BindTwoWay` when `BindTwoWay` couldn't write the property either, or when the call passes an option that `BindTwoWay` lacks, such as `stringFormat`. With a `convert` and no `convertBack`, it asks for both a `setter` and a `convertBack`. When the `getter` returns the item itself, the message names no property. It tells you to pass a source object with a property, or to only read.
+The message leaves out `Use BindTwoWay` when `BindTwoWay` couldn't write the property either, or when the call passes an option that `BindTwoWay` lacks, such as `stringFormat`. With a `convert` and no `convertBack`, it asks for both a `setter` and a `convertBack`. For a string or an object on `Picker.SelectedIndex`, it also names `Picker.SelectedItemProperty`. When the `getter` returns the item itself, the message names no property. It tells you to pass a source object with a property, or to only read.
 
 ```csharp
 // Bad: what the user types is lost
@@ -489,7 +489,9 @@ A property isn't reported when [`BindTwoWay` can write it](extensions/bindable-o
 
 A control property that is a number gives back a number. An enum can't take it, and neither can an object. A string or an `object` can't take the position of an item, such as `Picker.SelectedIndex`.
 
-For example: `BindTwoWay can't write to 'Unit': Picker.SelectedIndex is a number. Pass convert and convertBack, or name another property, such as Picker.SelectedItemProperty.`
+Pass `convert` and `convertBack`, with the control's property if the call names none. For a string or an object on `Picker.SelectedIndex`, you can name `Picker.SelectedItemProperty` instead.
+
+For example: `BindTwoWay can't write to 'City': Picker.SelectedIndex is a number. Name another property, such as Picker.SelectedItemProperty, or pass the control's property with convert and convertBack.`
 
 ```csharp
 // Bad
@@ -505,7 +507,7 @@ new Picker()
 
 - **`Use Bind to only read`**.
 - **`Use Bind with a setter`**, when the code with the call can use the setter.
-- **`Bind Picker.SelectedItemProperty`**, for a `Picker.SelectedIndex` that the source can't take.
+- **`Bind Picker.SelectedItemProperty`**, for a string or an object on `Picker.SelectedIndex`. An enum gets `Use Bind to only read`.
 - **`Make the setter of '{property}' accessible`**, when the setter is `private` or `protected` and is in your solution. It edits the class that declares the property, so it has no **Fix All**.
 
 #### When to suppress MCTM012
@@ -545,7 +547,7 @@ The analyzer stays silent when your app uses a newer major version of .NET MAUI 
 
 **Code fix:** `Use Bind`. For a property that is one-time by default, it adds `mode: BindingMode.OneWay`, so the control keeps following the source.
 
-When the call names no property, the message starts with the default property instead, such as `CollectionView's default property is ItemsSource, which the user can't change, ...`. For a `CollectionView`, the fix `Bind CollectionView.SelectedItemProperty` binds the selected item.
+When the call names no property, the message starts with the default property instead, such as `CollectionView's default property is ItemsSource, which the user can't change, ...`. For a `CollectionView`, a value that `ItemsSource` takes, such as a list, gets `Use Bind`. Any other value gets the fix `Bind CollectionView.SelectedItemProperty`, which binds the selected item.
 
 #### The property is read-only
 

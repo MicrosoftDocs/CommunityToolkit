@@ -42,8 +42,8 @@ You can also pass a method with the same parameters, as in `.OnClicked(Refresh)`
 > protected override void OnAppearing()
 > {
 >     base.OnAppearing();
->     // The page's own Window can still be null here
->     window = Shell.Current.Window;
+>     // A page that was just pushed in a Shell has no Window yet
+>     window = Window ?? Shell.Current.Window;
 >     window?.Resumed += HandleResumed;
 > }
 >

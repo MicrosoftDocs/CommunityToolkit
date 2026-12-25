@@ -95,7 +95,7 @@ new ProfileCard { FullName = "Ada Lovelace" }
     .AutomationId("LeadCard");
 ```
 
-For more, see [Your own and third-party controls](../custom-controls.md).
+To get methods for your view's own properties, such as `FullName`, add [`[GenerateMarkupExtensions]`](../generate-markup-extensions.md) to the class. For more, see [Your own and third-party controls](../custom-controls.md).
 
 ## Bindings
 

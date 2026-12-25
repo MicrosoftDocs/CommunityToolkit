@@ -53,12 +53,12 @@ Each method returns the control, so you can chain them.
 | Methods | Work on |
 | ------- | ------- |
 | `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
-| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `TimePicker` |
-| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor`, and `Span` |
+| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
+| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
-On a `MenuItem`, `ToolbarItem` or `SwipeItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`.
+On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the font methods throw it.
 
 On Mac Catalyst, `DatePicker` and `TimePicker` ignore the text color and the font.
 
@@ -314,7 +314,7 @@ You can find these methods in action in the [.NET MAUI Community Toolkit Markup 
 
 ## API
 
-You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs) for text alignment.
+You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/Emitter/TextAlignmentEmitter.cs) for text alignment.
 
 ## See also
 

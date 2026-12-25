@@ -27,7 +27,7 @@ class SummaryPage : ContentPage
             new RadioButton { Content = "Never", Value = "never" }
         }
         .Padding(24)
-        .Invoke(static group => RadioButtonGroup.SetGroupName(group, "frequency"))
+        .Set(RadioButtonGroup.GroupNameProperty, "frequency")
         .Bind(
             RadioButtonGroup.SelectedValueProperty,
             static (SummaryViewModel vm) => vm.Frequency,
@@ -57,7 +57,7 @@ Each C# Markup method returns the object it's called on, so you can chain them. 
 
 The user can select one [`RadioButton`](xref:Microsoft.Maui.Controls.RadioButton) of a group. To make a layout a group and to bind the choice:
 
-1. Give the layout a group name: `RadioButtonGroup.SetGroupName`. `Invoke` gives you the layout, so you can do it in the chain.
+1. Give the layout a group name: `Set` with `RadioButtonGroup.GroupNameProperty`.
 2. Give each button a `Value`.
 3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model.
 
@@ -88,7 +88,7 @@ new VerticalStackLayout
     new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
     new RadioButton { Content = "Express", Value = DeliverySpeed.Express }
 }
-.Invoke(static group => RadioButtonGroup.SetGroupName(group, "speed"))
+.Set(RadioButtonGroup.GroupNameProperty, "speed")
 .Bind(
     RadioButtonGroup.SelectedValueProperty,
     static (OrderViewModel vm) => vm.Speed,
@@ -114,7 +114,7 @@ class DeliveryPage : ContentPage
             .ItemTemplate(new DataTemplate(() => new RadioButton()
                 .Bind(RadioButton.ContentProperty, static (DeliveryOption option) => option.Name)
                 .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code)))
-            .Invoke(static group => RadioButtonGroup.SetGroupName(group, "delivery"))
+            .Set(RadioButtonGroup.GroupNameProperty, "delivery")
             .Bind(
                 RadioButtonGroup.SelectedValueProperty,
                 static (DeliveryViewModel vm) => vm.DeliveryCode,
@@ -367,7 +367,7 @@ new RadioButton { Content = "1-2" }
 | `FontAutoScalingEnabled` | `bool` | `new RadioButton { FontAutoScalingEnabled = false }` |
 | `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `GroupName` | `string` | `new RadioButton { GroupName = "delivery" }`, or `RadioButtonGroup.SetGroupName` for a layout |
+| `GroupName` | `string` | `new RadioButton { GroupName = "delivery" }`, or `.Set(RadioButtonGroup.GroupNameProperty, "delivery")` on a layout |
 | `IsChecked` | `bool` | `Bind(RadioButton.IsCheckedProperty, ...)`, or `new RadioButton { IsChecked = true }` |
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |

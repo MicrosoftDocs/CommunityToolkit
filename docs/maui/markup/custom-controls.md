@@ -1,13 +1,13 @@
 ---
 title: Your own and third-party controls in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Use C# Markup with your own .NET MAUI controls and controls of other libraries. Write your own extension methods, make BindCommand work, and add text alignment.
+description: Use C# Markup with your own .NET MAUI controls and controls of other libraries. Get methods for their properties, write your own, make BindCommand work, and add text alignment.
 ms.date: 12/25/2026
 ---
 
 # Your own and third-party controls in C# Markup
 
-C# Markup also works with controls that you write yourself and with controls of other libraries. In the following page, `StarRating` is the app's own control. `Rating` is a method that the app adds for it, and `Center` is a C# Markup method that every view has:
+C# Markup also works with controls that you write yourself and with controls of other libraries. In the following page, `StarRating` is the app's own control. `Rating` is a method that the build generates because of [`[GenerateMarkupExtensions]`](generate-markup-extensions.md), and `Center` is a C# Markup method that every view has:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
@@ -22,6 +22,7 @@ class ReviewPage : ContentPage
     }
 }
 
+[GenerateMarkupExtensions]
 class StarRating : ContentView
 {
     public static readonly BindableProperty RatingProperty = BindableProperty.Create(
@@ -45,16 +46,6 @@ class StarRating : ContentView
         set => SetValue(RatingProperty, value);
     }
 }
-
-static class StarRatingExtensions
-{
-    public static TStarRating Rating<TStarRating>(this TStarRating starRating, int rating)
-        where TStarRating : StarRating
-    {
-        starRating.Rating = rating;
-        return starRating;
-    }
-}
 ```
 
 ![Four filled stars and one empty star in dark orange](../images/markup/custom-controls-rating.png)
@@ -62,6 +53,14 @@ static class StarRatingExtensions
 Inside the control, `source: this` binds the label to the property of the control. For how to write a control and its bindable properties, see [ContentView in .NET MAUI](/dotnet/maui/user-interface/controls/contentview) and [Bindable properties](/dotnet/maui/fundamentals/bindable-properties).
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
+
+## Methods for the properties of your control
+
+| You want | Use |
+| -------- | --- |
+| A method for each property of your control, or of a control of another library | [`[GenerateMarkupExtensions]`](generate-markup-extensions.md) |
+| To set one bindable property that has no method | [`Set`](generate-markup-extensions.md#set-any-bindable-property) |
+| A method that does more, such as setting several properties, or a method for a .NET MAUI property | [Your own extension method](#write-your-own-extension-method) |
 
 ## Methods that work on your control
 
@@ -78,19 +77,17 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 Two things are different for your own class:
 
 - **Styles:** A `Style<Label>` doesn't compile with `Style` on a class that derives from `Label`. Write a style for your own class, such as `Style<TitleLabel>`, or pass the .NET MAUI style in it: `.Style(LabelStyles.Title.MauiStyle)`. A style for every `Label` of the app changes your class only when the style has [`ApplyToDerivedTypes(true)`](styles.md#applytoderivedtypes).
-- **Text, fonts and images:** `Text`, `TextColor`, `FontSize`, `Bold`, `Italic`, `Font`, `Placeholder` and `Source` set the properties of .NET MAUI's own classes. When your control doesn't derive from such a class but implements an interface such as `IText`, the methods compile but throw a `NotSupportedException`. Write your own method instead.
+- **Text, fonts and images:** `Text`, `TextColor`, `FontSize`, `Bold`, `Italic`, `Font`, `Placeholder` and `Source` set the properties of .NET MAUI's own classes. When your control doesn't derive from such a class but implements an interface such as `IText`, the methods compile but throw a `NotSupportedException`. Add [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#names-that-c-markup-already-has) when your control has the matching public `BindableProperty` field, or write your own method.
 
 ## Write your own extension method
 
-`StarRatingExtensions` in the first sample shows the pattern of C# Markup:
+Write a method yourself when the build can't generate what you need, for example for properties of a .NET MAUI control that you often set together. Follow the pattern of C# Markup:
 
-- The method has the name of the property: `Rating`, not `SetRating`.
-- The type parameter `TStarRating` keeps the type of the control. When a class derives from `StarRating`, the chain still knows its type.
-- The method returns the control that it gets, so the chain goes on.
+- Name the method for what it sets, such as `Truncate`, not `SetTruncate`.
+- A type parameter, such as `TLabel`, keeps the type of the control. When a class derives from `Label`, the chain still knows its type.
+- Return the control that the method gets, so the chain goes on.
 
-In the `where` line, use the most general class that has the property. A method for `InputView` works on `Entry`, `Editor` and `SearchBar`.
-
-You can also write a method for a .NET MAUI control, for example for properties that you often set together:
+In the `where` line, use the most general class that has the properties. A method for `InputView` works on `Entry`, `Editor` and `SearchBar`.
 
 ```csharp
 static class LabelExtensions
@@ -257,7 +254,7 @@ Without `RegisterForCommand`, you can bind the command property with `Bind`: `.B
 
 ## Align the text in your control
 
-C# Markup generates the methods for [text alignment](text-and-fonts.md#text-alignment), such as `TextCenter`, for each class of your app that implements `ITextAlignment`. Put the class in a namespace, such as `namespace ShoppingApp;` at the top of the file. Without a namespace, your app doesn't compile.
+C# Markup generates the methods for [text alignment](text-and-fonts.md#text-alignment), such as `TextCenter`, for each class of your app that implements `ITextAlignment`. It needs no attribute.
 
 In this sample, `PriceTag` is such a class, and the page centers its text with `TextCenter`:
 
@@ -309,10 +306,11 @@ class PriceTag : ContentView, ITextAlignment
 }
 ```
 
-The generated code also needs these things from your class. Otherwise your app doesn't compile:
-
-- `HorizontalTextAlignment` and `VerticalTextAlignment` are normal properties of the class, with a `public` or `internal` `set`.
-- The class isn't `sealed`, and it isn't inside another class.
+- Your class gets the methods for each alignment property that has a `set` that your app's code can use. `TextCenter` sets both properties, so it needs both.
+- A class gets no methods when it's `private`, `protected` or `file`, or is inside such a class or a generic class.
+- A generic control works too, and you don't pass type arguments. On a class that derives from it, the methods return the generic type. To get your class back, pass the type arguments, such as `.TextCenter<IntBox, int>()`.
+- Call the methods on the control, as in `.TextCenter()`, not through the generated class. The name of that class can change.
+- In a UI library, give each control that gets these methods its own class name, also `internal` ones. When you add a second control with the same class name, apps that were built against the older version throw a `TypeLoadException` until they're built again.
 
 A class that derives from `Label`, `Entry`, `Editor`, `Picker` or `SearchBar` has the methods already.
 
@@ -320,20 +318,28 @@ A class that derives from `Label`, `Entry`, `Editor`, `Picker` or `SearchBar` ha
 
 A control of another library has all methods of the .NET MAUI class that it derives from, as in the [table above](#methods-that-work-on-your-control). For example, a control that derives from `Entry` also has `Text`, `Placeholder` and `TextCenter`.
 
-The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it has the methods for every view and `Padding`. It's in the `CommunityToolkit.Maui` NuGet package and needs `using CommunityToolkit.Maui.Views;` at the top of the file:
+To get methods for the properties of the other library's control, opt it in with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#a-control-of-another-library). The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it also has the methods for every view and `Padding`. It's in the `CommunityToolkit.Maui` NuGet package:
 
 ```csharp
-new AvatarView { TextColor = Colors.White }
+using CommunityToolkit.Maui.Markup;
+using CommunityToolkit.Maui.Views;
+
+[assembly: GenerateMarkupExtensions(typeof(AvatarView))]
+```
+
+```csharp
+using CommunityToolkit.Maui.Views;
+
+new AvatarView()
+    .Text("AS")
+    .TextColor(Colors.White)
     .Size(48)
     .BackgroundColor(Colors.DarkGreen)
     .Center()
-    .SemanticDescription("Ana Silva")
-    .Bind(AvatarView.TextProperty, static (ProfileViewModel vm) => vm.Initials);
+    .SemanticDescription("Ana Silva");
 ```
 
-Set the control's own properties in the braces, or with `Bind`. `AvatarView` has a `Text` and a `TextColor` of its own, so the sample sets `TextColor` in the braces and `Text` with `Bind`. The methods `Text`, `TextColor`, `Bold` and `Source` compile on an `AvatarView` but throw an exception, because they set the properties of .NET MAUI's own classes.
-
-To write less, add [your own extension methods](#write-your-own-extension-method) for the control.
+`AvatarView` has a `Text` and a `TextColor` of its own, and the attribute makes C# Markup's `Text` and `TextColor` methods set them. Without it, they throw a `NotSupportedException`.
 
 ## Bind without naming the property
 
@@ -341,10 +347,11 @@ To write less, add [your own extension methods](#write-your-own-extension-method
 
 ## API
 
-You can find the source code for `RegisterForCommand` and `Register` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
+You can find the source code for `RegisterForCommand` and `Register` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The [`GenerateMarkupExtensions` generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/GenerateMarkupExtensionsGenerator.cs) makes the methods for your controls. The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
 
 ## See also
 
+- [Generate methods for any control](generate-markup-extensions.md)
 - [ContentView in C# Markup](controls/contentview.md)
 - [Commands in C# Markup](commands.md)
 - [Assign, Invoke and Behaviors in C# Markup](assign-and-invoke.md)

@@ -129,7 +129,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
 | Layouts | [Grid](layouts/grid.md), [VerticalStackLayout](layouts/verticalstacklayout.md), [HorizontalStackLayout](layouts/horizontalstacklayout.md), [StackLayout](layouts/stacklayout.md), [FlexLayout](layouts/flexlayout.md), [AbsoluteLayout](layouts/absolutelayout.md) |
 | Pages | [ContentPage](pages/contentpage.md) |
-| Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md) |
+| Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md), [Generate methods for any control](generate-markup-extensions.md) |
 
 <a id="extensions"></a>
 
@@ -142,7 +142,7 @@ A few methods need one more line at the top of the file:
 - `Left`, `Right`, `TextLeft` and `TextRight`: `using CommunityToolkit.Maui.Markup.LeftToRight;`, or [`RightToLeft`](size-and-position.md#righttoleft) for a language that reads from right to left
 - `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
 
-A property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method).
+A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
 
 ### Size and position
 
@@ -217,6 +217,7 @@ A property that isn't in the tables has no method. See [Set a property that has 
 | Handle an event | `Invoke` | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
 | Move or zoom with the fingers | `PanGesture`, `PinchGesture` | [Gestures](gestures.md) |
+| Set any bindable property, also an attached one | `Set` | [Generate methods for any control](generate-markup-extensions.md#set-any-bindable-property) |
 | Keep a control in a variable | `Assign` | [Assign, Invoke and Behaviors](assign-and-invoke.md) |
 | Add a behavior or an effect | `Behaviors`, `Effects` | [Assign, Invoke and Behaviors](assign-and-invoke.md) |
 
@@ -242,7 +243,8 @@ For a single binding, you often don't need them: [`Bind`](bindings.md#inline-con
 
 ## Reference
 
-- [Diagnostics](diagnostics.md): the build errors that C# Markup reports, and how to fix them
+- [Diagnostics](diagnostics.md): the messages that C# Markup reports when you build, and how to fix them
+- [Obsolete APIs](obsoletions.md): what to use instead of them
 
 ## Examples
 

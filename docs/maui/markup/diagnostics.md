@@ -1,13 +1,13 @@
 ---
 title: C# Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: "Fix the build errors MCTM001 and MCTM002 of C# Markup, which report a binding whose BindingContext can never have the type that its lambda takes."
+description: "What each C# Markup build message (MCTM...) means, why it appears, and how to fix or suppress it."
 ms.date: 12/25/2026
 ---
 
 # C# Markup diagnostics
 
-The `CommunityToolkit.Maui.Markup` package checks your code while you build it, and reports bindings that can't work. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page. There's nothing to install or turn on.
+The `CommunityToolkit.Maui.Markup` package checks your code while you build it, and reports code that can't work or doesn't do what it says. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page. There's nothing to install or turn on.
 
 On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` call that takes a lambda, and `getter` is that lambda. See [Bindings](bindings.md).
 
@@ -17,6 +17,9 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | -- | -------- | ------------ | ---------- | -------- |
 | [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
 | [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
+| [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`. For a property of a base class outside .NET MAUI, you can also opt the control in. | No |
+| [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
+| [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 
 ## MCTM001
 
@@ -406,6 +409,85 @@ dotnet_diagnostic.MCTM002.severity = warning
 ```
 
 You can also add `MCTM002` to `<NoWarn>` in the project file, or use `#pragma warning disable MCTM002` around the line with the error.
+
+## MCTM003
+
+`Markup's Margin() sets 'View.Margin', not 'Popup.Margin'. Use .Set(Popup.MarginProperty, value).`
+
+The control replaces a property of its base class with `new`. The C# Markup method for the base class still compiles on the control, but it sets the property that the control replaced. The control's own property doesn't change. When that property has no public `BindableProperty` field, the message says to set it directly. This example uses the `Popup` of the .NET MAUI Community Toolkit:
+
+```csharp
+using CommunityToolkit.Maui.Markup;
+using CommunityToolkit.Maui.Views;
+
+// Wrong: sets View.Margin
+new Popup().Margin(5);
+
+// Right: sets Popup.Margin
+new Popup().Set(Popup.MarginProperty, new Thickness(5));
+```
+
+If the replaced property belongs to a base class outside .NET MAUI, you can also [opt the control in](generate-markup-extensions.md). The same call then sets the control's own property. If a UI library grants `InternalsVisibleTo` to your app, opt the control in [in the library's project too](generate-markup-extensions.md#ui-libraries).
+
+If you want to set the property of the base class, say so with a cast: `((View)popup).Margin(5);`. A control that declares its own `BindableProperty` field and assigns the `BindableProperty` of the base class to it is reported too, although the call works. Use the same cast there.
+
+To suppress the warning, use `#pragma warning disable MCTM003`, or set `dotnet_diagnostic.MCTM003.severity = none` in `.editorconfig`.
+
+## MCTM004
+
+`Markup's Size() doesn't set 'Badge.Size'. Set the property directly or use .Set(Badge.SizeProperty, value).`
+
+Your control has a property whose name a C# Markup method already has, so no method is generated for it. The call compiles, but it sets something else or throws an exception.
+
+```csharp
+[GenerateMarkupExtensions] // MCTM004
+class Badge : Label
+{
+    public static readonly BindableProperty SizeProperty =
+        BindableProperty.Create(nameof(Size), typeof(double), typeof(Badge), 12.0);
+
+    public double Size
+    {
+        get => (double)GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+}
+```
+
+```csharp
+// Wrong: sets the width and height to 24
+new Badge().Size(24);
+
+// Right: sets Badge.Size
+new Badge().Set(Badge.SizeProperty, 24.0);
+```
+
+The message names `.Invoke(...)` instead of `Set` when the property has no public `BindableProperty` field. The warning is also reported for `Text`, `FontSize` and the other [names that C# Markup looks up](generate-markup-extensions.md#names-that-c-markup-already-has), when your property has no public `BindableProperty` field. The C# Markup method then throws a `NotSupportedException`.
+
+To suppress the warning, when you never call the method that the message names, use `#pragma warning disable MCTM004` around the attribute, or set `dotnet_diagnostic.MCTM004.severity = none` in `.editorconfig`.
+
+## MCTM006
+
+`No methods were generated for 'Label': Markup itself provides the methods for MAUI's controls`
+
+`[GenerateMarkupExtensions]` found nothing that it can generate.
+
+| Reason in the message | What to do |
+| --------------------- | ---------- |
+| `name the control, as in [assembly: GenerateMarkupExtensions(typeof(MyControl))]` | Pass the type of the control to the assembly attribute. |
+| `it isn't a class` | Name a control. |
+| `Markup itself provides the methods for MAUI's controls` | Remove the attribute. |
+| `it has type parameters, so opt in a class that derives from it or a closed type such as typeof(MyControl<string>)` | Name a closed type. |
+| `generated code can't access it, so make it public or internal` | Change the accessibility of the class. |
+| `its source declares no settable property that needs a method` | Remove the attribute. If its properties come from another source generator, use `Set`, or opt the control in from another project that references it. |
+| `its properties hide those of MAUI, so use .Set(property, value)` | Remove the attribute, and use `Set`. |
+
+```csharp
+// Wrong: C# Markup already has the methods for Label
+[assembly: GenerateMarkupExtensions(typeof(Label))]
+```
+
+To suppress the warning, use `#pragma warning disable MCTM006` around the attribute, or set `dotnet_diagnostic.MCTM006.severity = none` in `.editorconfig`.
 
 ## See also
 

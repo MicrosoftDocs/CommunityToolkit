@@ -431,10 +431,14 @@ items:
           href: markup/converters/func-multi-converter.md
     - name: Your own and third-party controls
       href: markup/custom-controls.md
+    - name: Generate methods for any control
+      href: markup/generate-markup-extensions.md
     - name: Reference
       items:
         - name: Diagnostics
           href: markup/diagnostics.md
+        - name: Obsolete APIs
+          href: markup/obsoletions.md
 - name: "Native Library Interop"
   items:
     - name: Overview

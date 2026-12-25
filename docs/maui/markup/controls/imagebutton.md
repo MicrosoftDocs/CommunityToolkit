@@ -64,7 +64,44 @@ new ImageButton()
     .Source("search.png");
 ```
 
-`Source` also takes a web address, a `FontImageSource` for an icon from an icon font, and other kinds of `ImageSource`. They work as on an [`Image`](image.md#source).
+`Source` also takes a web address and any `ImageSource`.
+
+An icon from an icon font is a `FontImageSource`. `FontFamily` is a font that your app registers with `ConfigureFonts` in *MauiProgram.cs*. Set the `Color`: without one, the icon is white. An image button has no text, so add a description for screen readers:
+
+```csharp
+new ImageButton()
+    .Source(new FontImageSource()
+        .Glyph("\ue87d")
+        .FontFamily("MaterialIcons")
+        .Size(32)
+        .Color(Colors.Crimson))
+    .SemanticDescription("Add to favorites");
+```
+
+For an image that your app creates or saves, use `SourceFromStream`. You give it a function that opens a new stream each time the image loads:
+
+```csharp
+new ImageButton()
+    .SourceFromStream(static () => File.OpenRead(
+        System.IO.Path.Combine(FileSystem.AppDataDirectory, "avatar.png")))
+    .Size(96)
+    .SemanticDescription("Change your picture");
+```
+
+When you have to await the stream, the function takes a `CancellationToken` and returns a `Task<Stream>`. This image comes from a file in the *Resources/Raw* folder:
+
+```csharp
+new ImageButton()
+    .SourceFromStream(static _ => FileSystem.OpenAppPackageFileAsync("photo.png"))
+    .Size(120, 80)
+    .SemanticDescription("Open the photo");
+```
+
+When the function returns `null` or throws an exception, the button shows no image, and your app gets no exception.
+
+Give a button with an image from a stream a width, for example with `Size`. On iOS, a centered button with only a height can be 0 wide, so you don't see it.
+
+`Image` and `ImageButton` share these ways to set an image. For caching, downloads with your own `HttpClient`, images from your view model, colors for each theme and the limits on Windows, see [Source](image.md#source) on the `Image` page.
 
 `Aspect` sets how the image fills the button. The values are `AspectFit` (the default), `AspectFill`, `Fill` and `Center`:
 
@@ -396,7 +433,7 @@ new ImageButton()
 | `IsOpaque` | `bool` | `IsOpaque(true)` |
 | `IsPressed` | `bool` | Read-only: `true` while the button is pressed |
 | `Padding` | `Thickness` | `Padding(12, 12)`, `Paddings(left: 12)` |
-| `Source` | `ImageSource` | `Source("search.png")` |
+| `Source` | `ImageSource` | `Source("search.png")`, or `SourceFromStream(...)` |
 
 ## Examples
 

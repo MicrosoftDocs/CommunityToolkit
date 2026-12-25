@@ -213,7 +213,11 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 
 | To set | .NET MAUI property | In C# Markup | Page |
 | ------ | ------------------ | ------------ | ---- |
-| Image | `Source`, `Aspect`, `IsOpaque` | `Source`, `Aspect`, `IsOpaque` | [Image](controls/image.md) |
+| Image | `Source`, `Aspect`, `IsOpaque` | `Source`, `SourceFromStream`, `Aspect`, `IsOpaque` | [Image](controls/image.md) |
+| Play an animated GIF | `IsAnimationPlaying` | `IsAnimationPlaying` | [Image](controls/image.md#animated-images) |
+| Icon from an icon font | `Glyph`, `FontFamily`, `Size`, `Color`, `FontAutoScalingEnabled` of `FontImageSource` | `Glyph`, `FontFamily`, `Size`, `Color`, `FontAutoScalingEnabled` | [Image](controls/image.md#icons-from-a-font) |
+| Image from the web and its cache | `Uri`, `CachingEnabled`, `CacheValidity` of `UriImageSource` | `Uri`, `CachingEnabled`, `CacheValidity` | [Image](controls/image.md#images-from-the-web) |
+| Image file of a `FileImageSource` | `File` | `File`, or `Source` with the file name | [Image](controls/image.md#source) |
 | Items of a list and their look | `ItemsSource`, `ItemTemplate` | `ItemsSource`, `ItemTemplate` | [CollectionView](controls/collectionview.md) |
 | What an empty list shows | `EmptyView`, `EmptyViewTemplate` | `EmptyView`, `EmptyViewTemplate` | [CollectionView](controls/collectionview.md) |
 | Load more items while scrolling | `RemainingItemsThreshold` | `RemainingItemsThreshold`, `RemainingItemsThresholdReachedCommand`, `RemainingItemsThresholdReachedCommandParameter` | [CollectionView](controls/collectionview.md) |

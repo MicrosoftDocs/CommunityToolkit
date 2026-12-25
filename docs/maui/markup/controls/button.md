@@ -192,13 +192,11 @@ An icon can also come from an icon font. `FontFamily` is a font that your app re
 ```csharp
 new Button
 {
-    ImageSource = new FontImageSource
-    {
-        FontFamily = "MaterialIcons",
-        Glyph = "\uf090",
-        Color = Colors.White,
-        Size = 20
-    }
+    ImageSource = new FontImageSource()
+        .Glyph("\uf090")
+        .FontFamily("MaterialIcons")
+        .Size(20)
+        .Color(Colors.White)
 }
 .Text("Download", Colors.White)
 .BackgroundColor(Colors.DarkGreen);

@@ -2,7 +2,7 @@
 title: IconTintColorBehavior - .NET MAUI Community Toolkit
 author: vhugogarcia
 description: "The IconTintColorBehavior is a behavior that allows you to tint an image."
-ms.date: 06/27/2022
+ms.date: 12/25/2026
 ---
 
 # IconTintColorBehavior
@@ -29,7 +29,7 @@ The `IconTintColorBehavior` can be used as follows in XAML:
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MyLittleApp.MainPage">
     
-    <Image Source="shield.png">
+    <Image Source="shield.png" HeightRequest="100" WidthRequest="100">
         <Image.Behaviors>
             <toolkit:IconTintColorBehavior TintColor="Red" />
         </Image.Behaviors>
@@ -38,20 +38,29 @@ The `IconTintColorBehavior` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![A shield icon in red. The image file itself is black.](../images/behaviors/icon-tint-color-behavior-red-shield.png)
+
 ### C#
 
 The `IconTintColorBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class IconTintColorBehaviorPage : ContentPage
 {
     public IconTintColorBehaviorPage()
     {
-        var image = new Image();
+        var image = new Image
+        {
+            Source = "shield.png",
+            HeightRequest = 100,
+            WidthRequest = 100
+        };
 
         var behavior = new IconTintColorBehavior
         {
-            TintColor = Color.Red
+            TintColor = Colors.Red
         };
 
         image.Behaviors.Add(behavior);
@@ -66,16 +75,18 @@ class IconTintColorBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class IconTintColorBehaviorPage : ContentPage
 {
     public IconTintColorBehaviorPage()
     {
-        Content = new Image()
+        Content = new Image { Source = "shield.png" }
+        .Size(100, 100)
         .Behaviors(new IconTintColorBehavior
         {
-            TintColor = Color.Red
+            TintColor = Colors.Red
         });                 
     }
 }

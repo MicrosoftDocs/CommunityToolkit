@@ -2,7 +2,7 @@
 title: TouchBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The TouchBehavior is a Behavior that provides the ability to interact with any VisualElement based on touch, mouse click and hover events.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # TouchBehavior
@@ -69,11 +69,15 @@ The following examples show how to add the `TouchBehavior` to a parent `Horizont
 </ContentPage>
 ```
 
+![A layout on iOS that gets smaller and lighter while it is pressed, and returns to its normal look when it is released.](../images/behaviors/touch-behavior-press.gif)
+
 ### C#
 
 The `TouchBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class TouchBehaviorPage : ContentPage
 {
     public TouchBehaviorPage()
@@ -109,7 +113,7 @@ class TouchBehaviorPage : ContentPage
                 label,
                 secondContent
             }
-        }
+        };
 
         var touchBehavior = new TouchBehavior
         {
@@ -131,6 +135,7 @@ class TouchBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class TouchBehaviorPage : ContentPage
@@ -151,7 +156,7 @@ class TouchBehaviorPage : ContentPage
                 {
                     LineBreakMode = LineBreakMode.TailTruncation
                 }
-                    .Text("The entire layout receives touches"
+                    .Text("The entire layout receives touches")
                     .CenterVertical(),
 
                 new ContentView()
@@ -182,12 +187,15 @@ The following example shows how to attach the `TouchBehavior` to a `HorizontalSt
 <HorizontalStackLayout
     Padding="20"
     BackgroundColor="Black"
-    HorizontalOptions="Center">
+    HorizontalOptions="Center"
+    VerticalOptions="Center">
     <HorizontalStackLayout.Behaviors>
         <toolkit:TouchBehavior
             HoveredBackgroundColor="{StaticResource Gray900}"
             HoveredScale="1.2" />
     </HorizontalStackLayout.Behaviors>
+
+    <Label Text="Hover over me" TextColor="White" />
 </HorizontalStackLayout>
 ```
 
@@ -195,21 +203,58 @@ The following example shows how to attach the `TouchBehavior` to a `HorizontalSt
 
 The `TouchBehavior` provides the ability to handle the scenario when a user presses for a long period of time. This period of time can be defined by the `LongPressDuration` which is in units of milliseconds.
 
-The following example shows how to add the `TouchBehavior` to a `HorizontalStackLayout`, bind the `LongPressCommand` to the `IncreaseLongPressCountCommand` defined in the backing view model and set the `LongPressDuration` to 750 milliseconds.
+The following example shows how to add the `TouchBehavior` to a `HorizontalStackLayout`, bind the `LongPressCommand` to the `IncreaseLongPressCountCommand` defined in the backing view model and set the `LongPressDuration` to 750 milliseconds. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xaml
 <HorizontalStackLayout
     Padding="20"
     Background="Black"
     HorizontalOptions="Center"
+    VerticalOptions="Center"
     x:Name="TouchableHorizontalStackLayout">
     <HorizontalStackLayout.Behaviors>
         <toolkit:TouchBehavior
-            BindingContext="{Binding Source={x:Reference Page}, Path=BindingContext, x:DataType=ContentPage}"
+            BindingContext="{Binding Path=BindingContext, Source={x:Reference TouchableHorizontalStackLayout}, x:DataType=HorizontalStackLayout}"
             LongPressDuration="750"
-            LongPressCommand="{Binding Source={x:Reference Page}, Path=BindingContext.IncreaseLongPressCountCommand, x:DataType=ContentPage}"/>
+            LongPressCommand="{Binding IncreaseLongPressCountCommand}"/>
     </HorizontalStackLayout.Behaviors>
+
+    <Label Text="Press and hold me" TextColor="White" />
 </HorizontalStackLayout>
+```
+
+In the template of a list, such as the `ItemTemplate` of a `CollectionView`, the same `BindingContext` binding gives the behavior the item of the list. `LongPressCommandParameter="{Binding}"` then passes the item to the command. Without a `BindingContext`, the command gets `null`.
+
+### Visual states
+
+The `TouchBehavior` puts its element into one of these visual states, so you can style them with the [`VisualStateManager`](/dotnet/maui/user-interface/visual-states):
+
+- `Unpressed`: the element isn't pressed and the mouse isn't over it.
+- `Pressed`: the element is pressed. `Pressed` wins over `Hovered`.
+- `Hovered`: the mouse is over the element.
+
+The following example makes the outline of a `Border` thicker while it is pressed.
+
+```xaml
+<Border Padding="20" HorizontalOptions="Center" VerticalOptions="Center" Stroke="Gray">
+    <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+            <VisualStateGroup x:Name="TouchStates">
+                <VisualState x:Name="Unpressed" />
+                <VisualState x:Name="Pressed">
+                    <VisualState.Setters>
+                        <Setter Property="StrokeThickness" Value="4" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Hovered" />
+            </VisualStateGroup>
+        </VisualStateGroupList>
+    </VisualStateManager.VisualStateGroups>
+    <Border.Behaviors>
+        <toolkit:TouchBehavior />
+    </Border.Behaviors>
+    <Label Text="Press me" />
+</Border>
 ```
 
 ## Background colors
@@ -251,7 +296,7 @@ Before:
 <toolkit:TouchBehavior DefaultBackgroundColor="White" PressedBackgroundColor="LightGray" />
 ```
 
-After:
+After. `local` is the XML namespace of your `Item` class, for example `xmlns:local="clr-namespace:MyApp"`. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app:
 
 ```xaml
 <CollectionView ItemsSource="{Binding Items}" SelectionMode="Single">
@@ -326,7 +371,7 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | DefaultAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentTouchState` property is `TouchState.Default`, and when hovered without a `HoveredBackgroundColor`. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
 | DefaultOpacity | `double` | Gets or sets the opacity of the element when the `CurrentTouchState` property is `TouchState.Default`. |
-| DefaultRotation | `double` | Gets or sets the rotation around both the X and Y axes of the element when the `CurrentTouchState` property is `TouchState.Default`. |
+| DefaultRotation | `double` | Gets or sets the rotation in degrees (`Rotation`, around the Z axis) of the element when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultRotationX | `double` | Gets or sets the rotation around the X axis of the element when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultRotationY | `double` | Gets or sets the rotation around the Y axis of the element when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultScale | `double` | Gets or sets the scale of the element when the `CurrentTouchState` property is `TouchState.Default`. |
@@ -337,7 +382,7 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | HoveredAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentHoverState` property is `HoverState.Hovered`. `null` uses `DefaultBackgroundColor`. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
 | HoveredOpacity | `double` | Gets or sets the opacity of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
-| HoveredRotation | `double` | Gets or sets the rotation around both the X and Y axes of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
+| HoveredRotation | `double` | Gets or sets the rotation in degrees (`Rotation`, around the Z axis) of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredRotationX | `double` | Gets or sets the rotation around the X axis of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredRotationY | `double` | Gets or sets the rotation around the Y axis of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredScale | `double` | Gets or sets the scale of the element when the `CurrentHoverState` property is `HoverState.Hovered`. |
@@ -351,13 +396,13 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | PressedAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentTouchState` property is `TouchState.Pressed`. `null` shows the element's own `BackgroundColor` while pressed; `DefaultBackgroundColor` isn't used. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
 | PressedOpacity | `double` | Gets or sets the opacity of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
-| PressedRotation | `double` | Gets or sets the rotation around both the X and Y axes of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
+| PressedRotation | `double` | Gets or sets the rotation in degrees (`Rotation`, around the Z axis) of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedRotationX | `double` | Gets or sets the rotation around the X axis of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedRotationY | `double` | Gets or sets the rotation around the Y axis of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedScale | `double` | Gets or sets the scale of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedTranslationX | `double` | Gets or sets the X translation of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedTranslationY | `double` | Gets or sets the Y translation of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
-| ShouldMakeChildrenInputTransparent | `bool` | Gets or sets a value indicating whether the children of the element should be made input transparent. A change applies while the behavior is attached: `false` gives each child back the `InputTransparent` value it had. |
+| ShouldMakeChildrenInputTransparent | `bool` | Gets or sets a value indicating whether the children of the element should be made input transparent. The default is `true`: the children then receive no input of their own. Set it to `false` to keep child controls such as buttons usable. A change applies while the behavior is attached: `false` gives each child back the `InputTransparent` value it had. |
 
 ## Events
 
@@ -389,7 +434,7 @@ In the [Xamarin Community Toolkit](https://github.com/xamarin/XamarinCommunityTo
 
 ### API Name Changes
 
-| Name In Xamarin Community Toolkit | Name In MAUI Community Toolkit                       |
+| Name In Xamarin Community Toolkit | Name In .NET MAUI Community Toolkit                  |
 |-----------------------------------|------------------------------------------------------|
 | TouchEffect                       | TouchBehavior                                        |
 | NormalBackgroundColor             | DefaultBackgroundColor                               |
@@ -411,7 +456,7 @@ In the Xamarin Community Toolkit the `TouchEffect` was implemented as an `Attach
 
 In .NET MAUI the `TouchBehavior` is implemented as a `PlatformBehavior` which is now applied to the elements behavior collection, see [Platform Behaviors](/dotnet/maui/fundamentals/behaviors#platform-behaviors) for more information.
 
-> Note: By default in .NET MAUI `PlatformBehavior`s will not set the `BindingContext` property, this is because Behaviors can be shared in styles. The `TouchBehavior` will set the `BindingContext` property equal to the `VisualElement` it is applied to. This means that you should _not_ share the `TouchBehavior` between elements via styles.
+> Note: The `TouchBehavior` doesn't set its `BindingContext`. Set it yourself, or give each binding a `Source`, as in the example below. Don't share one `TouchBehavior` between elements through a style.
 
 Below is an example of a `TouchEffect` being applied to a view in Xamarin.Forms:
 
@@ -456,7 +501,7 @@ TouchEffect.SetCommand(stackLayout, command);
 
 __ _
 
-The equivalent `TouchBehavior` in .NET MAUI would look like this:
+The equivalent `TouchBehavior` in .NET MAUI would look like this. In the C# sample, `viewModel` is your view model, which has an `ICommand` property `LayoutTappedCommand`. In XAML, set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 <!-- markdownlint-disable MD025 -->
 #### [XAML](#tab/touchbehavior-xaml)
@@ -494,6 +539,8 @@ The equivalent `TouchBehavior` in .NET MAUI would look like this:
 #### [C#](#tab/touchbehavior-csharp)
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 var stackLayout = new HorizontalStackLayout()
 {
     HorizontalOptions = LayoutOptions.Center,
@@ -527,8 +574,7 @@ var stackLayout = new HorizontalStackLayout()
             DefaultAnimationEasing = Easing.CubicInOut,
             PressedOpacity = 0.6,
             PressedScale = 0.8,
-            Command = command,
-            BindingContext = this.BindingContext
+            Command = viewModel.LayoutTappedCommand
         }
     }
 };

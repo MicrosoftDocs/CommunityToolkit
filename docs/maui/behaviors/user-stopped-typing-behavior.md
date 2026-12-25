@@ -2,7 +2,7 @@
 title: UserStoppedTypingBehavior - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The UserStoppedTypingBehavior is a Behavior that will trigger an action when a user has stopped data input on controls for example Entry, SearchBar and Editor. Examples of its usage include triggering a search when a user has stopped entering their search query."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # UserStoppedTypingBehavior
@@ -26,7 +26,7 @@ When `ShouldDismissKeyboardAutomatically` is `true`, the keyboard is dismissed o
 
 #### Using the UserStoppedTypingBehavior
 
-The `UserStoppedTypingBehavior` can be used as follows in XAML:
+The `UserStoppedTypingBehavior` can be used as follows in XAML. In the samples, `SearchCommand` is an `ICommand` property of your view model:
 
 ```xaml
 <ContentPage 
@@ -34,6 +34,8 @@ The `UserStoppedTypingBehavior` can be used as follows in XAML:
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage"
+    xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+    x:DataType="vm:ViewModel"
     x:Name="Page">
      
             <Entry 
@@ -56,10 +58,14 @@ The `UserStoppedTypingBehavior` can be used as follows in XAML:
 The `UserStoppedTypingBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class UserStoppedTypingBehaviorPage : ContentPage
 {
-    public UserStoppedTypingBehaviorPage()
+    public UserStoppedTypingBehaviorPage(ViewModel viewModel)
     {
+        BindingContext = viewModel;
+
         var behavior = new UserStoppedTypingBehavior()
         {
             StoppedTypingTimeThreshold = 1000,
@@ -69,7 +75,7 @@ class UserStoppedTypingBehaviorPage : ContentPage
 
         behavior.SetBinding(UserStoppedTypingBehavior.CommandProperty, 
                                 static (ViewModel vm) => vm.SearchCommand,
-                                source: this.BindingContext);
+                                source: viewModel);
 
         var entry = new Entry
         {
@@ -77,6 +83,8 @@ class UserStoppedTypingBehaviorPage : ContentPage
         };
 
         entry.Behaviors.Add(behavior);
+
+        Content = entry;
     }
 }
 ```
@@ -86,12 +94,15 @@ class UserStoppedTypingBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class UserStoppedTypingBehaviorPage : ContentPage
 {
-    public UserStoppedTypingBehaviorPage()
+    public UserStoppedTypingBehaviorPage(ViewModel viewModel)
     {
+        BindingContext = viewModel;
+
         Content = new Entry
         {
             Placeholder = "Start typing when you stop the behavior will trigger..."
@@ -103,7 +114,7 @@ class UserStoppedTypingBehaviorPage : ContentPage
             ShouldDismissKeyboardAutomatically = true
         }.Bind(UserStoppedTypingBehavior.CommandProperty, 
                 getter: static (ViewModel vm) => vm.SearchCommand,
-                source: this.BindingContext,
+                source: viewModel,
                 mode: BindingMode.OneTime));
     }
 }
@@ -114,6 +125,7 @@ class UserStoppedTypingBehaviorPage : ContentPage
 |Property  |Type  |Description  |
 |---------|---------|---------|
 | Command | [ICommand](xref:System.Windows.Input.ICommand) | The command to execute when the user has stopped providing input. |
+| CommandParameter | object? | The parameter passed to `Command`. When it is `null` (the default), the command receives the entered text. |
 | MinimumLengthThreshold | int | The minimum length of the input value required before the command will be executed. |
 | ShouldDismissKeyboardAutomatically | bool | Indicates whether or not the keyboard should be dismissed automatically. Dismissing the keyboard also removes the focus from the input, and only happens while the input has the focus. |
 | StoppedTypingTimeThreshold | int | The time of inactivity in milliseconds after which the command will be executed. It must be 0 or more: a negative value, also from a binding, is ignored, and the property keeps its previous value. |

@@ -2,7 +2,7 @@
 title: ColorToPercentCyanConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToPercentCyanConverter is a one way converter that allows users to convert an incoming Color to the cyan component as a value between 0 and 1."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToPercentCyanConverter
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToPercentCyanConverter` to
 
 #### Using the ColorToPercentCyanConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToPercentCyanConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToPercentCyanConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToPercentCyanConverter` can be used as follows in XAML:
 The `ColorToPercentCyanConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToPercentCyanConverterPage : ContentPage
 {
     public ColorToPercentCyanConverterPage()
@@ -63,9 +69,8 @@ class ColorToPercentCyanConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToPercentCyanConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToPercentCyanConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToPercentCyanConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToPercentCyanConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToPercentCyanConverterPage : ContentPage
                 new Label()
                     .Text("The cyan component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToPercentCyanConverter())

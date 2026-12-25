@@ -2,7 +2,7 @@
 title: ColorToPercentYellowConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToPercentYellowConverter is a one way converter that allows users to convert an incoming Color to the yellow component as a value between 0 and 1."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToPercentYellowConverter
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToPercentYellowConverter` 
 
 #### Using the ColorToPercentYellowConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToPercentYellowConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToPercentYellowConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToPercentYellowConverter` can be used as follows in XAML:
 The `ColorToPercentYellowConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToPercentYellowConverterPage : ContentPage
 {
     public ColorToPercentYellowConverterPage()
@@ -63,9 +69,8 @@ class ColorToPercentYellowConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToPercentYellowConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToPercentYellowConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToPercentYellowConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToPercentYellowConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToPercentYellowConverterPage : ContentPage
                 new Label()
                     .Text("The yellow component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToPercentYellowConverter())

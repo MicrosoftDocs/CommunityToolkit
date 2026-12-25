@@ -2,7 +2,7 @@
 title: DateTimeOffsetConverter - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The DateTimeOffsetConverter is a converter that allows users to convert a DateTimeOffset to a DateTime "
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # DateTimeOffsetConverter
@@ -25,12 +25,16 @@ The converter doesn't use the culture, because the components of a `DateTime` ar
 
 #### Using the DateTimeOffsetConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `DateTimeOffset` property named `TheDate` and a `DateTimeOffset` property named `MyValue`.
+
 The `DateTimeOffsetConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="MyLittleApp.MainPage">
     <ContentPage.Resources>
          <ResourceDictionary>
@@ -56,6 +60,9 @@ The `DateTimeOffsetConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+> [!NOTE]
+> A `DatePicker` holds only a date. With this two-way binding the view model's value changes to midnight with the offset +00:00 as soon as the page loads. Set `Mode=OneWay` when you need to keep the original time and offset.
+
 
 
 ### C#
@@ -63,6 +70,8 @@ The `DateTimeOffsetConverter` can be used as follows in XAML:
 The `DateTimeOffsetConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class DateTimeOffsetConverterPage : ContentPage
 {
     public DateTimeOffsetConverterPage()
@@ -71,9 +80,8 @@ class DateTimeOffsetConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new DateTimeOffsetConverter()));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new DateTimeOffsetConverter());
 
         Content = label;
     }
@@ -85,6 +93,7 @@ class DateTimeOffsetConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class DateTimeOffsetConverterPage : ContentPage
@@ -92,7 +101,7 @@ class DateTimeOffsetConverterPage : ContentPage
     public DateTimeOffsetConverterPage()
     {
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, DateTimeOffset, string>(
                 Label.TextProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new DateTimeOffsetConverter());

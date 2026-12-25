@@ -2,7 +2,7 @@
 title: EnumToIntConverter - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The EnumToIntConverter is a converter that allows you to convert a standard Enum (extending int) to its underlying primitive int type."
-ms.date: 04/12/2022
+ms.date: 12/25/2026
 ---
 
 # EnumToIntConverter
@@ -18,6 +18,20 @@ For localization purposes or due to other requirements, the enum values often ne
 
 ## Syntax
 
+Each of the following examples make use of the following enum definition:
+
+```csharp
+namespace MyLittleApp;
+
+public enum IssueState
+{
+    None,
+    New,
+    Open,
+    Resolved
+}
+```
+
 ### XAML
 
 #### Including the XAML namespace
@@ -26,13 +40,16 @@ For localization purposes or due to other requirements, the enum values often ne
 
 #### Using the EnumToIntConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `IssueState` property named `SelectedState` and a list of strings named `AllStates`. The list has the names of the `IssueState` values, in the same order as in the enum.
+
 The `EnumToIntConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-	     xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Converters"
+	     xmlns:vm="clr-namespace:MyLittleApp"
+             x:DataType="vm:ViewModel"
              x:Class="MyLittleApp.MainPage">
     <ContentPage.Resources>
          <ResourceDictionary>
@@ -41,17 +58,12 @@ The `EnumToIntConverter` can be used as follows in XAML:
     </ContentPage.Resources>
 
     <VerticalStackLayout Padding="10,10" Spacing="10">
-            <Label Text="The EnumToIntConverter is a converter that allows users to convert a standard enum (extending int) to its underlying primitive int type." 
-                   TextColor="{StaticResource NormalLabelTextColor}" />
-            <Label Text="Selecting a value from the picker will change the enum property in the view model" 
-                   TextColor="{StaticResource NormalLabelTextColor}" />
+            <Label Text="The EnumToIntConverter is a converter that allows users to convert a standard enum (extending int) to its underlying primitive int type." />
+            <Label Text="Selecting a value from the picker will change the enum property in the view model" />
             <Picker ItemsSource="{Binding AllStates}" 
-                    SelectedIndex="{Binding SelectedState, Converter={StaticResource EnumToIntConverter}, ConverterParameter={x:Type vm:IssueState}}"
-                    TextColor="{StaticResource NormalLabelTextColor}" />
-            <Label Text="This label binds to the SelectedIndex property of the picker, both use EnumToIntConverter, so no int properties are necessary in ViewModel"
-                   TextColor="{StaticResource NormalLabelTextColor}" />
-            <Label Text="{Binding Path=SelectedState, Converter={StaticResource EnumToIntConverter}}" 
-                   TextColor="{StaticResource NormalLabelTextColor}" />
+                    SelectedIndex="{Binding SelectedState, Converter={StaticResource EnumToIntConverter}, ConverterParameter={x:Type vm:IssueState}}" />
+            <Label Text="This label binds to the SelectedIndex property of the picker, both use EnumToIntConverter, so no int properties are necessary in ViewModel" />
+            <Label Text="{Binding Path=SelectedState, Converter={StaticResource EnumToIntConverter}}" />
         </VerticalStackLayout>
 </ContentPage>
 ```
@@ -61,13 +73,15 @@ The `EnumToIntConverter` can be used as follows in XAML:
 The `EnumToIntConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class EnumToIntConverterPage : ContentPage
 {
     public EnumToIntConverterPage()
     {
         Picker picker = new Picker { Title = "EnumToIntConverter" };
-        picker.SetBinding(Picker.ItemsSourceProperty, static (ViewModel vm) => vm .AllStates);
-        picker.SetBinding(Picker.SelectedItemProperty, static (ViewModel vm) => vm.SelectedState);
+        picker.SetBinding(Picker.ItemsSourceProperty, static (ViewModel vm) => vm.AllStates);
+        picker.SetBinding(Picker.SelectedIndexProperty, static (ViewModel vm) => vm.SelectedState, converter: new EnumToIntConverter(), converterParameter: typeof(IssueState));
 
         Content = new StackLayout
         {
@@ -83,6 +97,7 @@ class EnumToIntConverterPage : ContentPage
                 picker
             }
         };
+    }
 }
 ```
 
@@ -91,6 +106,7 @@ class EnumToIntConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class EnumToIntConverterPage : ContentPage
@@ -100,18 +116,23 @@ class EnumToIntConverterPage : ContentPage
         Content = new StackLayout {
           new Picker()
             .Bind(
-                Picker.ItemSourceProperty,
+                Picker.ItemsSourceProperty,
                 static (ViewModel vm) => vm.AllStates)
             .Bind(
                 Picker.SelectedIndexProperty,
-                static (ViewModel vm) => vm.SelectedState),
+                BindingBase.Create(
+                    static (ViewModel vm) => vm.SelectedState,
+                    BindingMode.TwoWay,
+                    converter: new EnumToIntConverter(),
+                    converterParameter: typeof(IssueState))),
 
           new Label()
             .Bind(
                 Label.TextProperty,
-                static (ViewModel vm) => vm.SelectedState,
-                converter: new EnumToIntConverter()),
-        }
+                BindingBase.Create(
+                    static (ViewModel vm) => vm.SelectedState,
+                    converter: new EnumToIntConverter())),
+        };
     }
 }
 ```

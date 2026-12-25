@@ -174,7 +174,7 @@ new Label()
     .StaticResource(VisualElement.StyleProperty, "Headline");
 ```
 
-It looks in the `Resources` of the control first, and then in the resources of your app. It doesn't look in the parents of the control. .NET MAUI converts some types, such as a `Color` resource for a `Brush` property. When it can't convert the value, it logs a warning and the property keeps its value.
+It looks in the `Resources` of the control first, and then in the resources of your app. It doesn't look in the parents of the control. .NET MAUI converts some types, such as a `Color` resource for a `Brush` property. When it can't convert the value, it logs a warning and the property keeps its value. When the analyzer is sure that a resource of your project has the wrong type, the build reports error [`MCTM021`](diagnostics.md#mctm021), here and for `StaticResource<T>`.
 
 In a list, use `StaticResource<T>` or a shared style: this method gives each control a `ResourceDictionary` of its own.
 

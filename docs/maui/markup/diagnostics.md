@@ -22,6 +22,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM021`](#mctm021) | Error | `StaticResource` reads a resource of a type that doesn't fit. | Use a resource of the right type, or read this one as its own type. | Yes, for some cases |
 
 ## MCTM001
 
@@ -760,6 +761,80 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 dotnet_diagnostic.MCTM011.severity = warning
 ```
 
+## MCTM021
+
+**StaticResource with a resource of the wrong type** (Error, category `Usage`)
+
+`StaticResource` takes the name of a resource, so the compiler can't check the resource's type. When the type is wrong, .NET MAUI ignores the value, or `StaticResource<T>` throws an exception. `MCTM021` reports it at build time, for the resources that your project defines in C# or XAML. It has two messages:
+
+- `The resource '{0}' is '{1}', not '{2}': .NET MAUI ignores it and doesn't set '{3}'`
+- `The resource '{0}' is '{1}', not '{2}': StaticResource<{2}> throws an InvalidCastException`
+
+`{0}` is the name of the resource, `{1}` its type, `{2}` the type that the call needs, and `{3}` the property.
+
+Example that triggers it. In the .NET MAUI app template, `PrimaryBrush` is a `SolidColorBrush` and `Headline` is a `Style`:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label()
+    .Text("Today")
+    .StaticResource(Label.TextColorProperty, "PrimaryBrush");
+
+new Label()
+    .Text("Tomorrow")
+    .TextColor(StaticResource<Color>("Headline"));
+```
+
+How to fix it, with the color `Primary` and with the property that takes a style:
+
+```csharp
+new Label()
+    .Text("Today")
+    .StaticResource(Label.TextColorProperty, "Primary");
+
+new Label()
+    .Text("Tomorrow")
+    .StaticResource(VisualElement.StyleProperty, "Headline");
+```
+
+### Which types fit
+
+- `StaticResource(property, name)` takes the type of the property, and types that .NET MAUI converts to it. Examples are an `int` for a `double`, a `Color` for a `Brush`, and a `string` for an `ImageSource`. A `double` doesn't fit an `int` or a `float` property, such as `Shadow.Opacity`.
+- `StaticResource<T>` takes `T` and types that derive from it. It doesn't convert, so an `int` isn't a `double`, and a `Color` isn't a `Brush`.
+
+### What MCTM021 does not report
+
+The analyzer reports a resource only when it's sure that the type is wrong. It reports nothing in these cases:
+
+- The name isn't a constant, such as a name in a variable.
+- The resource comes from a library or another project.
+- Your project defines the name more than once, and one of the resources fits or has a type that the analyzer can't tell.
+- The resource is only in the `Resources` of a page or another element, not in the app.
+- The project has no class that derives from `Application`, such as a class library.
+- You call `DynamicResource`.
+- The resource is a `string` for a `Thickness`, `CornerRadius` or `Brush` property. .NET MAUI converts it only in an app published with `PublishAot` or `TrimMode=full`, and otherwise ignores it.
+
+### Code fixes for MCTM021
+
+The light bulb offers the fixes that fit your resources:
+
+- **`Use the resource 'Primary'`**: takes a resource with a similar name and the right type. It offers up to three.
+- **`Set the style`**: when the resource is a style, sets the `Style` of the control instead of the property.
+- **`Read the resource as 'Color'`**: changes the type in `StaticResource<T>` to the type of the resource.
+- **`Cast the 'int' resource to 'double'`**: changes `StaticResource<double>("Columns")` to `(double)StaticResource<int>("Columns")`.
+
+Some reports have no fix, such as a `string` for a `double`. Change the resource then.
+
+### Change the severity of MCTM021
+
+`MCTM021` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM021.severity = warning
+```
+
 ## See also
 
 - [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type)
@@ -767,3 +842,4 @@ dotnet_diagnostic.MCTM011.severity = warning
 - [Commands](commands.md)
 - [Events](events.md)
 - [Gestures](gestures.md)
+- [Resources](resources.md)

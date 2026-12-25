@@ -53,6 +53,19 @@ To follow the light and dark theme of the device, you don't need resources. Use 
 
 Every control, layout and page has a `Resources` property, and so does your `Application`. A resource is available to the object that has it and to everything inside it.
 
+`Resources` sets the whole dictionary of a control or layout, at its place in the chain. It replaces the current dictionary, and `null` removes it:
+
+```csharp
+new VerticalStackLayout()
+    .Resources(new ResourceDictionary { ["Accent"] = Colors.SeaGreen })
+    .Children(
+        new Label()
+            .Text("New")
+            .DynamicResource(Label.TextColorProperty, "Accent"));
+```
+
+In your own page or view class, write `this.Resources(...)`, or assign `Resources` as in the first sample.
+
 Set a resource of the whole app by name, for example in the constructor of your `App` class:
 
 ```csharp

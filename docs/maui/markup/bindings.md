@@ -77,6 +77,21 @@ When the binding context isn't set, the control shows no value. There's no excep
 
 In the samples below, `OrderViewModel` stands for your own view model.
 
+### Set the binding context
+
+`BindingContext` sets the binding context of a view in the chain:
+
+```csharp
+new VerticalStackLayout()
+    .BindingContext(new OrderViewModel())
+    .Children(
+        new Label().Bind(Label.TextProperty, static (OrderViewModel vm) => vm.OrderNumber));
+```
+
+In the constructor of your own page or view, write `this.BindingContext(viewModel)`. Without `this.`, C# finds the property and reports error CS1955.
+
+A view inherits the binding context of its parent. To keep it from doing that, call `BindingContext(null)` before you add the view to its parent. A view that already inherited a binding context keeps it.
+
 ## Bind
 
 ### One-way binding
@@ -576,8 +591,8 @@ When your code shows the type of the binding context, the build reports this mis
 To fix it:
 
 - Give the control, or one of its parents, a binding context of the type that the lambda takes, or pass the object as [`source`](#bind-to-another-object).
-- When a view has another view model than its parent, set the view's `BindingContext` before you add it to the parent. When its view model comes later, set the `BindingContext` to `null` until then.
-- When you replace a view and its view model, set the `BindingContext` of the new view, not of the parent, such as `host.Content = new ShippingView { BindingContext = shippingViewModel }`.
+- When a view has another view model than its parent, set the view's `BindingContext` before you add it to the parent. When its view model comes later, call `BindingContext(null)` before you add it.
+- When you replace a view and its view model, set the `BindingContext` of the new view, not of the parent, such as `host.Content = new ShippingView().BindingContext(shippingViewModel)`.
 
 Don't catch the exception. The view ignores all later changes to the property that you set, such as `BindingContext` or `Content`.
 

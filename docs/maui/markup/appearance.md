@@ -1,7 +1,7 @@
 ---
 title: Colors, visibility and transforms in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Set the background, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
+description: Set the background, shadow, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
 ms.date: 12/25/2026
 ---
 
@@ -86,17 +86,35 @@ For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray:
 
 ```csharp
-new Button
-{
-    CornerRadius = 8,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f }
-}
-.Text("Pay", Colors.White)
-.BackgroundColor(Colors.DarkGreen);
+new Button { CornerRadius = 8 }
+    .Text("Pay", Colors.White)
+    .BackgroundColor(Colors.DarkGreen)
+    .Shadow(Colors.Gray, offsetX: 4, offsetY: 4, opacity: 0.8);
 ```
+
+Only the first value is required. It's a color or a `SolidColorBrush`. .NET MAUI supports no other brush for a shadow.
+
+| Parameter | What it sets | Default |
+| --------- | ------------ | ------- |
+| `offsetX` | How far the shadow moves to the right | 0 |
+| `offsetY` | How far the shadow moves down | 0 |
+| `radius` | How blurred the shadow is | 10 |
+| `opacity` | From 0 (invisible) to 1 (solid) | 1 |
+
+You can also create the `Shadow` yourself and pass it:
+
+```csharp
+Shadow cardShadow = new() { Brush = Colors.Gray, Offset = new Point(0, 4), Opacity = 0.8f };
+
+new Border().BackgroundColor(Colors.White).Shadow(cardShadow);
+```
+
+`Shadow(null)` removes a shadow, and so does a color or brush that is `null`.
+
+A shadow follows what the view draws. On iOS, a `Border` without a background casts a shadow only around its content, such as its text. Give a card a background.
 
 ## Visibility and input
 
@@ -258,10 +276,12 @@ new Image().Source("heart.png").ScaleY(2);
 
 ### Translation
 
-`TranslationX` moves a view to the side and `TranslationY` moves it up or down. Positive values move it to the right and down:
+`TranslationX` moves a view to the side and `TranslationY` moves it up or down. `Translation` sets both. Positive values move the view to the right and down:
 
 ```csharp
-new Label().Text("Nudged").TranslationX(12).TranslationY(-4);
+new Label().Text("Nudged").Translation(12, -4);
+
+new Label().Text("Lower").TranslationY(8);
 ```
 
 ### Anchor

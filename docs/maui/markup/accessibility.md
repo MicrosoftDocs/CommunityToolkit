@@ -1,7 +1,7 @@
 ---
 title: Accessibility in C# Markup - .NET MAUI Community Toolkit
 author: bijington
-description: Help people who use a screen reader with your .NET MAUI app. Add descriptions, hints and headings in C# Markup, and set AutomationId for UI tests.
+description: Help people who use a screen reader with your .NET MAUI app. Add descriptions, hints, headings and tooltips in C# Markup, and set AutomationId for UI tests.
 ms.date: 12/25/2026
 ---
 
@@ -74,6 +74,8 @@ Some controls don't work well with a description:
 - Don't set one on an `Entry` or `Editor`. On Android, it stops TalkBack from using the field. Use `Placeholder` or `SemanticHint`.
 - On iOS, don't set one on a layout or another control with children. The screen reader then can't reach the children.
 
+`SemanticDescription(null)` and `SemanticHint(null)` clear the value.
+
 ## SemanticHint
 
 `SemanticHint` adds more information, such as what happens when the user taps:
@@ -100,9 +102,21 @@ new Label()
 
 The levels go from `Level1` to `Level9`. Windows uses all of them. Android and iOS only know whether a control is a heading.
 
+## HideFromScreenReader
+
+`HideFromScreenReader` hides a control that is only decoration, such as a divider or a background picture:
+
+```csharp
+new BoxView { Color = Colors.Gray }
+    .Height(1)
+    .HideFromScreenReader();
+```
+
+It does the same as `AutomationIsInAccessibleTree(false)` and `AutomationExcludedWithChildren(true)` together, because not every platform reads both. The views inside the control are hidden too, except on Windows, where .NET MAUI can't do that. To hide only the control itself, write `HideFromScreenReader(includeChildren: false)`.
+
 ## AutomationIsInAccessibleTree
 
-`AutomationIsInAccessibleTree(false)` hides a control from the screen reader. Use it for a picture that is only decoration:
+`AutomationIsInAccessibleTree` sets whether the screen reader can reach a control:
 
 ```csharp
 new Image()
@@ -110,7 +124,7 @@ new Image()
     .AutomationIsInAccessibleTree(false);
 ```
 
-Leave it unset for every other control.
+Leave it unset for every control that isn't decoration.
 
 ## AutomationExcludedWithChildren
 
@@ -133,6 +147,36 @@ new Button()
     .AutomationId("SignInButton");
 ```
 
+It works on controls, layouts and pages, and also on elements that aren't views, such as a `ToolbarItem` or a `MenuItem`:
+
+```csharp
+new ToolbarItem()
+    .Text("Settings")
+    .AutomationId("Settings");
+```
+
+On Android, a screen reader reads the `AutomationId` of a toolbar item instead of its text. Give a toolbar item an id that reads well.
+
+## ToolTipText
+
+`ToolTipText` sets the tooltip of a control. On Windows and on Mac Catalyst 15 and later, it shows when the pointer rests on the control. On Android, it shows when the user touches and holds the control. iPhones and iPads don't show it:
+
+```csharp
+new Button()
+    .Text("Save")
+    .ToolTipText("Saves the order");
+```
+
+`ToolTipText(null)` removes the tooltip. To take the text from your view model, bind `ToolTipProperties.TextProperty`. In this sample, `ProductViewModel` stands for your own view model, and it must be the binding context:
+
+```csharp
+new Button()
+    .Text("Details")
+    .Bind(ToolTipProperties.TextProperty, static (ProductViewModel vm) => vm.Name);
+```
+
+For more, see [Display tooltips](/dotnet/maui/user-interface/tooltips).
+
 ## Announce a message
 
 To tell the screen reader user that something happened, use the `SemanticScreenReader` class of .NET MAUI:
@@ -154,8 +198,9 @@ Announce an error message too, so that the user hears it without searching for i
 | Method | Works on |
 | ------ | -------- |
 | `SemanticDescription`, `SemanticHint`, `SemanticHeadingLevel` | Every [`BindableObject`](xref:Microsoft.Maui.Controls.BindableObject) |
-| `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | Every `BindableObject` |
-| `AutomationId` | Every [`VisualElement`](xref:Microsoft.Maui.Controls.VisualElement): controls, layouts and pages |
+| `HideFromScreenReader`, `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | Every `BindableObject` |
+| `AutomationId` | Every [`Element`](xref:Microsoft.Maui.Controls.Element): controls, layouts, pages, menu items and toolbar items |
+| `ToolTipText` | Every [`VisualElement`](xref:Microsoft.Maui.Controls.VisualElement): controls, layouts and pages |
 
 Test your pages with the screen reader of each platform: TalkBack on Android, VoiceOver on iOS and macOS, and Narrator on Windows.
 
@@ -165,7 +210,7 @@ You can find `SemanticHint` in action in the [.NET MAUI Community Toolkit Markup
 
 ## API
 
-You can find the source code for [the semantic methods](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/SemanticPropertiesExtensions.cs), [the automation methods](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/AutomationPropertiesExtensions.cs) and [`AutomationId`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) over on the .NET MAUI Community Toolkit GitHub repository.
+You can find the source code for [the semantic methods](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/SemanticPropertiesExtensions.cs), [the automation methods](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/AutomationPropertiesExtensions.cs), [`ToolTipText`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ToolTipPropertiesExtensions.cs) and [`AutomationId`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) over on the .NET MAUI Community Toolkit GitHub repository.
 
 ## See also
 

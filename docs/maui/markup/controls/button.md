@@ -214,7 +214,7 @@ new Button { BorderColor = Colors.Gray, BorderWidth = 2, CornerRadius = 8 }
     .BackgroundColor(Colors.Transparent);
 ```
 
-For a shadow, set `Shadow` in the braces too: `new Button { Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f } }`. For more, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow. For more, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -366,6 +366,14 @@ new Button()
     .SemanticDescription("Close")
     .SemanticHint("Closes the message without sending it")
     .AutomationId("CloseButton");
+```
+
+`ToolTipText` adds a tooltip. It shows when the pointer rests on the button, and on Android when the user touches and holds it. iPhones and iPads don't show it:
+
+```csharp
+new Button()
+    .Text("Sync")
+    .ToolTipText("Copies your files to the cloud");
 ```
 
 `AutomationId` is the name that UI tests use to find the button. For more, see [Accessibility](../accessibility.md).

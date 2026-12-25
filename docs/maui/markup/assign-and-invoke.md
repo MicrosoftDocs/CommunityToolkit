@@ -136,7 +136,26 @@ new Entry { Keyboard = Keyboard.Numeric, MaxLength = 6 }
 
 - To add several behaviors, separate them with commas: `.Behaviors(first, second)`. A second `Behaviors` call adds to the first one and replaces nothing.
 - A `Behavior<Entry>` is only for an `Entry`. On another control, it throws an `InvalidOperationException`.
-- A behavior doesn't get the binding context of its control. To bind a property of a behavior, pass your view model to `Bind` as `source`.
+
+### Bind a property of a behavior
+
+A behavior doesn't get the binding context of its control, so a binding on it finds nothing. Add `inheritBindingContext: true` to give each behavior the binding context of the control:
+
+```csharp
+new Entry()
+    .Behaviors(inheritBindingContext: true,
+        new MaxLengthBehavior()
+            .Bind(
+                MaxLengthBehavior.LimitProperty,
+                static (AccountViewModel vm) => vm.NameLimit));
+```
+
+`MaxLengthBehavior` stands for your own behavior with a bindable `Limit` property, and `AccountViewModel` for your own view model.
+
+- The behavior follows the control: when the binding context of the control changes, so does the one of the behavior. This works in a `DataTemplate` too.
+- A behavior that has its own binding context keeps it.
+- Create a new behavior for each control. A shared one takes the binding context of the control that changed last.
+- A `null` behavior is left out. Without `inheritBindingContext`, it throws a `NullReferenceException`.
 
 The .NET MAUI Community Toolkit has [ready-made behaviors](../behaviors/index.md), for example to check an email address or to run a command when an event is raised. To add a behavior with a style, see [Styles](styles.md).
 
@@ -173,12 +192,11 @@ new Label { MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation }
     .FontSize(18);
 ```
 
-`Set` sets any bindable property, also an attached property, such as the tooltip of a control:
+`Set` sets any bindable property, also an attached property, such as the one that hides the navigation bar of a page in Shell:
 
 ```csharp
-new Button()
-    .Text("Sync")
-    .Set(ToolTipProperties.TextProperty, "Copies your files to the cloud");
+new ContentPage()
+    .Set(Shell.NavBarIsVisibleProperty, false);
 ```
 
 Pass a value of the property's own type. .NET MAUI can ignore a value that it can't convert, without an exception.

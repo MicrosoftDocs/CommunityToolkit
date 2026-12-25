@@ -44,7 +44,7 @@ class TermsViewModel
 
 ![The heading Terms of use above a long numbered list that continues below the screen](../../images/markup/scrollview-terms.png)
 
-Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ScrollView`. [Properties](#properties) lists the scroll view's own properties.
+Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new ScrollView`. [Properties](#properties) lists the scroll view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

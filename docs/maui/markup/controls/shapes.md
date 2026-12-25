@@ -362,6 +362,8 @@ new Ellipse { Fill = Colors.SeaGreen }
     .AutomationId("OnlineMarker");
 ```
 
+When the shape is only decoration, hide it from screen readers with `HideFromScreenReader()`.
+
 `AutomationId` is the name that UI tests use to find the shape. For more, see [Accessibility](../accessibility.md).
 
 ## Properties

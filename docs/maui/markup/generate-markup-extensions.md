@@ -146,10 +146,9 @@ If a UI library grants `InternalsVisibleTo` to your app, your app uses the metho
 `Set` sets any `BindableProperty`, including an attached property, and returns the same object. It needs no attribute:
 
 ```csharp
-new Label()
-    .Text("Total: 42.50")
-    .Set(ToolTipProperties.TextProperty, "Order total")
-    .Set(Label.MaxLinesProperty, 1);
+new ContentPage()
+    .Set(Shell.NavBarIsVisibleProperty, false)
+    .Set(Page.TitleProperty, "Checkout");
 ```
 
 Pass a value of the property's own type, such as `0.5f` for a `float` property. .NET MAUI converts some other types, and can ignore a value that it can't convert, without an exception.

@@ -293,6 +293,19 @@ A second `Style` call on a control replaces the first style. To switch styles wh
 
 Create a style once, such as in a static property, and use it for many controls. Finish its values before you apply it: a control that already has the style doesn't get values that you add later.
 
+## StyleId and ClassId
+
+`StyleId` gives an element the name that a `#title` selector of [a CSS style sheet](/dotnet/maui/user-interface/styles/css) matches. `ClassId` groups elements that belong together, so that your code can find them:
+
+```csharp
+new Label()
+    .Text("Order summary")
+    .StyleId("title")
+    .ClassId("heading");
+```
+
+Both work on every [`Element`](xref:Microsoft.Maui.Controls.Element), such as controls, layouts, pages and menu items.
+
 ## Examples
 
 You can find `Style<T>` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Resources/AppStyles.cs).

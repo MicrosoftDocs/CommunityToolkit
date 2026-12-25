@@ -43,7 +43,7 @@ A `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` with lambdas rea
 
 The analyzer proves the type in these cases:
 
-- The `BindingContext` is set in the object initializer of the view, or on a new local variable before `Bind` is called.
+- The `BindingContext` is set on a new view with the `BindingContext` method or in its object initializer, or it's assigned on a new local variable before `Bind` is called.
 - A page or view sets its `BindingContext` in its constructor, or passes it to the constructor of a base class in the same project, and builds its `Content` there. `this.Content(...)`, and `this.Children(...)` in a layout, work too.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
 - The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
@@ -57,14 +57,14 @@ Example that triggers it:
 ```csharp
 using CommunityToolkit.Maui.Markup;
 
-new Label { BindingContext = person }
+new Label().BindingContext(person)
     .Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name);
 ```
 
 How to fix it:
 
 ```csharp
-new Label { BindingContext = person }
+new Label().BindingContext(person)
     .Bind(Label.TextProperty, static (PersonViewModel person) => person.Name);
 ```
 
@@ -134,27 +134,21 @@ Other statements can come before the `Content`, such as `Shell.SetNavBarIsVisibl
 Example that triggers it:
 
 ```csharp
-new ContentPage
-{
-    BindingContext = person,
-    Content = new VerticalStackLayout
-    {
-        new Label().Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name)
-    }
-};
+new ContentPage()
+    .BindingContext(person)
+    .Content(new VerticalStackLayout()
+        .Children(
+            new Label().Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name)));
 ```
 
 How to fix it:
 
 ```csharp
-new ContentPage
-{
-    BindingContext = person,
-    Content = new VerticalStackLayout
-    {
-        new Label().Bind(Label.TextProperty, static (PersonViewModel person) => person.Name)
-    }
-};
+new ContentPage()
+    .BindingContext(person)
+    .Content(new VerticalStackLayout()
+        .Children(
+            new Label().Bind(Label.TextProperty, static (PersonViewModel person) => person.Name)));
 ```
 
 ### An item of the ItemsSource
@@ -201,6 +195,8 @@ The analyzer reports only what your code shows. It reports nothing in these case
 - C# Markup creates no binding, such as with `BindingMode.OneWayToSource` and no `setter`.
 - The type can match. For example, the `getter` takes a class that derives from the declared type of the `BindingContext`, or an interface that this type can implement.
 - The `BindingContext` can be `null`, or it's set later, for example in `OnAppearing`.
+- You set the `BindingContext` of a local variable with the method, such as `var label = new Label().BindingContext(person);`, and call `Bind` on the variable later. Call `Bind` in the same chain.
+- `this.BindingContext(viewModel).Content(...)` is one chain. Write `this.BindingContext(viewModel);` as its own statement.
 - A helper method or a compiled control of another library builds the view.
 - Code that runs while the page is built can replace the `BindingContext`. Examples are a view model locator (`ViewModelLocator.Attach(this)`), an attached property or a behavior that sets it, an override of `OnBindingContextChanged`, and a method, a control or an event handler that gives a view its own `BindingContext`.
 - The analyzer can't read that code, because it's in a `virtual` method, or in another project or library that gets the page.
@@ -221,11 +217,11 @@ The light bulb offers these fixes only when the changed call compiles and is no 
 
     ```csharp
     // Before
-    new Label { BindingContext = person }
+    new Label().BindingContext(person)
         .Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name);
 
     // After
-    new Label { BindingContext = person }
+    new Label().BindingContext(person)
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 

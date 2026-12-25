@@ -51,7 +51,7 @@ class PhotoActionsViewModel
 
 ![A green Share photo button above a red Delete photo button](../../images/markup/stacklayout-actions.png)
 
-Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new StackLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `CornerRadius` on a `Button`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 When the direction never changes, use a [`VerticalStackLayout`](verticalstacklayout.md) or a [`HorizontalStackLayout`](horizontalstacklayout.md). They're faster.
 

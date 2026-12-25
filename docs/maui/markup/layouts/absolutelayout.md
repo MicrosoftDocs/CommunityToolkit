@@ -48,7 +48,7 @@ class PhotoPage : ContentPage
 
 ![A landscape photo with a red New label in its top right corner and a dark caption bar at its bottom](../../images/markup/absolutelayout-photo.png)
 
-Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Shadow`, go in the braces after `new AbsoluteLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Color` on a `BoxView`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

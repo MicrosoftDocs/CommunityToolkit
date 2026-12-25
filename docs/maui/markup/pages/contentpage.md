@@ -88,6 +88,16 @@ new ContentPage
 
 `DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
 
+For UI tests, give an item an `AutomationId`:
+
+```csharp
+new ToolbarItem()
+    .Text("Settings")
+    .AutomationId("Settings");
+```
+
+On Android, a screen reader reads that id instead of the text, so choose one that reads well.
+
 To hide the bar with the title and the toolbar, call the method for your kind of navigation in the constructor of the page:
 
 ```csharp
@@ -121,6 +131,17 @@ new ContentPage()
 ```
 
 In your own page class, write `this.SafeAreaEdges(...)`. The method also takes `SafeAreaRegions` values: one for all sides, two for the horizontal and vertical sides, or four for the left, top, right and bottom. For example, `SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None)` keeps the content clear on the left and right only. For what each value does, see [Safe area layout](/dotnet/maui/user-interface/safe-area).
+
+## Handlers
+
+A handler connects a page or view to the native view of the platform. By default, .NET MAUI disconnects handlers when it can, such as when the user goes back from the page. To disconnect them yourself, set the policy to `Manual` with `HandlerDisconnectPolicy`:
+
+```csharp
+new ContentPage()
+    .HandlerDisconnectPolicy(HandlerDisconnectPolicy.Manual);
+```
+
+`Manual` also applies to the views inside the page. When you're done with the page, call `DisconnectHandler()` on its handler and on the handler of each view. The method works on every control and layout too. For more, see [Control handler disconnection](/dotnet/maui/user-interface/handlers/create#control-handler-disconnection).
 
 ## Bindings
 

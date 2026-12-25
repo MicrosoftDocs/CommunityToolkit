@@ -162,12 +162,14 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | ------ | ------------------ | ------------ | ---- |
 | Width and height | `WidthRequest`, `HeightRequest` | `Width`, `Height`, `Size` | [Size, margin and position](size-and-position.md) |
 | Smallest width and height | `MinimumWidthRequest`, `MinimumHeightRequest` | `MinWidth`, `MinHeight`, `MinSize` | [Size, margin and position](size-and-position.md) |
+| Largest width and height | `MaximumWidthRequest`, `MaximumHeightRequest` | `MaxWidth`, `MaxHeight`, `MaxSize` | [Size, margin and position](size-and-position.md) |
 | Space around a view | `Margin` | `Margin`, `Margins` | [Size, margin and position](size-and-position.md) |
 | Space inside a view | `Padding` | `Padding`, `Paddings` | [Size, margin and position](size-and-position.md) |
 | Horizontal position | `HorizontalOptions` | `Start`, `CenterHorizontal`, `End`, `FillHorizontal` | [Size, margin and position](size-and-position.md) |
 | Vertical position | `VerticalOptions` | `Top`, `CenterVertical`, `Bottom`, `FillVertical` | [Size, margin and position](size-and-position.md) |
 | Both positions | `HorizontalOptions`, `VerticalOptions` | `Center`, `Fill` | [Size, margin and position](size-and-position.md) |
 | Left or right side | `HorizontalOptions` | `Left`, `Right` | [Size, margin and position](size-and-position.md) |
+| A position that your code computes | `HorizontalOptions`, `VerticalOptions` | `HorizontalOptions`, `VerticalOptions` | [Size, margin and position](size-and-position.md#horizontaloptions-and-verticaloptions) |
 | Right-to-left layout | `FlowDirection` | `FlowDirection` | [Size, margin and position](size-and-position.md) |
 | Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `RowDefinitions`, `ColumnDefinitions`, `Repeat` | [Grid](layouts/grid.md) |
 | Space between rows and columns of a `Grid` | `RowSpacing`, `ColumnSpacing` | `RowSpacing`, `ColumnSpacing`, `Spacing` | [Grid](layouts/grid.md) |
@@ -203,9 +205,13 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
 | Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |
 | Scale | `Scale`, `ScaleX`, `ScaleY` | `Scale`, `ScaleX`, `ScaleY` | [Colors, visibility and transforms](appearance.md) |
-| Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY` | [Colors, visibility and transforms](appearance.md) |
+| Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY`, `Translation` | [Colors, visibility and transforms](appearance.md) |
 | Center of a rotation or scale | `AnchorX`, `AnchorY` | `AnchorX`, `AnchorY`, `Anchor` | [Colors, visibility and transforms](appearance.md) |
+| Shadow | `Shadow` | `Shadow` | [Colors, visibility and transforms](appearance.md#shadow) |
 | Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
+| Name for CSS and name of a group | `StyleId`, `ClassId` | `StyleId`, `ClassId` | [Styles](styles.md#styleid-and-classid) |
+| Resources of a control | `Resources` | `Resources` | [Resources](resources.md#define-resources) |
+| When handlers disconnect | `HandlerProperties.DisconnectPolicy` | `HandlerDisconnectPolicy` | [ContentPage](pages/contentpage.md#handlers) |
 | Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
 | Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
 
@@ -226,6 +232,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | You want to | In C# Markup | Page |
 | ----------- | ------------ | ---- |
 | Bind a property to a view model or to another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Set the binding context | `BindingContext` | [Bindings](bindings.md#set-the-binding-context) |
 | Run a command when the user clicks a button | `BindCommand` | [Commands](commands.md) |
 | Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
@@ -240,8 +247,9 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | ------ | ------------------ | ------------ | ---- |
 | Text for screen readers | `SemanticProperties.Description`, `SemanticProperties.Hint` | `SemanticDescription`, `SemanticHint` | [Accessibility](accessibility.md) |
 | Heading for screen readers | `SemanticProperties.HeadingLevel` | `SemanticHeadingLevel` | [Accessibility](accessibility.md) |
-| Hide from screen readers | `AutomationProperties.IsInAccessibleTree`, `AutomationProperties.ExcludedWithChildren` | `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | [Accessibility](accessibility.md) |
+| Hide from screen readers | `AutomationProperties.IsInAccessibleTree`, `AutomationProperties.ExcludedWithChildren` | `HideFromScreenReader`, `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | [Accessibility](accessibility.md) |
 | Name for UI tests | `AutomationId` | `AutomationId` | [Accessibility](accessibility.md) |
+| Tooltip | `ToolTipProperties.Text` | `ToolTipText` | [Accessibility](accessibility.md#tooltiptext) |
 
 ## Converters
 

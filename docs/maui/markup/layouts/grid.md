@@ -60,7 +60,7 @@ class LoginViewModel
 
 ![A login form with the labels Email and Code beside their fields and a blue Sign in button below them](../../images/markup/grid-login.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Grid`. [Properties](#properties) lists the grid's own properties.
+Each method returns the view, so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the grid's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

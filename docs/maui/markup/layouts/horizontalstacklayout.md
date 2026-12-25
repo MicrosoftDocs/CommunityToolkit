@@ -69,7 +69,7 @@ class QuantityViewModel : INotifyPropertyChanged
 
 ![A dark green minus button, the number 2 and a dark green plus button side by side](../../images/markup/horizontalstacklayout-quantity.png)
 
-Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new HorizontalStackLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `CornerRadius` on a `Button`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -166,7 +166,7 @@ new Border
 
 ## Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray. Give the border a background: on iOS, a border without one casts a shadow only around its content.
 
 ```csharp
 using Microsoft.Maui.Controls.Shapes;
@@ -174,12 +174,12 @@ using Microsoft.Maui.Controls.Shapes;
 new Border
 {
     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-    StrokeThickness = 0,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(0, 4), Opacity = 0.8f }
+    StrokeThickness = 0
 }
 .Content(new Label().Text("Order 1024", Colors.Black))
 .Padding(16)
-.BackgroundColor(Colors.White);
+.BackgroundColor(Colors.White)
+.Shadow(Colors.Gray, offsetY: 4, opacity: 0.8);
 ```
 
 For more, see [Shadow](../appearance.md#shadow).

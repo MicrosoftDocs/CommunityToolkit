@@ -48,7 +48,7 @@ class TopicsViewModel
 
 ![Eight dark purple labels with white topic names, from Accessibility to Themes, side by side in three rows](../../images/markup/flexlayout-topics.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new FlexLayout`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
+Each method returns the view, so you can chain them. Properties without a method, such as `Color` on a `BoxView`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -211,7 +211,7 @@ new ImageButton { CornerRadius = 28 }
     .BackgroundColor(Colors.Gainsboro);
 ```
 
-For a shadow, set `Shadow` in the braces too, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -376,6 +376,15 @@ new ImageButton()
     .SemanticDescription("Delete")
     .SemanticHint("Removes the photo from the album")
     .AutomationId("DeleteButton");
+```
+
+`ToolTipText` adds a tooltip that says what the button does. It shows when the pointer rests on the button, and on Android when the user touches and holds it. iPhones and iPads don't show it:
+
+```csharp
+new ImageButton()
+    .Source("share.png")
+    .SemanticDescription("Share")
+    .ToolTipText("Share this track");
 ```
 
 `AutomationId` is the name that UI tests use to find the button. For more, see [Accessibility](../accessibility.md).

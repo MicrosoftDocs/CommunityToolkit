@@ -174,6 +174,7 @@ class OrderHistoryPage : ContentPage
 | Control | The command runs when the user |
 | ------- | ------------------------------ |
 | [`Button`](controls/button.md), [`ImageButton`](controls/imagebutton.md) | clicks the button |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does. To set a command that you already have, use [`Command`](controls/checkbox.md#commands). |
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
@@ -199,14 +200,13 @@ class OrderPage : ContentPage
 
 ## Commands of other controls
 
-These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md):
+These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md). To set a command that you already have on a `Slider`, use its methods `DragStartedCommand` and `DragCompletedCommand`.
 
 | Control | Command property | The command runs when |
 | ------- | ---------------- | --------------------- |
 | [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
 | [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
 | [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
-| [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
 | [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
 | [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more](controls/collectionview.md#load-more). |

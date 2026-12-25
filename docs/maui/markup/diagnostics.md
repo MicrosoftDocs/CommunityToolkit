@@ -612,7 +612,7 @@ Content = new SectionLayout
 .Children(new Label().Text("Name"));
 ```
 
-`Title` stays in the initializer. The properties after it move, because `Children` moves with them. When neither `Children` nor `Content` would move, an object that can only convert partly gets no suggestion.
+`Title` stays in the initializer. The properties after it move, because `Children` moves with them. When neither `Children` nor a view in `Content` would move, an object that can only convert partly gets no suggestion.
 
 ### How to run the MCTM007 fix
 

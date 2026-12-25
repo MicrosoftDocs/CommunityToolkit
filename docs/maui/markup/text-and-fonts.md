@@ -51,6 +51,7 @@ Each method returns the control, so you can chain them.
 | `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
 | `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
 | `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
+| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing`, `TextTransform` | `RadioButton`. See [Text and fonts of a radio button](controls/radiobutton.md#text-and-fonts). |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
@@ -150,7 +151,7 @@ builder.ConfigureFonts(fonts =>
 });
 ```
 
-C# Markup has no method for underline or letter spacing. Set those properties in the braces, for example `new Label { TextDecorations = TextDecorations.Underline }` or `new Label { CharacterSpacing = 2 }`. For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
+C# Markup has no method for underline, and only `RadioButton` has one for letter spacing, `CharacterSpacing`. For other controls, set these properties in the braces, for example `new Label { TextDecorations = TextDecorations.Underline }` or `new Label { CharacterSpacing = 2 }`. For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
 
 ## Text alignment
 

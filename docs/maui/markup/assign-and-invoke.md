@@ -24,7 +24,9 @@ class TextSizePage : ContentPage
                     .Text("Text size")
                     .Font(size: 20, bold: true),
 
-                new Slider { Maximum = 40, Minimum = 12, Value = 28 }
+                new Slider()
+                    .Range(12, 40)
+                    .Value(28)
                     .Assign(out Slider sizeSlider)
                     .SemanticDescription("Text size"),
 

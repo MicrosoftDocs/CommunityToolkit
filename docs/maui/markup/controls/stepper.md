@@ -31,7 +31,8 @@ class BookingPage : ContentPage
                         static (BookingViewModel vm) => vm.Guests,
                         stringFormat: "Guests: {0}"),
 
-                new Stepper { Maximum = 12, Minimum = 1 }
+                new Stepper()
+                    .Range(1, 12)
                     .Row(0).Column(1)
                     .SemanticDescription("Number of guests")
                     .Bind(
@@ -55,21 +56,32 @@ class BookingViewModel : INotifyPropertyChanged
 
 ![A row with the text Guests: 4 on the left and a stepper with a minus and a plus button on the right](../../images/markup/stepper-guests.png)
 
-Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method, such as `Maximum`, go in the braces after `new Stepper`. [Properties](#properties) lists both kinds.
+Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Stepper`. [Properties](#properties) lists the stepper's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Range and step
 
-A stepper goes from `Minimum` to `Maximum`, by default from 0 to 100. Each tap changes `Value` by `Increment`, by default 1:
+A stepper goes from `Minimum` to `Maximum`, by default from 0 to 100. Each tap changes `Value` by `Increment`, by default 1. `Range` sets both ends:
 
 ```csharp
-new Stepper { Maximum = 500, Minimum = 150, Increment = 50 };
+new Stepper()
+    .Range(150, 500)
+    .Increment(50);
 ```
 
-The order matters. `Minimum` can't be above `Maximum` at any moment, and a value that breaks this rule is ignored without an error. Set `Maximum` first. When `Maximum` is below 0, set `Minimum` first.
+Use `Range` when you set both ends. `Minimum` can't be above `Maximum` at any moment, and .NET MAUI ignores a value that breaks this rule, without an error. So `new Stepper().Minimum(200).Maximum(300)` ends at 0 to 300. `Range` sets the two in an order that works. It throws an `ArgumentOutOfRangeException` when the minimum is above the maximum, and the stepper doesn't change.
 
 `Value` always stays in the range. A value outside it moves to the nearest end.
+
+Call `Range`, `Minimum` and `Maximum` before you bind `Value`. When one of them comes after the binding:
+
+- A binding without a second lambda stops. The stepper no longer follows the view model, and there's no error.
+- A binding with a second lambda that already has its view model first moves the value into the old range, and writes it to the view model. A quantity of 250 becomes 100.
+
+When you learn the range only later, call `Range` and then bind `Value` again.
+
+In a class that derives from `Stepper`, write `this.Range(1, 10)` and `this.Value(3)`. Without `this.`, the code doesn't compile.
 
 ## Current value
 
@@ -78,7 +90,7 @@ A `Stepper` shows only its two buttons, so show the value in a label. To do that
 ```csharp
 new HorizontalStackLayout()
     .Children(
-        new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
+        new Stepper().Maximum(10).CenterVertical().Assign(out Stepper stepper),
 
         new Label().CenterVertical().Bind(
             Label.TextProperty,
@@ -106,6 +118,17 @@ Without the second lambda, the user's change doesn't reach the view model. The s
 In this sample and the next ones, `CartViewModel` stands for your own view model. It must be the stepper's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
 The lambda must name a property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+
+Set a fixed range with `Range` before you bind `Value`:
+
+```csharp
+new Stepper()
+    .Range(1, 10)
+    .Bind(
+        Stepper.ValueProperty,
+        static (CartViewModel vm) => vm.Quantity,
+        static (CartViewModel vm, int quantity) => vm.Quantity = quantity);
+```
 
 `Maximum` can come from the view model too. Bind it before `Value`:
 
@@ -139,7 +162,9 @@ class FontSizePage : ContentPage
             .Padding(24)
             .Children(
                 preview,
-                new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
+                new Stepper()
+                    .Range(10, 40)
+                    .Value(16)
                     .OnValueChanged(e => preview.FontSize = e.NewValue));
     }
 }
@@ -223,9 +248,9 @@ new Stepper()
     .Style(StepperStyles.Quantity);
 ```
 
-Give each value the type of its property. List `Maximum` before `Minimum`, as in the braces.
+Give each value the type of its property. `Range` isn't available in a style, so list `Maximum` before `Minimum`. When the maximum is below 0, list `Minimum` first.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the stepper has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the stepper.
+If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the stepper has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the stepper itself, with `Range` before `Bind`.
 
 To use the style for every stepper of the app, add it in the constructor of your `App` class, after `InitializeComponent()`:
 
@@ -278,10 +303,10 @@ new Stepper()
 
 | `Stepper` property | Type | In C# Markup |
 | ------------------ | ---- | ------------ |
-| `Increment` | `double` | `new Stepper { Increment = 5 }` |
-| `Maximum` | `double` | `new Stepper { Maximum = 20 }` |
-| `Minimum` | `double` | `new Stepper { Minimum = 1 }` |
-| `Value` | `double` | `Bind(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
+| `Increment` | `double` | `Increment(5)` |
+| `Maximum` | `double` | `Range(1, 20)`, or `Maximum(20)` |
+| `Minimum` | `double` | `Range(1, 20)`, or `Minimum(1)` |
+| `Value` | `double` | `Bind(Stepper.ValueProperty, ...)`, or `Value(2)` |
 
 ## Examples
 

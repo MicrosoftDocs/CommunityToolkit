@@ -53,7 +53,7 @@ class NotificationsViewModel : INotifyPropertyChanged
 
 ![A settings row with the text Push notifications on the left and a switch that is on at the right](../../images/markup/switch-settings.png)
 
-Each method returns the [`Switch`](xref:Microsoft.Maui.Controls.Switch), so you can chain them. Properties without a method, such as `OnColor`, go in the braces after `new Switch`. [Properties](#properties) lists both kinds.
+Each method returns the [`Switch`](xref:Microsoft.Maui.Controls.Switch), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Switch`. [Properties](#properties) lists the switch's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -74,6 +74,13 @@ new Switch()
 ```
 
 Without the second lambda, the user's change doesn't reach the view model. The switch changes when the view model raises `PropertyChanged`.
+
+For a value that doesn't come from a view model, use `IsToggled`:
+
+```csharp
+new Switch()
+    .IsToggled(true);
+```
 
 In this sample and the next ones, `SettingsViewModel` stands for your own view model. It must be the switch's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
@@ -121,16 +128,16 @@ For more, see [Events](../events.md).
 
 ## Colors
 
-`OnColor` colors the switch when it's on, `OffColor` when it's off, and `ThumbColor` colors the handle. Set them in the braces:
+`OnColor` colors the switch when it's on, `OffColor` when it's off, and `ThumbColor` colors the handle:
 
 ```csharp
-new Switch
-{
-    OnColor = Colors.SeaGreen,
-    OffColor = Colors.Gray,
-    ThumbColor = Colors.White
-};
+new Switch()
+    .OnColor(Colors.SeaGreen)
+    .OffColor(Colors.Gray)
+    .ThumbColor(Colors.White);
 ```
+
+The handle has the same color when the switch is on and off. With a white handle, set `OffColor` too. On Windows in the light theme, the default color of a switch that's off is almost white.
 
 `BackgroundColor` colors the area behind the switch, not the switch. For more, see [Colors, visibility and transforms](../appearance.md).
 
@@ -172,7 +179,10 @@ For more, see [Size, margin and position](../size-and-position.md).
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. The switch changes when the theme changes:
 
 ```csharp
-new Switch { IsToggled = true, ThumbColor = Colors.White }
+new Switch()
+    .IsToggled(true)
+    .OffColor(Colors.Gray)
+    .ThumbColor(Colors.White)
     .AppThemeBinding(Switch.OnColorProperty, Colors.DarkGreen, Colors.SeaGreen);
 ```
 
@@ -187,6 +197,7 @@ static class SwitchStyles
 {
     public static Style<Switch> Setting { get; } = new Style<Switch>(
             (View.VerticalOptionsProperty, LayoutOptions.Center),
+            (Switch.OffColorProperty, Colors.Gray),
             (Switch.ThumbColorProperty, Colors.White))
         .AddAppThemeBinding(Switch.OnColorProperty, Colors.DarkGreen, Colors.SeaGreen);
 }
@@ -252,10 +263,10 @@ new Switch()
 
 | `Switch` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
-| `IsToggled` | `bool` | `Bind(Switch.IsToggledProperty, ...)`, or `new Switch { IsToggled = true }` |
-| `OffColor` | `Color` | `new Switch { OffColor = Colors.Gray }` |
-| `OnColor` | `Color` | `new Switch { OnColor = Colors.SeaGreen }` |
-| `ThumbColor` | `Color` | `new Switch { ThumbColor = Colors.White }` |
+| `IsToggled` | `bool` | `Bind(Switch.IsToggledProperty, ...)`, or `IsToggled(true)` |
+| `OffColor` | `Color` | `OffColor(Colors.Gray)` |
+| `OnColor` | `Color` | `OnColor(Colors.SeaGreen)` |
+| `ThumbColor` | `Color` | `ThumbColor(Colors.White)` |
 
 ## Examples
 

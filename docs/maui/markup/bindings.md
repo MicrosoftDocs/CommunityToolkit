@@ -190,10 +190,11 @@ For text that the user types, raise `PropertyChanged` only when the value change
 
 #### A value outside the limits of the control
 
-`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set or bind `Minimum` and `Maximum` before you bind the value:
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set the range of a `Slider` or `Stepper` with `Range`, or bind `Minimum` and `Maximum`, before you bind the value:
 
 ```csharp
-new Slider { Maximum = 100 }
+new Slider()
+    .Range(0, 100)
     .Bind(
         Slider.ValueProperty,
         static (OrderViewModel vm) => vm.Volume,
@@ -201,6 +202,8 @@ new Slider { Maximum = 100 }
 ```
 
 When a two-way binding with a second lambda gets such a value, C# Markup writes a warning with `Trace.TraceWarning`.
+
+When you call `Range` after a binding without a second lambda, that binding stops, without an error.
 
 ### Nested objects
 
@@ -367,7 +370,9 @@ class VolumePage : ContentPage
         Content = new VerticalStackLayout()
             .Padding(24)
             .Children(
-                new Slider(0, 100, 30)
+                new Slider()
+                    .Range(0, 100)
+                    .Value(30)
                     .Assign(out Slider slider),
 
                 new Label()

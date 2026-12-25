@@ -278,7 +278,7 @@ new BoxView { Color = Colors.Gray }.Width(1).FillVertical();
 `Center` centers the view in both directions:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }.Center();
+new ActivityIndicator().IsRunning(true).Center();
 ```
 
 ### Fill

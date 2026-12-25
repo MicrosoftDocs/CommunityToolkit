@@ -49,7 +49,7 @@ class SignInViewModel : INotifyPropertyChanged
 
 ![A checked check box followed by the text Remember me](../../images/markup/checkbox-remember-me.png)
 
-Each method returns the [`CheckBox`](xref:Microsoft.Maui.Controls.CheckBox), so you can chain them. Properties without a method, such as `Color`, go in the braces after `new CheckBox`. [Properties](#properties) lists both kinds.
+Each method returns the [`CheckBox`](xref:Microsoft.Maui.Controls.CheckBox), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new CheckBox`. [Properties](#properties) lists the check box's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -99,6 +99,13 @@ new CheckBox()
 
 Without the second lambda, the user's change doesn't reach the view model. The box changes when the view model raises `PropertyChanged`.
 
+For a value that doesn't come from a view model, use `IsChecked`:
+
+```csharp
+new CheckBox()
+    .IsChecked(true);
+```
+
 In this sample and the next ones, `AccountViewModel` stands for your own view model. It must be the check box's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
 The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
@@ -107,7 +114,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Commands
 
-A `CheckBox` runs its `Command` each time `IsChecked` changes: when the box is checked and when it's cleared. `BindCommand` throws an `ArgumentException` on a `CheckBox`, so bind `CommandProperty`. Bind `IsChecked` first:
+A `CheckBox` runs its `Command` each time `IsChecked` changes: when the box is checked and when it's cleared, also when your code or a binding changes it. `BindCommand` connects it to a command of the view model. Bind `IsChecked` first:
 
 ```csharp
 new CheckBox()
@@ -115,16 +122,26 @@ new CheckBox()
         CheckBox.IsCheckedProperty,
         static (AccountViewModel vm) => vm.RememberMe,
         static (AccountViewModel vm, bool isChecked) => vm.RememberMe = isChecked)
-    .Bind(CheckBox.CommandProperty, static (AccountViewModel vm) => vm.SavePreferenceCommand);
+    .BindCommand(static (AccountViewModel vm) => vm.SavePreferenceCommand);
 ```
 
 When the command runs, the view model already has the new value. If you bind the command first, it also runs when the page opens with a checked box.
 
-To pass a value to the command, set `CommandParameter`:
+`Command` sets a command that you already have, such as `saveCommand` here:
 
 ```csharp
-new CheckBox { CommandParameter = "newsletter" }
-    .Bind(CheckBox.CommandProperty, static (AccountViewModel vm) => vm.SubscribeCommand);
+new CheckBox()
+    .Command(saveCommand);
+```
+
+`.Command(saveCommand).IsChecked(true)` runs the command right away, and `.IsChecked(true).Command(saveCommand)` doesn't. With `Command`, a bound `IsChecked` that starts as `true` runs the command when the page opens.
+
+To pass a value to the command, use `CommandParameter`, or give `Command` the value as its second argument, such as `Command(saveCommand, "newsletter")`:
+
+```csharp
+new CheckBox()
+    .CommandParameter("newsletter")
+    .BindCommand(static (AccountViewModel vm) => vm.SubscribeCommand);
 ```
 
 For more, see [Commands](../commands.md).
@@ -162,10 +179,11 @@ For more, see [Events](../events.md).
 
 ## Colors
 
-`Color` colors the box. Set it in the braces:
+`Color` colors the box:
 
 ```csharp
-new CheckBox { Color = Colors.SeaGreen };
+new CheckBox()
+    .Color(Colors.SeaGreen);
 ```
 
 `BackgroundColor` colors the area behind the box. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -289,10 +307,10 @@ new CheckBox()
 
 | `CheckBox` property | Type | In C# Markup |
 | ------------------- | ---- | ------------ |
-| `Color` | `Color` | `new CheckBox { Color = Colors.SeaGreen }` |
-| `Command` | `ICommand` | `Bind(CheckBox.CommandProperty, ...)`, or `new CheckBox { Command = saveCommand }` |
-| `CommandParameter` | `object` | `new CheckBox { CommandParameter = "newsletter" }` |
-| `IsChecked` | `bool` | `Bind(CheckBox.IsCheckedProperty, ...)`, or `new CheckBox { IsChecked = true }` |
+| `Color` | `Color` | `Color(Colors.SeaGreen)` |
+| `Command` | `ICommand` | `BindCommand(...)`, or `Command(saveCommand)` |
+| `CommandParameter` | `object` | `CommandParameter("newsletter")`, or `Command(saveCommand, "newsletter")` |
+| `IsChecked` | `bool` | `Bind(CheckBox.IsCheckedProperty, ...)`, or `IsChecked(true)` |
 
 ## Examples
 

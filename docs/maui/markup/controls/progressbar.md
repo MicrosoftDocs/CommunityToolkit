@@ -40,7 +40,7 @@ class CourseViewModel
 
 ![The text 3 of 5 lessons done above a progress bar that is filled a little more than halfway](../../images/markup/progressbar-course.png)
 
-Each method returns the [`ProgressBar`](xref:Microsoft.Maui.Controls.ProgressBar), so you can chain them. Properties without a method, such as `ProgressColor`, go in the braces after `new ProgressBar`. [Properties](#properties) lists both kinds.
+Each method returns the [`ProgressBar`](xref:Microsoft.Maui.Controls.ProgressBar), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ProgressBar`. [Properties](#properties) lists the progress bar's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -49,7 +49,8 @@ Each method returns the [`ProgressBar`](xref:Microsoft.Maui.Controls.ProgressBar
 `Progress` is a number from 0, an empty bar, to 1, a full bar. A value below 0 counts as 0, and a value above 1 counts as 1. To show 3 of 5 lessons, set 0.6:
 
 ```csharp
-new ProgressBar { Progress = 0.6 };
+new ProgressBar()
+    .Progress(0.6);
 ```
 
 When you can't tell how far the work is, use an [`ActivityIndicator`](activityindicator.md).
@@ -106,10 +107,12 @@ For more, see [Bindings](../bindings.md).
 
 ## Colors
 
-`ProgressColor` colors the filled part of the bar. Set it in the braces:
+`ProgressColor` colors the filled part of the bar:
 
 ```csharp
-new ProgressBar { Progress = 0.6, ProgressColor = Colors.SeaGreen };
+new ProgressBar()
+    .Progress(0.6)
+    .ProgressColor(Colors.SeaGreen);
 ```
 
 `BackgroundColor` colors the area behind the bar. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -153,7 +156,8 @@ For more, see [Size, margin and position](../size-and-position.md).
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. The bar changes when the theme changes:
 
 ```csharp
-new ProgressBar { Progress = 0.6 }
+new ProgressBar()
+    .Progress(0.6)
     .AppThemeBinding(ProgressBar.ProgressColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
@@ -173,7 +177,8 @@ static class ProgressBarStyles
 ```
 
 ```csharp
-new ProgressBar { Progress = 0.6 }
+new ProgressBar()
+    .Progress(0.6)
     .Style(ProgressBarStyles.Primary);
 ```
 
@@ -229,8 +234,8 @@ new ProgressBar()
 
 | `ProgressBar` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `Progress` | `double` | `Bind(ProgressBar.ProgressProperty, ...)`, or `new ProgressBar { Progress = 0.5 }` |
-| `ProgressColor` | `Color` | `new ProgressBar { ProgressColor = Colors.SeaGreen }` |
+| `Progress` | `double` | `Bind(ProgressBar.ProgressProperty, ...)`, or `Progress(0.5)` |
+| `ProgressColor` | `Color` | `ProgressColor(Colors.SeaGreen)` |
 
 ## Examples
 

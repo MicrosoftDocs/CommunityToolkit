@@ -221,6 +221,25 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Scroll bars of a list | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [CollectionView](controls/collectionview.md) |
 | Items of a layout | `BindableLayout.ItemsSource` and others | `ItemsSource`, `ItemTemplate`, `ItemTemplateSelector`, `EmptyView`, `EmptyViewTemplate` | [BindableLayout](layouts/bindablelayout.md) |
 
+### Switches, radio buttons, sliders and progress
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| On or off, checked | `IsToggled`, `IsChecked` | `IsToggled`, `IsChecked` | [Switch](controls/switch.md), [CheckBox](controls/checkbox.md), [RadioButton](controls/radiobutton.md) |
+| Colors of a switch | `OnColor`, `OffColor`, `ThumbColor` | `OnColor`, `OffColor`, `ThumbColor` | [Switch](controls/switch.md) |
+| Color of a check box or activity indicator | `Color` | `Color` | [CheckBox](controls/checkbox.md), [ActivityIndicator](controls/activityindicator.md) |
+| Command of a check box | `Command`, `CommandParameter` | `Command`, `CommandParameter` | [CheckBox](controls/checkbox.md) |
+| Content and value of a radio button | `Content`, `Value` | `Content`, `Value` | [RadioButton](controls/radiobutton.md) |
+| Group of radio buttons | `RadioButtonGroup.GroupName`, `RadioButtonGroup.SelectedValue`, `GroupName` | `RadioButtonGroupName`, `RadioButtonGroupSelectedValue`, `GroupName` | [RadioButton](controls/radiobutton.md) |
+| Text of a radio button | `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing`, `TextTransform` | `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing`, `TextTransform` | [RadioButton](controls/radiobutton.md) |
+| Border of a radio button | `BorderColor`, `BorderWidth`, `CornerRadius` | `BorderColor`, `BorderWidth`, `CornerRadius` | [RadioButton](controls/radiobutton.md) |
+| Range and value | `Minimum`, `Maximum`, `Value` | `Range`, `Minimum`, `Maximum`, `Value` | [Slider](controls/slider.md), [Stepper](controls/stepper.md) |
+| Step of a stepper | `Increment` | `Increment` | [Stepper](controls/stepper.md) |
+| Colors and image of a slider | `MinimumTrackColor`, `MaximumTrackColor`, `ThumbColor`, `ThumbImageSource` | `MinimumTrackColor`, `MaximumTrackColor`, `ThumbColor`, `ThumbImageSource` | [Slider](controls/slider.md) |
+| Commands of a slider | `DragStartedCommand`, `DragCompletedCommand` | `DragStartedCommand`, `DragCompletedCommand` | [Slider](controls/slider.md) |
+| Progress | `Progress`, `ProgressColor` | `Progress`, `ProgressColor` | [ProgressBar](controls/progressbar.md) |
+| Spinning indicator | `IsRunning` | `IsRunning` | [ActivityIndicator](controls/activityindicator.md) |
+
 ### Bindings, commands and events
 
 | You want to | In C# Markup | Page |

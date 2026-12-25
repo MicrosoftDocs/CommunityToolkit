@@ -50,19 +50,30 @@ class VolumeViewModel : INotifyPropertyChanged
 
 ![The text Volume: 70% above a slider whose white handle is at about two thirds of its width](../../images/markup/slider-volume.png)
 
-Each method returns the [`Slider`](xref:Microsoft.Maui.Controls.Slider), so you can chain them. Properties without a method, such as `Maximum`, go in the braces after `new Slider`. [Properties](#properties) lists both kinds.
+Each method returns the [`Slider`](xref:Microsoft.Maui.Controls.Slider), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Slider`. [Properties](#properties) lists the slider's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Range
 
-A slider goes from `Minimum` to `Maximum`, by default from 0 to 1. Set both in the braces:
+A slider goes from `Minimum` to `Maximum`, by default from 0 to 1. `Range` sets both:
 
 ```csharp
-new Slider { Minimum = 10, Maximum = 30, Value = 21 };
+new Slider()
+    .Range(10, 30)
+    .Value(21);
 ```
 
-`Value` always stays in the range. A value outside it moves to the nearest end.
+`Minimum` and `Maximum` set only one of them. `Value` always stays in the range. A value outside it moves to the nearest end. `Range` throws an `ArgumentOutOfRangeException` when the minimum is above the maximum, and the slider doesn't change.
+
+Call `Range`, `Minimum` and `Maximum` before you bind `Value`. When one of them comes after the binding:
+
+- A binding without a second lambda stops. The slider no longer follows the view model, and there's no error.
+- A binding with a second lambda that already has its view model first moves the value into the old range, and writes it to the view model. A volume of 50 becomes 1.
+
+When you learn the range only later, such as the length of a video, call `Range` and then bind `Value` again.
+
+In a class that derives from `Slider`, write `this.Range(0, 100)` and `this.Value(40)`. Without `this.`, the code doesn't compile.
 
 A `Slider` has no step size. For whole numbers, bind `Value` to an `int` property: the view model gets the rounded value. To let the user choose in fixed steps, use a [`Stepper`](stepper.md).
 
@@ -73,7 +84,7 @@ To show the value of a slider that isn't bound to a view model, bind a label to 
 ```csharp
 new VerticalStackLayout()
     .Children(
-        new Slider { Maximum = 10 }.Assign(out Slider slider),
+        new Slider().Maximum(10).Assign(out Slider slider),
 
         new Label().Bind(
             Label.TextProperty,
@@ -100,6 +111,17 @@ In this sample and the next ones, `PlayerViewModel` stands for your own view mod
 
 The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
+Set a fixed range with `Range` before you bind `Value`:
+
+```csharp
+new Slider()
+    .Range(0, 100)
+    .Bind(
+        Slider.ValueProperty,
+        static (PlayerViewModel vm) => vm.Volume,
+        static (PlayerViewModel vm, double volume) => vm.Volume = volume);
+```
+
 `Maximum` can come from the view model too, such as the length of a song. Bind it before `Value`:
 
 ```csharp
@@ -124,6 +146,13 @@ new Slider()
     .Bind(Slider.DragCompletedCommandProperty, static (PlayerViewModel vm) => vm.SaveVolumeCommand);
 ```
 
+`DragStartedCommand` and `DragCompletedCommand` set a command that you already have, such as `saveCommand` here:
+
+```csharp
+new Slider()
+    .DragCompletedCommand(saveCommand);
+```
+
 For more, see [Commands](../commands.md).
 
 ## Events
@@ -141,7 +170,8 @@ class BrightnessPage : ContentPage
             .Padding(24)
             .Children(
                 preview,
-                new Slider { Value = 1 }
+                new Slider()
+                    .Value(1)
                     .OnValueChanged(e => preview.Opacity = e.NewValue));
     }
 }
@@ -156,21 +186,21 @@ For more, see [Events](../events.md).
 To show an image instead of the handle, set `ThumbImageSource`. Put the image in the *Resources/Images* folder of your project. For an SVG file, use the `.png` extension in your code. On iOS and Mac Catalyst, `ThumbColor` paints over the image, and the app template's *Styles.xaml* sets one for every slider. To keep the colors of the image, set `ThumbColor` to `null`:
 
 ```csharp
-new Slider { ThumbImageSource = "heart.png", ThumbColor = null };
+new Slider()
+    .ThumbImageSource("heart.png")
+    .ThumbColor(null);
 ```
 
 ## Colors
 
-`MinimumTrackColor` colors the line before the handle, `MaximumTrackColor` the line after it, and `ThumbColor` the handle. Set them in the braces:
+`MinimumTrackColor` colors the line before the handle, `MaximumTrackColor` the line after it, and `ThumbColor` the handle:
 
 ```csharp
-new Slider
-{
-    Value = 0.7,
-    MinimumTrackColor = Colors.SeaGreen,
-    MaximumTrackColor = Colors.Gray,
-    ThumbColor = Colors.SeaGreen
-};
+new Slider()
+    .Value(0.7)
+    .MinimumTrackColor(Colors.SeaGreen)
+    .MaximumTrackColor(Colors.Gray)
+    .ThumbColor(Colors.SeaGreen);
 ```
 
 `BackgroundColor` colors the area behind the slider. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -212,7 +242,8 @@ For more, see [Size, margin and position](../size-and-position.md).
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. The slider changes when the theme changes:
 
 ```csharp
-new Slider { Value = 0.7 }
+new Slider()
+    .Value(0.7)
     .AppThemeBinding(Slider.MinimumTrackColorProperty, Colors.DarkGreen, Colors.LightGreen)
     .AppThemeBinding(Slider.ThumbColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
@@ -240,7 +271,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the slider has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
+If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the slider has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the slider itself, with `Range` before `Bind`.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 
@@ -295,15 +326,15 @@ new Slider()
 
 | `Slider` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
-| `DragCompletedCommand` | `ICommand` | `Bind(Slider.DragCompletedCommandProperty, ...)`, or `new Slider { DragCompletedCommand = saveCommand }` |
-| `DragStartedCommand` | `ICommand` | `Bind(Slider.DragStartedCommandProperty, ...)`, or `new Slider { DragStartedCommand = saveCommand }` |
-| `Maximum` | `double` | `new Slider { Maximum = 100 }` |
-| `MaximumTrackColor` | `Color` | `new Slider { MaximumTrackColor = Colors.Gray }` |
-| `Minimum` | `double` | `new Slider { Minimum = 0.5 }` |
-| `MinimumTrackColor` | `Color` | `new Slider { MinimumTrackColor = Colors.SeaGreen }` |
-| `ThumbColor` | `Color` | `new Slider { ThumbColor = Colors.SeaGreen }` |
-| `ThumbImageSource` | `ImageSource` | `new Slider { ThumbImageSource = "heart.png" }` |
-| `Value` | `double` | `Bind(Slider.ValueProperty, ...)`, or `new Slider { Value = 0.5 }` |
+| `DragCompletedCommand` | `ICommand` | `Bind(Slider.DragCompletedCommandProperty, ...)`, or `DragCompletedCommand(saveCommand)` |
+| `DragStartedCommand` | `ICommand` | `Bind(Slider.DragStartedCommandProperty, ...)`, or `DragStartedCommand(saveCommand)` |
+| `Maximum` | `double` | `Range(0, 100)`, or `Maximum(100)` |
+| `MaximumTrackColor` | `Color` | `MaximumTrackColor(Colors.Gray)` |
+| `Minimum` | `double` | `Range(0, 100)`, or `Minimum(0.5)` |
+| `MinimumTrackColor` | `Color` | `MinimumTrackColor(Colors.SeaGreen)` |
+| `ThumbColor` | `Color` | `ThumbColor(Colors.SeaGreen)` |
+| `ThumbImageSource` | `ImageSource` | `ThumbImageSource("heart.png")` |
+| `Value` | `double` | `Bind(Slider.ValueProperty, ...)`, or `Value(0.5)` |
 
 ## Examples
 

@@ -111,7 +111,8 @@ new Label().Text("No connection").IsVisible(false);
 To show and hide a view while the app runs, bind the property:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Bind(VisualElement.IsVisibleProperty, static (SearchViewModel vm) => vm.IsBusy);
 ```
 

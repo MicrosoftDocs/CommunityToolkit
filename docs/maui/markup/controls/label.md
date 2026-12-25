@@ -19,12 +19,10 @@ class StoryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Bind(Label.TextProperty, static (ArticleViewModel vm) => vm.Title)
                     .Font(size: 22, bold: true),
@@ -39,9 +37,7 @@ class StoryPage : ContentPage
                 new Label { TextDecorations = TextDecorations.Underline }
                     .Text("Read the full story")
                     .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
-                    .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand)
-            }
-        };
+                    .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
 }
 

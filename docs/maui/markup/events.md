@@ -18,11 +18,10 @@ class NewsletterPage : ContentPage
 
     public NewsletterPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Entry { Keyboard = Keyboard.Email }
                     .Placeholder("Email")
                     .Assign(out emailEntry)
@@ -30,9 +29,7 @@ class NewsletterPage : ContentPage
 
                 new Button()
                     .Text("Sign up")
-                    .Invoke(button => button.Clicked += HandleSignUp)
-            }
-        }.Padding(24);
+                    .Invoke(button => button.Clicked += HandleSignUp));
     }
 
     async void HandleSignUp(object? sender, EventArgs e)

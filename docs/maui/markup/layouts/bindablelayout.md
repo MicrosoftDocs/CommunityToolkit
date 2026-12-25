@@ -19,17 +19,16 @@ class ShoppingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout { Spacing = 12 }
+        Content = new ScrollView()
+            .Content(new VerticalStackLayout()
+                .Spacing(12)
                 .EmptyView("Your list is empty")
                 .ItemTemplate(() => new Label()
                     .FontSize(18)
                     .Bind(Label.TextProperty, static (Product product) => product.Name))
                 .Bind(BindableLayout.ItemsSourceProperty,
                     static (ShoppingViewModel vm) => vm.Products)
-                .Padding(24)
-        };
+                .Padding(24));
     }
 }
 
@@ -61,7 +60,8 @@ The layout's views are the items. When you set an item source or a template, the
 `ItemsSource` sets the list:
 
 ```csharp
-new HorizontalStackLayout { Spacing = 8 }
+new HorizontalStackLayout()
+    .Spacing(8)
     .ItemsSource(new[] { "Small", "Medium", "Large" });
 ```
 
@@ -88,7 +88,8 @@ new VerticalStackLayout()
 The lambda must return a view. To show the item itself, such as a `string`, return it from the lambda of `Bind`:
 
 ```csharp
-new HorizontalStackLayout { Spacing = 8 }
+new HorizontalStackLayout()
+    .Spacing(8)
     .ItemsSource(new[] { "Small", "Medium", "Large" })
     .ItemTemplate(() => new Label()
         .Bold()

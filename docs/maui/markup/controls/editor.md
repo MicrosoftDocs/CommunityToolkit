@@ -19,12 +19,10 @@ class FeedbackPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Your feedback").FontSize(18).Bold(),
 
                 new Editor { MaxLength = 500 }
@@ -40,9 +38,7 @@ class FeedbackPage : ContentPage
                 new Button()
                     .Text("Send", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand)
-            }
-        };
+                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand));
     }
 }
 

@@ -23,14 +23,14 @@ class RecipesPage : ContentPage
         Content = new CollectionView { SelectionMode = SelectionMode.Single }
             .ItemsSource(viewModel.Recipes)
             .EmptyView("No recipes yet")
-            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout
-            {
-                new Label()
-                    .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
-                    .FontSize(18)
-                    .Bold(),
-                new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time)
-            }.Padding(16, 10)))
+            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout()
+                .Padding(16, 10)
+                .Children(
+                    new Label()
+                        .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+                        .FontSize(18)
+                        .Bold(),
+                    new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time))))
             .Bind(
                 CollectionView.SelectedItemProperty,
                 static (RecipesViewModel vm) => vm.SelectedRecipe,
@@ -74,16 +74,16 @@ Use an `ObservableCollection<T>` when items are added or removed while the page 
 
 ```csharp
 new CollectionView()
-    .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout
-    {
-        new Image()
-            .Bind(Image.SourceProperty, static (Recipe recipe) => recipe.Photo)
-            .Size(56),
-        new Label()
-            .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
-            .CenterVertical()
-            .Margins(left: 12)
-    }.Padding(12)));
+    .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+        .Padding(12)
+        .Children(
+            new Image()
+                .Bind(Image.SourceProperty, static (Recipe recipe) => recipe.Photo)
+                .Size(56),
+            new Label()
+                .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+                .CenterVertical()
+                .Margins(left: 12))));
 ```
 
 To use a different template for different items, set `ItemTemplate` to a [`DataTemplateSelector`](/dotnet/maui/fundamentals/datatemplate#create-a-datatemplateselector).

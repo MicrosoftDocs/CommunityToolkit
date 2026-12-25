@@ -19,12 +19,10 @@ class DeliveryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Ship to").Bold(),
 
                 new Picker
@@ -42,9 +40,7 @@ class DeliveryPage : ContentPage
                 new Button()
                     .Text("Continue", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (DeliveryViewModel vm) => vm.ContinueCommand)
-            }
-        };
+                    .BindCommand(static (DeliveryViewModel vm) => vm.ContinueCommand));
     }
 }
 

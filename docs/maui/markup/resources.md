@@ -22,11 +22,10 @@ class ReaderPage : ContentPage
             { "PageTextColor", Colors.Black }
         };
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Chapter 1")
                     .FontSize(24)
@@ -34,11 +33,8 @@ class ReaderPage : ContentPage
 
                 new Button()
                     .Text("Night mode")
-                    .Invoke(button => button.Clicked += HandleNightModeClicked)
-            }
-        }
-        .Padding(24)
-        .DynamicResource(VisualElement.BackgroundColorProperty, "PageColor");
+                    .Invoke(button => button.Clicked += HandleNightModeClicked))
+            .DynamicResource(VisualElement.BackgroundColorProperty, "PageColor");
     }
 
     void HandleNightModeClicked(object? sender, EventArgs e)

@@ -19,20 +19,20 @@ class VolumePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            new Label().FontSize(18).Bind(
-                Label.TextProperty,
-                static (VolumeViewModel vm) => vm.Volume,
-                stringFormat: "Volume: {0:P0}"),
-
-            new Slider()
-                .SemanticDescription("Volume")
-                .Bind(
-                    Slider.ValueProperty,
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new Label().FontSize(18).Bind(
+                    Label.TextProperty,
                     static (VolumeViewModel vm) => vm.Volume,
-                    static (VolumeViewModel vm, double volume) => vm.Volume = volume)
-        }.Padding(24);
+                    stringFormat: "Volume: {0:P0}"),
+
+                new Slider()
+                    .SemanticDescription("Volume")
+                    .Bind(
+                        Slider.ValueProperty,
+                        static (VolumeViewModel vm) => vm.Volume,
+                        static (VolumeViewModel vm, double volume) => vm.Volume = volume));
     }
 }
 
@@ -71,16 +71,15 @@ A `Slider` has no step size. For whole numbers, bind `Value` to an `int` propert
 To show the value of a slider that isn't bound to a view model, bind a label to the slider itself. `Assign` keeps the slider in a variable, and `source` makes it the source of the binding:
 
 ```csharp
-new VerticalStackLayout
-{
-    new Slider { Maximum = 10 }.Assign(out Slider slider),
+new VerticalStackLayout()
+    .Children(
+        new Slider { Maximum = 10 }.Assign(out Slider slider),
 
-    new Label().Bind(
-        Label.TextProperty,
-        static (Slider control) => control.Value,
-        source: slider,
-        stringFormat: "{0:F1}")
-};
+        new Label().Bind(
+            Label.TextProperty,
+            static (Slider control) => control.Value,
+            source: slider,
+            stringFormat: "{0:F1}"));
 ```
 
 ## Bindings
@@ -138,12 +137,12 @@ class BrightnessPage : ContentPage
 
     public BrightnessPage()
     {
-        Content = new VerticalStackLayout
-        {
-            preview,
-            new Slider { Value = 1 }
-                .Invoke(slider => slider.ValueChanged += HandleBrightnessChanged)
-        }.Padding(24);
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                preview,
+                new Slider { Value = 1 }
+                    .Invoke(slider => slider.ValueChanged += HandleBrightnessChanged));
     }
 
     void HandleBrightnessChanged(object? sender, ValueChangedEventArgs e)

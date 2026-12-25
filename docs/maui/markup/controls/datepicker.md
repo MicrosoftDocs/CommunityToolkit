@@ -19,12 +19,10 @@ class BirthdayPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Date of birth").Bold(),
 
                 new DatePicker { Format = "dd MMM yyyy", MaximumDate = DateTime.Today }
@@ -36,9 +34,7 @@ class BirthdayPage : ContentPage
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (BirthdayViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (BirthdayViewModel vm) => vm.SaveCommand));
     }
 }
 

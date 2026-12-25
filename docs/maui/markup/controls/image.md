@@ -18,21 +18,17 @@ class DestinationPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(16)
+            .Children(
                 new Image()
                     .Aspect(Aspect.AspectFill)
                     .Height(220)
                     .SemanticDescription("Two snowy mountains behind green hills")
                     .Bind(Image.SourceProperty, static (DestinationViewModel vm) => vm.Photo),
                 new Label().Text("Mountain View Trail").FontSize(22).Bold(),
-                new Label().Text("A short walk from the parking lot, open from May to October.")
-            }
-        };
+                new Label().Text("A short walk from the parking lot, open from May to October."));
     }
 }
 
@@ -107,10 +103,8 @@ new Image { IsAnimationPlaying = true }
 `IsLoading` is `true` while the image loads. Bind an [`ActivityIndicator`](activityindicator.md) to it, with the image as `source`:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Children(
         new Image()
             .Source("https://aka.ms/campus.jpg")
             .Height(200)
@@ -124,9 +118,7 @@ new Grid
             .Bind(
                 ActivityIndicator.IsRunningProperty,
                 static (Image image) => image.IsLoading,
-                source: photo)
-    }
-};
+                source: photo));
 ```
 
 ## Aspect

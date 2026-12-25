@@ -24,24 +24,18 @@ class ProfilePage : ContentPage
             .Text("Save")
             .BindCommand(static (ProfileViewModel vm) => vm.SaveCommand));
 
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout
-            {
-                Spacing = 16,
-                Children =
-                {
+        Content = new ScrollView()
+            .Content(new VerticalStackLayout()
+                .Spacing(16)
+                .Padding(24)
+                .Children(
                     new Image().Source("dotnet_bot.png").Size(120),
                     new Label()
                         .FontSize(24)
                         .Bold()
                         .CenterHorizontal()
                         .Bind(Label.TextProperty, static (ProfileViewModel vm) => vm.Name),
-                    new Label().Text("Member since 2024").CenterHorizontal()
-                }
-            }
-            .Padding(24)
-        };
+                    new Label().Text("Member since 2024").CenterHorizontal()));
     }
 }
 
@@ -54,7 +48,7 @@ class ProfileViewModel
 
 ![A page titled Profile with a Save button in the toolbar, and below it a picture, the bold name Ana Garcia and the line Member since 2024, all centered](../../images/markup/contentpage-profile.png)
 
-Each method returns the page or view that you call it on, so you can chain them. Properties without a method, such as `Content`, go in the braces after `new ContentPage`, or in the constructor of your own page. [Properties](#properties) lists both kinds.
+Each method returns the page or view that you call it on, so you can chain them. Properties without a method, such as `Title`, go in the braces after `new ContentPage`, or in the constructor of your own page. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -62,17 +56,16 @@ The title and the toolbar show when the page is in a `NavigationPage` or in `She
 
 ## Content
 
-A [`ContentPage`](xref:Microsoft.Maui.Controls.ContentPage) holds one view in `Content`. To show several views, use a layout, such as a [`Grid`](../layouts/grid.md) or a [`VerticalStackLayout`](../layouts/verticalstacklayout.md). A page doesn't scroll. For content that can be taller than the screen, put it in a [`ScrollView`](../controls/scrollview.md), as in the first sample.
+A [`ContentPage`](xref:Microsoft.Maui.Controls.ContentPage) holds one view, its `Content`. To show several views, use a layout, such as a [`Grid`](../layouts/grid.md) or a [`VerticalStackLayout`](../layouts/verticalstacklayout.md). A page doesn't scroll. For content that can be taller than the screen, put it in a [`ScrollView`](../controls/scrollview.md), as in the first sample.
 
-To create a page without your own class, use the braces:
+To create a page without your own class, use the `Content` method:
 
 ```csharp
-new ContentPage
-{
-    Title = "About",
-    Content = new Label().Text("Version 2.1").Center()
-};
+new ContentPage { Title = "About" }
+    .Content(new Label().Text("Version 2.1").Center());
 ```
+
+In your own page class, assign `Content`, as in the first sample. To set it at the end of a chain on the page itself, write `this.Content(...)`.
 
 ## Toolbar
 
@@ -116,14 +109,18 @@ class StartPage : ContentPage
 `HideSoftInputOnTapped` hides the on-screen keyboard when the user taps outside an input. It works on Android, iOS and Mac Catalyst:
 
 ```csharp
-new ContentPage { HideSoftInputOnTapped = true, Content = new Entry().Placeholder("Search") };
+new ContentPage { HideSoftInputOnTapped = true }
+    .Content(new Entry().Placeholder("Search"));
 ```
 
-A `ContentPage` draws to the edges of the screen, also behind the status bar and the notch. Its `SafeAreaEdges` is `None`. A layout inside it stays clear of them by default. To keep all content of the page clear of them and of the keyboard, set `SafeAreaEdges.All`:
+A `ContentPage` draws to the edges of the screen, also behind the status bar and the notch. Its `SafeAreaEdges` is `None`. A layout inside it stays clear of them by default. To keep all content of the page clear of them and of the keyboard, use `SafeAreaEdges`:
 
 ```csharp
-new ContentPage { SafeAreaEdges = SafeAreaEdges.All };
+new ContentPage()
+    .SafeAreaEdges(SafeAreaEdges.All);
 ```
+
+In your own page class, write `this.SafeAreaEdges(...)`. The method also takes `SafeAreaRegions` values: one for all sides, two for the horizontal and vertical sides, or four for the left, top, right and bottom. For example, `SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None)` keeps the content clear on the left and right only. For what each value does, see [Safe area layout](/dotnet/maui/user-interface/safe-area).
 
 ## Bindings
 
@@ -292,14 +289,11 @@ For more, see [Styles](../styles.md).
 Screen readers can jump between headings. Mark the title of your content as a heading:
 
 ```csharp
-new ContentPage
-{
-    Title = "Settings",
-    Content = new Label()
+new ContentPage { Title = "Settings" }
+    .Content(new Label()
         .Text("Notifications")
-        .SemanticHeadingLevel(SemanticHeadingLevel.Level1)
-}
-.AutomationId("SettingsPage");
+        .SemanticHeadingLevel(SemanticHeadingLevel.Level1))
+    .AutomationId("SettingsPage");
 ```
 
 `AutomationId` is the name that UI tests use to find the page. For more, see [Accessibility](../accessibility.md).
@@ -311,12 +305,12 @@ new ContentPage
 | `ContentPage` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
 | `BackgroundImageSource` | `ImageSource` | `new ContentPage { BackgroundImageSource = "photo.png" }` |
-| `Content` | `View` | `new ContentPage { Content = new Label() }` |
+| `Content` | `View` | `Content(new Label())` |
 | `ControlTemplate` | `ControlTemplate` | `new ContentPage { ControlTemplate = new ControlTemplate(() => new ContentPresenter()) }` |
 | `HideSoftInputOnTapped` | `bool` | `new ContentPage { HideSoftInputOnTapped = true }` |
 | `IconImageSource` | `ImageSource` | `new ContentPage { IconImageSource = "heart.png" }`, the icon of the page in a tab |
 | `Padding` | `Thickness` | `Padding(24, 16)`, `Paddings(left: 24)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new ContentPage { SafeAreaEdges = SafeAreaEdges.All }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 | `Title` | `string` | `new ContentPage { Title = "Profile" }` |
 
 ## Examples

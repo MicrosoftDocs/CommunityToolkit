@@ -127,11 +127,9 @@ class QuantityView : ContentView
 
     public QuantityView()
     {
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new HorizontalStackLayout()
+            .Spacing(12)
+            .Children(
                 new Button()
                     .Text("-")
                     .SemanticDescription("One less")
@@ -148,9 +146,7 @@ class QuantityView : ContentView
                 new Button()
                     .Text("+")
                     .SemanticDescription("One more")
-                    .Invoke(button => button.Clicked += (_, _) => Quantity++)
-            }
-        };
+                    .Invoke(button => button.Clicked += (_, _) => Quantity++));
     }
 
     public int Quantity
@@ -236,7 +232,8 @@ public static class MauiProgram
 Then `BindCommand` works as on a button:
 
 ```csharp
-new ProductCard { Content = new Label().Text("Blue teapot"), Stroke = Colors.Gray }
+new ProductCard { Stroke = Colors.Gray }
+    .Content(new Label().Text("Blue teapot"))
     .Padding(16)
     .BindCommand(
         static (ProductViewModel vm) => vm.OpenCommand,

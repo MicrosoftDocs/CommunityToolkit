@@ -29,7 +29,9 @@ class TipsPage : ContentPage
                 .Center()))
             .Height(160);
 
-        Content = new VerticalStackLayout { Spacing = 16, Children = { carousel, dots } }
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Children(carousel, dots)
             .Padding(24, 0)
             .CenterVertical();
     }

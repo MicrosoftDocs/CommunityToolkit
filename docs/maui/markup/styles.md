@@ -16,11 +16,10 @@ class AccountPage : ContentPage
 {
     public AccountPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Your account")
                     .Style(AppStyle.Heading),
@@ -31,10 +30,7 @@ class AccountPage : ContentPage
 
                 new Button()
                     .Text("Sign out")
-                    .Style(AppStyle.PrimaryButton)
-            }
-        }
-        .Padding(24);
+                    .Style(AppStyle.PrimaryButton));
     }
 }
 
@@ -106,15 +102,12 @@ class SignUpPage : ContentPage
     {
         Resources.Add(new Style<Entry>((Entry.FontSizeProperty, 18.0)));
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Entry().Placeholder("Name"),
-                new Entry().Placeholder("Email")
-            }
-        }.Padding(24);
+                new Entry().Placeholder("Email"));
     }
 }
 ```

@@ -19,11 +19,10 @@ class CartPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Label()
                     .FontSize(24)
                     .Bind(
@@ -37,9 +36,7 @@ class CartPage : ContentPage
 
                 new Button()
                     .Text("Remove a ticket")
-                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand)
-            }
-        }.Padding(24);
+                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand));
     }
 }
 

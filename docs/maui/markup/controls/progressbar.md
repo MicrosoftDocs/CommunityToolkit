@@ -18,19 +18,16 @@ class CoursePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label().FontSize(18)
                     .Bind(Label.TextProperty, static (CourseViewModel vm) => vm.Summary),
 
                 new ProgressBar()
                     .SemanticDescription("Course progress")
-                    .Bind(ProgressBar.ProgressProperty, static (CourseViewModel vm) => vm.Progress)
-            }
-        }.Padding(24);
+                    .Bind(ProgressBar.ProgressProperty, static (CourseViewModel vm) => vm.Progress));
     }
 }
 

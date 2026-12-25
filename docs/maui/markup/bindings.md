@@ -19,11 +19,10 @@ class ProfilePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Label()
                     .FontSize(24)
                     .Bind(
@@ -36,9 +35,7 @@ class ProfilePage : ContentPage
                     .Bind(
                         Entry.TextProperty,
                         static (ProfileViewModel vm) => vm.Name,
-                        static (ProfileViewModel vm, string? name) => vm.Name = name ?? "")
-            }
-        }.Padding(24);
+                        static (ProfileViewModel vm, string? name) => vm.Name = name ?? ""));
     }
 }
 
@@ -367,18 +364,18 @@ class VolumePage : ContentPage
 {
     public VolumePage()
     {
-        Content = new VerticalStackLayout
-        {
-            new Slider(0, 100, 30)
-                .Assign(out Slider slider),
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new Slider(0, 100, 30)
+                    .Assign(out Slider slider),
 
-            new Label()
-                .Bind(
-                    Label.TextProperty,
-                    static (Slider slider) => slider.Value,
-                    source: slider,
-                    stringFormat: "Volume: {0:F0} %")
-        }.Padding(24);
+                new Label()
+                    .Bind(
+                        Label.TextProperty,
+                        static (Slider slider) => slider.Value,
+                        source: slider,
+                        stringFormat: "Volume: {0:F0} %"));
     }
 }
 ```

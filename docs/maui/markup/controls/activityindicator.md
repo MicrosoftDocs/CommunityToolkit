@@ -19,11 +19,10 @@ class LoadingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Center()
+            .Children(
                 new ActivityIndicator()
                     .SemanticDescription("Loading")
                     .Bind(
@@ -31,9 +30,7 @@ class LoadingPage : ContentPage
                         static (LoadingViewModel vm) => vm.IsLoading),
 
                 new Label().Text("Loading your news").FontSize(18).CenterHorizontal()
-                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading)
-            }
-        }.Center();
+                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading));
     }
 }
 
@@ -126,19 +123,18 @@ new ActivityIndicator { IsRunning = true }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`. To show the indicator on top of your content while it loads, put both in the same cell, the indicator last:
 
 ```csharp
-new Grid
-{
-    new CollectionView()
-        .Row(0)
-        .Column(0)
-        .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
+new Grid()
+    .Children(
+        new CollectionView()
+            .Row(0)
+            .Column(0)
+            .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
 
-    new ActivityIndicator()
-        .Row(0)
-        .Column(0)
-        .Center()
-        .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy)
-};
+        new ActivityIndicator()
+            .Row(0)
+            .Column(0)
+            .Center()
+            .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy));
 ```
 
 For more, see [Size, margin and position](../size-and-position.md).

@@ -32,11 +32,11 @@ class TodoPage : ContentPage
                             static (TodoViewModel vm) => vm.DeleteCommand,
                             source: viewModel,
                             parameterGetter: static (TodoItem item) => item.Name)
-                },
-                Content = new Label()
-                    .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
-                    .Padding(16, 20)
-            }));
+                }
+            }
+            .Content(new Label()
+                .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
+                .Padding(16, 20))));
     }
 }
 
@@ -55,7 +55,7 @@ class TodoViewModel
 
 ![A page with the title Tasks, where the first row is moved to the left and shows a red Delete button at its right end, above the row Call Sam](../../images/markup/swipeview-tasks.png)
 
-Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), so you can chain them. Properties without a method, such as `Content` and `RightItems`, go in the braces after `new SwipeView`. [Properties](#properties) lists both kinds.
+Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), so you can chain them. Properties without a method, such as `RightItems`, go in the braces after `new SwipeView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -64,7 +64,7 @@ Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), s
 
 ## Swipe items
 
-`Content` is the view that the user swipes. The items that appear go in one of four collections, named after the side where they appear:
+The `Content` method sets the view that the user swipes. The items that appear go in one of four collections, named after the side where they appear:
 
 | In C# Markup | The user swipes |
 | ------------ | --------------- |
@@ -121,14 +121,12 @@ new SwipeView
 {
     RightItems =
     [
-        new SwipeItemView
-        {
-            Content = new Label()
+        new SwipeItemView()
+            .Content(new Label()
                 .Text("Archive", Colors.White)
-                .Center()
-        }
-        .BackgroundColor(Colors.SteelBlue)
-        .Width(96)
+                .Center())
+            .BackgroundColor(Colors.SteelBlue)
+            .Width(96)
     ]
 };
 ```
@@ -144,23 +142,22 @@ class TaskPage : ContentPage
 
     public TaskPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new SwipeView
-            {
-                RightItems =
-                [
-                    new SwipeItem { BackgroundColor = Colors.Firebrick }
-                        .Text("Delete", Colors.White)
-                ],
-                Content = new Label().Text("Buy milk and bread for the weekend").Padding(16, 20)
-            }
-            .Assign(out taskRow),
+        Content = new VerticalStackLayout()
+            .Children(
+                new SwipeView
+                {
+                    RightItems =
+                    [
+                        new SwipeItem { BackgroundColor = Colors.Firebrick }
+                            .Text("Delete", Colors.White)
+                    ]
+                }
+                .Content(new Label().Text("Buy milk and bread for the weekend").Padding(16, 20))
+                .Assign(out taskRow),
 
-            new Button()
-                .Text("Show actions")
-                .Invoke(button => button.Clicked += HandleShowActionsClicked)
-        };
+                new Button()
+                    .Text("Show actions")
+                    .Invoke(button => button.Clicked += HandleShowActionsClicked));
     }
 
     void HandleShowActionsClicked(object? sender, EventArgs e)
@@ -218,9 +215,9 @@ class MailPage : ContentPage
                 new SwipeItem { BackgroundColor = Colors.SteelBlue }
                     .Text("Archive", Colors.White)
                     .Invoke(item => item.Invoked += HandleArchiveInvoked)
-            ],
-            Content = new Label().Text("Lunch on Friday?").Padding(16, 20)
+            ]
         }
+        .Content(new Label().Text("Lunch on Friday?").Padding(16, 20))
         .CenterVertical()
         .Invoke(row => row.SwipeEnded += HandleSwipeEnded);
     }
@@ -246,9 +243,9 @@ For more, see [Events](../events.md).
 ```csharp
 new SwipeView
 {
-    RightItems = [new SwipeItem { BackgroundColor = Colors.Firebrick }.Text("Delete", Colors.White)],
-    Content = new Label().Text("Buy milk").Padding(16, 20)
+    RightItems = [new SwipeItem { BackgroundColor = Colors.Firebrick }.Text("Delete", Colors.White)]
 }
+.Content(new Label().Text("Buy milk").Padding(16, 20))
 .BackgroundColor(Colors.Transparent);
 ```
 
@@ -343,11 +340,9 @@ A swipe item with a command is disabled when the `CanExecute` of the command ret
 Swipe items are hidden until the user swipes, so offer another way to reach each action, such as a button on a details page.
 
 ```csharp
-new SwipeView
-{
-    Content = new Label().Text("Buy milk")
-}
-.AutomationId("TaskRow");
+new SwipeView()
+    .Content(new Label().Text("Buy milk"))
+    .AutomationId("TaskRow");
 ```
 
 `AutomationId` is the name that UI tests use to find the swipe view. For more, see [Accessibility](../accessibility.md).
@@ -360,13 +355,13 @@ new SwipeView
 | -------------------- | ---- | ------------ |
 | `BottomItems` | `SwipeItems` | `new SwipeView { BottomItems = [new SwipeItem().Text("Share")] }` |
 | `CascadeInputTransparent` | `bool` | `new SwipeView { CascadeInputTransparent = false }` |
-| `Content` | `View` | `new SwipeView { Content = new Label() }` |
+| `Content` | `View` | `Content(new Label())` |
 | `ControlTemplate` | `ControlTemplate` | `new SwipeView { ControlTemplate = ... }` |
 | `IsClippedToBounds` | `bool` | `new SwipeView { IsClippedToBounds = true }` |
 | `LeftItems` | `SwipeItems` | `new SwipeView { LeftItems = [new SwipeItem().Text("Done")] }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `RightItems` | `SwipeItems` | `new SwipeView { RightItems = [new SwipeItem().Text("Delete")] }` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new SwipeView { SafeAreaEdges = SafeAreaEdges.None }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |
 | `Threshold` | `double` | `new SwipeView { Threshold = 100 }` |
 | `TopItems` | `SwipeItems` | `new SwipeView { TopItems = [new SwipeItem().Text("Pin")] }` |
 

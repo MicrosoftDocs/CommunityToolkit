@@ -19,12 +19,10 @@ class ReminderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Remind me every day at").Bold(),
 
                 new TimePicker()
@@ -37,9 +35,7 @@ class ReminderPage : ContentPage
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand));
     }
 }
 

@@ -19,19 +19,18 @@ class SummaryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            new Label().Text("News summary").FontSize(20).Bold(),
-            new RadioButton { Content = "Every day", Value = "daily" },
-            new RadioButton { Content = "Every week", Value = "weekly" },
-            new RadioButton { Content = "Never", Value = "never" }
-        }
-        .Padding(24)
-        .Set(RadioButtonGroup.GroupNameProperty, "frequency")
-        .Bind(
-            RadioButtonGroup.SelectedValueProperty,
-            static (SummaryViewModel vm) => vm.Frequency,
-            static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new Label().Text("News summary").FontSize(20).Bold(),
+                new RadioButton { Content = "Every day", Value = "daily" },
+                new RadioButton { Content = "Every week", Value = "weekly" },
+                new RadioButton { Content = "Never", Value = "never" })
+            .Set(RadioButtonGroup.GroupNameProperty, "frequency")
+            .Bind(
+                RadioButtonGroup.SelectedValueProperty,
+                static (SummaryViewModel vm) => vm.Frequency,
+                static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
     }
 }
 
@@ -70,12 +69,11 @@ Buttons in layouts inside the layout belong to the group too, so you can put the
 If you don't need the selected value, buttons in the same layout are one group without a name. Set `IsChecked` in the braces to select one from the start:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Small" },
-    new RadioButton { Content = "Medium", IsChecked = true },
-    new RadioButton { Content = "Large" }
-};
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Small" },
+        new RadioButton { Content = "Medium", IsChecked = true },
+        new RadioButton { Content = "Large" });
 ```
 
 ### Enum values
@@ -83,16 +81,15 @@ new VerticalStackLayout
 `Value` can be any object, such as a value of an enum. The second lambda gets that type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
-    new RadioButton { Content = "Express", Value = DeliverySpeed.Express }
-}
-.Set(RadioButtonGroup.GroupNameProperty, "speed")
-.Bind(
-    RadioButtonGroup.SelectedValueProperty,
-    static (OrderViewModel vm) => vm.Speed,
-    static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
+        new RadioButton { Content = "Express", Value = DeliverySpeed.Express })
+    .Set(RadioButtonGroup.GroupNameProperty, "speed")
+    .Bind(
+        RadioButtonGroup.SelectedValueProperty,
+        static (OrderViewModel vm) => vm.Speed,
+        static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
 ```
 
 ### Buttons from a list
@@ -140,15 +137,14 @@ A `RadioButton` has no `Text` method. To change the whole look, set a [control t
 For a choice between two buttons, bind `IsChecked` of one of them. The second lambda saves the user's choice:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Deliver to my address", IsChecked = true },
-    new RadioButton { Content = "Pick up in the store" }
-        .Bind(
-            RadioButton.IsCheckedProperty,
-            static (OrderViewModel vm) => vm.IsPickup,
-            static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked)
-};
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Deliver to my address", IsChecked = true },
+        new RadioButton { Content = "Pick up in the store" }
+            .Bind(
+                RadioButton.IsCheckedProperty,
+                static (OrderViewModel vm) => vm.IsPickup,
+                static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked));
 ```
 
 A tap can't clear a radio button. For an option that is on or off, use a [`CheckBox`](checkbox.md).
@@ -177,13 +173,13 @@ class PaymentPage : ContentPage
 
     public PaymentPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new RadioButton { Content = "Pay on delivery" }
-                .Invoke(button => button.CheckedChanged += HandleDeliveryCheckedChanged),
-            new RadioButton { Content = "Pay by card" },
-            hint
-        }.Padding(24);
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new RadioButton { Content = "Pay on delivery" }
+                    .Invoke(button => button.CheckedChanged += HandleDeliveryCheckedChanged),
+                new RadioButton { Content = "Pay by card" },
+                hint);
     }
 
     void HandleDeliveryCheckedChanged(object? sender, CheckedChangedEventArgs e)

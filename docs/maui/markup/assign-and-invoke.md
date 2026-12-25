@@ -16,11 +16,10 @@ class TextSizePage : ContentPage
 {
     public TextSizePage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(24)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Text size")
                     .Font(size: 20, bold: true),
@@ -34,9 +33,7 @@ class TextSizePage : ContentPage
                     .Bind(
                         Label.FontSizeProperty,
                         static (Slider slider) => slider.Value,
-                        source: sizeSlider)
-            }
-        }.Padding(24);
+                        source: sizeSlider));
     }
 }
 ```
@@ -60,20 +57,17 @@ class LoginPage : ContentPage
 
     public LoginPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Entry()
                     .Placeholder("User name")
                     .Invoke(entry => entry.Completed += HandleUserNameCompleted),
 
                 new Entry { IsPassword = true }
                     .Placeholder("Password")
-                    .Assign(out passwordEntry)
-            }
-        }.Padding(24);
+                    .Assign(out passwordEntry));
     }
 
     void HandleUserNameCompleted(object? sender, EventArgs e) => passwordEntry.Focus();
@@ -108,7 +102,8 @@ For more, see [Events](events.md).
 You can also call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
 
 ```csharp
-new Border { Content = new Label().Text("Quarterly report"), Stroke = Colors.Gray }
+new Border { Stroke = Colors.Gray }
+    .Content(new Label().Text("Quarterly report"))
     .Padding(16)
     .Invoke(static border =>
     {

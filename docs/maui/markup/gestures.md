@@ -19,30 +19,24 @@ class TripPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Border
-        {
-            Content = new VerticalStackLayout
-            {
-                Spacing = 8,
-                Children =
-                {
+        Content = new Border()
+            .Padding(16)
+            .Margin(16)
+            .CenterVertical()
+            .Content(new VerticalStackLayout()
+                .Spacing(8)
+                .Children(
                     new Image()
                         .Source("photo.png"),
 
                     new Label()
                         .FontSize(20)
                         .Bold()
-                        .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)
-                }
-            }
-        }
-        .Padding(16)
-        .Margin(16)
-        .CenterVertical()
-        .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
-        .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
-        .SemanticHint("Opens the trip")
-        .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);
+                        .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)))
+            .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
+            .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
+            .SemanticHint("Opens the trip")
+            .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);
     }
 }
 
@@ -296,16 +290,16 @@ class PuzzlePage : ContentPage
 
     public PuzzlePage()
     {
-        Content = new Grid
-        {
-            new Image()
-                .Source("photo.png")
-                .Size(200, 150)
-                .Center()
-                .Row(0)
-                .Column(0)
-                .Assign(out piece)
-        }.PanGesture(HandlePanUpdated);
+        Content = new Grid()
+            .Children(
+                new Image()
+                    .Source("photo.png")
+                    .Size(200, 150)
+                    .Center()
+                    .Row(0)
+                    .Column(0)
+                    .Assign(out piece))
+            .PanGesture(HandlePanUpdated);
     }
 
     void HandlePanUpdated(object? sender, PanUpdatedEventArgs e)
@@ -339,14 +333,14 @@ class ZoomPage : ContentPage
 
     public ZoomPage()
     {
-        Content = new Grid
-        {
-            new Image()
-                .Source("photo.png")
-                .Row(0)
-                .Column(0)
-                .Assign(out photo)
-        }.PinchGesture(HandlePinchUpdated);
+        Content = new Grid()
+            .Children(
+                new Image()
+                    .Source("photo.png")
+                    .Row(0)
+                    .Column(0)
+                    .Assign(out photo))
+            .PinchGesture(HandlePinchUpdated);
     }
 
     void HandlePinchUpdated(object? sender, PinchGestureUpdatedEventArgs e)

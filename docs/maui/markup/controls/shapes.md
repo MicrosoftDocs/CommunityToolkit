@@ -19,29 +19,21 @@ class ActivityPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label().Text("Steps this week").FontSize(20).Bold(),
                 new Polyline { Stroke = Colors.SeaGreen, StrokeThickness = 4 }
                     .Size(300, 100)
                     .Start()
                     .Bind(Polyline.PointsProperty, static (ActivityViewModel vm) => vm.Steps),
                 new Line { X2 = 300, Stroke = Colors.Gray, StrokeThickness = 1 },
-                new HorizontalStackLayout
-                {
-                    Spacing = 8,
-                    Children =
-                    {
+                new HorizontalStackLayout()
+                    .Spacing(8)
+                    .Children(
                         new Ellipse { Fill = Colors.SeaGreen }.Size(12).CenterVertical(),
-                        new Label().Text("Daily steps")
-                    }
-                }
-            }
-        };
+                        new Label().Text("Daily steps")));
     }
 }
 

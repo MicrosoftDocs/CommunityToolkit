@@ -7,7 +7,7 @@ ms.date: 12/25/2026
 
 # C# Markup diagnostics
 
-The `CommunityToolkit.Maui.Markup` package checks your code while you build it, and reports code that can't work or doesn't do what it says. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page. There's nothing to install or turn on.
+The `CommunityToolkit.Maui.Markup` package checks your code while you build it, and reports code that can't work, code that doesn't do what it says, and code that could use C# Markup methods. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page. There's nothing to install or turn on.
 
 On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` call that takes a lambda, and `getter` is that lambda. See [Bindings](bindings.md).
 
@@ -20,6 +20,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`. For a property of a base class outside .NET MAUI, you can also opt the control in. | No |
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
+| [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 
 ## MCTM001
 
@@ -488,6 +489,149 @@ To suppress the warning, when you never call the method that the message names, 
 ```
 
 To suppress the warning, use `#pragma warning disable MCTM006` around the attribute, or set `dotnet_diagnostic.MCTM006.severity = none` in `.editorconfig`.
+
+## MCTM007
+
+**Use Markup methods instead of an object initializer** (Info, category `Usage`)
+
+`MCTM007` suggests C# Markup methods where an object initializer sets properties that they can set. It's a suggestion, not an error. Object initializers are standard C# and keep working.
+
+It appears on the `new` of the object, with one of these messages:
+
+- `Set the properties of '{0}' with Markup methods instead of an object initializer`
+- `Set '{1}' of '{0}' with Markup methods`, when some properties stay in the initializer
+
+`{0}` is the type of the object, and `{1}` lists the properties that move.
+
+The editor shows it, but `dotnet build` doesn't list it unless you [raise its severity](#turn-mctm007-off-or-raise-it).
+
+### An object that converts completely
+
+Before:
+
+```csharp
+Content = new VerticalStackLayout
+{
+    Spacing = 12,
+    Padding = 16,
+    Children =
+    {
+        new Label { Text = "Name", FontSize = 18 },
+        new Entry { Placeholder = "Your name", HeightRequest = 40 }
+    }
+};
+```
+
+After:
+
+```csharp
+Content = new VerticalStackLayout()
+    .Spacing(12)
+    .Padding(16)
+    .Children(
+        new Label().Text("Name").FontSize(18),
+        new Entry().Placeholder("Your name").Height(40));
+```
+
+The fix keeps the order of the properties, and converts the objects inside too. Views that are listed directly in a layout also move: `new Grid { first, second }` becomes `new Grid().Children(first, second)`.
+
+Some methods have another name than the property: `HeightRequest = 40` becomes `.Height(40)`, and `HorizontalOptions = LayoutOptions.Center` becomes `.CenterHorizontal()`.
+
+A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`.
+
+On a control that you [opted in](generate-markup-extensions.md), [the methods that C# Markup already has](generate-markup-extensions.md#names-that-c-markup-already-has), such as `Text` and `TextColor`, set the bindable property. Code that you added to the property's setter doesn't run, as with a XAML binding or style. Put such code in the `propertyChanged` of the `BindableProperty`.
+
+### An object that converts partly
+
+In this example, `SectionLayout` is your own layout, and its `Title` property has no C# Markup method:
+
+```csharp
+class SectionLayout : VerticalStackLayout
+{
+    public string? Title { get; set; }
+}
+```
+
+Before:
+
+```csharp
+Content = new SectionLayout
+{
+    Title = "Profile",
+    Padding = 16,
+    Children = { new Label { Text = "Name" } }
+};
+```
+
+After:
+
+```csharp
+Content = new SectionLayout
+{
+    Title = "Profile"
+}
+.Padding(16)
+.Children(new Label().Text("Name"));
+```
+
+`Title` stays in the initializer. The properties after it move, because `Children` moves with them. When neither `Children` nor `Content` would move, an object that can only convert partly gets no suggestion.
+
+### How to run the MCTM007 fix
+
+- **One object:** choose **Use Markup methods** from the light bulb. It converts the object, and every object inside it that has a suggestion too.
+- **Many objects:** use Fix All on a file, a project or the solution.
+- **Command line:** run `dotnet format` on your app's project:
+
+    ```dotnetcli
+    dotnet format analyzers <your app's project> --diagnostics MCTM007 --severity info
+    ```
+
+### When MCTM007 stays silent
+
+You get no suggestion when:
+
+- **A property has no C# Markup method**, unless the object can [convert partly](#an-object-that-converts-partly). So one control gets a suggestion and the next one doesn't. Here, `PriceLabel` is your own control, and its `Currency` property has no C# Markup method:
+
+    ```csharp
+    var total = new Label { Text = "Total" }; // Suggestion
+    var price = new PriceLabel { Text = "9.99", Currency = "EUR" }; // No suggestion
+    ```
+
+    Some .NET MAUI properties have no C# Markup method either, and behave the same way.
+- **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
+- **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
+- **C# Markup's method isn't the right one for the property**, unless the object can [convert partly](#an-object-that-converts-partly):
+    - Your code has its own extension method with that name, or the control has its own method with it. The new call could use yours.
+    - The control replaces a .NET MAUI property with `new`. The method would set the .NET MAUI property.
+    - The method does something else, such as `Scale`, which sets `ScaleX` and `ScaleY`.
+    - The braces add to a list whose property also has a setter, such as `Tags = { "New", "Sale" }` on your own control. The method could replace the list instead of adding to it.
+    - The method is obsolete, such as the text alignment methods of an `EntryCell`.
+- **A view in a list reads `BindingContext`, `IsEnabled`, `InputTransparent` or `Parent` of another view in that list.** Inside `Children(...)`, the other view has no parent yet.
+- **The code isn't an object initializer**, such as `label.Text = "Name";`, `grid.Add(view);` or `Grid.SetRow(view, 1);`.
+- **The file doesn't import `CommunityToolkit.Maui.Markup`** with a `using` or `global using` directive.
+
+### Reading Content back can warn
+
+After the conversion, the compiler no longer knows that `Content` has a value. Code that reads it back can get warning CS8602:
+
+```csharp
+var label = new Label();
+var border = new Border().Content(label);
+
+border.Content.IsVisible = false; // Warning CS8602
+label.IsVisible = false; // No warning
+```
+
+Use the variable that holds the view.
+
+### Turn MCTM007 off or raise it
+
+Set its severity in an `.editorconfig` file. Use `none` to turn it off, or `warning` to see it in every build:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM007.severity = none
+```
 
 ## See also
 

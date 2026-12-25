@@ -19,20 +19,17 @@ class TermsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout
-            {
-                new Label().Text("Terms of use").FontSize(24).Bold(),
-                new Label().Bind(Label.TextProperty, static (TermsViewModel vm) => vm.Terms),
-                new Button()
-                    .Text("Accept", Colors.White)
-                    .BackgroundColor(Colors.DarkGreen)
-                    .Margins(top: 16)
-                    .BindCommand(static (TermsViewModel vm) => vm.AcceptCommand)
-            }
-            .Padding(24)
-        };
+        Content = new ScrollView()
+            .Content(new VerticalStackLayout()
+                .Padding(24)
+                .Children(
+                    new Label().Text("Terms of use").FontSize(24).Bold(),
+                    new Label().Bind(Label.TextProperty, static (TermsViewModel vm) => vm.Terms),
+                    new Button()
+                        .Text("Accept", Colors.White)
+                        .BackgroundColor(Colors.DarkGreen)
+                        .Margins(top: 16)
+                        .BindCommand(static (TermsViewModel vm) => vm.AcceptCommand)));
     }
 }
 
@@ -47,23 +44,20 @@ class TermsViewModel
 
 ![The heading Terms of use above a long numbered list that continues below the screen](../../images/markup/scrollview-terms.png)
 
-Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `Content` and `Orientation`, go in the braces after `new ScrollView`. [Properties](#properties) lists both kinds.
+Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ScrollView`. [Properties](#properties) lists the scroll view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Content
 
-A `ScrollView` has one view as its `Content`. For several views, use a layout, such as a `VerticalStackLayout`:
+A `ScrollView` shows one view, which the `Content` method sets. For several views, use a layout, such as a `VerticalStackLayout`:
 
 ```csharp
-new ScrollView
-{
-    Content = new VerticalStackLayout
-    {
-        new Label().Text("Chapter 1"),
-        new Label().Text("Chapter 2")
-    }
-};
+new ScrollView()
+    .Content(new VerticalStackLayout()
+        .Children(
+            new Label().Text("Chapter 1"),
+            new Label().Text("Chapter 2")));
 ```
 
 To keep a button on the screen below the scrolling part, use a [`Grid`](../layouts/grid.md). Give the scroll view a `Star` row, so that it has a fixed height to scroll in:
@@ -71,39 +65,32 @@ To keep a button on the screen below the scrolling part, use a [`Grid`](../layou
 ```csharp
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-new Grid
-{
-    RowDefinitions = Rows.Define(Star, Auto),
-    Children =
-    {
-        new ScrollView { Content = new Label().Text("A long text").Padding(24) }
+new Grid { RowDefinitions = Rows.Define(Star, Auto) }
+    .Children(
+        new ScrollView()
+            .Content(new Label().Text("A long text").Padding(24))
             .Row(0)
             .Column(0),
 
         new Button()
             .Text("Accept")
             .Row(1)
-            .Column(0)
-    }
-};
+            .Column(0));
 ```
 
 A [`CollectionView`](collectionview.md) scrolls by itself, so don't put it in a `ScrollView`.
 
 ## Orientation
 
-A `ScrollView` scrolls up and down. To scroll sideways, set `Orientation` in the braces:
+A `ScrollView` scrolls up and down. To scroll sideways, use `Orientation`:
 
 ```csharp
-new ScrollView
-{
-    Orientation = ScrollOrientation.Horizontal,
-    Content = new HorizontalStackLayout
-    {
-        new Image().Source("dotnet_bot.png").Width(240),
-        new Image().Source("photo.png").Width(240)
-    }
-};
+new ScrollView()
+    .Orientation(ScrollOrientation.Horizontal)
+    .Content(new HorizontalStackLayout()
+        .Children(
+            new Image().Source("dotnet_bot.png").Width(240),
+            new Image().Source("photo.png").Width(240)));
 ```
 
 `Both` scrolls in both directions, and `Neither` turns scrolling off.
@@ -119,18 +106,16 @@ class ArticlePage : ContentPage
 
     public ArticlePage()
     {
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout
-            {
-                new Label().Text(string.Join("\n\n", Enumerable.Repeat("A long article.", 60))),
-                new Button()
-                    .Text("Back to top")
-                    .Invoke(button => button.Clicked += HandleBackToTopClicked)
-            }
-            .Padding(24)
-        }
-        .Assign(out scrollView);
+        Content = new ScrollView()
+            .Content(new VerticalStackLayout()
+                .Padding(24)
+                .Children(
+                    new Label()
+                        .Text(string.Join("\n\n", Enumerable.Repeat("A long article.", 60))),
+                    new Button()
+                        .Text("Back to top")
+                        .Invoke(button => button.Clicked += HandleBackToTopClicked)))
+            .Assign(out scrollView);
     }
 
     async void HandleBackToTopClicked(object? sender, EventArgs e)
@@ -144,17 +129,19 @@ To bring a view on screen, use `await scrollView.ScrollToAsync(view, ScrollToPos
 
 ## Scroll bars
 
-`ScrollView` has no C# Markup method for its scroll bars. Set them in the braces:
+`ScrollBarVisibility` sets both scroll bars:
 
 ```csharp
-new ScrollView
-{
-    VerticalScrollBarVisibility = ScrollBarVisibility.Never,
-    HorizontalScrollBarVisibility = ScrollBarVisibility.Never
-};
+new ScrollView()
+    .ScrollBarVisibility(ScrollBarVisibility.Never);
 ```
 
-The `ScrollBarVisibility` methods of C# Markup are for [`CollectionView`](collectionview.md) and [`CarouselView`](carouselview.md), so they don't compile here.
+To set one of them, use `VerticalScrollBarVisibility` or `HorizontalScrollBarVisibility`:
+
+```csharp
+new ScrollView()
+    .VerticalScrollBarVisibility(ScrollBarVisibility.Always);
+```
 
 ## Bindings
 
@@ -180,13 +167,11 @@ class ReaderPage : ContentPage
 {
     public ReaderPage()
     {
-        Content = new ScrollView
-        {
-            Content = new Label()
+        Content = new ScrollView()
+            .Content(new Label()
                 .Text(string.Join("\n\n", Enumerable.Repeat("A long story.", 60)))
-                .Padding(24)
-        }
-        .Invoke(scrollView => scrollView.Scrolled += HandleScrolled);
+                .Padding(24))
+            .Invoke(scrollView => scrollView.Scrolled += HandleScrolled);
     }
 
     void HandleScrolled(object? sender, ScrolledEventArgs e)
@@ -201,7 +186,8 @@ For more, see [Events](../events.md).
 ## Colors
 
 ```csharp
-new ScrollView { Content = new Label().Text("Welcome", Colors.White) }
+new ScrollView()
+    .Content(new Label().Text("Welcome", Colors.White))
     .BackgroundColor(Colors.DarkSlateBlue);
 ```
 
@@ -273,18 +259,16 @@ For more, see [Styles](../styles.md).
 
 ## Disable or hide
 
-`IsEnabled(false)` disables the scroll view and every view inside it. To only stop scrolling, set `Orientation` to `ScrollOrientation.Neither`. `IsVisible(false)` hides the scroll view.
+`IsEnabled(false)` disables the scroll view and every view inside it. To only stop scrolling, use `Orientation(ScrollOrientation.Neither)`. `IsVisible(false)` hides the scroll view.
 
 ## Accessibility and UI tests
 
 Screen readers read the views inside a scroll view. Describe those views, not the scroll view:
 
 ```csharp
-new ScrollView
-{
-    Content = new Label().Text("Terms of use").SemanticHeadingLevel(SemanticHeadingLevel.Level1)
-}
-.AutomationId("TermsScrollView");
+new ScrollView()
+    .Content(new Label().Text("Terms of use").SemanticHeadingLevel(SemanticHeadingLevel.Level1))
+    .AutomationId("TermsScrollView");
 ```
 
 `AutomationId` is the name that UI tests use to find the scroll view. For more, see [Accessibility](../accessibility.md).
@@ -295,21 +279,25 @@ new ScrollView
 
 | `ScrollView` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new ScrollView { CascadeInputTransparent = false }` |
-| `Content` | `View` | `new ScrollView { Content = new Label() }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
+| `Content` | `View` | `Content(new Label())` |
 | `ContentSize` | `Size` | Read-only: the size of the content |
-| `HorizontalScrollBarVisibility` | `ScrollBarVisibility` | `new ScrollView { HorizontalScrollBarVisibility = ScrollBarVisibility.Never }` |
+| `HorizontalScrollBarVisibility` | `ScrollBarVisibility` | `HorizontalScrollBarVisibility(ScrollBarVisibility.Never)`, `ScrollBarVisibility(ScrollBarVisibility.Never)` |
 | `IsClippedToBounds` | `bool` | `new ScrollView { IsClippedToBounds = true }` |
-| `Orientation` | `ScrollOrientation` | `new ScrollView { Orientation = ScrollOrientation.Horizontal }` |
+| `Orientation` | `ScrollOrientation` | `Orientation(ScrollOrientation.Horizontal)` |
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new ScrollView { SafeAreaEdges = SafeAreaEdges.None }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |
 | `ScrollX` | `double` | Read-only: how far it has scrolled sideways |
 | `ScrollY` | `double` | Read-only: how far it has scrolled down |
-| `VerticalScrollBarVisibility` | `ScrollBarVisibility` | `new ScrollView { VerticalScrollBarVisibility = ScrollBarVisibility.Never }` |
+| `VerticalScrollBarVisibility` | `ScrollBarVisibility` | `VerticalScrollBarVisibility(ScrollBarVisibility.Never)`, `ScrollBarVisibility(ScrollBarVisibility.Never)` |
+
+In .NET MAUI 11, a scroll view with `InputTransparent(true)` blocks input to its content, even with `CascadeInputTransparent(false)`. To let taps through a container and keep its views usable, use a layout.
+
+To keep the content clear of the keyboard, set `SafeAreaEdges` on the page or layout around the scroll view, not on the scroll view.
 
 ## Examples
 
-The sample app has no `ScrollView` page. For more C# Markup, see the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `ScrollView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/LayoutsPage.cs).
 
 ## API
 

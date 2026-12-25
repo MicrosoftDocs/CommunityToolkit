@@ -16,10 +16,8 @@ class ProductPage : ContentPage
 {
     public ProductPage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
+        Content = new Grid()
+            .Children(
                 new Image()
                     .Source("photo.png")
                     .Row(0)
@@ -36,9 +34,7 @@ class ProductPage : ContentPage
                     .BackgroundColor(Colors.DarkRed)
                     .Padding(16, 8)
                     .Rotation(-12)
-                    .Center()
-            }
-        };
+                    .Center());
     }
 }
 ```
@@ -149,7 +145,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, set `CascadeInputTransparent = false` in the braces.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
 
 ## Drawing order and clip
 
@@ -158,10 +154,9 @@ On a layout, it also applies to the views in the layout. To keep those views usa
 Views that overlap are drawn in the order that you add them. `ZIndex` changes that order: a view with a higher number is drawn on top:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Center()
+    .Children(
         new Label()
             .Text("New", Colors.White)
             .BackgroundColor(Colors.DarkRed)
@@ -175,10 +170,7 @@ new Grid
             .Source("photo.png")
             .Size(150, 100)
             .Row(0)
-            .Column(0)
-    }
-}
-.Center();
+            .Column(0));
 ```
 
 ### Clip
@@ -196,6 +188,17 @@ new Image()
 ```
 
 For rounded corners around a view, you can also use a [`Border`](controls/border.md).
+
+### IsClippedToBounds
+
+`IsClippedToBounds(true)` on a layout cuts off everything that its views draw outside the layout. Here, the photo is enlarged, but it stays inside the grid:
+
+```csharp
+new Grid()
+    .Size(160, 90)
+    .IsClippedToBounds(true)
+    .Children(new Image().Source("photo.png").Row(0).Column(0).Scale(1.5));
+```
 
 ## Transforms
 

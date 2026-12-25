@@ -250,10 +250,8 @@ class NewsPage : ContentPage
 {
     public NewsPage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
+        Content = new Grid()
+            .Children(
                 new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
                     .Row(0).Column(0)
                     .Assign(out WebView webView),
@@ -265,9 +263,7 @@ class NewsPage : ContentPage
                     {
                         webView.Navigating += (_, _) => indicator.IsRunning = true;
                         webView.Navigated += (_, _) => indicator.IsRunning = false;
-                    })
-            }
-        };
+                    }));
     }
 }
 ```

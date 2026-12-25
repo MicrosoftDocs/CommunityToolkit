@@ -29,27 +29,27 @@ class LoginPage : ContentPage
                 (Row.Email, Auto), (Row.Code, Auto), (Row.SignIn, Auto)),
             ColumnDefinitions = Columns.Define((Column.Label, Auto), (Column.Input, Star)),
             RowSpacing = 16,
-            ColumnSpacing = 12,
-            Children =
-            {
-                new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
-                new Entry { Keyboard = Keyboard.Email }
-                    .Row(Row.Email).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
-                        static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
+            ColumnSpacing = 12
+        }
+        .Children(
+            new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
+            new Entry { Keyboard = Keyboard.Email }
+                .Row(Row.Email).Column(Column.Input)
+                .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
+                    static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
 
-                new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
-                new Entry { Keyboard = Keyboard.Numeric }
-                    .Row(Row.Code).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
-                        static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
+            new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
+            new Entry { Keyboard = Keyboard.Numeric }
+                .Row(Row.Code).Column(Column.Input)
+                .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
+                    static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
 
-                new Button()
-                    .Text("Sign in")
-                    .Row(Row.SignIn).Column(Column.Label, Column.Input)
-                    .BindCommand(static (LoginViewModel vm) => vm.SignInCommand)
-            }
-        }.Padding(24).CenterVertical();
+            new Button()
+                .Text("Sign in")
+                .Row(Row.SignIn).Column(Column.Label, Column.Input)
+                .BindCommand(static (LoginViewModel vm) => vm.SignInCommand))
+        .Padding(24)
+        .CenterVertical();
     }
 }
 
@@ -66,6 +66,19 @@ class LoginViewModel
 Each method returns the view, so you can chain them. Properties without a method, such as `RowSpacing`, go in the braces after `new Grid`. [Properties](#properties) lists them.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
+
+## Child views
+
+`Children` adds views to a grid. Give each view its cell with `Row` and `Column`:
+
+```csharp
+new Grid()
+    .Children(
+        new Image().Source("photo.png").Row(0).Column(0),
+        new Button().Text("Share").Row(0).Column(0).End().Bottom());
+```
+
+It skips `null`, so you can write a condition such as `isNew ? newLabel : null` in the call. To add the views of an array or a list, spread it into the call: `Children([.. views])`.
 
 ## Defining Rows + Columns
 
@@ -92,17 +105,15 @@ using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 new Grid
 {
     RowDefinitions = Rows.Define(Auto, Star),
-    ColumnDefinitions = Columns.Define(60, Star, Stars(2)),
-    Children =
-    {
-        new Label().Text("Mon").Row(0).Column(0),
-        new Label().Text("Morning").Row(0).Column(1),
-        new Label().Text("Afternoon").Row(0).Column(2),
-        new Label().Text("9").Row(1).Column(0),
-        new Label().Text("Team meeting").Row(1).Column(1),
-        new Label().Text("Design review").Row(1).Column(2)
-    }
-};
+    ColumnDefinitions = Columns.Define(60, Star, Stars(2))
+}
+.Children(
+    new Label().Text("Mon").Row(0).Column(0),
+    new Label().Text("Morning").Row(0).Column(1),
+    new Label().Text("Afternoon").Row(0).Column(2),
+    new Label().Text("9").Row(1).Column(0),
+    new Label().Text("Team meeting").Row(1).Column(1),
+    new Label().Text("Design review").Row(1).Column(2));
 ```
 
 Rows and columns start at 0. A `Grid` without definitions has one row and one column. Views in the same cell are drawn on top of each other, the last one in front.
@@ -132,14 +143,12 @@ enum Column { Image, Text }
 new Grid
 {
     RowDefinitions = Rows.Define((Row.Title, Auto), (Row.Price, Auto)),
-    ColumnDefinitions = Columns.Define((Column.Image, 80), (Column.Text, Star)),
-    Children =
-    {
-        new Image().Source("photo.png").Row(Row.Title, Row.Price).Column(Column.Image),
-        new Label().Text("Mountain poster").Row(Row.Title).Column(Column.Text),
-        new Label().Text("$12").Row(Row.Price).Column(Column.Text)
-    }
-};
+    ColumnDefinitions = Columns.Define((Column.Image, 80), (Column.Text, Star))
+}
+.Children(
+    new Image().Source("photo.png").Row(Row.Title, Row.Price).Column(Column.Image),
+    new Label().Text("Mountain poster").Row(Row.Title).Column(Column.Text),
+    new Label().Text("$12").Row(Row.Price).Column(Column.Text));
 ```
 
 List the names in the order of the enum, with the values 0, 1, 2 and so on. Another order, or a gap, throws an `ArgumentException`.
@@ -268,18 +277,14 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
-        new Label().Text("Summer sale", Colors.White).Row(0).Column(0).Center()
-    }
-}
-.Padding(24)
-.Background(new LinearGradientBrush(
-    [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-    new Point(0, 0),
-    new Point(1, 0)));
+new Grid()
+    .Children(
+        new Label().Text("Summer sale", Colors.White).Row(0).Column(0).Center())
+    .Padding(24)
+    .Background(new LinearGradientBrush(
+        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
+        new Point(0, 0),
+        new Point(1, 0)));
 ```
 
 For a border or rounded corners around the grid, put it in a [`Border`](../controls/border.md).
@@ -326,18 +331,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. When you set the background, also set the color of the text on it:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Children(
         new Label()
             .Text("Balance: $250")
             .Row(0).Column(0)
-            .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White)
-    }
-}
-.Padding(16)
-.AppThemeBinding(Grid.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+            .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White))
+    .Padding(16)
+    .AppThemeBinding(Grid.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
 ```
 
 For more, see [Light and dark theme](../theming.md).
@@ -372,7 +373,7 @@ new Grid()
     .IsEnabled(false);
 ```
 
-To let taps and clicks go through the grid to the views behind it, use `InputTransparent(true)`. The views in the grid then ignore input too, unless you set `CascadeInputTransparent = false`.
+To let taps and clicks go through the grid to the views behind it, use `InputTransparent(true)`. The views in the grid then ignore input too, unless you call `CascadeInputTransparent(false)`.
 
 ## Accessibility and UI tests
 
@@ -391,14 +392,14 @@ For more, see [Accessibility](../accessibility.md).
 
 | `Grid` property | Type | In C# Markup |
 | --------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new Grid { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
 | `ColumnDefinitions` | `ColumnDefinitionCollection` | `new Grid { ColumnDefinitions = Columns.Define(Star, Auto) }` |
 | `ColumnSpacing` | `double` | `new Grid { ColumnSpacing = 12 }` |
-| `IsClippedToBounds` | `bool` | `new Grid { IsClippedToBounds = true }` |
+| `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `Padding` | `Thickness` | `Padding(24)`, `Paddings(left: 24)` |
 | `RowDefinitions` | `RowDefinitionCollection` | `new Grid { RowDefinitions = Rows.Define(Auto, Star) }` |
 | `RowSpacing` | `double` | `new Grid { RowSpacing = 16 }` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new Grid { SafeAreaEdges = SafeAreaEdges.All }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 
 The views in a grid have these attached properties:
 

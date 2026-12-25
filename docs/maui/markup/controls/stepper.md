@@ -78,16 +78,15 @@ The order matters. `Minimum` can't be above `Maximum` at any moment, and a value
 A `Stepper` shows only its two buttons, so show the value in a label. To do that without a view model, bind the label to the stepper itself. `Assign` keeps the stepper in a variable, and `source` makes it the source of the binding:
 
 ```csharp
-new HorizontalStackLayout
-{
-    new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
+new HorizontalStackLayout()
+    .Children(
+        new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
 
-    new Label().CenterVertical().Bind(
-        Label.TextProperty,
-        static (Stepper control) => control.Value,
-        source: stepper,
-        stringFormat: "{0} items")
-};
+        new Label().CenterVertical().Bind(
+            Label.TextProperty,
+            static (Stepper control) => control.Value,
+            source: stepper,
+            stringFormat: "{0} items"));
 ```
 
 ## Bindings
@@ -138,12 +137,12 @@ class FontSizePage : ContentPage
 
     public FontSizePage()
     {
-        Content = new VerticalStackLayout
-        {
-            preview,
-            new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
-                .Invoke(stepper => stepper.ValueChanged += HandleFontSizeChanged)
-        }.Padding(24);
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                preview,
+                new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
+                    .Invoke(stepper => stepper.ValueChanged += HandleFontSizeChanged));
     }
 
     void HandleFontSizeChanged(object? sender, ValueChangedEventArgs e)

@@ -16,11 +16,10 @@ class ProfilePage : ContentPage
 {
     public ProfilePage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Your profile")
                     .FontSize(24)
@@ -37,10 +36,7 @@ class ProfilePage : ContentPage
                     .Size(44, 44)
                     .SemanticDescription("Share")
                     .SemanticHint("Sends a link to your profile")
-                    .AutomationId("ShareButton")
-            }
-        }
-        .Padding(24);
+                    .AutomationId("ShareButton"));
     }
 }
 ```
@@ -121,11 +117,10 @@ Leave it unset for every other control.
 `AutomationExcludedWithChildren(true)` hides a control and everything inside it from the screen reader, such as a panel that is covered by another one:
 
 ```csharp
-new VerticalStackLayout
-{
-    new Label().Text("Old results")
-}
-.AutomationExcludedWithChildren(true);
+new VerticalStackLayout()
+    .Children(
+        new Label().Text("Old results"))
+    .AutomationExcludedWithChildren(true);
 ```
 
 ## AutomationId

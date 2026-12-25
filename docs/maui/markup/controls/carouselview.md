@@ -23,19 +23,21 @@ class TravelPage : ContentPage
 
         CarouselView carousel = new CarouselView { IndicatorView = dots, Loop = false }
             .ItemsSource(viewModel.Places)
-            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout
-            {
-                new Image()
-                    .Bind(Image.SourceProperty, static (Place place) => place.Photo)
-                    .Height(200),
-                new Label()
-                    .Bind(Label.TextProperty, static (Place place) => place.Name)
-                    .FontSize(22)
-                    .CenterHorizontal()
-            }.Padding(16, 0)))
+            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout()
+                .Padding(16, 0)
+                .Children(
+                    new Image()
+                        .Bind(Image.SourceProperty, static (Place place) => place.Photo)
+                        .Height(200),
+                    new Label()
+                        .Bind(Label.TextProperty, static (Place place) => place.Name)
+                        .FontSize(22)
+                        .CenterHorizontal())))
             .Height(250);
 
-        Content = new VerticalStackLayout { Spacing = 12, Children = { carousel, dots } }
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Children(carousel, dots)
             .CenterVertical();
     }
 }

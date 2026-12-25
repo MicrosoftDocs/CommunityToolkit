@@ -16,11 +16,11 @@ class AboutPage : ContentPage
 {
     public AboutPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .CenterVertical()
+            .Children(
                 new Label()
                     .Text("Weather Today")
                     .Font(family: "OpenSansSemibold", size: 28)
@@ -33,11 +33,7 @@ class AboutPage : ContentPage
                     .Text("Data is updated every hour.")
                     .Italic()
                     .FontSize(12)
-                    .TextCenterHorizontal()
-            }
-        }
-        .Padding(24)
-        .CenterVertical();
+                    .TextCenterHorizontal());
     }
 }
 ```

@@ -19,11 +19,11 @@ class SignInPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new HorizontalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Top()
+            .Children(
                 new CheckBox()
                     .SemanticDescription("Remember me")
                     .Bind(
@@ -31,9 +31,7 @@ class SignInPage : ContentPage
                         static (SignInViewModel vm) => vm.RememberMe,
                         static (SignInViewModel vm, bool isChecked) => vm.RememberMe = isChecked),
 
-                new Label().Text("Remember me").FontSize(18).CenterVertical()
-            }
-        }.Padding(24).Top();
+                new Label().Text("Remember me").FontSize(18).CenterVertical());
     }
 }
 
@@ -66,11 +64,11 @@ class OptionsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new HorizontalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Top()
+            .Children(
                 new CheckBox()
                     .Bind(
                         CheckBox.IsCheckedProperty,
@@ -80,9 +78,7 @@ class OptionsPage : ContentPage
                 new Label()
                     .Text("Remember me")
                     .CenterVertical()
-                    .TapGesture(() => viewModel.RememberMe = !viewModel.RememberMe)
-            }
-        }.Padding(24).Top();
+                    .TapGesture(() => viewModel.RememberMe = !viewModel.RememberMe));
     }
 }
 ```
@@ -144,22 +140,18 @@ class TermsPage : ContentPage
 
     public TermsPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new HorizontalStackLayout
-            {
-                Spacing = 8,
-                Children =
-                {
-                    new CheckBox()
-                        .SemanticDescription("I accept the terms")
-                        .Invoke(box => box.CheckedChanged += HandleTermsCheckedChanged),
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new HorizontalStackLayout()
+                    .Spacing(8)
+                    .Children(
+                        new CheckBox()
+                            .SemanticDescription("I accept the terms")
+                            .Invoke(box => box.CheckedChanged += HandleTermsCheckedChanged),
 
-                    new Label().Text("I accept the terms").CenterVertical()
-                }
-            },
-            continueButton
-        }.Padding(24);
+                        new Label().Text("I accept the terms").CenterVertical()),
+                continueButton);
     }
 
     void HandleTermsCheckedChanged(object? sender, CheckedChangedEventArgs e)

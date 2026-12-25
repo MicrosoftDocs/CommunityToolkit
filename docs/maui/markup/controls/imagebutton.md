@@ -19,19 +19,16 @@ class PhotoPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new HorizontalStackLayout()
+            .Spacing(16)
+            .Center()
+            .Children(
                 CreateButton("heart.png", "Add to favorites")
                     .BindCommand(static (PhotoViewModel vm) => vm.FavoriteCommand),
                 CreateButton("share.png", "Share")
                     .BindCommand(static (PhotoViewModel vm) => vm.ShareCommand),
                 CreateButton("delete.png", "Delete")
-                    .BindCommand(static (PhotoViewModel vm) => vm.DeleteCommand)
-            }
-        }.Center();
+                    .BindCommand(static (PhotoViewModel vm) => vm.DeleteCommand));
     }
 
     static ImageButton CreateButton(string icon, string description) =>
@@ -146,10 +143,8 @@ class PlaylistPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Tracks)
-            .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout
-            {
-                Children =
-                {
+            .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+                .Children(
                     new ImageButton()
                         .Source("delete.png")
                         .Size(44)
@@ -161,9 +156,7 @@ class PlaylistPage : ContentPage
                             parameterGetter: static (Track track) => track.Title),
                     new Label()
                         .CenterVertical()
-                        .Bind(Label.TextProperty, static (Track track) => track.Title)
-                }
-            }));
+                        .Bind(Label.TextProperty, static (Track track) => track.Title))));
     }
 }
 ```

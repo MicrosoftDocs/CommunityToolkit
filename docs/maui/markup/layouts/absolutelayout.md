@@ -17,10 +17,10 @@ class PhotoPage : ContentPage
 {
     public PhotoPage()
     {
-        Content = new AbsoluteLayout
-        {
-            Children =
-            {
+        Content = new AbsoluteLayout()
+            .Size(320, 240)
+            .Center()
+            .Children(
                 new Image()
                     .Source("photo.png")
                     .Aspect(Aspect.AspectFill)
@@ -41,18 +41,29 @@ class PhotoPage : ContentPage
                     .LayoutFlags(
                         AbsoluteLayoutFlags.PositionProportional,
                         AbsoluteLayoutFlags.WidthProportional)
-                    .LayoutBounds(0, 1, 1, 56)
-            }
-        }.Size(320, 240).Center();
+                    .LayoutBounds(0, 1, 1, 56));
     }
 }
 ```
 
 ![A landscape photo with a red New label in its top right corner and a dark caption bar at its bottom](../../images/markup/absolutelayout-photo.png)
 
-Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method go in the braces after `new AbsoluteLayout`. [Properties](#properties) lists them.
+Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Shadow`, go in the braces after `new AbsoluteLayout`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
+
+## Child views
+
+`Children` adds views to the layout:
+
+```csharp
+new AbsoluteLayout()
+    .Children(
+        new Image().Source("photo.png").LayoutBounds(0, 0, 320, 240),
+        new Button().Text("Share").LayoutBounds(20, 180));
+```
+
+It skips `null`, so you can write a condition such as `isNew ? newLabel : null` in the call. To add the views of an array or a list, spread it into the call: `Children([.. views])`.
 
 ## LayoutBounds
 
@@ -256,10 +267,10 @@ For more, see [Accessibility](../accessibility.md).
 
 | `AbsoluteLayout` property | Type | In C# Markup |
 | ------------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new AbsoluteLayout { CascadeInputTransparent = false }` |
-| `IsClippedToBounds` | `bool` | `new AbsoluteLayout { IsClippedToBounds = true }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
+| `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `Padding` | `Thickness` | `Padding(12)`, `Paddings(left: 12)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new AbsoluteLayout { SafeAreaEdges = SafeAreaEdges.All }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 
 The views in an `AbsoluteLayout` have these attached properties:
 

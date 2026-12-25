@@ -19,12 +19,10 @@ class LoginPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Entry { Keyboard = Keyboard.Email, ReturnType = ReturnType.Next }
                     .Placeholder("Email")
                     .Bind(
@@ -41,9 +39,7 @@ class LoginPage : ContentPage
                             vm.Password = password ?? "")
                     .Bind(
                         Entry.ReturnCommandProperty,
-                        static (LoginViewModel vm) => vm.SignInCommand)
-            }
-        };
+                        static (LoginViewModel vm) => vm.SignInCommand));
     }
 }
 

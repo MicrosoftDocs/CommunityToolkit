@@ -19,20 +19,18 @@ class TopicsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new FlexLayout
-        {
-            Wrap = FlexWrap.Wrap,
-            AlignItems = FlexAlignItems.Start,
-            AlignContent = FlexAlignContent.Start
-        }
-        .ItemTemplate(() => new Label()
-            .TextColor(Colors.White)
-            .BackgroundColor(Colors.DarkSlateBlue)
-            .Padding(16, 8)
-            .Margin(4, 4)
-            .Bind(Label.TextProperty, static (Topic topic) => topic.Name))
-        .Bind(BindableLayout.ItemsSourceProperty, static (TopicsViewModel vm) => vm.Topics)
-        .Padding(16);
+        Content = new FlexLayout()
+            .Wrap(FlexWrap.Wrap)
+            .AlignItems(FlexAlignItems.Start)
+            .AlignContent(FlexAlignContent.Start)
+            .ItemTemplate(() => new Label()
+                .TextColor(Colors.White)
+                .BackgroundColor(Colors.DarkSlateBlue)
+                .Padding(16, 8)
+                .Margin(4, 4)
+                .Bind(Label.TextProperty, static (Topic topic) => topic.Name))
+            .Bind(BindableLayout.ItemsSourceProperty, static (TopicsViewModel vm) => vm.Topics)
+            .Padding(16);
     }
 }
 
@@ -50,16 +48,29 @@ class TopicsViewModel
 
 ![Eight dark purple labels with white topic names, from Accessibility to Themes, side by side in three rows](../../images/markup/flexlayout-topics.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Wrap`, go in the braces after `new FlexLayout`. [Properties](#properties) lists them. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
+Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new FlexLayout`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
+## Child views
+
+`Children` adds views to the layout, in the order you write them:
+
+```csharp
+new FlexLayout()
+    .Children(
+        new Label().Text("Total"),
+        new Label().Text("$42").Bold());
+```
+
+It skips `null`, so you can write a condition such as `isAdmin ? editButton : null` in the call. To add the views of an array or a list, spread it into the call: `Children([.. views])`.
+
 ## Direction and wrapping
 
-Set how the layout arranges its views in the braces. `Direction` sets the main axis: from left to right with `Row`, from top to bottom with `Column`. The cross axis is at a right angle to it:
+These methods set how the layout arranges its views. `Direction` sets the main axis: from left to right with `Row`, from top to bottom with `Column`. The cross axis is at a right angle to it:
 
-| Property | Sets | Default |
-| -------- | ---- | ------- |
+| Method | Sets | Default |
+| ------ | ---- | ------- |
 | `Direction` | `Row`, `Column`, `RowReverse` or `ColumnReverse` | `Row` |
 | `Wrap` | Whether views continue on a new row or column: `NoWrap`, `Wrap` or `Reverse` | `NoWrap` |
 | `JustifyContent` | Where the views go on the main axis, such as `Center` or `SpaceBetween` | `Start` |
@@ -69,17 +80,13 @@ Set how the layout arranges its views in the braces. `Direction` sets the main a
 ```csharp
 using Microsoft.Maui.Layouts;
 
-new FlexLayout
-{
-    Direction = FlexDirection.Row,
-    JustifyContent = FlexJustify.SpaceBetween,
-    AlignItems = FlexAlignItems.Center,
-    Children =
-    {
+new FlexLayout()
+    .Direction(FlexDirection.Row)
+    .JustifyContent(FlexJustify.SpaceBetween)
+    .AlignItems(FlexAlignItems.Center)
+    .Children(
         new Label().Text("Total"),
-        new Label().Text("$42").Bold()
-    }
-};
+        new Label().Text("$42").Bold());
 ```
 
 A `FlexLayout` has no spacing property. Use `Margin` on its views.
@@ -116,6 +123,14 @@ new BoxView { Color = Colors.Teal }.Basis(0.5f, true);
 
 A number above 1 with `true`, or a number below 0, throws an `ArgumentException`. The default, `FlexBasis.Auto`, uses the size of the view.
 
+`BasisPercentage` takes the share as a percentage, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. Half of the layout is `50`, not `0.5`:
+
+```csharp
+new BoxView { Color = Colors.Teal }.BasisPercentage(50);
+```
+
+A number outside that range throws an `ArgumentException`.
+
 ## Grow
 
 `Grow` gives a view a share of the space that's left on the main axis. The default is 0: the view doesn't grow. In the following layout, the text takes all the space that the button doesn't need:
@@ -123,15 +138,11 @@ A number above 1 with `true`, or a number below 0, throws an `ArgumentException`
 ```csharp
 using Microsoft.Maui.Layouts;
 
-new FlexLayout
-{
-    AlignItems = FlexAlignItems.Center,
-    Children =
-    {
+new FlexLayout()
+    .AlignItems(FlexAlignItems.Center)
+    .Children(
         new Label().Text("Notifications").Grow(1),
-        new Button().Text("Edit")
-    }
-};
+        new Button().Text("Edit"));
 ```
 
 When several views grow, a view with `Grow(2)` gets twice as much of that space as a view with `Grow(1)`.
@@ -141,14 +152,10 @@ When several views grow, a view with `Grow(2)` gets twice as much of that space 
 `Order` changes where a view appears. Views with a lower number come first. The default is 0:
 
 ```csharp
-new FlexLayout
-{
-    Children =
-    {
+new FlexLayout()
+    .Children(
         new Label().Text("Second").Order(1).Margin(8, 0),
-        new Label().Text("First").Margin(8, 0)
-    }
-};
+        new Label().Text("First").Margin(8, 0));
 ```
 
 ## Shrink
@@ -296,23 +303,23 @@ For more, see [Accessibility](../accessibility.md).
 
 | `FlexLayout` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
-| `AlignContent` | `FlexAlignContent` | `new FlexLayout { AlignContent = Microsoft.Maui.Layouts.FlexAlignContent.Start }` |
-| `AlignItems` | `FlexAlignItems` | `new FlexLayout { AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center }` |
-| `CascadeInputTransparent` | `bool` | `new FlexLayout { CascadeInputTransparent = false }` |
-| `Direction` | `FlexDirection` | `new FlexLayout { Direction = Microsoft.Maui.Layouts.FlexDirection.Column }` |
-| `IsClippedToBounds` | `bool` | `new FlexLayout { IsClippedToBounds = true }` |
-| `JustifyContent` | `FlexJustify` | `new FlexLayout { JustifyContent = Microsoft.Maui.Layouts.FlexJustify.Center }` |
+| `AlignContent` | `FlexAlignContent` | `AlignContent(Microsoft.Maui.Layouts.FlexAlignContent.Start)` |
+| `AlignItems` | `FlexAlignItems` | `AlignItems(Microsoft.Maui.Layouts.FlexAlignItems.Center)` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
+| `Direction` | `FlexDirection` | `Direction(Microsoft.Maui.Layouts.FlexDirection.Column)` |
+| `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
+| `JustifyContent` | `FlexJustify` | `JustifyContent(Microsoft.Maui.Layouts.FlexJustify.Center)` |
 | `Padding` | `Thickness` | `Padding(12)`, `Paddings(left: 12)` |
-| `Position` | `FlexPosition` | `new FlexLayout { Position = Microsoft.Maui.Layouts.FlexPosition.Relative }` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new FlexLayout { SafeAreaEdges = SafeAreaEdges.All }` |
-| `Wrap` | `FlexWrap` | `new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap }` |
+| `Position` | `FlexPosition` | No method. .NET MAUI ignores a value that you set before the layout has a parent. |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
+| `Wrap` | `FlexWrap` | `Wrap(Microsoft.Maui.Layouts.FlexWrap.Wrap)` |
 
 The views in a `FlexLayout` have these attached properties:
 
 | Attached property | In C# Markup |
 | ----------------- | ------------ |
 | `FlexLayout.AlignSelf` | `AlignSelf(...)` |
-| `FlexLayout.Basis` | `Basis(...)` |
+| `FlexLayout.Basis` | `Basis(...)`, `BasisPercentage(50)` |
 | `FlexLayout.Grow` | `Grow(1)` |
 | `FlexLayout.Order` | `Order(1)` |
 | `FlexLayout.Shrink` | `Shrink(0)` |
@@ -323,7 +330,7 @@ You can find a `FlexLayout` in action in the [.NET MAUI Community Toolkit Markup
 
 ## API
 
-You can find the source code for the `FlexLayout` methods over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/FlexLayoutExtensions.cs).
+You can find the source code for the C# Markup methods over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup).
 
 ## See also
 

@@ -21,11 +21,11 @@ class SignInPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .CenterVertical()
+            .Children(
                 new Image()
                     .Source("dotnet_bot.png")
                     .Height(140),
@@ -45,9 +45,7 @@ class SignInPage : ContentPage
                 new Button()
                     .Text("Sign in", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (SignInViewModel vm) => vm.SignInCommand)
-            }
-        }.Padding(24).CenterVertical();
+                    .BindCommand(static (SignInViewModel vm) => vm.SignInCommand));
     }
 }
 
@@ -62,7 +60,7 @@ class SignInViewModel
 ![A sign-in form with the .NET robot, the bold heading Welcome back, a field for the email address and a dark green Sign in button](../images/markup/overview-sign-in.png)
 
 - Each method, such as `Text` or `Height`, sets something and returns the control, so you can chain the methods.
-- Properties without a method, such as `Spacing` and `Keyboard`, go in the braces after `new`.
+- Properties without a method, such as `Keyboard`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
 - [`Bind`](bindings.md) connects a control to your view model. The first lambda reads the value, and the second one writes what the user types.
 - [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
 
@@ -144,6 +142,20 @@ A few methods need one more line at the top of the file:
 
 A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
 
+### Content of layouts, pages and other views
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Views of a layout | `Children` | `Children` | [VerticalStackLayout](layouts/verticalstacklayout.md) and the other layouts |
+| The one view of a page or container | `Content` | `Content` | [ContentPage](pages/contentpage.md), [ContentView](controls/contentview.md), [Border](controls/border.md), [ScrollView](controls/scrollview.md) |
+| Space between the views of a stack layout | `Spacing` | `Spacing` | [Size, margin and position](size-and-position.md#spacing) |
+| Direction of a `StackLayout` | `Orientation` | `Orientation` | [StackLayout](layouts/stacklayout.md) |
+| Arrangement of a `FlexLayout` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | [FlexLayout](layouts/flexlayout.md) |
+| Scroll direction of a `ScrollView` | `Orientation` | `Orientation` | [ScrollView](controls/scrollview.md) |
+| Scroll bars of a `ScrollView` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [ScrollView](controls/scrollview.md) |
+| Stay clear of the notch, system bars and keyboard | `SafeAreaEdges` | `SafeAreaEdges` | [Size, margin and position](size-and-position.md#safe-area) |
+| Cut off what's outside a layout | `IsClippedToBounds` | `IsClippedToBounds` | [Colors, visibility and transforms](appearance.md#isclippedtobounds) |
+
 ### Size and position
 
 | To set | .NET MAUI property | In C# Markup | Page |
@@ -160,7 +172,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `Rows.Define`, `Columns.Define` | [Grid](layouts/grid.md) |
 | Cell of a `Grid` | `Grid.Row`, `Grid.Column` | `Row`, `Column` | [Grid](layouts/grid.md) |
 | Several cells of a `Grid` | `Grid.RowSpan`, `Grid.ColumnSpan` | `RowSpan`, `ColumnSpan` | [Grid](layouts/grid.md) |
-| Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |
+| Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |
 | Place in an `AbsoluteLayout` | `AbsoluteLayout.LayoutBounds`, `AbsoluteLayout.LayoutFlags` | `LayoutBounds`, `LayoutFlags`, `ClearLayoutFlags` | [AbsoluteLayout](layouts/absolutelayout.md) |
 
 ### Text
@@ -185,7 +197,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Background | `BackgroundColor`, `Background` | `BackgroundColor`, `Background` | [Colors, visibility and transforms](appearance.md) |
 | Hide or disable a view | `IsVisible`, `IsEnabled` | `IsVisible`, `IsEnabled` | [Colors, visibility and transforms](appearance.md) |
 | Transparency | `Opacity` | `Opacity` | [Colors, visibility and transforms](appearance.md) |
-| Let taps through | `InputTransparent` | `InputTransparent` | [Colors, visibility and transforms](appearance.md) |
+| Let taps through | `InputTransparent`, `CascadeInputTransparent` of a layout or `ScrollView` | `InputTransparent`, `CascadeInputTransparent` | [Colors, visibility and transforms](appearance.md) |
 | Show only a part of a view, such as a circle | `Clip` | `Clip` | [Colors, visibility and transforms](appearance.md) |
 | Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
 | Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |

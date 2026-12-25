@@ -341,21 +341,11 @@ new AvatarView()
 
 ## Bind without naming the property
 
-A `Bind` or `BindTwoWay` that doesn't name the property of the control binds the control's [default property](bindings.md#default-property). The bindings on this page name the property, so your control doesn't need a default one.
-
-To give your control a default property anyway, register it in *MauiProgram.cs* too:
-
-```csharp
-DefaultBindableProperties.Register(StarRating.RatingProperty);
-```
-
-- Without this call, your control has the default property of the class that it derives from, such as `Content` for a `ContentView`.
-- A second call for the same control replaces the first one. You can replace the default property of a .NET MAUI control too.
-- When another type declares the property, such as a base class of the control, name the control. For example, `Register<SearchBar>(SearchBar.TextProperty)` makes `Text` the default property of a `SearchBar`. Without `<SearchBar>`, the call changes its base class `InputView` instead.
+The bindings on this page name the property, and we recommend that you do the same. Your control then doesn't need a default property. To register one anyway, see [Register a default property](default-bindings.md#register-a-default-property).
 
 ## API
 
-You can find the source code for `RegisterForCommand` and `Register` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The [`GenerateMarkupExtensions` generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/GenerateMarkupExtensionsGenerator.cs) makes the methods for your controls. The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
+You can find the source code for `RegisterForCommand` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The [`GenerateMarkupExtensions` generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/GenerateMarkupExtensionsGenerator.cs) makes the methods for your controls. The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
 
 ## See also
 

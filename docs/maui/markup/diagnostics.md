@@ -747,7 +747,7 @@ new Entry()
 
 ### No default property for the value
 
-A `Bind` or `BindTwoWay` that doesn't name the property of the control binds its [default property](bindings.md#default-property). It throws an `ArgumentException` when the control has none, such as a layout, or when the default property takes a command and the value isn't one, such as on a `Button`, `SearchBar` or `RefreshView`.
+A `Bind` or `BindTwoWay` that doesn't name the property of the control binds its [default property](default-bindings.md). It throws an `ArgumentException` when the control has none, such as a layout, or when the default property takes a command and the value isn't one, such as on a `Button`, `SearchBar` or `RefreshView`.
 
 Two examples of the message:
 
@@ -768,7 +768,7 @@ new SearchBar()
     .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel catalog) => catalog.Query);
 ```
 
-The analyzer reports nothing when your app [registers a default property](custom-controls.md#bind-without-naming-the-property) for the control, or when a project or package that you reference uses C# Markup, because it can register one.
+The analyzer reports nothing when your app [registers a default property](default-bindings.md#register-a-default-property) for the control, or when a project or package that you reference uses C# Markup, because it can register one.
 
 In a class library, this case is a warning, and the message says `unless the app registers one`. The Android build of an app is a library for the compiler too, so it also shows the warning.
 
@@ -1060,7 +1060,7 @@ new Label()
 
 Such a binding can also break an app. For example, when `IsEnabled` is bound two-way, a disabled parent writes `false` to the view model, and the control stays disabled.
 
-When the call doesn't name the property of the control, the message starts with the [default property](bindings.md#default-property), such as `CollectionView's default property is ItemsSource, which the user can't change`. For the selected item, name `CollectionView.SelectedItemProperty`.
+When the call doesn't name the property of the control, the message starts with the [default property](default-bindings.md), such as `CollectionView's default property is ItemsSource, which the user can't change`. For the selected item, name `CollectionView.SelectedItemProperty`.
 
 The analyzer reports only controls and properties of .NET MAUI itself. It reports nothing for a control that derives from them, and nothing when the class with the call sets the property in its own code.
 

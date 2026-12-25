@@ -531,24 +531,9 @@ Each name is one property, such as `City`, not a path such as `BillingAddress.Ci
 
 ### Default property
 
-Always name the property of the control, as in all samples on this page. The reader then sees what the binding sets.
+We recommend that you always name the property of the control, as in all samples on this page. The reader then sees what the binding sets.
 
-In other code, you can find `Bind` and `BindTwoWay` without the property, such as `.Bind(static (OrderViewModel vm) => vm.OrderNumber)`. They bind the default property of the control. These are the most common ones:
-
-| Control | Default property |
-| ------- | ---------------- |
-| `Label`, `Entry`, `Editor` | `Text` |
-| `CheckBox`, `RadioButton` | `IsChecked` |
-| `Switch` | `IsToggled` |
-| `Slider`, `Stepper` | `Value` |
-| `DatePicker`, `TimePicker` | `Date`, `Time` |
-| `Picker` | `SelectedIndex`, not `SelectedItem` |
-| `CollectionView`, `CarouselView` | `ItemsSource` |
-| `Image` | `Source` |
-| `Button`, `ImageButton`, `RefreshView` | `Command` |
-| `SearchBar` | `SearchCommand`, not `Text` |
-
-A layout such as a `Grid` has no default property. Without the property, a binding on it is build error [`MCTM008`](diagnostics.md#mctm008), and so is a binding of a text to a `SearchBar`, because its default property takes a command.
+`Bind` and `BindTwoWay` also work without it, such as `.Bind(static (OrderViewModel vm) => vm.OrderNumber)`. They then bind the default property of the control. For the default property of each control, see [Default bindings](default-bindings.md).
 
 In older code, you can also find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe.
 

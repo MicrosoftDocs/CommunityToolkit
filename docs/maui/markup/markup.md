@@ -226,7 +226,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Show a value and save the user's change | `BindTwoWay` | [Bindings](bindings.md#two-way-binding) |
 | Run a command when the user clicks a button | `BindCommand` | [Commands](commands.md) |
 | Use `BindCommand` on your own control | `DefaultBindableProperties.RegisterForCommand` | [Your own and third-party controls](custom-controls.md#use-bindcommand-on-your-control) |
-| Give your own control a default property | `DefaultBindableProperties.Register` | [Your own and third-party controls](custom-controls.md#bind-without-naming-the-property) |
+| Give your own control a default property | `DefaultBindableProperties.Register` | [Default bindings](default-bindings.md#register-a-default-property) |
 | Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
 | Move or zoom with the fingers | `PanGesture`, `PinchGesture` | [Gestures](gestures.md) |

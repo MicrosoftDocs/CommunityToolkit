@@ -417,6 +417,8 @@ items:
       items:
         - name: Bindings
           href: markup/bindings.md
+        - name: Default bindings
+          href: markup/default-bindings.md
         - name: Commands
           href: markup/commands.md
         - name: Events

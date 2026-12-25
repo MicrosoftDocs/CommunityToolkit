@@ -68,7 +68,7 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 
 | Your control derives from | Methods |
 | ------------------------- | ------- |
-| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
+| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind` and `BindTwoWay`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
@@ -110,7 +110,7 @@ new Label()
 
 ## Bind the properties of your control
 
-`Bind` works with every bindable property, also with your own:
+`Bind` and `BindTwoWay` work with every bindable property, also with your own:
 
 ```csharp
 new StarRating()
@@ -156,17 +156,14 @@ class QuantityView : ContentView
 }
 ```
 
-On the page, pass a second lambda to `Bind`. It writes the user's change to the view model:
+On the page, `BindTwoWay` writes the user's change to the view model:
 
 ```csharp
 new QuantityView()
-    .Bind(
-        QuantityView.QuantityProperty,
-        static (ProductViewModel vm) => vm.Quantity,
-        static (ProductViewModel vm, int quantity) => vm.Quantity = quantity);
+    .BindTwoWay(QuantityView.QuantityProperty, static (ProductViewModel vm) => vm.Quantity);
 ```
 
-Without `BindingMode.TwoWay` in the property, the second lambda doesn't run. For a control that you can't change, add `mode: BindingMode.TwoWay` to `Bind`.
+`BindTwoWay` also works without `BindingMode.TwoWay` in the property. Other bindings need it: a binding in XAML, and `Bind` with [a second lambda](bindings.md#bind-with-a-second-lambda). For a control that you can't change, add `mode: BindingMode.TwoWay` to `Bind`.
 
 ## Use BindCommand on your control
 
@@ -240,11 +237,16 @@ new ProductCard { Stroke = Colors.Gray }
 ```
 
 - Without `RegisterForCommand`, `BindCommand` throws an `ArgumentException`.
-- Register each control only once. A second call for the same control also throws an `ArgumentException`.
+- A second call for the same control replaces the first one.
 - Classes that derive from your control need no call of their own.
 - To register several controls, separate the pairs with commas.
 
-`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. For a `SearchBar`, register `(SearchBar.SearchCommandProperty, SearchBar.SearchCommandParameterProperty)`.
+`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. Name the control, because another type, such as a base class, can declare its command properties. After this call, `BindCommand` works on every `Entry`, and the command runs when the user presses the return key:
+
+```csharp
+DefaultBindableProperties.RegisterForCommand<Entry>(
+    Entry.ReturnCommandProperty, Entry.ReturnCommandParameterProperty);
+```
 
 Without `RegisterForCommand`, you can bind the command property with `Bind`: `.Bind(ProductCard.CommandProperty, static (ProductViewModel vm) => vm.OpenCommand)`.
 
@@ -339,7 +341,17 @@ new AvatarView()
 
 ## Bind without naming the property
 
-`DefaultBindableProperties.Register` sets the default property of a control. Only older code uses it: the `Bind` calls that name the property of the view model as text and don't name the property of the control, such as `.Bind("Rating")`. The bindings on this page use lambdas and don't need it. For more, see [Default property](bindings.md#default-property).
+A `Bind` or `BindTwoWay` that doesn't name the property of the control binds the control's [default property](bindings.md#default-property). The bindings on this page name the property, so your control doesn't need a default one.
+
+To give your control a default property anyway, register it in *MauiProgram.cs* too:
+
+```csharp
+DefaultBindableProperties.Register(StarRating.RatingProperty);
+```
+
+- Without this call, your control has the default property of the class that it derives from, such as `Content` for a `ContentView`.
+- A second call for the same control replaces the first one. You can replace the default property of a .NET MAUI control too.
+- When another type declares the property, such as a base class of the control, name the control. For example, `Register<SearchBar>(SearchBar.TextProperty)` makes `Text` the default property of a `SearchBar`. Without `<SearchBar>`, the call changes its base class `InputView` instead.
 
 ## API
 

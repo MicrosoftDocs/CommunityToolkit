@@ -91,20 +91,17 @@ A template shows only when the indicator view has items. A `CarouselView` provid
 
 ## Bindings
 
-`Bind` connects a property of the indicator view to a property of the view model. It changes when the view model raises `PropertyChanged`. To get the new position when the user taps the dots, pass a second lambda, the setter. Without it, the tap doesn't reach the view model:
+`Bind` connects a property of the indicator view to a property of the view model. It changes when the view model raises `PropertyChanged`. To get the new position when the user taps the dots, bind `Position` with `BindTwoWay`:
 
 ```csharp
 new IndicatorView()
     .Bind(IndicatorView.CountProperty, static (TipsViewModel vm) => vm.StepCount)
-    .Bind(
-        IndicatorView.PositionProperty,
-        static (TipsViewModel vm) => vm.Step,
-        static (TipsViewModel vm, int step) => vm.Step = step);
+    .BindTwoWay(IndicatorView.PositionProperty, static (TipsViewModel vm) => vm.Step);
 ```
 
 In this sample and the next ones, `TipsViewModel` stands for your own view model. It must be the binding context of the indicator view: set it as the `BindingContext` of the page.
 
-The lambda must name a property, such as `vm.Step`. Logic, such as `vm.Step + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Step`. In `BindTwoWay`, logic such as `vm.Step + 1` is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 

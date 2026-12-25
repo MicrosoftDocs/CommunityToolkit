@@ -29,10 +29,7 @@ class VolumePage : ContentPage
 
                 new Slider()
                     .SemanticDescription("Volume")
-                    .Bind(
-                        Slider.ValueProperty,
-                        static (VolumeViewModel vm) => vm.Volume,
-                        static (VolumeViewModel vm, double volume) => vm.Volume = volume));
+                    .BindTwoWay(Slider.ValueProperty, static (VolumeViewModel vm) => vm.Volume));
     }
 }
 
@@ -84,31 +81,27 @@ new VerticalStackLayout()
 
 ## Bindings
 
-`Bind` connects `Value` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `Value` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Slider()
-    .Bind(
-        Slider.ValueProperty,
-        static (PlayerViewModel vm) => vm.Volume,
-        static (PlayerViewModel vm, double volume) => vm.Volume = volume);
+    .BindTwoWay(Slider.ValueProperty, static (PlayerViewModel vm) => vm.Volume);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The slider moves when the view model raises `PropertyChanged`.
+The slider moves when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `PlayerViewModel` stands for your own view model. It must be the slider's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `Maximum` can come from the view model too, such as the length of a song. Bind it before `Value`:
 
 ```csharp
 new Slider()
     .Bind(Slider.MaximumProperty, static (PlayerViewModel vm) => vm.Duration)
-    .Bind(
-        Slider.ValueProperty,
-        static (PlayerViewModel vm) => vm.Position,
-        static (PlayerViewModel vm, double position) => vm.Position = position);
+    .BindTwoWay(Slider.ValueProperty, static (PlayerViewModel vm) => vm.Position);
 ```
 
 The slider lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, such as for the next song, change `Duration` first.
@@ -303,7 +296,7 @@ new Slider()
 | `MinimumTrackColor` | `Color` | `new Slider { MinimumTrackColor = Colors.SeaGreen }` |
 | `ThumbColor` | `Color` | `new Slider { ThumbColor = Colors.SeaGreen }` |
 | `ThumbImageSource` | `ImageSource` | `new Slider { ThumbImageSource = "heart.png" }` |
-| `Value` | `double` | `Bind(Slider.ValueProperty, ...)`, or `new Slider { Value = 0.5 }` |
+| `Value` | `double` | `BindTwoWay(Slider.ValueProperty, ...)`, or `new Slider { Value = 0.5 }` |
 
 ## Examples
 

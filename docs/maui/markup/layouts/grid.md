@@ -32,14 +32,12 @@ class LoginPage : ContentPage
                 new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
                 new Entry { Keyboard = Keyboard.Email }
                     .Row(Row.Email).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
-                        static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
                 new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
                 new Entry { Keyboard = Keyboard.Numeric }
                     .Row(Row.Code).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
-                        static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Code),
 
                 new Button()
                     .Text("Sign in")

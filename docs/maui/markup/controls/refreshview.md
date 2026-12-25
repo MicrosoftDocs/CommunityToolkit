@@ -29,10 +29,9 @@ class NewsPage : ContentPage
                     .Bind(Label.TextProperty, static (Story story) => story.Title)
                     .Padding(16, 12))))
             .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand)
-            .Bind(
+            .BindTwoWay(
                 RefreshView.IsRefreshingProperty,
-                static (NewsViewModel vm) => vm.IsRefreshing,
-                static (NewsViewModel vm, bool isRefreshing) => vm.IsRefreshing = isRefreshing);
+                static (NewsViewModel vm) => vm.IsRefreshing);
     }
 }
 
@@ -125,19 +124,16 @@ Setting `IsRefreshing` to `true` from code also shows the spinner and runs the c
 
 ## Bindings
 
-`Bind` connects a property of the refresh view to a property of the view model. Bind `IsRefreshing` with a second lambda, the setter. Without it, the user's pull doesn't reach the view model, and the spinner can keep turning:
+`BindTwoWay` connects `IsRefreshing` to a property of the view model, and tells the view model when the user pulls. With `Bind` and only one lambda, the user's pull doesn't reach the view model, and the spinner can keep turning:
 
 ```csharp
 new RefreshView()
-    .Bind(
-        RefreshView.IsRefreshingProperty,
-        static (NewsViewModel vm) => vm.IsRefreshing,
-        static (NewsViewModel vm, bool isRefreshing) => vm.IsRefreshing = isRefreshing);
+    .BindTwoWay(RefreshView.IsRefreshingProperty, static (NewsViewModel vm) => vm.IsRefreshing);
 ```
 
 In this sample and the next ones, `NewsViewModel` stands for your own view model. It must be the binding context of the refresh view: set it as the `BindingContext` of the page, as in the first sample. The view model raises `PropertyChanged` when a value changes.
 
-The lambda must name a property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -301,7 +297,7 @@ new VerticalStackLayout()
 | `ControlTemplate` | `ControlTemplate` | `new RefreshView { ControlTemplate = ... }` |
 | `IsClippedToBounds` | `bool` | `new RefreshView { IsClippedToBounds = true }` |
 | `IsRefreshEnabled` | `bool` | `new RefreshView { IsRefreshEnabled = false }` |
-| `IsRefreshing` | `bool` | `Bind(RefreshView.IsRefreshingProperty, ...)` |
+| `IsRefreshing` | `bool` | `BindTwoWay(RefreshView.IsRefreshingProperty, ...)` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `RefreshColor` | `Color` | `new RefreshView { RefreshColor = Colors.DarkGreen }` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |

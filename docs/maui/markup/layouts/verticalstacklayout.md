@@ -27,17 +27,10 @@ class SignInPage : ContentPage
                 new Label().Text("Welcome back").FontSize(28).Bold(),
                 new Entry()
                     .Placeholder("Email")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Email,
-                        static (SignInViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
                 new Entry { IsPassword = true }
                     .Placeholder("Password")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Password,
-                        static (SignInViewModel vm, string? password) =>
-                            vm.Password = password ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Password),
                 new Button { CornerRadius = 8 }
                     .Text("Sign in", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)

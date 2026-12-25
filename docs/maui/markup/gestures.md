@@ -384,9 +384,7 @@ new Image()
     .Source("photo.png")
     .Invoke(static image => image.GestureRecognizers.Add(
         new LongPressGestureRecognizer()
-            .Bind(
-                LongPressGestureRecognizer.CommandProperty,
-                static (PhotoViewModel vm) => vm.ShowMenuCommand)));
+            .BindCommand(static (PhotoViewModel vm) => vm.ShowMenuCommand)));
 ```
 
 | Recognizer | Reacts to |

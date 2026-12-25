@@ -30,10 +30,9 @@ class FeedbackPage : ContentPage
                     .TextColor(Colors.Black)
                     .BackgroundColor(Colors.LightYellow)
                     .Height(160)
-                    .Bind(
+                    .BindTwoWay(
                         Editor.TextProperty,
-                        static (FeedbackViewModel vm) => vm.Feedback,
-                        static (FeedbackViewModel vm, string? text) => vm.Feedback = text ?? ""),
+                        static (FeedbackViewModel vm) => vm.Feedback),
 
                 new Button()
                     .Text("Send", Colors.White)
@@ -91,21 +90,20 @@ Set these properties in the braces:
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. An editor is for input, so pass a second lambda that writes the user's change back:
+`BindTwoWay` connects `Text` to a property of the view model. The editor shows the value, and the user's change goes back to the view model:
 
 ```csharp
 new Editor()
-    .Bind(
-        Editor.TextProperty,
-        static (NoteViewModel vm) => vm.Note,
-        static (NoteViewModel vm, string? note) => vm.Note = note ?? "");
+    .BindTwoWay(Editor.TextProperty, static (NoteViewModel vm) => vm.Note);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
+The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
 
 In this sample and the next ones, `NoteViewModel` stands for your own view model. It must be the editor's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 

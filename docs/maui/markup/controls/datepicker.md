@@ -26,10 +26,9 @@ class BirthdayPage : ContentPage
                 new Label().Text("Date of birth").Bold(),
 
                 new DatePicker { Format = "dd MMM yyyy", MaximumDate = DateTime.Today }
-                    .Bind(
+                    .BindTwoWay(
                         DatePicker.DateProperty,
-                        static (BirthdayViewModel vm) => vm.Birthday,
-                        static (BirthdayViewModel vm, DateTime? date) => vm.Birthday = date),
+                        static (BirthdayViewModel vm) => vm.Birthday),
 
                 new Button()
                     .Text("Save", Colors.White)
@@ -79,34 +78,32 @@ To open or close the calendar from code, keep the date picker in a field with [`
 
 ## Bindings
 
-A date picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Date` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new DatePicker()
-    .Bind(
-        DatePicker.DateProperty,
-        static (BookingViewModel vm) => vm.CheckIn,
-        static (BookingViewModel vm, DateTime? date) => vm.CheckIn = date);
+    .BindTwoWay(DatePicker.DateProperty, static (BookingViewModel vm) => vm.CheckIn);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The date picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The date picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
-`Date` is a `DateTime?`, so give the view model property the same type.
+`Date` is a `DateTime?`, so give the view model property the same type. A date picker has no time of day, so the binding sets the time in your property to midnight.
 
 In this sample and the next ones, `BookingViewModel` stands for your own view model. It must be the date picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `DateOnly?`:
 
 ```csharp
 new DatePicker()
-    .Bind(
+    .BindTwoWay(
         DatePicker.DateProperty,
         static (BookingViewModel vm) => vm.CheckOut,
-        static (BookingViewModel vm, DateOnly? day) => vm.CheckOut = day,
         convert: static (DateOnly? day) => day?.ToDateTime(TimeOnly.MinValue),
         convertBack: static (DateTime? date) =>
             date is DateTime value ? DateOnly.FromDateTime(value) : null);
 ```
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `DatePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
@@ -276,7 +273,7 @@ new DatePicker()
 | `DatePicker` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
 | `CharacterSpacing` | `double` | `new DatePicker { CharacterSpacing = 1 }` |
-| `Date` | `DateTime?` | `Bind(...)`, or `new DatePicker { Date = new DateTime(2027, 3, 12) }` |
+| `Date` | `DateTime?` | `BindTwoWay(...)`, or `new DatePicker { Date = new DateTime(2027, 3, 12) }` |
 | `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
 | `FontAutoScalingEnabled` | `bool` | `new DatePicker { FontAutoScalingEnabled = false }` |
 | `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |

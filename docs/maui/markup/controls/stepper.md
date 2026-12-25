@@ -34,10 +34,9 @@ class BookingPage : ContentPage
                 new Stepper { Maximum = 12, Minimum = 1 }
                     .Row(0).Column(1)
                     .SemanticDescription("Number of guests")
-                    .Bind(
+                    .BindTwoWay(
                         Stepper.ValueProperty,
-                        static (BookingViewModel vm) => vm.Guests,
-                        static (BookingViewModel vm, int guests) => vm.Guests = guests));
+                        static (BookingViewModel vm) => vm.Guests));
     }
 }
 
@@ -89,33 +88,29 @@ new HorizontalStackLayout()
 
 ## Bindings
 
-`Bind` connects `Value` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `Value` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Stepper()
-    .Bind(
-        Stepper.ValueProperty,
-        static (CartViewModel vm) => vm.Quantity,
-        static (CartViewModel vm, int quantity) => vm.Quantity = quantity);
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The stepper's value changes when the view model raises `PropertyChanged`.
+The stepper's value changes when the view model raises `PropertyChanged`.
 
 `Value` is a `double`. The property of the view model can be a `double` or an `int`.
 
 In this sample and the next ones, `CartViewModel` stands for your own view model. It must be the stepper's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `Maximum` can come from the view model too. Bind it before `Value`:
 
 ```csharp
 new Stepper()
     .Bind(Stepper.MaximumProperty, static (CartViewModel vm) => vm.Stock)
-    .Bind(
-        Stepper.ValueProperty,
-        static (CartViewModel vm) => vm.Quantity,
-        static (CartViewModel vm, int quantity) => vm.Quantity = quantity);
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
 ```
 
 The stepper lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, change `Stock` first.
@@ -281,7 +276,7 @@ new Stepper()
 | `Increment` | `double` | `new Stepper { Increment = 5 }` |
 | `Maximum` | `double` | `new Stepper { Maximum = 20 }` |
 | `Minimum` | `double` | `new Stepper { Minimum = 1 }` |
-| `Value` | `double` | `Bind(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
+| `Value` | `double` | `BindTwoWay(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
 
 ## Examples
 

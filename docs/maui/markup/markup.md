@@ -37,10 +37,7 @@ class SignInPage : ContentPage
 
                 new Entry { Keyboard = Keyboard.Email }
                     .Placeholder("Email address")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Email,
-                        static (SignInViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
 
                 new Button()
                     .Text("Sign in", Colors.White)
@@ -61,7 +58,7 @@ class SignInViewModel
 
 - Each method, such as `Text` or `Height`, sets something and returns the control, so you can chain the methods.
 - Properties without a method, such as `Keyboard`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
-- [`Bind`](bindings.md) connects a control to your view model. The first lambda reads the value, and the second one writes what the user types.
+- [`BindTwoWay`](bindings.md#two-way-binding) connects a control to your view model. It shows the value, and writes back what the user types. For a value that the user doesn't change, such as the text of a label, use [`Bind`](bindings.md).
 - [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
 
 C# Markup works on every platform that .NET MAUI supports. You can write some pages with C# Markup and others in XAML. With [.NET Hot Reload](dotnet-hot-reload.md), you can change a page while the app runs. To see the change, open the page again, or add a hot reload handler that does it for you.
@@ -225,8 +222,11 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 
 | You want to | In C# Markup | Page |
 | ----------- | ------------ | ---- |
-| Bind a property to a view model or to another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Show a value of a view model or of another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Show a value and save the user's change | `BindTwoWay` | [Bindings](bindings.md#two-way-binding) |
 | Run a command when the user clicks a button | `BindCommand` | [Commands](commands.md) |
+| Use `BindCommand` on your own control | `DefaultBindableProperties.RegisterForCommand` | [Your own and third-party controls](custom-controls.md#use-bindcommand-on-your-control) |
+| Give your own control a default property | `DefaultBindableProperties.Register` | [Your own and third-party controls](custom-controls.md#bind-without-naming-the-property) |
 | Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
 | Move or zoom with the fingers | `PanGesture`, `PinchGesture` | [Gestures](gestures.md) |

@@ -9,7 +9,7 @@ ms.date: 12/25/2026
 
 The `CommunityToolkit.Maui.Markup` package checks your code while you build it, and reports code that can't work, code that doesn't do what it says, and code that could use C# Markup methods. Each message says what is wrong and how to fix it, and its help link opens the matching section on this page. There's nothing to install or turn on.
 
-On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` call that takes a lambda, and `getter` is that lambda. See [Bindings](bindings.md).
+On this page, a *typed binding* is a `Bind`, `BindTwoWay`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` call that takes a lambda, and `getter` is that lambda. `BindTwoWay` calls it `sourceProperty`. The `setter` is the second lambda of `Bind`, which writes the user's change to the view model. See [Bindings](bindings.md).
 
 ## All diagnostics
 
@@ -21,7 +21,11 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
+| [`MCTM008`](#mctm008) | Error | A typed binding that always throws an exception. | Name the property to bind, name a property in the lambda of `BindTwoWay`, or remove the `setter`. | In most cases |
+| [`MCTM010`](#mctm010) | Warning | A `Bind` that looks two-way but never writes to the view model. | Use `BindTwoWay`, pass a `setter`, or add `mode: BindingMode.OneWay`. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM012`](#mctm012) | Warning | A `BindTwoWay` that can't write to the property of the view model. | Give the property a `set` that your code can use, pass `convert` and `convertBack`, or use `Bind`. | In most cases |
+| [`MCTM013`](#mctm013) | Warning | A `BindTwoWay` on a property of the control that the user can't change. | Use `Bind`. | Yes |
 
 ## MCTM001
 
@@ -29,7 +33,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 
 Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}`
 
-- `{0}`: the method and its getter parameter, such as `Bind getter` or `BindCommand parameterGetter`.
+- `{0}`: the method and its lambda, such as `Bind getter`, `BindTwoWay sourceProperty` or `BindCommand parameterGetter`.
 - `{1}`: the type the `getter` takes.
 - `{2}`: the type of the `BindingContext`.
 - `{3}`: where the `BindingContext` comes from.
@@ -39,7 +43,7 @@ For example:
 
 `The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
 
-A `Bind`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` with lambdas reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, and its message says where the `BindingContext` comes from.
+A `Bind`, `BindTwoWay`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` with lambdas reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, and its message says where the `BindingContext` comes from.
 
 The analyzer proves the type in these cases:
 
@@ -80,7 +84,7 @@ public class SettingsPage : ContentPage
         BindingContext = viewModel;
 
         Content = new Entry()
-            .Bind(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
+            .BindTwoWay(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
     }
 }
 ```
@@ -95,7 +99,7 @@ public class SettingsPage : ContentPage
         BindingContext = viewModel;
 
         Content = new Entry()
-            .Bind(Entry.TextProperty, static (SettingsViewModel settings) => settings.Title);
+            .BindTwoWay(Entry.TextProperty, static (SettingsViewModel settings) => settings.Title);
     }
 }
 ```
@@ -122,7 +126,7 @@ public class SettingsPage : BasePage<SettingsViewModel>
 
         // The error is here: the BindingContext is a SettingsViewModel
         Content = new Entry()
-            .Bind(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
+            .BindTwoWay(Entry.TextProperty, static (NewsDetailViewModel detail) => detail.Title);
     }
 }
 ```
@@ -217,7 +221,7 @@ When the code hides a real mistake, the `InvalidOperationException` reports it a
 
 The light bulb offers these fixes only when the changed call compiles and is no longer reported:
 
-- **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter` and `setter`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks.
+- **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter`, `setter` and `sourceProperty`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks.
 
     ```csharp
     // Before
@@ -671,6 +675,192 @@ Set its severity in an `.editorconfig` file. Use `none` to turn it off, or `warn
 dotnet_diagnostic.MCTM007.severity = none
 ```
 
+## MCTM008
+
+**Typed binding call throws at run time** (Error, category `Usage`)
+
+The call is valid C#, but it throws an exception each time it runs. There are three causes.
+
+### BindTwoWay without a property to write to
+
+`BindTwoWay` writes to the property or field that its lambda names. With any other lambda, it throws an `InvalidOperationException`.
+
+Message: `BindTwoWay needs a lambda that names one property or field, such as vm => vm.Name, but this one {0}, so the call throws at run time. {1}`
+
+- `{0}`: what the lambda does instead, such as `calculates a value`.
+- `{1}`: what to do.
+
+Example that triggers it:
+
+```csharp
+new Switch()
+    .BindTwoWay(
+        Switch.IsToggledProperty,
+        static (SettingsViewModel settings) => !settings.IsMuted);
+```
+
+How to fix it: name the property, and calculate in `convert` and `convertBack`.
+
+```csharp
+new Switch()
+    .BindTwoWay(
+        Switch.IsToggledProperty,
+        static (SettingsViewModel settings) => settings.IsMuted,
+        convert: static (bool isMuted) => !isMuted,
+        convertBack: static (bool isSoundOn) => !isSoundOn);
+```
+
+| `{0}` in the message | What to do | Code fix |
+| -------------------- | ---------- | -------- |
+| `calculates a value` | Name the property, and calculate in `convert` and `convertBack`. | No |
+| `converts 'Quantity' to double` | Name the property without the conversion. An enum, or a type with its own conversion, needs `convert` and `convertBack`. | `Remove the cast`, when the property needs no converters, or `Use Bind to only read` |
+| `returns the item itself`, for `static (string tag) => tag` | Bind a property of the item, or use `Bind` to only show the item. | `Use Bind to only read` |
+| `reads an object from outside the lambda` | Pass that object as `source`, or use `Bind` to only show its value. | `Use Bind to only read` |
+| `reads through an indexer`, for `vm => vm.Names[0]` | Give the view model a property for it, or pass that object as `source`. | No |
+
+C# adds some conversions itself. For example, `convert: static (double value) => value` for an `int` property converts the property in the first lambda. Write `static (int value) => value` instead.
+
+### A setter for the item itself
+
+A `getter` that returns the item itself, such as `static (string tag) => tag`, can only show it. With a `setter`, the call throws an `InvalidOperationException`. The same applies to the `parameterSetter` of a command or a gesture.
+
+Message: `The {0} returns the item itself, which nothing can write back, so this call throws at run time. Remove the {1}.`
+
+- `{0}`: the method and its first lambda, such as `Bind getter`.
+- `{1}`: the second lambda, such as `setter`.
+
+Example that triggers it:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (string tag) => tag, static (string tag, string? text) => { });
+```
+
+How to fix it: remove the `setter`. Write `mode: BindingMode.OneWay` too, because `Text` of an `Entry` is two-way by default.
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (string tag) => tag, mode: BindingMode.OneWay);
+```
+
+**Code fix:** `Remove the setter`. When the binding would still be two-way, as in this example, it's `Remove the setter and use mode: BindingMode.OneWay`.
+
+### No default property for the value
+
+A `Bind` or `BindTwoWay` that doesn't name the property of the control binds its [default property](bindings.md#default-property). It throws an `ArgumentException` when the control has none, such as a layout, or when the default property takes a command and the value isn't one, such as on a `Button`, `SearchBar` or `RefreshView`.
+
+Two examples of the message:
+
+- `SearchBar's default property is SearchCommand, which BindTwoWay can't bind to 'Query', so the call throws at run time. Name the property, such as SearchBar.TextProperty.`
+- `Grid has no default property, so this Bind call throws at run time. Name the property to bind.`
+
+Example that triggers it:
+
+```csharp
+new SearchBar()
+    .BindTwoWay(static (CatalogViewModel catalog) => catalog.Query);
+```
+
+How to fix it:
+
+```csharp
+new SearchBar()
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel catalog) => catalog.Query);
+```
+
+The analyzer reports nothing when your app [registers a default property](custom-controls.md#bind-without-naming-the-property) for the control, or when a project or package that you reference uses C# Markup, because it can register one.
+
+In a class library, this case is a warning, and the message says `unless the app registers one`. The Android build of an app is a library for the compiler too, so it also shows the warning.
+
+### Suppress MCTM008
+
+Don't suppress the error, because the call throws. In a class library, suppress the warning only when the app registers the default property.
+
+## MCTM010
+
+**Bind never writes back** (Warning, category `Usage`)
+
+`Bind` writes to the view model only through its `setter`. This warning means that a binding should write back but never does, so the user's change is lost.
+
+Example that triggers it:
+
+```csharp
+new Entry()
+    .Bind(Entry.TextProperty, static (PersonViewModel person) => person.Name);
+```
+
+How to fix it: use [`BindTwoWay`](bindings.md#two-way-binding), or [a second lambda](bindings.md#bind-with-a-second-lambda) when you need your own code.
+
+```csharp
+new Entry()
+    .BindTwoWay(Entry.TextProperty, static (PersonViewModel person) => person.Name);
+```
+
+To only show the value, say so with `mode`:
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.TextProperty,
+        static (PersonViewModel person) => person.Name,
+        mode: BindingMode.OneWay);
+```
+
+### Messages of MCTM010
+
+| The message starts with | The binding |
+| ----------------------- | ----------- |
+| `Entry.Text is two-way by default, but this Bind has no setter` | binds a property that the user changes |
+| `This Bind asks for BindingMode.TwoWay, but has no setter` | has `mode: BindingMode.TwoWay` |
+| `This Bind asks for BindingMode.OneWayToSource, but has no setter, so it does nothing` | has `mode: BindingMode.OneWayToSource` |
+| `VisualElement.Width only writes to the source by default, but this Bind has no setter, so it does nothing` | binds a read-only property of the control |
+| `This Bind has a convert but no convertBack, so its setter never runs` | is two-way and has a `setter` and a `convert` |
+| `This Bind has a setter, but convertBack takes decimal, while Entry.Text gives back string` | has a `convertBack` for [another type](#a-convertback-for-another-type) than the control's |
+
+The end of the message names the fixes that work for your call.
+
+### A convertBack for another type
+
+`convertBack` runs only when it takes the type of the control's property, or a base type or interface of it. `Entry.Text` is a `string`, so this `convertBack` never runs:
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.TextProperty,
+        static (InvoiceViewModel invoice) => invoice.Cents,
+        static (InvoiceViewModel invoice, int cents) => invoice.Cents = cents,
+        convert: static (int cents) => cents / 100m,
+        convertBack: static (decimal amount) => (int)(amount * 100));
+```
+
+How to fix it: convert to and from the type of the control's property.
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.TextProperty,
+        static (InvoiceViewModel invoice) => invoice.Cents,
+        static (InvoiceViewModel invoice, int cents) => invoice.Cents = cents,
+        convert: static (int cents) => $"{cents / 100m}",
+        convertBack: static (string? text) =>
+            decimal.TryParse(text, out var amount) ? (int)(amount * 100) : 0);
+```
+
+`BindTwoWay` reports the same mistake as [`MCTM012`](#mctm012). It converts numbers, so on a `Slider` or a `Stepper` its `convertBack` can take any number type. With `Bind`, it must take a `double`.
+
+### What MCTM010 does not report
+
+- **Commands and gestures.**
+- **A property of your own control, or of a control of another library, that is two-way only by default.** The build can't know its default. C# Markup writes the warning with `Trace.TraceWarning` when the app runs instead, once for each property. A `Bind` with `handlers` writes none.
+
+### Code fixes for MCTM010
+
+- **`Use BindTwoWay`**, when the call has nothing that `BindTwoWay` lacks, such as `stringFormat`.
+- **`Pass a setter that writes back`**.
+- **`Only read with mode: BindingMode.OneWay`**. It changes nothing at run time for a two-way binding. A binding that went only to the view model then shows the value of the view model.
+
+You don't need to suppress this warning: `mode: BindingMode.OneWay` removes it.
+
 ## MCTM011
 
 **Async handler for an event that doesn't wait for it** (Error, category `Usage`)
@@ -757,6 +947,153 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 [*.cs]
 dotnet_diagnostic.MCTM011.severity = warning
 ```
+
+## MCTM012
+
+**BindTwoWay can't write to the source's property** (Warning, category `Usage`)
+
+The control shows the value, but the user's change doesn't reach the view model. Nothing throws. There are three causes.
+
+### A property that your code can't set
+
+Message: `BindTwoWay can't write to '{0}': {1}. {2}`
+
+- `{0}`: the property of the view model.
+- `{1}`: the reason. The property has no `set`, its `set` is `init`, `private`, `protected` or `private protected`, or the field is `readonly`.
+- `{2}`: what to do.
+
+Example that triggers it, where `FullName` has no `set`:
+
+```csharp
+new Entry()
+    .BindTwoWay(Entry.TextProperty, static (PersonViewModel person) => person.FullName);
+```
+
+How to fix it: give the property a `set` that your code can use, or only show the value:
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.TextProperty,
+        static (PersonViewModel person) => person.FullName,
+        mode: BindingMode.OneWay);
+```
+
+A class can use its own `private set`, but `BindTwoWay` can't. There, the message says `Use Bind with a setter, or make the setter public or internal.` A property that is `private` itself works in its own class.
+
+For a property of another project, the build can't see an `internal` or `private` `set`. The message then starts with `BindTwoWay may not write to '{0}': the build sees no setter that this code can use.` When the `set` is `internal`, the binding does write, so you can suppress the warning. Otherwise, it only shows the value.
+
+### A type that the text, number or date can't become
+
+.NET MAUI converts the value of the control to the type of your property. That works for text and numbers, such as an `Entry` and an `int?`. It doesn't work for these:
+
+| The control's value | Your property can't be |
+| ------------------- | ---------------------- |
+| Text, such as `Entry.Text` | `DateOnly`, `TimeOnly`, `TimeSpan`, `DateTimeOffset`, `Guid`, `Uri`, an enum or a type of your own |
+| A `bool`, such as `Switch.IsToggled` | `char`, `DateTime`, or a type of the first row |
+| A number, such as `Slider.Value` | `DateTime`, or a type of the first row. A `double` or `float` also can't become a `char`. |
+| A date, `DatePicker.Date` | Anything except `DateTime`, `string` and `object` |
+| A time, `TimePicker.Time` | Anything except `TimeSpan` and `object` |
+
+Example that triggers it, where `Birthday` is a `DateOnly?`:
+
+```csharp
+new DatePicker()
+    .BindTwoWay(DatePicker.DateProperty, static (PersonViewModel person) => person.Birthday);
+```
+
+The message is `BindTwoWay can't write to 'Birthday': DatePicker.Date is a date. Pass convert and convertBack.`
+
+How to fix it:
+
+```csharp
+new DatePicker()
+    .BindTwoWay(
+        DatePicker.DateProperty,
+        static (PersonViewModel person) => person.Birthday,
+        convert: static (DateOnly? day) => day?.ToDateTime(TimeOnly.MinValue),
+        convertBack: static (DateTime? date) =>
+            date is DateTime value ? DateOnly.FromDateTime(value) : null);
+```
+
+A text on `Picker.SelectedIndex` is reported too, because the index is a number. Bind `Picker.SelectedItemProperty` instead.
+
+### A convertBack in BindTwoWay for another type
+
+`convertBack` takes another type than the control's property has. For the rule and the fix, see [A convertBack for another type](#a-convertback-for-another-type).
+
+Message: `BindTwoWay can't write to 'Cents': convertBack takes decimal, but Entry.Text gives back string. Give convert and convertBack the type string.`
+
+### Code fixes for MCTM012
+
+- **`Use Bind to only read`**, when the control can show the value.
+- **`Use Bind with a setter`**, when your code can use the `set`.
+- **`Bind Picker.SelectedItemProperty`**, for a text or an object on `Picker.SelectedIndex`.
+- **`Make the setter of '{0}' accessible`**, when the `set` is `private` or `protected` and is in your solution. It changes the class of the property, so it has no **Fix All**.
+
+## MCTM013
+
+**The control's property can't be bound two-way** (Warning, category `Usage`)
+
+`BindTwoWay` is for a property that the user changes. This warning means that the property of the control never has a change to write back.
+
+### The user can't change the property
+
+Message: `The user can't change {0}, so BindTwoWay has nothing to write back to '{1}'. Use Bind. If your own code changes {0}, use Bind with a setter and mode: BindingMode.TwoWay.`
+
+- `{0}`: the property of the control, such as `Label.Text`.
+- `{1}`: the property of the view model.
+
+Example that triggers it:
+
+```csharp
+new Label()
+    .BindTwoWay(Label.TextProperty, static (PersonViewModel person) => person.Name);
+```
+
+How to fix it:
+
+```csharp
+new Label()
+    .Bind(Label.TextProperty, static (PersonViewModel person) => person.Name);
+```
+
+Such a binding can also break an app. For example, when `IsEnabled` is bound two-way, a disabled parent writes `false` to the view model, and the control stays disabled.
+
+When the call doesn't name the property of the control, the message starts with the [default property](bindings.md#default-property), such as `CollectionView's default property is ItemsSource, which the user can't change`. For the selected item, name `CollectionView.SelectedItemProperty`.
+
+The analyzer reports only controls and properties of .NET MAUI itself. It reports nothing for a control that derives from them, and nothing when the class with the call sets the property in its own code.
+
+**Code fix:** `Use Bind`, or `Bind CollectionView.SelectedItemProperty` for a value that isn't a list.
+
+### The property is read-only
+
+Message: `{0} is read-only, so BindTwoWay never shows '{1}' and overwrites it with the control's value. Use Bind with a setter, which only writes to '{1}'.`
+
+Example that triggers it:
+
+```csharp
+new Entry()
+    .BindTwoWay(
+        Entry.IsFocusedProperty,
+        static (SettingsViewModel settings) => settings.IsTitleFocused);
+```
+
+How to fix it:
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.IsFocusedProperty,
+        static (SettingsViewModel settings) => settings.IsTitleFocused,
+        static (SettingsViewModel settings, bool isFocused) => settings.IsTitleFocused = isFocused);
+```
+
+**Code fix:** `Use Bind with a setter`.
+
+### Suppress MCTM013
+
+Suppress the warning when code that the analyzer can't see changes the property, such as a behavior or a custom handler. Use `#pragma warning disable MCTM013` around the call.
 
 ## See also
 

@@ -138,6 +138,7 @@ These tables show what you can set with C# Markup, and which method does it. Som
 A few methods need one more line at the top of the file:
 
 - `Left`, `Right`, `TextLeft` and `TextRight`: `using CommunityToolkit.Maui.Markup.LeftToRight;`, or [`RightToLeft`](size-and-position.md#righttoleft) for a language that reads from right to left
+- `OnPlatform`, `OnIdiom` and `StaticResource<T>`: `using static CommunityToolkit.Maui.Markup.MarkupValues;`
 - `Auto`, `Star`, `Stars`, `Repeat`, `All`, `Last`, `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
 
 A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
@@ -206,8 +207,11 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY` | [Colors, visibility and transforms](appearance.md) |
 | Center of a rotation or scale | `AnchorX`, `AnchorY` | `AnchorX`, `AnchorY`, `Anchor` | [Colors, visibility and transforms](appearance.md) |
 | Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
-| Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
-| Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+| Colors for the light and dark theme | `TextColor`, `PlaceholderColor`, `BackgroundColor`, `Background` | `TextColor`, `PlaceholderColor`, `BackgroundColor`, `Background` with `light` and `dark` | [Light and dark theme](theming.md) |
+| Other values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
+| A value for each platform or type of device | Any property | `OnPlatform`, `OnIdiom` | [Platform differences](platform-differences.md) |
+| Values from the resources that follow changes | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+| A value from the resources, read once | Any property | `StaticResource`, `TryGetValue` | [Resources](resources.md#read-a-resource-once) |
 
 ### Images and lists
 

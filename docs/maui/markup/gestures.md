@@ -33,7 +33,7 @@ class TripPage : ContentPage
                         .FontSize(20)
                         .Bold()
                         .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)))
-            .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
+            .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.DarkSlateGray)
             .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
             .SemanticHint("Opens the trip")
             .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);

@@ -68,9 +68,9 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 
 | Your control derives from | Methods |
 | ------------------------- | ------- |
-| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
+| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [`BackgroundColor` and `Background` for each theme](theming.md#colors-for-each-theme), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
-| `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
+| `Label` | Also `Padding`, `Text`, `TextColor` (one color, or a `light` and a `dark` color), `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
 | `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
 

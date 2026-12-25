@@ -99,7 +99,7 @@ new StackLayout()
     .Bind(BindableLayout.ItemsSourceProperty, static (RecipeViewModel vm) => vm.Tags)
     .ItemTemplate(() => new Label()
         .Padding(12, 4)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.LightGray, Colors.DimGray)
+        .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray)
         .Bind(Label.TextProperty, static (Tag tag) => tag.Name))
     .EmptyView("No tags");
 ```
@@ -241,14 +241,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new StackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

@@ -297,14 +297,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The carousel changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The carousel changes when the theme changes:
 
 ```csharp
 new CarouselView()
-    .AppThemeBinding(CarouselView.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

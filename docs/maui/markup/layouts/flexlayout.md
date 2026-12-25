@@ -245,14 +245,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme:
+`BackgroundColor` and `Background` take a `light` and a `dark` value:
 
 ```csharp
 new FlexLayout()
-    .AppThemeBinding(FlexLayout.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

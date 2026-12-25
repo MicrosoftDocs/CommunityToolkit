@@ -237,14 +237,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The border changes when the theme changes:
+`BackgroundColor` takes a `light` and a `dark` value. The border color has no such method, so use `AppThemeBinding` for it. The border changes when the theme changes:
 
 ```csharp
 new Border()
     .Content(new Label().Text("Draft"))
     .Padding(16, 8)
     .AppThemeBinding(Border.StrokeProperty, Colors.DarkGray, Colors.LightGray)
-    .AppThemeBinding(Border.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
 For more, see [Light and dark theme](../theming.md).

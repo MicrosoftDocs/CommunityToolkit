@@ -409,6 +409,8 @@ items:
           href: markup/styles.md
         - name: Light and dark theme
           href: markup/theming.md
+        - name: Platform differences
+          href: markup/platform-differences.md
         - name: Resources
           href: markup/resources.md
         - name: Accessibility

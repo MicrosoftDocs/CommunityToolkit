@@ -387,6 +387,21 @@ new Grid()
 
 To move, turn or scale a view without changing the layout, see [Colors, visibility and transforms](appearance.md).
 
+## Different values for each platform or device
+
+`OnPlatform` and `OnIdiom` choose a value for the current platform or type of device. They work in every method on this page that takes a value:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Button()
+    .Text("Save")
+    .Height(OnPlatform(44.0, android: 48))
+    .Margin(OnIdiom(8, tablet: 24));
+```
+
+For more, see [Platform differences](platform-differences.md).
+
 ## Examples
 
 You can find these methods in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Views/News/StoryDataTemplate.cs).

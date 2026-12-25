@@ -84,15 +84,15 @@ new Label().Bind(Label.TextProperty, static (ProfileViewModel vm) => vm.Name);
 new Label().Text("Overdue").TextColor(Colors.Red);
 ```
 
-A text color must show on the background in the light and the dark theme. To set one color for each theme, use `AppThemeBinding`:
+A text color must show on the background in the light and the dark theme. To set one color for each theme, pass a `light` and a `dark` value:
 
 ```csharp
 new Label()
     .Text("Total")
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](theming.md).
+`PlaceholderColor` takes a `light` and a `dark` value too. On a `SearchHandler`, both methods take only one color. For more, see [Light and dark theme](theming.md).
 
 To give parts of one text their own color or font, use the spans of a `Label`, see [FormattedText](controls/label.md#formattedtext). A `Span` has no `TextColor` method. Set the property in the braces:
 
@@ -106,6 +106,14 @@ new Span { Text = "Sale", TextColor = Colors.Red };
 
 ```csharp
 new Label().Text("Summary").FontSize(20);
+```
+
+For a different size on each platform or type of device, see [Platform differences](platform-differences.md):
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label().Text("Summary").FontSize(OnPlatform(18.0, iOS: 20));
 ```
 
 ## Bold

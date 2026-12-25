@@ -228,14 +228,16 @@ new ContentPage()
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The page changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The page changes when the theme changes:
 
 ```csharp
 new ContentPage()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+Set the colors of the page and of its text together. When the theme changes while a page is open, Android keeps the old default color of a page and of a label, so text can become invisible. Give the page a `BackgroundColor` and all its text a `TextColor`, each with a `light` and a `dark` value, or set both in the [styles of your app](../styles.md#applytoderivedtypes). The app template's *Styles.xaml* sets both already.
+
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

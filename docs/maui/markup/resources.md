@@ -1,7 +1,7 @@
 ---
 title: Resources in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Connect .NET MAUI controls to resources with DynamicResource in C# Markup, change colors and styles while the app runs, and remove the connection.
+description: Use .NET MAUI resources in C# Markup. Follow changes with DynamicResource, or read a color, style or other value once with StaticResource and TryGetValue.
 ms.date: 12/25/2026
 ---
 
@@ -47,7 +47,7 @@ class ReaderPage : ContentPage
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
 
-To follow the light and dark theme of the device, you don't need resources. Use [`AppThemeBinding`](theming.md).
+To follow the light and dark theme of the device, you don't need resources. See [Light and dark theme](theming.md). To read a resource without a connection, use [`StaticResource`](#read-a-resource-once).
 
 ## Define resources
 
@@ -140,28 +140,106 @@ new Label()
 
 ## Read a resource once
 
-C# Markup has no method for the `StaticResource` of XAML. To use the value of a resource without a connection, read it with `TryGetValue`, a .NET MAUI method:
+`StaticResource` reads a resource one time, like `{StaticResource}` in XAML. Later changes of the resource don't reach the control. Add this line at the top of the file to use the short name:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+```
+
+For the whole project, write `global using static CommunityToolkit.Maui.Markup.MarkupValues;` in one file. Without the line, `StaticResource<Color>("Primary")` gives the error CS0103.
+
+### A value for any method
+
+`StaticResource<T>` returns the resource, so you can pass it to any method. `T` is the type of the resource:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label()
+    .Text("Today")
+    .TextColor(Colors.White)
+    .BackgroundColor(StaticResource<Color>("Primary"))
+    .Style(StaticResource<Style>("Headline"));
+```
+
+It looks in the `Resources` of your app and in the dictionaries merged into them. Unlike XAML, it doesn't look in the resources of the page or of another parent. For those, use [`DynamicResource`](#dynamicresource). The resource must have the type `T` or a type that derives from it. For example, `StaticResource<double>` doesn't take an `int` resource.
+
+### Set a property
+
+The `StaticResource` method of a control takes a property and the name of a resource:
+
+```csharp
+new Label()
+    .Text("Today")
+    .StaticResource(VisualElement.StyleProperty, "Headline");
+```
+
+It looks in the `Resources` of the control first, and then in the resources of your app. It doesn't look in the parents of the control. .NET MAUI converts some types, such as a `Color` resource for a `Brush` property. When it can't convert the value, it logs a warning and the property keeps its value.
+
+In a list, use `StaticResource<T>` or a shared style: this method gives each control a `ResourceDictionary` of its own.
+
+A [`Style<T>`](styles.md#staticresource) has a `StaticResource` method too.
+
+### Look for a resource
+
+`TryGetValue<T>` returns `true` only when the dictionary has a resource with that name and type:
 
 ```csharp
 static class BrandColors
 {
     public static Color Primary =>
-        Application.Current?.Resources.TryGetValue("BrandColor", out object? value) is true
-        && value is Color color
+        Application.Current?.Resources.TryGetValue("BrandColor", out Color? color) is true
             ? color
             : Colors.SeaGreen;
 }
 ```
+
+### When the resource is missing
+
+| What happens | When |
+| ------------ | ---- |
+| `KeyNotFoundException` | There's no resource with that name where `StaticResource` looks |
+| `InvalidOperationException` | The app doesn't exist yet, because `Application.Current` is `null` |
+| `InvalidCastException` | The resource of `StaticResource<T>` has another type |
+| `ArgumentNullException` | The name or the property is `null` |
+
+The resources of your app must be there before you read them:
+
+- Create your first page in `CreateWindow` of your `App` class. A page or Shell that the constructor of `App` receives is created before the app.
+- Don't read resources in a `static` field that is filled before the resources are there.
+- A dictionary that is still being built isn't part of the app yet. When styles read colors with `StaticResource`, add the dictionary of the colors first, and then create the styles:
+
+```csharp
+public partial class App : Application
+{
+    public App()
+    {
+        Resources.MergedDictionaries.Add(new AppColors());
+        Resources.MergedDictionaries.Add(new AppStyles());
+    }
+}
+```
+
+`AppColors` and `AppStyles` stand for your own classes that derive from `ResourceDictionary`.
+
+A XAML `OnPlatform` or `OnIdiom` resource that has no value for the current platform or device, and no default, gives `null` for a class such as `string`, and `0` for a `double`.
 
 ## Which controls
 
 | Method | Works on |
 | ------ | -------- |
 | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | Every [`Element`](xref:Microsoft.Maui.Controls.Element): controls, layouts, pages and `Span` |
+| `StaticResource(property, name)` | Every [`BindableObject`](xref:Microsoft.Maui.Controls.BindableObject) |
+| `StaticResource<T>` | Returns a value, for any method |
+| `TryGetValue<T>` | A [`ResourceDictionary`](xref:Microsoft.Maui.Controls.ResourceDictionary) |
+
+## Examples
+
+You can find `StaticResource` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/LayoutsPage.cs).
 
 ## API
 
-You can find the source code for [`DynamicResource` and `DynamicResources`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DynamicResourceHandlerExtensions.cs) and for [`RemoveDynamicResources`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) over on the .NET MAUI Community Toolkit GitHub repository.
+You can find the source code for [`DynamicResource` and `DynamicResources`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DynamicResourceHandlerExtensions.cs) and for [`RemoveDynamicResources`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) over on the .NET MAUI Community Toolkit GitHub repository. `StaticResource` and `TryGetValue` are in [MarkupValues.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/MarkupValues.cs), [BindableObjectExtensions.StaticResource.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.StaticResource.cs) and [ResourceDictionaryExtensions.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ResourceDictionaryExtensions.cs).
 
 ## See also
 

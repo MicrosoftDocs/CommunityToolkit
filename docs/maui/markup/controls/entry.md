@@ -286,16 +286,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-An entry without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+An entry without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new Entry()
     .Placeholder("Email")
-    .AppThemeBinding(Entry.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Entry.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -385,13 +386,13 @@ For more, see [Accessibility](../accessibility.md).
 | `Keyboard` | `Keyboard` | `new Entry { Keyboard = Keyboard.Email }` |
 | `MaxLength` | `int` | `new Entry { MaxLength = 20 }` |
 | `Placeholder` | `string` | `Placeholder("Email")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Entry { ReturnCommand = saveCommand }` |
 | `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Entry { ReturnCommandParameter = "name" }` |
 | `ReturnType` | `ReturnType` | `new Entry { ReturnType = ReturnType.Done }` |
 | `SelectionLength` | `int` | `new Entry { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Ana Silva")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new Entry { TextTransform = TextTransform.Uppercase }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 

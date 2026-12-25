@@ -429,6 +429,8 @@ new Popup().Margin(5);
 new Popup().Set(Popup.MarginProperty, new Thickness(5));
 ```
 
+For a call with a `light` and a `dark` value, the message names `AppThemeBinding`, such as `Markup's TextColor() sets 'Label.TextColor', not 'Heading.TextColor'. Use .AppThemeBinding(Heading.TextColorProperty, light, dark).`
+
 If the replaced property belongs to a base class outside .NET MAUI, you can also [opt the control in](generate-markup-extensions.md). The same call then sets the control's own property. If a UI library grants `InternalsVisibleTo` to your app, opt the control in [in the library's project too](generate-markup-extensions.md#ui-libraries).
 
 If you want to set the property of the base class, say so with a cast: `((View)popup).Margin(5);`. A control that declares its own `BindableProperty` field and assigns the `BindableProperty` of the base class to it is reported too, although the call works. Use the same cast there.

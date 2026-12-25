@@ -226,8 +226,8 @@ new RadioButton
 
 ```csharp
 new RadioButton { Content = "Express" }
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(RadioButton.BackgroundColorProperty, Colors.LightGreen, Colors.DarkGreen);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.LightGreen, dark: Colors.DarkGreen);
 ```
 
 For more, see [Colors, visibility and transforms](../appearance.md).
@@ -266,14 +266,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`TextColor` and `BackgroundColor` take a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new RadioButton { Content = "Express" }
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -363,7 +363,7 @@ new RadioButton { Content = "1-2" }
 | `IsChecked` | `bool` | `Bind(RadioButton.IsCheckedProperty, ...)`, or `new RadioButton { IsChecked = true }` |
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |
-| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)` |
+| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new RadioButton { TextTransform = TextTransform.Uppercase }` |
 | `Value` | `object` | `new RadioButton { Value = "express" }` |
 

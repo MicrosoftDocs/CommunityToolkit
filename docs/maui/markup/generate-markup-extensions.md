@@ -94,11 +94,13 @@ If the app is running when you opt in a control, restart it, because Hot Reload 
 | Any | Has the name of the property and one parameter: `CornerRadius(cornerRadius)` |
 | `bool` | Takes a value: `IsExpanded(true)` |
 | `float` | Takes a `double` |
+| `Color` or `Brush`, with a public `BindableProperty` field | Also a method that takes a value for each [theme](theming.md#colors-for-each-theme): `RippleColor(light: Colors.Black, dark: Colors.White)` |
 | `SaveCommand` and `SaveCommandParameter` | `SaveCommand(saveCommand)`, `SaveCommandParameter(saveCommandParameter)`, and `SaveCommand(saveCommand, saveCommandParameter)`, which sets the parameter first |
 
 - A property doesn't have to be bindable to get a method.
 - The methods return the type that you call them on, so your chain keeps the type of a derived class.
 - They cover the properties that the control and its base classes declare, but not the properties that .NET MAUI declares. For those, use the C# Markup method, `Set` or the braces.
+- The methods with a `light` and a `dark` value are only for controls, layouts, pages and other [elements](xref:Microsoft.Maui.Controls.Element), not for a type such as a behavior.
 - A `[SupportedOSPlatform]` attribute on a property is copied to its method.
 
 ## Properties without a method
@@ -119,7 +121,7 @@ Use `Set`, `Invoke` or the braces for these.
 
 ### Names that C# Markup already has
 
-C# Markup's methods `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `SafeAreaEdges`, `Source`, `Aspect` and `IsOpaque` work on a control that you opt in, when the control has the matching public `BindableProperty` field, such as `TextProperty`. Without the attribute, they throw a `NotSupportedException` on a control that doesn't derive from the .NET MAUI class whose property they set. The build doesn't warn about a missing attribute, but the message of the exception names it.
+C# Markup's methods `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `SafeAreaEdges`, `Source`, `Aspect` and `IsOpaque` work on a control that you opt in, when the control has the matching public `BindableProperty` field, such as `TextProperty`. `TextColor` and `PlaceholderColor` then also take a `light` and a `dark` value. Without the attribute, they throw a `NotSupportedException` on a control that doesn't derive from the .NET MAUI class whose property they set. The build doesn't warn about a missing attribute, but the message of the exception names it.
 
 Other names set something else on your control, and the build warns with [MCTM004](diagnostics.md#mctm004). For example:
 
@@ -159,7 +161,7 @@ Pass a value of the property's own type, such as `0.5f` for a `float` property. 
 | Error | Cause and fix |
 | ----- | ------------- |
 | CS1955: cannot be used like a method, or CS0311: cannot be used as type parameter | The project doesn't opt in the control, or the property has no method. |
-| [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous | Your own extension method has the same name and receiver as a generated method or as `Set`. Delete your method. |
+| [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous | Your own extension method has the same name and receiver as a generated method, or as a C# Markup method such as `Set`, `Assign` or `TextColor` with two colors. Delete your method. |
 | [CS0104](/dotnet/csharp/language-reference/compiler-messages/using-directive-errors#namespace-and-type-naming-conflicts): ambiguous reference | Your class has the name of a C# Markup class, such as `EntryExtensions`. Write its namespace or add a `using` alias. |
 | CS1061 on a call such as `label.TextCenter()` | The file imports a text alignment class with `using static` and has no `using CommunityToolkit.Maui.Markup;`. Add it. For `TextLeft` and `TextRight`, add `using CommunityToolkit.Maui.Markup.LeftToRight;` or `.RightToLeft;`. See [MCTM102](obsoletions.md#MCTM102). |
 

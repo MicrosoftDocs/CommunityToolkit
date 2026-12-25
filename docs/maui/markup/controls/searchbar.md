@@ -235,16 +235,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A search bar without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A search bar without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new SearchBar()
     .Placeholder("Search")
-    .AppThemeBinding(SearchBar.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(SearchBar.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -333,14 +334,14 @@ new SearchBar()
 | `Keyboard` | `Keyboard` | `new SearchBar { Keyboard = Keyboard.Email }` |
 | `MaxLength` | `int` | `new SearchBar { MaxLength = 50 }` |
 | `Placeholder` | `string` | `Placeholder("Search")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnType` | `ReturnType` | `new SearchBar { ReturnType = ReturnType.Done }` |
 | `SearchCommand` | `ICommand` | `Bind(...)`, or `new SearchBar { SearchCommand = searchCommand }` |
 | `SearchCommandParameter` | `object` | `Bind(...)`, or `new SearchBar { SearchCommandParameter = "fruit" }` |
 | `SearchIconColor` | `Color` | `new SearchBar { SearchIconColor = Colors.DarkGreen }` |
 | `SelectionLength` | `int` | `new SearchBar { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Mango")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new SearchBar { TextTransform = TextTransform.Uppercase }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 

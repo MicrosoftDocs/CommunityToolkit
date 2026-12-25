@@ -25,7 +25,7 @@ class TextSizePage : ContentPage
                     .Font(size: 20, bold: true),
 
                 new Slider { Maximum = 40, Minimum = 12, Value = 28 }
-                    .Assign(out Slider sizeSlider)
+                    .Assign(out var sizeSlider)
                     .SemanticDescription("Text size"),
 
                 new Label()
@@ -44,7 +44,7 @@ class TextSizePage : ContentPage
 
 ## Assign
 
-Write the type of the variable: `.Assign(out Slider sizeSlider)`. With `out var`, the code doesn't compile.
+With `.Assign(out var sizeSlider)`, the variable has the type of the control. To get the variable as a base type, name the type, such as `.Assign(out View view)`.
 
 C# creates the controls from top to bottom, so assign a control before you use it. In the first sample, the slider must come before the label that binds to it. For more, see [Bind to another object](bindings.md#bind-to-another-object).
 
@@ -162,7 +162,7 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 | Set a bindable property later in the chain | `Set(Label.MaxLinesProperty, 2)` |
 | Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
 | Bind the property to your view model | `Bind(Label.MaxLinesProperty, ...)` |
-| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.BackgroundColorProperty, Colors.White, Colors.Black)` |
+| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.TextDecorationsProperty, TextDecorations.None, TextDecorations.Underline)` |
 | Use a value from the resources | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
 
 The braces come right after `new Label`, before the first method:

@@ -232,16 +232,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-An editor without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+An editor without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new Editor()
     .Placeholder("Add a note")
-    .AppThemeBinding(Editor.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Editor.BackgroundColorProperty, Colors.LightYellow, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.LightYellow, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -330,12 +331,12 @@ For more, see [Accessibility](../accessibility.md).
 | `Keyboard` | `Keyboard` | `new Editor { Keyboard = Keyboard.Chat }` |
 | `MaxLength` | `int` | `new Editor { MaxLength = 500 }` |
 | `Placeholder` | `string` | `Placeholder("Add a note")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Editor { ReturnCommand = saveCommand }` |
 | `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Editor { ReturnCommandParameter = "note" }` |
 | `SelectionLength` | `int` | `new Editor { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Call Ana")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new Editor { TextTransform = TextTransform.Uppercase }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 

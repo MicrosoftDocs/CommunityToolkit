@@ -75,14 +75,20 @@ For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundCol
 
 ### Colors for the light and dark theme
 
-`AppThemeBinding` sets one value for each theme. Give both values the type of the property:
+`BackgroundColor` and `Background` also take a value for the light theme and one for the dark theme:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
+
+new Label()
+    .Text("Premium", Colors.White)
+    .Background(
+        light: new SolidColorBrush(Colors.Purple),
+        dark: new SolidColorBrush(Colors.DeepPink));
 ```
 
-For more, see [Light and dark theme](theming.md).
+For every other value, use `AppThemeBinding`. For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
@@ -282,7 +288,7 @@ You can find `Opacity` and `BackgroundColor` in action in the [.NET MAUI Communi
 
 ## API
 
-You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`.
+You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. The [source generator](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup.SourceGenerators) creates the color methods with two values.
 
 ## See also
 

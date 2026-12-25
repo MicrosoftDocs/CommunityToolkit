@@ -186,15 +186,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A time picker without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A time picker without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new TimePicker()
-    .AppThemeBinding(TimePicker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(TimePicker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -273,7 +273,7 @@ new TimePicker()
 | `FontSize` | `double` | `FontSize(18)` |
 | `Format` | `string` | `new TimePicker { Format = "HH:mm" }` |
 | `IsOpen` | `bool` | `new TimePicker { IsOpen = true }` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `Time` | `TimeSpan?` | `Bind(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
 
 ## Examples

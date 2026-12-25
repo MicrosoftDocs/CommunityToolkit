@@ -235,15 +235,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A picker without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A picker without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new Picker { Title = "Size", Items = { "Small", "Large" } }
-    .AppThemeBinding(Picker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Picker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -327,7 +327,7 @@ new Picker { Title = "Size", Items = { "Small", "Large" } }
 | `ItemsSource` | `IList` | `Bind(...)`, or `new Picker { ItemsSource = new[] { "Small", "Large" } }` |
 | `SelectedIndex` | `int` | `new Picker { SelectedIndex = 0 }` |
 | `SelectedItem` | `object` | `Bind(...)`, or `new Picker { SelectedItem = "Small" }` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `Title` | `string` | `new Picker { Title = "Size" }` |
 | `TitleColor` | `Color` | `new Picker { TitleColor = Colors.Gray }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |

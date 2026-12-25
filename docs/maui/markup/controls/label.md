@@ -36,7 +36,7 @@ class StoryPage : ContentPage
 
                 new Label { TextDecorations = TextDecorations.Underline }
                     .Text("Read the full story")
-                    .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
+                    .TextColor(light: Colors.Blue, dark: Colors.LightSkyBlue)
                     .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
 }
@@ -114,7 +114,7 @@ A label can also show simple HTML. Which tags work depends on the platform. Set 
 ```csharp
 new Label { TextType = TextType.Html }
     .Text("The <b>new</b> library is <i>open</i>.")
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
 ## Bindings
@@ -270,15 +270,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A label without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A label without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`:
 
 ```csharp
 new Label()
     .Text("Welcome")
-    .AppThemeBinding(Label.TextColorProperty, Colors.DarkGreen, Colors.LightGreen);
+    .TextColor(light: Colors.DarkGreen, dark: Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+When the theme changes while a page is open, Android keeps the old default color of a label and of a page. Set the text color of your labels and the background color of the page together, see [Light and dark theme on a page](../pages/contentpage.md#light-and-dark-theme).
+
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -367,7 +369,7 @@ For a tappable label, `SemanticHint` can say what a tap does. `AutomationId` is 
 | `MaxLines` | `int` | `new Label { MaxLines = 2 }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)` |
 | `Text` | `string` | `Text("Welcome")` |
-| `TextColor` | `Color` | `TextColor(Colors.White)` |
+| `TextColor` | `Color` | `TextColor(Colors.White)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextDecorations` | `TextDecorations` | `new Label { TextDecorations = TextDecorations.Underline }` |
 | `TextTransform` | `TextTransform` | `new Label { TextTransform = TextTransform.Uppercase }` |
 | `TextType` | `TextType` | `new Label { TextType = TextType.Html }` |

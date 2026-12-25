@@ -401,7 +401,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. When you set the background, also set the color of the text on it:
+`BackgroundColor` and `TextColor` take a `light` and a `dark` value. When you set the background, also set the color of the text on it:
 
 ```csharp
 new Grid()
@@ -409,12 +409,12 @@ new Grid()
         new Label()
             .Text("Balance: $250")
             .Row(0).Column(0)
-            .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White))
+            .TextColor(light: Colors.Black, dark: Colors.White))
     .Padding(16)
-    .AppThemeBinding(Grid.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

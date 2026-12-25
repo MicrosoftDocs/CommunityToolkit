@@ -110,13 +110,13 @@ class AlbumPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Photos)
-            .ItemTemplate(new DataTemplate(() => new Image()
+            .ItemTemplate(() => new Image()
                 .Height(200)
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.OpenCommand,
                     source: viewModel,
-                    parameterGetter: static (Photo photo) => photo.File)));
+                    parameterGetter: static (Photo photo) => photo.File));
     }
 }
 ```
@@ -130,13 +130,13 @@ class FavoritesPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Photos)
-            .ItemTemplate(new DataTemplate(() => new Image()
+            .ItemTemplate(() => new Image()
                 .Height(200)
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.ShareCommand,
                     source: viewModel,
-                    parameterGetter: static (Photo photo) => photo)));
+                    parameterGetter: static (Photo photo) => photo));
     }
 }
 ```

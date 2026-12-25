@@ -58,7 +58,7 @@ class TeamViewModel
 
 ![Two light gray cards below each other, with the names Ada Lovelace and Grace Hopper](../../images/markup/contentview-cards.png)
 
-Each method returns the [`ContentView`](xref:Microsoft.Maui.Controls.ContentView), so you can chain them. Properties without a method, such as `ControlTemplate`, go in the braces after `new ContentView`. [Properties](#properties) lists both kinds.
+Each method returns the [`ContentView`](xref:Microsoft.Maui.Controls.ContentView), so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new ContentView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -130,15 +130,16 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 A `ControlTemplate` draws a frame around whatever `Content` is. The `ContentPresenter` marks where the content goes:
 
 ```csharp
-new ContentView
-{
-    ControlTemplate = new ControlTemplate(() =>
-        new Border { Stroke = Colors.Gray }.Content(new ContentPresenter()).Padding(16, 12))
-}
-.Content(new Label().Text("Your order is on its way"));
+new ContentView()
+    .ControlTemplate(() => new Border { Stroke = Colors.Gray }
+        .Content(new ContentPresenter())
+        .Padding(16, 12))
+    .Content(new Label().Text("Your order is on its way"));
 ```
 
-For more, see [Control templates](/dotnet/maui/fundamentals/controltemplate).
+The views of the template get the binding context of the `ContentView`. In your own class, write `this.ControlTemplate(...)`. To show a property of your class in the template, see [Control templates](../data-templates.md#control-templates).
+
+For more, see [Control templates in .NET MAUI](/dotnet/maui/fundamentals/controltemplate).
 
 ## Colors
 
@@ -239,9 +240,9 @@ new ContentView()
 
 | `ContentView` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new ContentView { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new ContentView { ControlTemplate = ... }`, see [Control template](#control-template) |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Control template](#control-template) |
 | `IsClippedToBounds` | `bool` | `new ContentView { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |

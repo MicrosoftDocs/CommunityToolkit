@@ -109,7 +109,7 @@ class DocumentsPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Documents)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Document document) => document.Name,
@@ -117,7 +117,7 @@ class DocumentsPage : ContentPage
                 .BindCommand(
                     static (DocumentsViewModel vm) => vm.DeleteCommand,
                     source: viewModel,
-                    parameterGetter: static (Document document) => document.Name)));
+                    parameterGetter: static (Document document) => document.Name));
     }
 }
 ```

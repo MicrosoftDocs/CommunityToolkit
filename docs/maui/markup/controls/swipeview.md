@@ -22,7 +22,7 @@ class TodoPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Items)
-            .ItemTemplate(new DataTemplate(() => new SwipeView
+            .ItemTemplate(() => new SwipeView
             {
                 RightItems = new SwipeItems
                 {
@@ -36,7 +36,7 @@ class TodoPage : ContentPage
             }
             .Content(new Label()
                 .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
-                .Padding(16, 20))));
+                .Padding(16, 20)));
     }
 }
 
@@ -339,9 +339,9 @@ new SwipeView()
 | `SwipeView` property | Type | In C# Markup |
 | -------------------- | ---- | ------------ |
 | `BottomItems` | `SwipeItems` | `new SwipeView { BottomItems = [new SwipeItem().Text("Share")] }` |
-| `CascadeInputTransparent` | `bool` | `new SwipeView { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new SwipeView { ControlTemplate = ... }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new SwipeView { IsClippedToBounds = true }` |
 | `LeftItems` | `SwipeItems` | `new SwipeView { LeftItems = [new SwipeItem().Text("Done")] }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |

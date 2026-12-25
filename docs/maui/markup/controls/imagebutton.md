@@ -143,7 +143,7 @@ class PlaylistPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Tracks)
-            .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+            .ItemTemplate(() => new HorizontalStackLayout()
                 .Children(
                     new ImageButton()
                         .Source("delete.png")
@@ -156,7 +156,7 @@ class PlaylistPage : ContentPage
                             parameterGetter: static (Track track) => track.Title),
                     new Label()
                         .CenterVertical()
-                        .Bind(Label.TextProperty, static (Track track) => track.Title))));
+                        .Bind(Label.TextProperty, static (Track track) => track.Title)));
     }
 }
 ```

@@ -94,6 +94,7 @@ If the app is running when you opt in a control, restart it, because Hot Reload 
 | Any | Has the name of the property and one parameter: `CornerRadius(cornerRadius)` |
 | `bool` | Takes a value: `IsExpanded(true)` |
 | `float` | Takes a `double` |
+| `DataTemplate` or `ControlTemplate` | Two methods. One takes the template, and one takes a lambda that creates its content: `CardTemplate(() => new StoryCard())`. See [Data templates](data-templates.md). |
 | `SaveCommand` and `SaveCommandParameter` | `SaveCommand(saveCommand)`, `SaveCommandParameter(saveCommandParameter)`, and `SaveCommand(saveCommand, saveCommandParameter)`, which sets the parameter first |
 
 - A property doesn't have to be bindable to get a method.

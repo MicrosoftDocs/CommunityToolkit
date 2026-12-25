@@ -25,9 +25,9 @@ class NewsPage : ContentPage
         Content = new RefreshView()
             .Content(new CollectionView()
                 .ItemsSource(viewModel.Stories)
-                .ItemTemplate(new DataTemplate(() => new Label()
+                .ItemTemplate(() => new Label()
                     .Bind(Label.TextProperty, static (Story story) => story.Title)
-                    .Padding(16, 12))))
+                    .Padding(16, 12)))
             .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand)
             .Bind(
                 RefreshView.IsRefreshingProperty,
@@ -294,11 +294,11 @@ new VerticalStackLayout()
 
 | `RefreshView` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new RefreshView { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `Command` | `ICommand` | `BindCommand(...)`, or `new RefreshView { Command = command }` |
 | `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `new RefreshView { CommandParameter = "home" }` |
 | `Content` | `View` | `Content(new CollectionView())` |
-| `ControlTemplate` | `ControlTemplate` | `new RefreshView { ControlTemplate = ... }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new RefreshView { IsClippedToBounds = true }` |
 | `IsRefreshEnabled` | `bool` | `new RefreshView { IsRefreshEnabled = false }` |
 | `IsRefreshing` | `bool` | `Bind(RefreshView.IsRefreshingProperty, ...)` |

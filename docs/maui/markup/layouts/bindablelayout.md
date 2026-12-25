@@ -69,15 +69,7 @@ Without an item template, the layout shows each item in a `Label`. With an `Obse
 
 ## ItemTemplate
 
-`ItemTemplate` creates the view of one item. The view's binding context is the item:
-
-```csharp
-new VerticalStackLayout()
-    .ItemTemplate(new DataTemplate(() => new Label()
-        .Bind(Label.TextProperty, static (Product product) => product.Name)));
-```
-
-You can pass the lambda without `new DataTemplate`:
+`ItemTemplate` creates the view of one item. Pass a lambda, which .NET MAUI calls for each item. The view's binding context is the item:
 
 ```csharp
 new VerticalStackLayout()
@@ -85,7 +77,9 @@ new VerticalStackLayout()
         .Bind(Label.TextProperty, static (Product product) => product.Name));
 ```
 
-The lambda must return a view. To show the item itself, such as a `string`, return it from the lambda of `Bind`:
+`ItemTemplate` also takes a `DataTemplate`, and `null` removes the template.
+
+The lambda must return a view. A `ViewCell` or a page is the build error [`MCTM014`](../diagnostics.md#mctm014). To show the item itself, such as a `string`, return it from the lambda of `Bind`:
 
 ```csharp
 new HorizontalStackLayout()
@@ -98,29 +92,19 @@ new HorizontalStackLayout()
 
 ## ItemTemplateSelector
 
-`ItemTemplateSelector` chooses a template for each item. Don't also set `ItemTemplate`, because it wins over the selector:
+`ItemTemplateSelector` chooses a template for each item. Don't also set `ItemTemplate`, because it wins over the selector. A `TemplateSelector<TItem>` is the shortest way to write one:
 
 ```csharp
 new VerticalStackLayout()
-    .ItemTemplateSelector(new ProductTemplateSelector());
+    .ItemTemplateSelector(new TemplateSelector<Product>()
+        .When(static product => product.Name is "Coffee", () => new Label()
+            .Bold()
+            .Bind(Label.TextProperty, static (Product product) => product.Name))
+        .Default(() => new Label()
+            .Bind(Label.TextProperty, static (Product product) => product.Name)));
 ```
 
-The selector returns the template to use for an item:
-
-```csharp
-class ProductTemplateSelector : DataTemplateSelector
-{
-    readonly DataTemplate offer = new(() => new Label()
-        .Bold()
-        .Bind(Label.TextProperty, static (Product product) => product.Name));
-
-    readonly DataTemplate regular = new(() => new Label()
-        .Bind(Label.TextProperty, static (Product product) => product.Name));
-
-    protected override DataTemplate OnSelectTemplate(object item, BindableObject container) =>
-        item is Product product && product.Name is "Coffee" ? offer : regular;
-}
-```
+Your own class that derives from `DataTemplateSelector` works too. A selector goes to `ItemTemplateSelector`: with `ItemTemplate`, it's the build error [`MCTM014`](../diagnostics.md#mctm014). For more, see [Data templates](../data-templates.md).
 
 ## EmptyView
 
@@ -133,7 +117,7 @@ new VerticalStackLayout()
 
 ## EmptyViewTemplate
 
-`EmptyViewTemplate` creates the empty view from a template. It takes a `DataTemplate` or a lambda, and wins over `EmptyView`:
+`EmptyViewTemplate` creates the empty view from a template. It takes a `DataTemplate` or a lambda, and wins over `EmptyView`. Its binding context is the layout's, not the object that you pass to `EmptyView`:
 
 ```csharp
 new VerticalStackLayout()

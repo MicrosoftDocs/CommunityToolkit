@@ -108,9 +108,9 @@ class DeliveryPage : ContentPage
         Content = new VerticalStackLayout()
             .Padding(24)
             .ItemsSource(viewModel.Options)
-            .ItemTemplate(new DataTemplate(() => new RadioButton()
+            .ItemTemplate(() => new RadioButton()
                 .Bind(RadioButton.ContentProperty, static (DeliveryOption option) => option.Name)
-                .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code)))
+                .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code))
             .Set(RadioButtonGroup.GroupNameProperty, "delivery")
             .Bind(
                 RadioButtonGroup.SelectedValueProperty,
@@ -130,7 +130,14 @@ class DeliveryPage : ContentPage
 new RadioButton { Content = "Pay by card", Value = "card" };
 ```
 
-A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) in `ControlTemplate`.
+A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) with `ControlTemplate`. A `ContentPresenter` marks where the `Content` goes:
+
+```csharp
+new RadioButton { Content = "Pay by card", Value = "card" }
+    .ControlTemplate(() => new Border { Stroke = Colors.Gray }
+        .Content(new ContentPresenter())
+        .Padding(16, 12));
+```
 
 ## Bindings
 
@@ -350,10 +357,10 @@ new RadioButton { Content = "1-2" }
 | ---------------------- | ---- | ------------ |
 | `BorderColor` | `Color` | `new RadioButton { BorderColor = Colors.Gray }` |
 | `BorderWidth` | `double` | `new RadioButton { BorderWidth = 2 }` |
-| `CascadeInputTransparent` | `bool` | `new RadioButton { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `CharacterSpacing` | `double` | `new RadioButton { CharacterSpacing = 1 }` |
 | `Content` | `object` | `new RadioButton { Content = "Express" }` |
-| `ControlTemplate` | `ControlTemplate` | `new RadioButton { ControlTemplate = ... }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Content](#content) |
 | `CornerRadius` | `int` | `new RadioButton { CornerRadius = 8 }` |
 | `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
 | `FontAutoScalingEnabled` | `bool` | `new RadioButton { FontAutoScalingEnabled = false }` |

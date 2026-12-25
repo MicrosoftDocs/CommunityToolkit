@@ -89,9 +89,9 @@ class OrdersPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(Button.TextProperty, static (Order order) => order.Number)
-                .OnClicked(HandleOrderClicked)));
+                .OnClicked(HandleOrderClicked));
     }
 
     void HandleOrderClicked(Button button, EventArgs e)

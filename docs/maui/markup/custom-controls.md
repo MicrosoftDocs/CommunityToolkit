@@ -70,6 +70,8 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | ------------------------- | ------- |
 | Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
+| `ContentView`, `ContentPage` | Also [`ControlTemplate`](data-templates.md#control-templates). Inside your class, write `this.ControlTemplate(...)`. |
+| `CollectionView`, `CarouselView` | Also the methods for [items](controls/collectionview.md) and [templates](data-templates.md). On a `CollectionView`, also `BindCommand`. |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
 | `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |

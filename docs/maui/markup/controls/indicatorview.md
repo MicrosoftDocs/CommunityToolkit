@@ -17,16 +17,20 @@ class TipsPage : ContentPage
 {
     public TipsPage(TipsViewModel viewModel)
     {
-        IndicatorView dots = new IndicatorView { IndicatorColor = Colors.Gray, IndicatorSize = 10 }
+        IndicatorView dots = new IndicatorView()
+            .IndicatorColor(Colors.Gray)
+            .IndicatorSize(10)
             .AppThemeBinding(IndicatorView.SelectedIndicatorColorProperty, Colors.Black, Colors.White)
             .CenterHorizontal();
 
-        CarouselView carousel = new CarouselView { IndicatorView = dots, Loop = false }
+        CarouselView carousel = new CarouselView()
+            .IndicatorView(dots)
+            .Loop(false)
             .ItemsSource(viewModel.Tips)
-            .ItemTemplate(new DataTemplate(() => new Label()
+            .ItemTemplate(() => new Label()
                 .Bind(Label.TextProperty, static (Tip tip) => tip.Text)
                 .FontSize(24)
-                .Center()))
+                .Center())
             .Height(160);
 
         Content = new VerticalStackLayout()
@@ -48,46 +52,66 @@ class TipsViewModel
 
 ![The text Swipe to learn more with three dots below it, the first one selected](../../images/markup/indicatorview-tips.png)
 
-Each method returns the [`IndicatorView`](xref:Microsoft.Maui.Controls.IndicatorView), so you can chain them. Properties without a method, such as `IndicatorColor`, go in the braces after `new IndicatorView`. [Properties](#properties) lists both kinds.
+Each method returns the [`IndicatorView`](xref:Microsoft.Maui.Controls.IndicatorView), so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new IndicatorView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## With a CarouselView
 
-Set the `IndicatorView` property of a [`CarouselView`](carouselview.md) to your indicator view, as in the first sample. The indicator view then gets its items and its position from the carousel. When the user taps a dot, the carousel moves to that item. On iOS and Mac Catalyst, it moves to the next or the previous item.
+Pass your indicator view to the `IndicatorView` method of a [`CarouselView`](carouselview.md), as in the first sample. The indicator view then gets its items and its position from the carousel. When the user taps a dot, the carousel moves to that item. On iOS and Mac Catalyst, it moves to the next or the previous item.
+
+`LinkTo` makes the same link from the indicator view, for code that creates the carousel first:
+
+```csharp
+new VerticalStackLayout()
+    .Children(
+        new CarouselView()
+            .Assign(out CarouselView tips)
+            .ItemsSource(new[] { "Swipe to learn more", "Save your favorites" })
+            .Height(160),
+        new IndicatorView()
+            .LinkTo(tips)
+            .SelectedIndicatorColor(Colors.DodgerBlue)
+            .CenterHorizontal());
+```
 
 ## Without a CarouselView
 
-Set `Count` to the number of dots, and `Position` to the selected one. The first dot is 0. The selected dot is black by default, so this sample also sets colors that work in the dark theme:
+`Count` sets the number of dots, and `Position` the selected one. The first dot is 0. The selected dot is black by default, so this sample also sets colors that work in the dark theme:
 
 ```csharp
-new IndicatorView { Count = 3, Position = 1, IndicatorColor = Colors.Gray }
+new IndicatorView()
+    .Count(3)
+    .Position(1)
+    .IndicatorColor(Colors.Gray)
     .AppThemeBinding(IndicatorView.SelectedIndicatorColorProperty, Colors.Black, Colors.White);
 ```
+
+`ItemsSource` takes a collection and shows one dot for each item. It replaces the value of `Count`.
 
 ## Shape, size and number
 
 | In C# Markup | Sets |
 | ------------ | ---- |
-| `new IndicatorView { IndicatorsShape = IndicatorShape.Square }` | Square dots. The default is `Circle`. |
-| `new IndicatorView { IndicatorSize = 10 }` | The size of a dot. The default is 6. |
-| `new IndicatorView { MaximumVisible = 5 }` | The largest number of dots to show |
-| `new IndicatorView { HideSingle = false }` | Shows a dot when there is only one item. By default it's hidden. |
+| `IndicatorsShape(IndicatorShape.Square)` | Square dots. The default is `Circle`. |
+| `IndicatorSize(10)` | The size of a dot. The default is 6. |
+| `MaximumVisible(5)` | The largest number of dots to show |
+| `HideSingle(false)` | Shows a dot when there is only one item. By default it's hidden. |
 
 ## Your own indicators
 
-`IndicatorTemplate` describes one indicator. It takes a `DataTemplate`. .NET MAUI sets the `BackgroundColor` of your view to `IndicatorColor` or `SelectedIndicatorColor`, so the template only needs a shape. This sample shows short bars:
+`IndicatorTemplate` describes one indicator. It takes a lambda or a `DataTemplate`. .NET MAUI sets the `BackgroundColor` of your view to `IndicatorColor` or `SelectedIndicatorColor`, so the template only needs a shape. This sample shows short bars:
 
 ```csharp
-new IndicatorView
-{
-    IndicatorTemplate = new DataTemplate(() => new Border { StrokeThickness = 0 }.Size(24, 6)),
-    IndicatorColor = Colors.Gray,
-    SelectedIndicatorColor = Colors.DodgerBlue
-};
+new IndicatorView()
+    .IndicatorTemplate(() => new Border { StrokeThickness = 0 }.Size(24, 6))
+    .IndicatorColor(Colors.Gray)
+    .SelectedIndicatorColor(Colors.DodgerBlue);
 ```
 
-A template shows only when the indicator view has items. A `CarouselView` provides them. Without one, set `ItemsSource`.
+A template shows only when the indicator view has items. A `CarouselView` provides them. Without one, use `ItemsSource`: with only `Count`, no indicator shows. A `DataTemplateSelector`, such as a `TemplateSelector<TItem>`, throws a `NotSupportedException` here.
+
+For more about templates, see [Data templates](../data-templates.md).
 
 ## Bindings
 
@@ -113,11 +137,9 @@ For more, see [Bindings](../bindings.md).
 `IndicatorColor` is the color of the dots, and `SelectedIndicatorColor` the color of the selected dot. The defaults are light gray and black, and black is hard to see on a dark page. Set the selected color for both themes, as in the first sample.
 
 ```csharp
-new IndicatorView
-{
-    IndicatorColor = Colors.LightGray,
-    SelectedIndicatorColor = Colors.SeaGreen
-};
+new IndicatorView()
+    .IndicatorColor(Colors.LightGray)
+    .SelectedIndicatorColor(Colors.SeaGreen);
 ```
 
 `BackgroundColor` colors the area behind the dots.
@@ -209,25 +231,25 @@ For more, see [Accessibility](../accessibility.md).
 
 | `IndicatorView` property | Type | In C# Markup |
 | ------------------------ | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new IndicatorView { CascadeInputTransparent = false }` |
-| `ControlTemplate` | `ControlTemplate` | Has no effect. Use `IndicatorTemplate`. |
-| `Count` | `int` | `new IndicatorView { Count = 3 }` |
-| `HideSingle` | `bool` | `new IndicatorView { HideSingle = false }` |
-| `IndicatorColor` | `Color` | `new IndicatorView { IndicatorColor = Colors.Gray }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, but it has no effect. Use `IndicatorTemplate`. |
+| `Count` | `int` | `Count(3)` |
+| `HideSingle` | `bool` | `HideSingle(false)` |
+| `IndicatorColor` | `Color` | `IndicatorColor(Colors.Gray)` |
 | `IndicatorLayout` | `IBindableLayout` | Set by .NET MAUI when you set `IndicatorTemplate` |
-| `IndicatorSize` | `double` | `new IndicatorView { IndicatorSize = 10 }` |
-| `IndicatorsShape` | `IndicatorShape` | `new IndicatorView { IndicatorsShape = IndicatorShape.Square }` |
-| `IndicatorTemplate` | `DataTemplate` | `new IndicatorView { IndicatorTemplate = ... }` |
+| `IndicatorSize` | `double` | `IndicatorSize(10)` |
+| `IndicatorsShape` | `IndicatorShape` | `IndicatorsShape(IndicatorShape.Square)` |
+| `IndicatorTemplate` | `DataTemplate` | `IndicatorTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new IndicatorView { IsClippedToBounds = true }` |
-| `ItemsSource` | `IEnumerable` | `new IndicatorView { ItemsSource = steps }`, or set by the carousel |
-| `MaximumVisible` | `int` | `new IndicatorView { MaximumVisible = 5 }` |
+| `ItemsSource` | `IEnumerable` | `ItemsSource(...)`, or set by the carousel |
+| `MaximumVisible` | `int` | `MaximumVisible(5)` |
 | `Padding` | `Thickness` | Has no effect. Use `Margin`. |
-| `Position` | `int` | `new IndicatorView { Position = 1 }` |
-| `SelectedIndicatorColor` | `Color` | `new IndicatorView { SelectedIndicatorColor = Colors.DarkGreen }` |
+| `Position` | `int` | `Position(1)` |
+| `SelectedIndicatorColor` | `Color` | `SelectedIndicatorColor(Colors.DarkGreen)` |
 
 ## Examples
 
-The sample app has no `IndicatorView` page. For more C# Markup, see the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `IndicatorView` in [OnboardingPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/Lists/OnboardingPage.cs) of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup).
 
 ## API
 

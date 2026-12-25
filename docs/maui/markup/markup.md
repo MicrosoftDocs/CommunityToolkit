@@ -120,6 +120,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | Buttons | [Button](controls/button.md), [ImageButton](controls/imagebutton.md) |
 | Choosing a value | [Switch](controls/switch.md), [CheckBox](controls/checkbox.md), [RadioButton](controls/radiobutton.md), [Slider](controls/slider.md), [Stepper](controls/stepper.md), [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
 | Lists | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [IndicatorView](controls/indicatorview.md), [BindableLayout](layouts/bindablelayout.md) |
+| Data templates and template selectors | [Data templates](data-templates.md) |
 | Pull to refresh and swipe | [RefreshView](controls/refreshview.md), [SwipeView](controls/swipeview.md) |
 | Images and drawings | [Image](controls/image.md), [Shapes](controls/shapes.md), [BoxView](controls/boxview.md), [GraphicsView](controls/graphicsview.md) |
 | Progress | [ActivityIndicator](controls/activityindicator.md), [ProgressBar](controls/progressbar.md) |
@@ -151,6 +152,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Space between the views of a stack layout | `Spacing` | `Spacing` | [Size, margin and position](size-and-position.md#spacing) |
 | Direction of a `StackLayout` | `Orientation` | `Orientation` | [StackLayout](layouts/stacklayout.md) |
 | Arrangement of a `FlexLayout` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | [FlexLayout](layouts/flexlayout.md) |
+| Template that draws a view or a page | `ControlTemplate` | `ControlTemplate` | [ContentView](controls/contentview.md), [ContentPage](pages/contentpage.md), [RadioButton](controls/radiobutton.md) |
 | Scroll direction of a `ScrollView` | `Orientation` | `Orientation` | [ScrollView](controls/scrollview.md) |
 | Scroll bars of a `ScrollView` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [ScrollView](controls/scrollview.md) |
 | Stay clear of the notch, system bars and keyboard | `SafeAreaEdges` | `SafeAreaEdges` | [Size, margin and position](size-and-position.md#safe-area) |
@@ -198,7 +200,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Background | `BackgroundColor`, `Background` | `BackgroundColor`, `Background` | [Colors, visibility and transforms](appearance.md) |
 | Hide or disable a view | `IsVisible`, `IsEnabled` | `IsVisible`, `IsEnabled` | [Colors, visibility and transforms](appearance.md) |
 | Transparency | `Opacity` | `Opacity` | [Colors, visibility and transforms](appearance.md) |
-| Let taps through | `InputTransparent`, `CascadeInputTransparent` of a layout or `ScrollView` | `InputTransparent`, `CascadeInputTransparent` | [Colors, visibility and transforms](appearance.md) |
+| Let taps through | `InputTransparent`, `CascadeInputTransparent` of a layout, `ScrollView` or `ContentView` | `InputTransparent`, `CascadeInputTransparent` | [Colors, visibility and transforms](appearance.md) |
 | Show only a part of a view, such as a circle | `Clip` | `Clip` | [Colors, visibility and transforms](appearance.md) |
 | Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
 | Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |
@@ -214,7 +216,20 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | To set | .NET MAUI property | In C# Markup | Page |
 | ------ | ------------------ | ------------ | ---- |
 | Image | `Source`, `Aspect`, `IsOpaque` | `Source`, `Aspect`, `IsOpaque` | [Image](controls/image.md) |
-| Items of a list and their look | `ItemsSource`, `ItemTemplate` | `ItemsSource`, `ItemTemplate` | [CollectionView](controls/collectionview.md) |
+| Items of a list and their look | `ItemsSource`, `ItemTemplate` | `ItemsSource`, `ItemTemplate` | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md) |
+| A different look for different items | `ItemTemplate` with a `DataTemplateSelector` | `TemplateSelector<TItem>`, `ItemTemplateSelector`, `FuncDataTemplateSelector<TItem>` | [Data templates](data-templates.md#choose-a-template-for-each-item) |
+| A template that creates your own view or page | `new DataTemplate(typeof(...))` | `DataTemplate<T>` | [Data templates](data-templates.md#template-for-a-type) |
+| Values and bindings on what a `DataTemplate` creates | Any bindable property | `Set`, `Bind` | [Data templates](data-templates.md#set-values-on-a-template) |
+| Layout of the items | `ItemsLayout` | `VerticalList`, `HorizontalList`, `VerticalGrid`, `HorizontalGrid`, `ItemsLayout` | [CollectionView](controls/collectionview.md#layout), [CarouselView](controls/carouselview.md#layout) |
+| Space and snap points of an item layout | `ItemSpacing`, `Span`, `VerticalItemSpacing`, `HorizontalItemSpacing`, `SnapPointsType`, `SnapPointsAlignment` | `ItemSpacing`, `Span`, `VerticalItemSpacing`, `HorizontalItemSpacing`, `SnapPointsType`, `SnapPointsAlignment` | [CollectionView](controls/collectionview.md#layout) |
+| Header and footer of a list | `Header`, `Footer`, `HeaderTemplate`, `FooterTemplate` | `Header`, `Footer`, `HeaderTemplate`, `FooterTemplate` | [CollectionView](controls/collectionview.md#header-and-footer) |
+| Faster long lists | `ItemSizingStrategy` | `ItemSizingStrategy` | [CollectionView](controls/collectionview.md#item-template) |
+| Selection of a list | `SelectionMode`, `SelectedItem`, `SelectedItems`, `SelectionChangedCommand` | `SelectionMode`, `SelectedItem`, `SelectedItems`, `SelectionChangedCommand`, `SelectionChangedCommandParameter`, `BindCommand` | [CollectionView](controls/collectionview.md#selection) |
+| Groups and reordering | `IsGrouped`, `GroupHeaderTemplate`, `GroupFooterTemplate`, `CanReorderItems`, `CanMixGroups` | `IsGrouped`, `GroupHeaderTemplate`, `GroupFooterTemplate`, `CanReorderItems`, `CanMixGroups` | [CollectionView](controls/collectionview.md#grouping) |
+| Current item of a carousel | `CurrentItem`, `Position` and their commands | `CurrentItem`, `Position`, `CurrentItemChangedCommand`, `PositionChangedCommand`, `CurrentItemChangedCommandParameter`, `PositionChangedCommandParameter` | [CarouselView](controls/carouselview.md#current-item) |
+| Swiping of a carousel | `Loop`, `PeekAreaInsets`, `IsSwipeEnabled`, `IsBounceEnabled`, `IsScrollAnimated` | `Loop`, `PeekAreaInsets`, `IsSwipeEnabled`, `IsBounceEnabled`, `IsScrollAnimated` | [CarouselView](controls/carouselview.md#swiping-and-scrolling) |
+| Dots of a carousel | `CarouselView.IndicatorView` | `IndicatorView`, `LinkTo` | [IndicatorView](controls/indicatorview.md) |
+| Look and number of the dots | `IndicatorColor`, `SelectedIndicatorColor`, `IndicatorSize`, `IndicatorsShape`, `MaximumVisible`, `HideSingle`, `IndicatorTemplate`, `ItemsSource`, `Count`, `Position` | The same names | [IndicatorView](controls/indicatorview.md) |
 | What an empty list shows | `EmptyView`, `EmptyViewTemplate` | `EmptyView`, `EmptyViewTemplate` | [CollectionView](controls/collectionview.md) |
 | Load more items while scrolling | `RemainingItemsThreshold` | `RemainingItemsThreshold`, `RemainingItemsThresholdReachedCommand`, `RemainingItemsThresholdReachedCommandParameter` | [CollectionView](controls/collectionview.md) |
 | Scroll position after new items | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode` | [CollectionView](controls/collectionview.md) |

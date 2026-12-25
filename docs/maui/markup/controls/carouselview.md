@@ -17,13 +17,16 @@ class TravelPage : ContentPage
 {
     public TravelPage(TravelViewModel viewModel)
     {
-        IndicatorView dots = new IndicatorView { IndicatorColor = Colors.Gray }
+        IndicatorView dots = new IndicatorView()
+            .IndicatorColor(Colors.Gray)
             .AppThemeBinding(IndicatorView.SelectedIndicatorColorProperty, Colors.Black, Colors.White)
             .CenterHorizontal();
 
-        CarouselView carousel = new CarouselView { IndicatorView = dots, Loop = false }
+        CarouselView carousel = new CarouselView()
+            .IndicatorView(dots)
+            .Loop(false)
             .ItemsSource(viewModel.Places)
-            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout()
+            .ItemTemplate(() => new VerticalStackLayout()
                 .Padding(16, 0)
                 .Children(
                     new Image()
@@ -32,7 +35,7 @@ class TravelPage : ContentPage
                     new Label()
                         .Bind(Label.TextProperty, static (Place place) => place.Name)
                         .FontSize(22)
-                        .CenterHorizontal())))
+                        .CenterHorizontal()))
             .Height(250);
 
         Content = new VerticalStackLayout()
@@ -53,7 +56,7 @@ class TravelViewModel
 
 ![A photo of mountains with the name Dolomites below it, and two dots with the first one selected](../../images/markup/carouselview-places.png)
 
-Each method returns the [`CarouselView`](xref:Microsoft.Maui.Controls.CarouselView), so you can chain them. Properties without a method, such as `IndicatorView` and `Loop`, go in the braces after `new CarouselView`. [Properties](#properties) lists both kinds.
+Each method returns the [`CarouselView`](xref:Microsoft.Maui.Controls.CarouselView), so you can chain them. [Properties](#properties) lists each property and its method.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -70,22 +73,39 @@ Use an `ObservableCollection<T>` when items are added or removed while the page 
 
 ## Item template
 
-`ItemTemplate` describes one item. It takes a `DataTemplate` that creates the views of an item. Inside it, a binding reads from that item:
+`ItemTemplate` describes one item. Pass a lambda that creates the views of an item. .NET MAUI calls it each time it needs new views, so create them inside it. A binding in the template reads from the item:
 
 ```csharp
 new CarouselView()
-    .ItemTemplate(new DataTemplate(() => new Label()
+    .ItemTemplate(() => new Label()
         .Bind(Label.TextProperty, static (Place place) => place.Name)
         .FontSize(32)
-        .Center()))
+        .Center())
     .Height(200);
 ```
+
+`ItemTemplate` also takes a `DataTemplate`. The template must create a view. A `ViewCell` or a page is the build error [`MCTM014`](../diagnostics.md#mctm014).
+
+To use a different template for different items, use a `TemplateSelector<TItem>`:
+
+```csharp
+new CarouselView()
+    .ItemTemplate(new TemplateSelector<Place>()
+        .When(static place => place.Name is "Dolomites", () => new Label()
+            .Bold()
+            .Bind(Label.TextProperty, static (Place place) => place.Name))
+        .Default(() => new Label()
+            .Bind(Label.TextProperty, static (Place place) => place.Name)))
+    .Height(200);
+```
+
+To choose between templates that you keep in fields, use `ItemTemplateSelector` with a lambda. For more, see [Data templates](../data-templates.md#choose-a-template-for-each-item).
 
 Give a `CarouselView` a height, or a `*` row of a `Grid`. In a `VerticalStackLayout` it has no fixed height of its own.
 
 ## Empty view
 
-`EmptyView` shows while the collection is empty or `ItemsSource` is `null`. Pass a text, or any view. `EmptyViewTemplate` takes a `DataTemplate` that shows the object you pass to `EmptyView`:
+`EmptyView` shows while the collection is empty or `ItemsSource` is `null`. Pass a text, or any view. `EmptyViewTemplate` describes how to show the object that you pass to `EmptyView`, and that object is its binding context:
 
 ```csharp
 new CarouselView()
@@ -96,20 +116,32 @@ new CarouselView()
 
 ## Layout
 
-A `CarouselView` moves sideways. To move up and down, set `ItemsLayout` in the braces:
+A `CarouselView` moves sideways. To move up and down, use `VerticalList`:
 
 ```csharp
-new CarouselView
-{
-    ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical) { ItemSpacing = 8 }
-}
-.Height(300);
+new CarouselView()
+    .VerticalList(itemSpacing: 8)
+    .Height(300);
+```
+
+`HorizontalList(itemSpacing: 8)` adds space between the items and keeps the direction. The space is 0 when you leave it out. Both methods stop at one item at a time, as a carousel does by default.
+
+`ItemsLayout` takes a `LinearItemsLayout` that you create. A new `LinearItemsLayout` doesn't stop at an item, so set the snap points too:
+
+```csharp
+new CarouselView()
+    .ItemsLayout(new LinearItemsLayout(ItemsLayoutOrientation.Horizontal)
+        .ItemSpacing(8)
+        .SnapPointsType(SnapPointsType.MandatorySingle)
+        .SnapPointsAlignment(SnapPointsAlignment.Center))
+    .Height(300);
 ```
 
 `PeekAreaInsets` shows a part of the previous and the next item, so users see that they can swipe:
 
 ```csharp
-new CarouselView { PeekAreaInsets = new Thickness(40, 0) };
+new CarouselView()
+    .PeekAreaInsets(new Thickness(40, 0));
 ```
 
 ## Current item
@@ -132,20 +164,35 @@ new CarouselView()
         static (TravelViewModel vm, int index) => vm.PlaceIndex = index);
 ```
 
-The carousel moves when the view model changes the value and raises `PropertyChanged`.
+The carousel moves when the view model changes the value and raises `PropertyChanged`. To set the item or the index once, without a binding, use `CurrentItem` or `Position`.
 
 ## Indicators
 
-To show a dot for each item, create an [`IndicatorView`](indicatorview.md) and set it as the `IndicatorView` of the carousel, as in the first sample. It then gets its items and its position from the carousel.
+To show a dot for each item, create an [`IndicatorView`](indicatorview.md) and pass it to `IndicatorView`, as in the first sample. It then gets its items and its position from the carousel. The carousel doesn't show the dots itself, so add the indicator view to your layout too.
+
+When your code creates the carousel first, link the other way with `LinkTo`:
+
+```csharp
+new VerticalStackLayout()
+    .Children(
+        new CarouselView()
+            .Assign(out CarouselView steps)
+            .ItemsSource(new[] { "Welcome", "Choose a plan", "Get started" })
+            .Height(200),
+        new IndicatorView()
+            .LinkTo(steps)
+            .SelectedIndicatorColor(Colors.DodgerBlue)
+            .CenterHorizontal());
+```
 
 ## Swiping and scrolling
 
 | In C# Markup | Sets |
 | ------------ | ---- |
-| `new CarouselView { Loop = false }` | Stops at the first and last item. By default the carousel goes around. |
-| `new CarouselView { IsSwipeEnabled = false }` | The user can't swipe. Change `Position` from code. |
-| `new CarouselView { IsBounceEnabled = false }` | No bounce at the ends |
-| `new CarouselView { IsScrollAnimated = false }` | No scroll animation when the item changes |
+| `Loop(false)` | Stops at the first and last item. By default the carousel goes around. |
+| `IsSwipeEnabled(false)` | The user can't swipe. Change `Position` from code. |
+| `IsBounceEnabled(false)` | No bounce at the ends |
+| `IsScrollAnimated(false)` | No scroll animation when the item changes |
 | `HorizontalScrollBarVisibility(ScrollBarVisibility.Never)` | The horizontal scroll bar |
 | `VerticalScrollBarVisibility(ScrollBarVisibility.Never)` | The vertical scroll bar |
 | `ScrollBarVisibility(ScrollBarVisibility.Never)` | Both scroll bars |
@@ -156,7 +203,8 @@ To show a dot for each item, create an [`IndicatorView`](indicatorview.md) and s
 To load items while the user swipes, set `RemainingItemsThreshold` and a command. The command runs when the number of items after the visible one reaches the threshold:
 
 ```csharp
-new CarouselView { Loop = false }
+new CarouselView()
+    .Loop(false)
     .RemainingItemsThreshold(2)
     .Bind(
         CarouselView.RemainingItemsThresholdReachedCommandProperty,
@@ -199,6 +247,8 @@ new CarouselView()
 
 If you bind `Position` instead of `CurrentItem`, use `PositionChangedCommand`.
 
+When you already have the command object, the methods `CurrentItemChangedCommand` and `PositionChangedCommand` set it, and take an optional parameter.
+
 `BindCommand` doesn't work on a `CarouselView`: it throws an `ArgumentException`.
 
 ### Run a command from an item
@@ -212,7 +262,7 @@ class PlacesPage : ContentPage
     {
         Content = new CarouselView()
             .ItemsSource(viewModel.Places)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Place place) => place.Name,
@@ -221,7 +271,7 @@ class PlacesPage : ContentPage
                     static (TravelViewModel vm) => vm.OpenPlaceCommand,
                     source: viewModel,
                     parameterGetter: static (Place place) => place.Name)
-                .Center()));
+                .Center());
     }
 }
 ```
@@ -255,10 +305,10 @@ For more, see [Events](../events.md).
 ```csharp
 new CarouselView()
     .BackgroundColor(Colors.DarkSlateBlue)
-    .ItemTemplate(new DataTemplate(() => new Label()
+    .ItemTemplate(() => new Label()
         .Bind(Label.TextProperty, static (Place place) => place.Name)
         .TextColor(Colors.White)
-        .Center()));
+        .Center());
 ```
 
 ## Size and margin
@@ -328,7 +378,7 @@ For more, see [Styles](../styles.md).
 
 ## Disable or hide
 
-To keep the user on the current item, set `IsSwipeEnabled = false`. `IsVisible(false)` hides the carousel.
+To keep the user on the current item, use `IsSwipeEnabled(false)`. `IsVisible(false)` hides the carousel.
 
 ## Accessibility and UI tests
 
@@ -337,9 +387,9 @@ Screen readers read the views in each item. Describe the views that have no text
 ```csharp
 new CarouselView()
     .AutomationId("PlacesCarousel")
-    .ItemTemplate(new DataTemplate(() => new Image()
+    .ItemTemplate(() => new Image()
         .Bind(Image.SourceProperty, static (Place place) => place.Photo)
-        .Bind(SemanticProperties.DescriptionProperty, static (Place place) => place.Name)));
+        .Bind(SemanticProperties.DescriptionProperty, static (Place place) => place.Name));
 ```
 
 `AutomationId` is the name that UI tests use to find the carousel. For more, see [Accessibility](../accessibility.md).
@@ -350,27 +400,27 @@ new CarouselView()
 
 | `CarouselView` property | Type | In C# Markup |
 | ----------------------- | ---- | ------------ |
-| `CurrentItem` | `object` | `Bind(CarouselView.CurrentItemProperty, ...)` |
-| `CurrentItemChangedCommand` | `ICommand` | `Bind(CarouselView.CurrentItemChangedCommandProperty, ...)` |
-| `CurrentItemChangedCommandParameter` | `object` | `new CarouselView { CurrentItemChangedCommandParameter = "places" }` |
+| `CurrentItem` | `object` | `CurrentItem(...)`, or `Bind(CarouselView.CurrentItemProperty, ...)` |
+| `CurrentItemChangedCommand` | `ICommand` | `CurrentItemChangedCommand(...)`, or `Bind(CarouselView.CurrentItemChangedCommandProperty, ...)` |
+| `CurrentItemChangedCommandParameter` | `object` | `CurrentItemChangedCommandParameter("places")` |
 | `EmptyView` | `object` | `EmptyView("No places yet")` |
 | `EmptyViewTemplate` | `DataTemplate` | `EmptyViewTemplate(...)` |
 | `HorizontalScrollBarVisibility` | `ScrollBarVisibility` | `HorizontalScrollBarVisibility(ScrollBarVisibility.Never)` |
-| `IndicatorView` | `IndicatorView` | `new CarouselView { IndicatorView = dots }`, see [Indicators](#indicators) |
-| `IsBounceEnabled` | `bool` | `new CarouselView { IsBounceEnabled = false }` |
+| `IndicatorView` | `IndicatorView` | `IndicatorView(...)`, see [Indicators](#indicators) |
+| `IsBounceEnabled` | `bool` | `IsBounceEnabled(false)` |
 | `IsDragging` | `bool` | Read-only: `true` while the user scrolls through the items |
-| `IsScrollAnimated` | `bool` | `new CarouselView { IsScrollAnimated = false }` |
+| `IsScrollAnimated` | `bool` | `IsScrollAnimated(false)` |
 | `IsScrolling` | `bool` | Set by .NET MAUI while the carousel scrolls |
-| `IsSwipeEnabled` | `bool` | `new CarouselView { IsSwipeEnabled = false }` |
-| `ItemsLayout` | `LinearItemsLayout` | `new CarouselView { ItemsLayout = ... }`, see [Layout](#layout) |
+| `IsSwipeEnabled` | `bool` | `IsSwipeEnabled(false)` |
+| `ItemsLayout` | `LinearItemsLayout` | `VerticalList()`, `HorizontalList()` or `ItemsLayout(...)`, see [Layout](#layout) |
 | `ItemsSource` | `IEnumerable` | `ItemsSource(...)` |
 | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode(ItemsUpdatingScrollMode.KeepScrollOffset)` |
-| `ItemTemplate` | `DataTemplate` | `ItemTemplate(...)` |
-| `Loop` | `bool` | `new CarouselView { Loop = false }` |
-| `PeekAreaInsets` | `Thickness` | `new CarouselView { PeekAreaInsets = new Thickness(40, 0) }` |
-| `Position` | `int` | `new CarouselView { Position = 2 }`, or `Bind(CarouselView.PositionProperty, ...)` |
-| `PositionChangedCommand` | `ICommand` | `Bind(CarouselView.PositionChangedCommandProperty, ...)` |
-| `PositionChangedCommandParameter` | `object` | `new CarouselView { PositionChangedCommandParameter = "places" }` |
+| `ItemTemplate` | `DataTemplate` | `ItemTemplate(...)`, `ItemTemplateSelector(...)` |
+| `Loop` | `bool` | `Loop(false)` |
+| `PeekAreaInsets` | `Thickness` | `PeekAreaInsets(new Thickness(40, 0))` |
+| `Position` | `int` | `Position(2)`, or `Bind(CarouselView.PositionProperty, ...)` |
+| `PositionChangedCommand` | `ICommand` | `PositionChangedCommand(...)`, or `Bind(CarouselView.PositionChangedCommandProperty, ...)` |
+| `PositionChangedCommandParameter` | `object` | `PositionChangedCommandParameter("places")` |
 | `RemainingItemsThreshold` | `int` | `RemainingItemsThreshold(2)` |
 | `RemainingItemsThresholdReachedCommand` | `ICommand` | `RemainingItemsThresholdReachedCommand(command)` |
 | `RemainingItemsThresholdReachedCommandParameter` | `object` | `RemainingItemsThresholdReachedCommandParameter("older")` |
@@ -379,7 +429,7 @@ new CarouselView()
 
 ## Examples
 
-The sample app has no `CarouselView` page. For more C# Markup, see the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `CarouselView` with an `IndicatorView` in [OnboardingPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/Lists/OnboardingPage.cs) of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup).
 
 ## API
 

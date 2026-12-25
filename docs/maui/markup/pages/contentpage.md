@@ -67,6 +67,28 @@ new ContentPage { Title = "About" }
 
 In your own page class, assign `Content`, as in the first sample. To set it at the end of a chain on the page itself, write `this.Content(...)`.
 
+## Control template
+
+A [control template](/dotnet/maui/fundamentals/controltemplate) draws a frame around the content of a page. The `ContentPresenter` marks where the content goes. The views of the template get no binding context. To show a property of the page, bind to the templated parent:
+
+```csharp
+new ContentPage { Title = "Help" }
+    .ControlTemplate(() => new VerticalStackLayout()
+        .Padding(24)
+        .Children(
+            new Label()
+                .Font(size: 24, bold: true)
+                .Bind(
+                    Label.TextProperty,
+                    BindingBase.Create(
+                        static (ContentPage page) => page.Title,
+                        source: RelativeBindingSource.TemplatedParent)),
+            new ContentPresenter()))
+    .Content(new Label().Text("Call us at any time."));
+```
+
+In your own page class, write `this.ControlTemplate(...)`.
+
 ## Toolbar
 
 Add a `ToolbarItem` to `ToolbarItems` for each button in the toolbar. `Text` sets its label and `BindCommand` runs a command of the view model:
@@ -306,7 +328,7 @@ new ContentPage { Title = "Settings" }
 | ---------------------- | ---- | ------------ |
 | `BackgroundImageSource` | `ImageSource` | `new ContentPage { BackgroundImageSource = "photo.png" }` |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new ContentPage { ControlTemplate = new ControlTemplate(() => new ContentPresenter()) }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Control template](#control-template) |
 | `HideSoftInputOnTapped` | `bool` | `new ContentPage { HideSoftInputOnTapped = true }` |
 | `IconImageSource` | `ImageSource` | `new ContentPage { IconImageSource = "heart.png" }`, the icon of the page in a tab |
 | `Padding` | `Thickness` | `Padding(24, 16)`, `Paddings(left: 24)` |

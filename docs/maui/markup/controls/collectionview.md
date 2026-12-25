@@ -20,17 +20,18 @@ class RecipesPage : ContentPage
         BindingContext = viewModel;
         Title = "Recipes";
 
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
+        Content = new CollectionView()
+            .SelectionMode(SelectionMode.Single)
             .ItemsSource(viewModel.Recipes)
             .EmptyView("No recipes yet")
-            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout()
+            .ItemTemplate(() => new VerticalStackLayout()
                 .Padding(16, 10)
                 .Children(
                     new Label()
                         .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
                         .FontSize(18)
                         .Bold(),
-                    new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time))))
+                    new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time)))
             .Bind(
                 CollectionView.SelectedItemProperty,
                 static (RecipesViewModel vm) => vm.SelectedRecipe,
@@ -51,7 +52,7 @@ class RecipesViewModel
 
 ![A page with the title Recipes and a list with Tomato soup and Pancakes, each with its time below the name](../../images/markup/collectionview-recipes.png)
 
-Each method returns the [`CollectionView`](xref:Microsoft.Maui.Controls.CollectionView), so you can chain them. Properties without a method, such as `SelectionMode`, go in the braces after `new CollectionView`. [Properties](#properties) lists both kinds.
+Each method returns the [`CollectionView`](xref:Microsoft.Maui.Controls.CollectionView), so you can chain them. [Properties](#properties) lists each property and its method.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -70,11 +71,11 @@ Use an `ObservableCollection<T>` when items are added or removed while the page 
 
 ## Item template
 
-`ItemTemplate` describes one row. It takes a `DataTemplate` that creates the views of a row. Inside it, a binding reads from the item of that row. In this sample, `Recipe` also has a `Photo` property:
+`ItemTemplate` describes one row. Pass a lambda that creates the views of a row. .NET MAUI calls it each time it needs a new row, so create new views inside it. A binding in the row reads from the item of that row. In this sample, `Recipe` also has a `Photo` property:
 
 ```csharp
 new CollectionView()
-    .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+    .ItemTemplate(() => new HorizontalStackLayout()
         .Padding(12)
         .Children(
             new Image()
@@ -83,28 +84,55 @@ new CollectionView()
             new Label()
                 .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
                 .CenterVertical()
-                .Margins(left: 12))));
+                .Margins(left: 12)));
 ```
 
-To use a different template for different items, set `ItemTemplate` to a [`DataTemplateSelector`](/dotnet/maui/fundamentals/datatemplate#create-a-datatemplateselector).
+`ItemTemplate` also takes a `DataTemplate`, for example one that you keep in a field and use in two lists. The template must create a view. A `ViewCell` or a page is the build error [`MCTM014`](../diagnostics.md#mctm014).
 
-When all rows have the same height, `ItemSizingStrategy = ItemSizingStrategy.MeasureFirstItem` in the braces makes a long list faster.
+When all rows have the same height, `ItemSizingStrategy(ItemSizingStrategy.MeasureFirstItem)` makes a long list faster.
+
+### Different templates for different items
+
+A `TemplateSelector<TItem>` chooses a template for each item. The first `When` whose condition is true wins, and `Default` is used for all other items:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(new TemplateSelector<Recipe>()
+        .When(static recipe => recipe.Time is "20 minutes", () => new Label()
+            .Bold()
+            .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name))
+        .Default(() => new Label()
+            .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)));
+```
+
+`Case<T>` chooses by the type of the item.
+
+To choose between templates that you keep in fields, use `ItemTemplateSelector` with a lambda. For more, see [Data templates](../data-templates.md#choose-a-template-for-each-item).
 
 To reload a list when the user pulls it down, put it in a [`RefreshView`](refreshview.md). To add swipe actions to a row, such as Delete, use a [`SwipeView`](swipeview.md) in the item template.
 
 ### Header and footer
 
-`Header` and `Footer` scroll with the list. Set a text or a view in the braces:
+`Header` and `Footer` scroll with the list. Pass a text or a view:
 
 ```csharp
-new CollectionView
-{
-    Header = new Label().Text("My recipes").FontSize(24).Padding(16),
-    Footer = "End of the list"
-};
+new CollectionView()
+    .Header(new Label().Text("My recipes").FontSize(24).Padding(16))
+    .Footer("End of the list");
 ```
 
-`HeaderTemplate` and `FooterTemplate` take a `DataTemplate`.
+To describe how to show an object, use `HeaderTemplate` or `FooterTemplate`. Inside the template, the binding context is the `Header` or `Footer` object, not the view model of the page:
+
+```csharp
+new CollectionView()
+    .Header(new Recipe("Soup of the day", "15 minutes"))
+    .HeaderTemplate(() => new Label()
+        .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+        .FontSize(20)
+        .Padding(16));
+```
+
+Pass to `Header` and `Footer` what they show. A function or a `DataTemplate` there is the build error [`MCTM014`](../diagnostics.md#mctm014).
 
 ## Empty view
 
@@ -117,7 +145,7 @@ new CollectionView()
         .Center());
 ```
 
-`EmptyViewTemplate` describes how to show the object that you pass to `EmptyView`:
+`EmptyViewTemplate` describes how to show the object that you pass to `EmptyView`. Inside the template, the binding context is that object:
 
 ```csharp
 class SearchPage : ContentPage
@@ -127,62 +155,80 @@ class SearchPage : ContentPage
         Content = new CollectionView()
             .ItemsSource(viewModel.SearchResults)
             .EmptyView(viewModel)
-            .EmptyViewTemplate(new DataTemplate(() => new Label()
+            .EmptyViewTemplate(() => new Label()
                 .Bind(Label.TextProperty, static (RecipesViewModel vm) => vm.EmptyMessage)
-                .TextCenter()));
+                .TextCenter());
     }
 }
 ```
 
 ## Layout
 
-A `CollectionView` is a vertical list unless you set `ItemsLayout` in the braces. This grid has two columns:
+A `CollectionView` is a vertical list unless you choose another layout. This grid has two columns, with a space of 8 between the rows and between the columns:
 
 ```csharp
-new CollectionView
-{
-    ItemsLayout = new GridItemsLayout(2, ItemsLayoutOrientation.Vertical)
-    {
-        HorizontalItemSpacing = 8,
-        VerticalItemSpacing = 8
-    }
-};
+new CollectionView()
+    .VerticalGrid(span: 2, itemSpacing: 8);
 ```
 
-`LinearItemsLayout` sets the direction of a list and the space between its items. This list scrolls sideways:
+This list scrolls sideways:
 
 ```csharp
-new CollectionView
-{
-    ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Horizontal) { ItemSpacing = 8 }
-}
-.Height(120);
+new CollectionView()
+    .HorizontalList(itemSpacing: 8)
+    .Height(120);
 ```
+
+| In C# Markup | Sets |
+| ------------ | ---- |
+| `VerticalList(itemSpacing: 8)` | A list that scrolls up and down |
+| `HorizontalList(itemSpacing: 8)` | A list that scrolls sideways |
+| `VerticalGrid(span: 2)` | A grid with 2 columns that scrolls up and down |
+| `HorizontalGrid(span: 2)` | A grid with 2 rows that scrolls sideways |
+| `VerticalGrid(span: 2, verticalItemSpacing: 8, horizontalItemSpacing: 4)` | One space between rows, another between columns. `HorizontalGrid` has this too. |
+
+The space is 0 when you leave it out. .NET MAUI ignores a negative space and a `span` below 1.
+
+Each of these methods creates a new layout, which replaces the whole layout of the list. For other settings, such as snap points, create the layout yourself and pass it to `ItemsLayout`:
+
+```csharp
+new CollectionView()
+    .ItemsLayout(new LinearItemsLayout(ItemsLayoutOrientation.Horizontal)
+        .ItemSpacing(8)
+        .SnapPointsType(SnapPointsType.MandatorySingle)
+        .SnapPointsAlignment(SnapPointsAlignment.Center));
+```
+
+A `LinearItemsLayout` and a `GridItemsLayout` both have the methods `SnapPointsType` and `SnapPointsAlignment`. A `GridItemsLayout` also has `Span`, `VerticalItemSpacing` and `HorizontalItemSpacing`.
 
 A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `VerticalStackLayout`, because it then has no fixed height to scroll in. Make it the content of the page, or give it a `*` row of a `Grid`.
 
 ## Selection
 
-Users can't select items until you set `SelectionMode` in the braces to `Single` or `Multiple`.
+`SelectionMode` is `None` by default, so a tap selects nothing. Set it to `Single` or `Multiple`.
 
 With `Single`, bind `SelectedItem` and pass a second lambda, the setter. Without it, the user's selection doesn't reach the view model:
 
 ```csharp
-new CollectionView { SelectionMode = SelectionMode.Single }
+new CollectionView()
+    .SelectionMode(SelectionMode.Single)
     .Bind(
         CollectionView.SelectedItemProperty,
         static (RecipesViewModel vm) => vm.SelectedRecipe,
         static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe);
 ```
 
-To clear the selection from the view model, set `SelectedRecipe` to `null` and raise `PropertyChanged`.
+To clear the selection from the view model, set `SelectedRecipe` to `null` and raise `PropertyChanged`. To set the selected item once, without a binding, use `SelectedItem`.
 
 With `Multiple`, bind `SelectedItems` to an `ObservableCollection<object>`. The `CollectionView` adds and removes the selected items in that collection:
 
 ```csharp
-new CollectionView { SelectionMode = SelectionMode.Multiple }
+new CollectionView()
+    .SelectionMode(SelectionMode.Multiple)
     .Bind(CollectionView.SelectedItemsProperty, static (RecipesViewModel vm) => vm.SelectedRecipes);
 ```
+
+The method `SelectedItems` sets the collection without a binding. The collection must be able to grow: with an array, adding an item throws a `NotSupportedException`.
 
 To run a command when the selection changes, see [Commands](#commands).
 
@@ -198,22 +244,20 @@ class RecipeGroup(string name, IEnumerable<Recipe> recipes)
 }
 ```
 
-Set `IsGrouped` to `true`, and describe the header of a group with `GroupHeaderTemplate`:
+Turn on `IsGrouped`, and describe the header of a group with `GroupHeaderTemplate`. Inside it, the binding context is the group:
 
 ```csharp
-new CollectionView
-{
-    IsGrouped = true,
-    GroupHeaderTemplate = new DataTemplate(() => new Label()
+new CollectionView()
+    .IsGrouped(true)
+    .GroupHeaderTemplate(() => new Label()
         .Bind(Label.TextProperty, static (RecipeGroup group) => group.Name)
         .FontSize(20)
         .Bold()
         .Padding(16, 8))
-}
-.Bind(CollectionView.ItemsSourceProperty, static (RecipesViewModel vm) => vm.Categories)
-.ItemTemplate(new DataTemplate(() => new Label()
-    .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
-    .Padding(16, 8)));
+    .ItemTemplate(() => new Label()
+        .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+        .Padding(16, 8))
+    .Bind(CollectionView.ItemsSourceProperty, static (RecipesViewModel vm) => vm.Categories);
 ```
 
 `GroupFooterTemplate` does the same for the end of a group.
@@ -263,14 +307,12 @@ class CookbookPage : ContentPage
     {
         Title = "Cookbook";
 
-        Content = new CollectionView
-        {
-            Header = new Button()
+        Content = new CollectionView()
+            .Header(new Button()
                 .Text("Go to recipe 50")
-                .OnClicked(HandleGoToRecipeClicked)
-        }
-        .ItemsSource(Enumerable.Range(1, 100).Select(number => $"Recipe {number}").ToList())
-        .Assign(out recipeList);
+                .OnClicked(HandleGoToRecipeClicked))
+            .ItemsSource(Enumerable.Range(1, 100).Select(number => $"Recipe {number}").ToList())
+            .Assign(out recipeList);
     }
 
     void HandleGoToRecipeClicked() => recipeList.ScrollTo(49, position: ScrollToPosition.Start);
@@ -279,7 +321,14 @@ class CookbookPage : ContentPage
 
 Before the list is on the screen, `ScrollTo` does nothing.
 
-To let users drag items into a new order, set `CanReorderItems = true`.
+To let users drag items into a new order, use `CanReorderItems(true)`. In a grouped list, `CanMixGroups(true)` also lets them drag an item into another group:
+
+```csharp
+new CollectionView()
+    .IsGrouped(true)
+    .CanReorderItems(true)
+    .CanMixGroups(true);
+```
 
 ## Bindings
 
@@ -298,22 +347,34 @@ For more, see [Bindings](../bindings.md).
 
 ## Commands
 
-Bind `SelectionChangedCommand` to run a command when the user selects an item. `SelectedItem` tells the command which one:
+`BindCommand` runs a command when the selection changes. `SelectedItem` tells the command which item it is:
 
 ```csharp
-new CollectionView { SelectionMode = SelectionMode.Single }
+new CollectionView()
+    .SelectionMode(SelectionMode.Single)
     .Bind(
         CollectionView.SelectedItemProperty,
         static (RecipesViewModel vm) => vm.SelectedRecipe,
         static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe)
-    .Bind(
-        CollectionView.SelectionChangedCommandProperty,
-        static (RecipesViewModel vm) => vm.OpenRecipeCommand);
+    .BindCommand(static (RecipesViewModel vm) => vm.OpenRecipeCommand);
 ```
 
-The command also runs when the selection is cleared. `SelectedRecipe` is then `null`.
+The command doesn't get the selected item by itself: its parameter is `null`. To pass the item as the parameter, bind `SelectionChangedCommandParameter` to the list's own `SelectedItem`:
 
-`BindCommand` doesn't work on a `CollectionView`: it throws an `ArgumentException`.
+```csharp
+new CollectionView()
+    .Assign(out CollectionView recipeList)
+    .SelectionMode(SelectionMode.Single)
+    .BindCommand(static (RecipesViewModel vm) => vm.OpenRecipeCommand)
+    .Bind(
+        CollectionView.SelectionChangedCommandParameterProperty,
+        static (CollectionView list) => list.SelectedItem,
+        source: recipeList);
+```
+
+The command also runs when the selection is cleared. The selected item is then `null`.
+
+When you already have the command object, the method `SelectionChangedCommand` sets it, and takes an optional parameter.
 
 ### Run a command from a row
 
@@ -326,7 +387,7 @@ class RecipeAdminPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Recipes)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Recipe recipe) => recipe.Name,
@@ -334,7 +395,7 @@ class RecipeAdminPage : ContentPage
                 .BindCommand(
                     static (RecipesViewModel vm) => vm.DeleteCommand,
                     source: viewModel,
-                    parameterGetter: static (Recipe recipe) => recipe.Name)));
+                    parameterGetter: static (Recipe recipe) => recipe.Name));
     }
 }
 ```
@@ -352,7 +413,8 @@ class MealsPage : ContentPage
 {
     public MealsPage()
     {
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
+        Content = new CollectionView()
+            .SelectionMode(SelectionMode.Single)
             .ItemsSource(new[] { "Breakfast", "Lunch", "Dinner" })
             .OnSelectionChanged(HandleSelectionChanged);
     }
@@ -379,10 +441,10 @@ For more, see [Events](../events.md).
 ```csharp
 new CollectionView()
     .BackgroundColor(Colors.DarkSlateGray)
-    .ItemTemplate(new DataTemplate(() => new Label()
+    .ItemTemplate(() => new Label()
         .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
         .TextColor(Colors.White)
-        .Padding(16, 10)));
+        .Padding(16, 10));
 ```
 
 The platform colors the selected row. To choose your own colors, give the root view of the item template a style with the visual state `Selected`:
@@ -420,11 +482,12 @@ static class RecipeRowStyles
 ```
 
 ```csharp
-new CollectionView { SelectionMode = SelectionMode.Single }
-    .ItemTemplate(new DataTemplate(() => new Label()
+new CollectionView()
+    .SelectionMode(SelectionMode.Single)
+    .ItemTemplate(() => new Label()
         .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
         .Padding(16, 10)
-        .Style(RecipeRowStyles.Row)));
+        .Style(RecipeRowStyles.Row));
 ```
 
 For more, see [Visual states](/dotnet/maui/user-interface/visual-states).
@@ -505,9 +568,9 @@ Screen readers read the views in each row. Describe the views that have no text,
 ```csharp
 new CollectionView()
     .AutomationId("RecipeList")
-    .ItemTemplate(new DataTemplate(() => new Image()
+    .ItemTemplate(() => new Image()
         .Bind(Image.SourceProperty, static (Recipe recipe) => recipe.Photo)
-        .Bind(SemanticProperties.DescriptionProperty, static (Recipe recipe) => recipe.Name)));
+        .Bind(SemanticProperties.DescriptionProperty, static (Recipe recipe) => recipe.Name));
 ```
 
 `AutomationId` is the name that UI tests use to find the list. For more, see [Accessibility](../accessibility.md).
@@ -518,36 +581,36 @@ new CollectionView()
 
 | `CollectionView` property | Type | In C# Markup |
 | ------------------------- | ---- | ------------ |
-| `CanMixGroups` | `bool` | `new CollectionView { CanMixGroups = true }` |
-| `CanReorderItems` | `bool` | `new CollectionView { CanReorderItems = true }` |
+| `CanMixGroups` | `bool` | `CanMixGroups(true)` |
+| `CanReorderItems` | `bool` | `CanReorderItems(true)` |
 | `EmptyView` | `object` | `EmptyView("No recipes yet")` |
 | `EmptyViewTemplate` | `DataTemplate` | `EmptyViewTemplate(...)` |
-| `Footer` | `object` | `new CollectionView { Footer = "End of the list" }` |
-| `FooterTemplate` | `DataTemplate` | `new CollectionView { FooterTemplate = ... }` |
-| `GroupFooterTemplate` | `DataTemplate` | `new CollectionView { GroupFooterTemplate = ... }` |
-| `GroupHeaderTemplate` | `DataTemplate` | `new CollectionView { GroupHeaderTemplate = ... }` |
-| `Header` | `object` | `new CollectionView { Header = "My recipes" }` |
-| `HeaderTemplate` | `DataTemplate` | `new CollectionView { HeaderTemplate = ... }` |
+| `Footer` | `object` | `Footer("End of the list")` |
+| `FooterTemplate` | `DataTemplate` | `FooterTemplate(...)` |
+| `GroupFooterTemplate` | `DataTemplate` | `GroupFooterTemplate(...)` |
+| `GroupHeaderTemplate` | `DataTemplate` | `GroupHeaderTemplate(...)` |
+| `Header` | `object` | `Header("My recipes")` |
+| `HeaderTemplate` | `DataTemplate` | `HeaderTemplate(...)` |
 | `HorizontalScrollBarVisibility` | `ScrollBarVisibility` | `HorizontalScrollBarVisibility(ScrollBarVisibility.Never)` |
-| `IsGrouped` | `bool` | `new CollectionView { IsGrouped = true }` |
-| `ItemSizingStrategy` | `ItemSizingStrategy` | `new CollectionView { ItemSizingStrategy = ItemSizingStrategy.MeasureFirstItem }` |
-| `ItemsLayout` | `IItemsLayout` | `new CollectionView { ItemsLayout = ... }`, see [Layout](#layout) |
+| `IsGrouped` | `bool` | `IsGrouped(true)` |
+| `ItemSizingStrategy` | `ItemSizingStrategy` | `ItemSizingStrategy(ItemSizingStrategy.MeasureFirstItem)` |
+| `ItemsLayout` | `IItemsLayout` | `VerticalList()`, `VerticalGrid(span: 2)` and others, or `ItemsLayout(...)`, see [Layout](#layout) |
 | `ItemsSource` | `IEnumerable` | `ItemsSource(...)` |
 | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode(ItemsUpdatingScrollMode.KeepScrollOffset)` |
-| `ItemTemplate` | `DataTemplate` | `ItemTemplate(...)` |
+| `ItemTemplate` | `DataTemplate` | `ItemTemplate(...)`, `ItemTemplateSelector(...)` |
 | `RemainingItemsThreshold` | `int` | `RemainingItemsThreshold(5)` |
 | `RemainingItemsThresholdReachedCommand` | `ICommand` | `RemainingItemsThresholdReachedCommand(command)` |
 | `RemainingItemsThresholdReachedCommandParameter` | `object` | `RemainingItemsThresholdReachedCommandParameter("older")` |
-| `SelectedItem` | `object` | `Bind(CollectionView.SelectedItemProperty, ...)` |
-| `SelectedItems` | `IList<object>` | `Bind(CollectionView.SelectedItemsProperty, ...)` |
-| `SelectionChangedCommand` | `ICommand` | `Bind(CollectionView.SelectionChangedCommandProperty, ...)` |
-| `SelectionChangedCommandParameter` | `object` | `new CollectionView { SelectionChangedCommandParameter = "recipes" }` |
-| `SelectionMode` | `SelectionMode` | `new CollectionView { SelectionMode = SelectionMode.Single }` |
+| `SelectedItem` | `object` | `SelectedItem(...)`, or `Bind(CollectionView.SelectedItemProperty, ...)` |
+| `SelectedItems` | `IList<object>` | `SelectedItems(...)`, or `Bind(CollectionView.SelectedItemsProperty, ...)` |
+| `SelectionChangedCommand` | `ICommand` | `BindCommand(...)`, or `SelectionChangedCommand(...)` |
+| `SelectionChangedCommandParameter` | `object` | `SelectionChangedCommandParameter("recipes")` |
+| `SelectionMode` | `SelectionMode` | `SelectionMode(SelectionMode.Single)` |
 | `VerticalScrollBarVisibility` | `ScrollBarVisibility` | `VerticalScrollBarVisibility(ScrollBarVisibility.Never)` |
 
 ## Examples
 
-You can find a `CollectionView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsPage.cs).
+The [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup) has a grid of cards with selection in [StoryFeedPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/Lists/StoryFeedPage.cs), a chat with a `TemplateSelector<TItem>` in [ChatPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/Lists/ChatPage.cs), and a news list in [NewsPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsPage.cs).
 
 ## API
 

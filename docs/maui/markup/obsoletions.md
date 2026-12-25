@@ -48,7 +48,7 @@ new EntryCell().TextCenter();
 
 // Use
 new CollectionView()
-    .ItemTemplate(new DataTemplate(() => new Entry().TextCenter()));
+    .ItemTemplate(() => new Entry().TextCenter());
 ```
 
 ## See also

@@ -126,7 +126,7 @@ class OrdersPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Order order) => order.Number,
@@ -134,7 +134,7 @@ class OrdersPage : ContentPage
                 .BindCommand(
                     static (OrdersViewModel vm) => vm.CancelCommand,
                     source: viewModel,
-                    parameterGetter: static (Order order) => order.Number)));
+                    parameterGetter: static (Order order) => order.Number));
     }
 }
 ```
@@ -154,7 +154,7 @@ class OrderHistoryPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Order order) => order.Number,
@@ -162,7 +162,7 @@ class OrderHistoryPage : ContentPage
                 .BindCommand(
                     static (OrdersViewModel vm) => vm.RepeatCommand,
                     source: viewModel,
-                    parameterGetter: static (Order order) => order)));
+                    parameterGetter: static (Order order) => order));
     }
 }
 ```
@@ -176,6 +176,7 @@ class OrderHistoryPage : ContentPage
 | [`Button`](controls/button.md), [`ImageButton`](controls/imagebutton.md) | clicks the button |
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
+| [`CollectionView`](controls/collectionview.md) | changes the selection |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
 | `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
 
@@ -197,6 +198,33 @@ class OrderPage : ContentPage
 }
 ```
 
+### Pass the selected item of a list
+
+On a `CollectionView`, `BindCommand` runs the command when the selection changes. The command's parameter is `null` unless you set it. To pass the selected item, bind `SelectionChangedCommandParameter` to the list:
+
+```csharp
+class OrderListPage : ContentPage
+{
+    public OrderListPage(OrdersViewModel viewModel)
+    {
+        BindingContext = viewModel;
+
+        Content = new CollectionView()
+            .Assign(out CollectionView orderList)
+            .SelectionMode(SelectionMode.Single)
+            .ItemsSource(viewModel.Orders)
+            .ItemTemplate(() => new Label()
+                .Bind(Label.TextProperty, static (Order order) => order.Number)
+                .Padding(16, 12))
+            .BindCommand(static (OrdersViewModel vm) => vm.OpenCommand)
+            .Bind(
+                CollectionView.SelectionChangedCommandParameterProperty,
+                static (CollectionView list) => list.SelectedItem,
+                source: orderList);
+    }
+}
+```
+
 ## Commands of other controls
 
 These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md):
@@ -208,7 +236,6 @@ These controls have a command, but `BindCommand` doesn't know it. Bind the comma
 | [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
 | [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
-| [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
 | [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more](controls/collectionview.md#load-more). |
 | [`CarouselView`](controls/carouselview.md) | `CurrentItemChangedCommand`, `PositionChangedCommand` | another item is shown |
 
@@ -224,31 +251,7 @@ new Entry { ReturnType = ReturnType.Search }
     .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
 ```
 
-Each of these commands, except those of `Slider`, has a parameter, such as `ReturnCommandParameter`. Set it in the braces, or bind it. This list passes the selected item:
-
-```csharp
-class OrderListPage : ContentPage
-{
-    public OrderListPage(OrdersViewModel viewModel)
-    {
-        BindingContext = viewModel;
-
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
-            .Assign(out CollectionView list)
-            .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Label()
-                .Bind(Label.TextProperty, static (Order order) => order.Number)
-                .Padding(16, 12)))
-            .Bind(
-                CollectionView.SelectionChangedCommandProperty,
-                static (OrdersViewModel vm) => vm.OpenCommand)
-            .Bind(
-                CollectionView.SelectionChangedCommandParameterProperty,
-                static (CollectionView view) => view.SelectedItem,
-                source: list);
-    }
-}
-```
+Each of these commands, except those of `Slider`, has a parameter, such as `ReturnCommandParameter`. Set it in the braces, or bind it. A `CarouselView` also has methods for its commands and their parameters, such as `CurrentItemChangedCommandParameter`.
 
 ## Views without a command
 

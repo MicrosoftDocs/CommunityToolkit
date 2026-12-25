@@ -22,6 +22,8 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM014`](#mctm014) | Error | A template creates something that its control can't show, or `Header`, `Footer` or `EmptyView` gets a template or a lambda. | Create a view, or use `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate`. | Yes, for some cases |
+| [`MCTM016`](#mctm016) | Warning | A lambda that chooses the template of each item creates a new template each time. | Keep the templates in fields, or use `TemplateSelector<TItem>`. | Yes, for some cases |
 
 ## MCTM001
 
@@ -47,6 +49,8 @@ The analyzer proves the type in these cases:
 - A page or view sets its `BindingContext` in its constructor, or passes it to the constructor of a base class in the same project, and builds its `Content` there. `this.Content(...)`, and `this.Children(...)` in a layout, work too.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
 - The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
+- The view is in another inline [template](data-templates.md) whose binding context the code shows: a group header or footer, a `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate`, or the `ControlTemplate` of a `ContentView`.
+- The view is in a `Case` or `When` template of a `TemplateSelector<TItem>`, or in a template that the lambda of `ItemTemplateSelector` creates.
 
 For a class that derives from `DataTemplate`, see [`MCTM002`](#mctm002).
 
@@ -167,8 +171,8 @@ class NewsPage : ContentPage
     public NewsPage()
     {
         Content = new CollectionView()
-            .ItemTemplate(new DataTemplate(() => new Label()
-                .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text)))
+            .ItemTemplate(() => new Label()
+                .Bind(Label.TextProperty, static (CommentModel comment) => comment.Text))
             .Bind(
                 CollectionView.ItemsSourceProperty,
                 static (NewsViewModel viewModel) => viewModel.Stories);
@@ -184,13 +188,33 @@ class NewsPage : ContentPage
     public NewsPage()
     {
         Content = new CollectionView()
-            .ItemTemplate(new DataTemplate(() => new Label()
-                .Bind(Label.TextProperty, static (StoryModel story) => story.Title)))
+            .ItemTemplate(() => new Label()
+                .Bind(Label.TextProperty, static (StoryModel story) => story.Title))
             .Bind(
                 CollectionView.ItemsSourceProperty,
                 static (NewsViewModel viewModel) => viewModel.Stories);
     }
 }
+```
+
+### A case of a template selector
+
+Example that triggers it, where `UserMessage` derives from `ChatMessage`:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(new TemplateSelector<ChatMessage>()
+        .Case<UserMessage>(() => new Label()
+            .Bind(Label.TextProperty, static (ChatViewModel viewModel) => viewModel.Title)));
+```
+
+How to fix it:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(new TemplateSelector<ChatMessage>()
+        .Case<UserMessage>(() => new Label()
+            .Bind(Label.TextProperty, static (UserMessage message) => message.Text)));
 ```
 
 ### What the analyzer does not report
@@ -206,7 +230,9 @@ The analyzer reports only what your code shows. It reports nothing in these case
 - The analyzer can't read that code, because it's in a `virtual` method, or in another project or library that gets the page.
 - The base page is in another project or library.
 - You bind your own control, or a view that you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. The same applies when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because the analyzer can't read that XAML.
-- The template comes from a `DataTemplateSelector`, from `new DataTemplate(typeof(...))` or from a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`.
+- The template comes from your own `DataTemplateSelector`, a `FuncDataTemplateSelector<TItem>`, a `DataTemplate<T>`, `new DataTemplate(typeof(...))` or a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`.
+- The view is in the `Default` template of a `TemplateSelector<TItem>`, in an `IndicatorTemplate`, or in the `ControlTemplate` of a page or a `RadioButton`.
+- `Header`, `Footer` or `EmptyView` is a view, not data for its template.
 - The `CollectionView` or other items view is in a field, a property or a variable, or a method returns it. Later code can then give it other items.
 - Your own control declares the `ItemsSource` or `ItemTemplate` property itself. It can then change the items before the template gets them.
 - The page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`. The binding isn't checked until the page has its own.
@@ -296,7 +322,7 @@ On the `new` in the wrong place, when the binding fits another place, or the tem
 
 `StoryDataTemplate's Bind getter takes 'StoryModel', but each item of this CollectionView's ItemsSource is 'CommentModel', which can never be 'StoryModel', so the binding throws InvalidOperationException; use a DataTemplate whose bindings take 'CommentModel', or an ItemsSource of 'StoryModel' items`
 
-The analyzer doesn't see a use in a `DataTemplateSelector` or a variable, so such a use doesn't move the error to the `new`.
+A use in a `Case`, `When` or `Default` of a `TemplateSelector<TItem>`, or in the lambda of `ItemTemplateSelector` or `FuncDataTemplateSelector<TItem>`, is a use where the analyzer can't tell the items. The analyzer doesn't see a use in your own `DataTemplateSelector` or through a variable, so such a use doesn't move the error to the `new`.
 
 ### When it appears
 
@@ -579,6 +605,28 @@ Content = new Grid()
 - When a `Style` of the same `Grid` sets `RowDefinitions` or `ColumnDefinitions`, the fix changes which rows or columns the `Grid` has: the methods replace the ones of the style, and `= { ... }` doesn't.
 - Columns work the same way. Comments between the definitions stay.
 
+### Templates
+
+The fix also converts template properties. A new `DataTemplate` or `ControlTemplate` around a lambda becomes the lambda.
+
+Before:
+
+```csharp
+var list = new CollectionView
+{
+    ItemTemplate = new DataTemplate(() => new Label())
+};
+```
+
+After:
+
+```csharp
+var list = new CollectionView()
+    .ItemTemplate(() => new Label());
+```
+
+A template that isn't made from a lambda stays as it is, such as `new DataTemplate(CreateHeader)` or `new DataTemplate(typeof(Label))`.
+
 ### An object that converts partly
 
 In this example, `SectionLayout` is your own layout, and its `Title` property has no C# Markup method:
@@ -758,8 +806,159 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 dotnet_diagnostic.MCTM011.severity = warning
 ```
 
+## MCTM014
+
+**Template creates a type that its control can't show** (Error, category `Usage`)
+
+The template methods, `DataTemplate` and `ControlTemplate` take a `Func<object>`, so the compiler accepts a lambda that creates anything. .NET MAUI then throws an exception or shows nothing. `MCTM014` reports what the code shows is wrong, at build time. It has three messages:
+
+- `'{0}' needs a template that creates a '{1}'. This one creates '{2}', so .NET MAUI throws an exception or doesn't show it.`
+- `A layout's 'ItemTemplate' throws NotSupportedException for a DataTemplateSelector. Use 'ItemTemplateSelector' instead.`
+- `'{0}' takes what it shows, so with a function or a template .NET MAUI shows its type name or nothing. Pass what to show, or use '{0}Template'.`
+
+`{0}` is the property, such as `ItemTemplate` or `Header`. `{1}` is the type that the property needs, and `{2}` is the type that the template creates.
+
+Most templates need a view. `ShellContent.ContentTemplate` and `TabbedPage.ItemTemplate` need a page, and `ListView.ItemTemplate` needs a cell.
+
+### A wrong type
+
+Example that triggers it:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(() => new ContentPage { Content = new Label().Text("Story") });
+```
+
+How to fix it:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(() => new Label().Text("Story"));
+```
+
+### A selector for a layout
+
+Example that triggers it:
+
+```csharp
+new VerticalStackLayout()
+    .ItemTemplate(new TemplateSelector<ChatMessage>().Default(() => new Label()));
+```
+
+How to fix it:
+
+```csharp
+new VerticalStackLayout()
+    .ItemTemplateSelector(new TemplateSelector<ChatMessage>().Default(() => new Label()));
+```
+
+### A lambda or a template for Header, Footer or EmptyView
+
+Example that triggers it:
+
+```csharp
+new CollectionView()
+    .Header(() => new Label().Text("Today"));
+```
+
+How to fix it, with the view itself:
+
+```csharp
+new CollectionView()
+    .Header(new Label().Text("Today"));
+```
+
+A template for one of these goes to `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate`.
+
+### What MCTM014 does not report
+
+The analyzer reports only what your code shows. It reports nothing in these cases:
+
+- The template comes from a field, a variable or a method call, or from your own class that derives from `DataTemplate`. For `Header`, `Footer` and `EmptyView`, every template is reported.
+- The lambda or method returns `object`, an interface or a type parameter.
+- The template comes from a `FuncDataTemplateSelector<TItem>` or your own selector class.
+- The property belongs to your own control.
+- A selector is given to `IndicatorTemplate`. It throws a `NotSupportedException` when the app runs.
+- Your code calls `SetValue`, or your own method on a template, which can return another template.
+
+### Code fixes for MCTM014
+
+The light bulb offers one fix, when what the template creates shows what you meant:
+
+- **`Leave out the ViewCell`** or **`Leave out the ContentPage`**: creates the view inside the cell or page.
+- **`Put the view in a ContentPage`**: for a lambda that creates a view where the property needs a page.
+- **`Use the template itself`**: for a lambda or method that returns a `DataTemplate`.
+- **`Use ItemTemplateSelector`**: for a selector on a layout.
+- **`Pass what the function creates`**: for a lambda or method that you gave to `Header`, `Footer` or `EmptyView`.
+- **`Use HeaderTemplate`**, **`Use FooterTemplate`** or **`Use EmptyViewTemplate`**: for a template that you gave to `Header`, `Footer` or `EmptyView`.
+
+There's no fix when nothing says what you meant. For example, your own page class around a view can do more in its constructor, and a `ContentPage` or cell that sets more than its content can't be left out. There's also no fix when it would lose a comment or code in `#if`.
+
+### Change the severity of MCTM014
+
+`MCTM014` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM014.severity = warning
+```
+
+## MCTM016
+
+**Selector lambda creates a new template each time** (Warning, category `Usage`)
+
+Message: `This lambda creates a new DataTemplate each time the list asks for one, so the list can't reuse its rows. Keep the templates in fields, or use TemplateSelector<{0}>.`
+
+`{0}` is the item type.
+
+A list reuses a row only for an item with the same template object. A new template for each item means a new row every time, and on Android the old templates stay in memory.
+
+The analyzer checks the lambda of `ItemTemplateSelector` on a `CollectionView` or `CarouselView`, and of `FuncDataTemplateSelector<TItem>`.
+
+Example that triggers it:
+
+```csharp
+new CollectionView()
+    .ItemTemplateSelector((ChatMessage message) => message.IsSystem
+        ? new DataTemplate(() => new SystemBubble())
+        : new DataTemplate(() => new UserBubble()));
+```
+
+How to fix it:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(new TemplateSelector<ChatMessage>()
+        .When(message => message.IsSystem, () => new SystemBubble())
+        .Default(() => new UserBubble()));
+```
+
+With the fix, an item that isn't a `ChatMessage` gets the `Default` template. The first code throws an `InvalidOperationException` for it. You can also keep the templates in fields and return those, see [ItemTemplateSelector with a lambda](data-templates.md#itemtemplateselector-with-a-lambda).
+
+A template that reads the item, such as `new DataTemplate(() => new Label().Text(person.Name))`, needs a binding instead:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(() => new Label()
+        .Bind(Label.TextProperty, static (Person person) => person.Name));
+```
+
+### Code fix for MCTM016
+
+The light bulb offers **`Use TemplateSelector<ChatMessage>`**, with your item type, when the lambda is one `?:` expression or returns one. The templates can't use the item or a variable from the condition, and can't have `Set`, `Bind` or an initializer. A stored template in the expression must keep its value: a `readonly` field, a property without a setter, or a variable that is not assigned again. In other cases, such as a `switch` expression, change the code yourself.
+
+### Change the severity of MCTM016
+
+`MCTM016` is a warning by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM016.severity = error
+```
+
 ## See also
 
+- [Data templates](data-templates.md)
 - [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type)
 - [Bindings](bindings.md)
 - [Commands](commands.md)

@@ -65,13 +65,13 @@ A binding needs three things:
 
 The bindings that these lambdas create work in apps that use trimming or NativeAOT. The overloads that take the name of a property as a `string` aren't safe there, because trimming can remove the property.
 
-`Bind` returns the control, so you can chain it with other methods. It works on every control, layout and page. For a property of the page itself, write `this.Bind(TitleProperty, ...)` in its constructor.
+`Bind` returns the control, so you can chain it with other methods. It works on every control, layout and page. For a property of the page itself, write `this.Bind(TitleProperty, ...)` in its constructor. To bind each view that a template creates, you can also call [`Bind` on a `DataTemplate`](data-templates.md#set-values-on-a-template).
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
 
 ## The binding context
 
-A binding reads from the `BindingContext` of its control. A control without its own binding context uses the one of its parent. So you set it once, on the page, as in the first sample. In a list, the binding context of each row is its item. For a sample, see [Item template](controls/collectionview.md#item-template).
+A binding reads from the `BindingContext` of its control. A control without its own binding context uses the one of its parent. So you set it once, on the page, as in the first sample. In a list, the binding context of each row is its item. For a sample, see [Item template](controls/collectionview.md#item-template). Other [templates](data-templates.md#bindings-in-a-template), such as a header or a group header, have other binding contexts.
 
 When the binding context isn't set, the control shows no value. There's no exception. When it has another type than the one in the lambda, `Bind` [throws an exception](#a-binding-context-of-the-wrong-type).
 
@@ -380,7 +380,7 @@ class VolumePage : ContentPage
 }
 ```
 
-[`Assign`](assign-and-invoke.md) puts the control in a variable. In a list, `source` gives a row access to the view model of the page. For a sample, see [Commands](commands.md#run-a-command-from-a-list).
+[`Assign`](assign-and-invoke.md) puts the control in a variable. In a list, `source` gives a row access to the view model of the page. For a sample, see [Reach the page's view model from a row](data-templates.md#reach-the-pages-view-model-from-a-row).
 
 Use the parameter of the lambda. A lambda that uses a variable instead, such as `_ => slider.Value`, reads the value once and doesn't follow its changes. With `static`, such a lambda doesn't compile.
 
@@ -601,6 +601,7 @@ You can find the source code for `Bind` over on the [.NET MAUI Community Toolkit
 
 - [Data binding in .NET MAUI](/dotnet/maui/fundamentals/data-binding/)
 - [Commands](commands.md)
+- [Data templates](data-templates.md)
 - [FuncConverter](converters/func-converter.md)
 - [FuncMultiConverter](converters/func-multi-converter.md)
 - [Assign, Invoke and Behaviors](assign-and-invoke.md)

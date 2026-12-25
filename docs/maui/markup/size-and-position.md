@@ -372,7 +372,18 @@ new Button()
     .Column(0);
 ```
 
-To give a view the space that the other views leave, put it in a `*` row or column of a `Grid`.
+To give a view the space that the other views leave, put it in a `Star` row or column of a [`Grid`](layouts/grid.md). `RowDefinitions` and `ColumnDefinitions` set the sizes of the rows and columns, and `Spacing` sets the space between them. Here, the `Star` row takes the height that the `Auto` row leaves:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+new Grid()
+    .RowDefinitions(Auto, Star)
+    .Spacing(12)
+    .Children(
+        new Label().Text("Notes").Row(0).Column(0),
+        new Editor().Row(1).Column(0));
+```
 
 To move, turn or scale a view without changing the layout, see [Colors, visibility and transforms](appearance.md).
 

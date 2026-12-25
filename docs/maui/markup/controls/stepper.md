@@ -20,11 +20,11 @@ class BookingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            ColumnDefinitions = Columns.Define(Star, Auto),
-            Children =
-            {
+        Content = new Grid()
+            .ColumnDefinitions(Star, Auto)
+            .Padding(24)
+            .Top()
+            .Children(
                 new Label().FontSize(18).Row(0).Column(0).CenterVertical()
                     .Bind(
                         Label.TextProperty,
@@ -37,9 +37,7 @@ class BookingPage : ContentPage
                     .Bind(
                         Stepper.ValueProperty,
                         static (BookingViewModel vm) => vm.Guests,
-                        static (BookingViewModel vm, int guests) => vm.Guests = guests)
-            }
-        }.Padding(24).Top();
+                        static (BookingViewModel vm, int guests) => vm.Guests = guests));
     }
 }
 

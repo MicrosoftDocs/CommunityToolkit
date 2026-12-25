@@ -138,7 +138,7 @@ These tables show what you can set with C# Markup, and which method does it. Som
 A few methods need one more line at the top of the file:
 
 - `Left`, `Right`, `TextLeft` and `TextRight`: `using CommunityToolkit.Maui.Markup.LeftToRight;`, or [`RightToLeft`](size-and-position.md#righttoleft) for a language that reads from right to left
-- `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
+- `Auto`, `Star`, `Stars`, `Repeat`, `All`, `Last`, `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
 
 A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
 
@@ -169,7 +169,8 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Both positions | `HorizontalOptions`, `VerticalOptions` | `Center`, `Fill` | [Size, margin and position](size-and-position.md) |
 | Left or right side | `HorizontalOptions` | `Left`, `Right` | [Size, margin and position](size-and-position.md) |
 | Right-to-left layout | `FlowDirection` | `FlowDirection` | [Size, margin and position](size-and-position.md) |
-| Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `Rows.Define`, `Columns.Define` | [Grid](layouts/grid.md) |
+| Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `RowDefinitions`, `ColumnDefinitions`, `Repeat` | [Grid](layouts/grid.md) |
+| Space between rows and columns of a `Grid` | `RowSpacing`, `ColumnSpacing` | `RowSpacing`, `ColumnSpacing`, `Spacing` | [Grid](layouts/grid.md) |
 | Cell of a `Grid` | `Grid.Row`, `Grid.Column` | `Row`, `Column` | [Grid](layouts/grid.md) |
 | Several cells of a `Grid` | `Grid.RowSpan`, `Grid.ColumnSpan` | `RowSpan`, `ColumnSpan` | [Grid](layouts/grid.md) |
 | Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |

@@ -20,11 +20,11 @@ class FruitPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Star), RowSpacing = 12, Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Star)
+            .RowSpacing(12)
+            .Children(
                 new SearchBar()
                     .Placeholder("Search fruit")
                     .Bind(
@@ -33,9 +33,7 @@ class FruitPage : ContentPage
                         static (FruitViewModel vm, string? query) => vm.Query = query ?? "")
                     .Row(0).Column(0),
 
-                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0)
-            }
-        };
+                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0));
     }
 }
 

@@ -23,33 +23,30 @@ class LoginPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(
-                (Row.Email, Auto), (Row.Code, Auto), (Row.SignIn, Auto)),
-            ColumnDefinitions = Columns.Define((Column.Label, Auto), (Column.Input, Star)),
-            RowSpacing = 16,
-            ColumnSpacing = 12
-        }
-        .Children(
-            new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
-            new Entry { Keyboard = Keyboard.Email }
-                .Row(Row.Email).Column(Column.Input)
-                .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
-                    static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
+        Content = new Grid()
+            .RowDefinitions((Row.Email, Auto), (Row.Code, Auto), (Row.SignIn, Auto))
+            .ColumnDefinitions((Column.Label, Auto), (Column.Input, Star))
+            .RowSpacing(16)
+            .ColumnSpacing(12)
+            .Children(
+                new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
+                new Entry { Keyboard = Keyboard.Email }
+                    .Row(Row.Email).Column(Column.Input)
+                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
+                        static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
 
-            new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
-            new Entry { Keyboard = Keyboard.Numeric }
-                .Row(Row.Code).Column(Column.Input)
-                .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
-                    static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
+                new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
+                new Entry { Keyboard = Keyboard.Numeric }
+                    .Row(Row.Code).Column(Column.Input)
+                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
+                        static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
 
-            new Button()
-                .Text("Sign in")
-                .Row(Row.SignIn).Column(Column.Label, Column.Input)
-                .BindCommand(static (LoginViewModel vm) => vm.SignInCommand))
-        .Padding(24)
-        .CenterVertical();
+                new Button()
+                    .Text("Sign in")
+                    .Row(Row.SignIn).Column(Column.Label, Column.Input)
+                    .BindCommand(static (LoginViewModel vm) => vm.SignInCommand))
+            .Padding(24)
+            .CenterVertical();
     }
 }
 
@@ -63,7 +60,7 @@ class LoginViewModel
 
 ![A login form with the labels Email and Code beside their fields and a blue Sign in button below them](../../images/markup/grid-login.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `RowSpacing`, go in the braces after `new Grid`. [Properties](#properties) lists them.
+Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Grid`. [Properties](#properties) lists the grid's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -82,7 +79,7 @@ It skips `null`, so you can write a condition such as `isNew ? newLabel : null` 
 
 ## Defining Rows + Columns
 
-`Rows.Define` and `Columns.Define` create the rows and columns of a `Grid`. Give one size for each row or column. Add this line at the top of your file to use them:
+`RowDefinitions` and `ColumnDefinitions` set the rows and columns of a `Grid`. Give one size for each row or column. Each call replaces the rows or columns that the grid already has. To write `Auto`, `Star` and `Stars` without a class name, add this line at the top of your file:
 
 ```csharp
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
@@ -102,18 +99,16 @@ The following `Grid` has two rows and three columns:
 ```csharp
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-new Grid
-{
-    RowDefinitions = Rows.Define(Auto, Star),
-    ColumnDefinitions = Columns.Define(60, Star, Stars(2))
-}
-.Children(
-    new Label().Text("Mon").Row(0).Column(0),
-    new Label().Text("Morning").Row(0).Column(1),
-    new Label().Text("Afternoon").Row(0).Column(2),
-    new Label().Text("9").Row(1).Column(0),
-    new Label().Text("Team meeting").Row(1).Column(1),
-    new Label().Text("Design review").Row(1).Column(2));
+new Grid()
+    .RowDefinitions(Auto, Star)
+    .ColumnDefinitions(60, Star, Stars(2))
+    .Children(
+        new Label().Text("Mon").Row(0).Column(0),
+        new Label().Text("Morning").Row(0).Column(1),
+        new Label().Text("Afternoon").Row(0).Column(2),
+        new Label().Text("9").Row(1).Column(0),
+        new Label().Text("Team meeting").Row(1).Column(1),
+        new Label().Text("Design review").Row(1).Column(2));
 ```
 
 Rows and columns start at 0. A `Grid` without definitions has one row and one column. Views in the same cell are drawn on top of each other, the last one in front.
@@ -127,9 +122,80 @@ grid.RowDefinitions.Add(new RowDefinition(Auto));
 grid.Children.Add(new Label().Text("Lunch").Row(2).Column(1));
 ```
 
+Inside a class that derives from `Grid`, write `this.RowDefinitions(...)`. The same goes for `ColumnDefinitions` and the [spacing methods](#spacing). Without `this.`, the code doesn't compile.
+
+### Repeat
+
+`Repeat` gives the same size several times. The size comes first: `Repeat(40, 3)` is three rows or columns of 40. A keypad has four equal rows and three equal columns:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+new Grid()
+    .RowDefinitions(Repeat(Star, 4))
+    .ColumnDefinitions(Repeat(Star, 3));
+```
+
+To add other sizes before or after the repeated ones, spread the result with `..`. This grid has one `Auto` row for each item and then a `Star` row:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+string[] items = ["Tea", "Coffee"];
+
+new Grid().RowDefinitions([.. Repeat(Auto, items.Length), Star]);
+```
+
+A negative count throws an `ArgumentOutOfRangeException`.
+
+### XAML text
+
+Both methods also take the text that XAML uses. This helps when you move a page from XAML:
+
+```csharp
+new Grid()
+    .RowDefinitions("Auto,*,2*")
+    .ColumnDefinitions("100,*");
+```
+
+- A comma separates two rows or columns. A number always has a decimal point, such as `2.5*`, in every culture.
+- Don't build the text from numbers. `$"{width},*"` writes a decimal comma in some cultures. Pass the numbers instead: `.ColumnDefinitions(width, Star)`.
+- Pass the text on its own. Next to other sizes, as in `.RowDefinitions("1,5*", Star)`, .NET MAUI reads the text as one size, and the first row becomes `15*`.
+- A value that isn't `Auto`, a star value or a number throws a `FormatException`. A negative number throws an `ArgumentException`.
+
+### A collection that you keep
+
+`RowDefinitions` and `ColumnDefinitions` also take a `RowDefinitionCollection` or a `ColumnDefinitionCollection`. To change a row later, keep the row in a variable:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+RowDefinition detailsRow = new(0);
+
+new Grid().RowDefinitions([new RowDefinition(Star), detailsRow]);
+
+// Later, when the details open
+detailsRow.Height = 200;
+```
+
+The grid keeps the collection itself, not a copy. Give each grid its own, because a row that you add to a shared collection appears in every grid that uses it.
+
+### Rows.Define and Columns.Define
+
+`Rows.Define` and `Columns.Define` create a collection without setting it on a grid. They take sizes or names:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+RowDefinitionCollection rows = Rows.Define(Auto, Star);
+ColumnDefinitionCollection columns = Columns.Define(30, Star, Stars(2));
+```
+
+Don't pass XAML text to them. `Rows.Define("Auto,*")` throws a `FormatException`, and `Columns.Define("100,*")` creates a single `100*` column.
+
 ## Defining Rows + Columns Using Enums
 
-With enums, you name the rows and columns instead of counting them. To add a row, add its name to the enum and its size to `Rows.Define`. The other views keep their place.
+With enums, you name the rows and columns instead of counting them. To add a row, add its name to the enum and its size to `RowDefinitions`. The other views keep their place.
 
 ### Example
 
@@ -140,15 +206,13 @@ enum Row { Title, Price }
 
 enum Column { Image, Text }
 
-new Grid
-{
-    RowDefinitions = Rows.Define((Row.Title, Auto), (Row.Price, Auto)),
-    ColumnDefinitions = Columns.Define((Column.Image, 80), (Column.Text, Star))
-}
-.Children(
-    new Image().Source("photo.png").Row(Row.Title, Row.Price).Column(Column.Image),
-    new Label().Text("Mountain poster").Row(Row.Title).Column(Column.Text),
-    new Label().Text("$12").Row(Row.Price).Column(Column.Text));
+new Grid()
+    .RowDefinitions((Row.Title, Auto), (Row.Price, Auto))
+    .ColumnDefinitions((Column.Image, 80), (Column.Text, Star))
+    .Children(
+        new Image().Source("photo.png").Row(Row.Title, Row.Price).Column(Column.Image),
+        new Label().Text("Mountain poster").Row(Row.Title).Column(Column.Text),
+        new Label().Text("$12").Row(Row.Price).Column(Column.Text));
 ```
 
 List the names in the order of the enum, with the values 0, 1, 2 and so on. Another order, or a gap, throws an `ArgumentException`.
@@ -241,11 +305,20 @@ new Button().Text("Help")
 
 ## Spacing
 
-A `Grid` has no space between its rows and columns. Set it with `RowSpacing` and `ColumnSpacing` in the braces. `Padding` is the space between the edge of the grid and its views:
+A `Grid` has no space between its rows and columns. `Spacing` sets the same space between the rows and between the columns. `Padding` is the space between the edge of the grid and its views:
 
 ```csharp
-new Grid { RowSpacing = 8, ColumnSpacing = 16 }
+new Grid()
+    .Spacing(12)
     .Padding(24);
+```
+
+For two different values, use `RowSpacing` and `ColumnSpacing`:
+
+```csharp
+new Grid()
+    .RowSpacing(8)
+    .ColumnSpacing(16);
 ```
 
 ## Bindings
@@ -393,12 +466,12 @@ For more, see [Accessibility](../accessibility.md).
 | `Grid` property | Type | In C# Markup |
 | --------------- | ---- | ------------ |
 | `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
-| `ColumnDefinitions` | `ColumnDefinitionCollection` | `new Grid { ColumnDefinitions = Columns.Define(Star, Auto) }` |
-| `ColumnSpacing` | `double` | `new Grid { ColumnSpacing = 12 }` |
+| `ColumnDefinitions` | `ColumnDefinitionCollection` | `ColumnDefinitions(Star, Auto)` |
+| `ColumnSpacing` | `double` | `ColumnSpacing(12)`, `Spacing(12)` |
 | `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `Padding` | `Thickness` | `Padding(24)`, `Paddings(left: 24)` |
-| `RowDefinitions` | `RowDefinitionCollection` | `new Grid { RowDefinitions = Rows.Define(Auto, Star) }` |
-| `RowSpacing` | `double` | `new Grid { RowSpacing = 16 }` |
+| `RowDefinitions` | `RowDefinitionCollection` | `RowDefinitions(Auto, Star)` |
+| `RowSpacing` | `double` | `RowSpacing(16)`, `Spacing(16)` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 
 The views in a grid have these attached properties:
@@ -412,7 +485,7 @@ A `Grid` can also create its views from a list. See [BindableLayout](bindablelay
 
 ## Examples
 
-You can find C# Markup pages in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `Grid` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
 
 ## API
 

@@ -19,24 +19,20 @@ class EventPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Auto, 1),
-            ColumnDefinitions = Columns.Define(6, Star),
-            RowSpacing = 6,
-            ColumnSpacing = 12,
-            Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Auto, 1)
+            .ColumnDefinitions(6, Star)
+            .RowSpacing(6)
+            .ColumnSpacing(12)
+            .Children(
                 new BoxView { CornerRadius = 3 }
                     .BackgroundColor(Colors.Transparent)
                     .Row(0).RowSpan(2).Column(0)
                     .Bind(BoxView.ColorProperty, static (EventViewModel vm) => vm.CategoryColor),
                 new Label().Text("Design review").FontSize(18).Bold().Row(0).Column(1),
                 new Label().Text("Monday, 10:00 to 11:00").Row(1).Column(1),
-                new BoxView { Color = Colors.Gray }.Row(2).Column(0).ColumnSpan(2)
-            }
-        };
+                new BoxView { Color = Colors.Gray }.Row(2).Column(0).ColumnSpan(2));
     }
 }
 

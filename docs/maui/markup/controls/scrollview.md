@@ -65,7 +65,8 @@ To keep a button on the screen below the scrolling part, use a [`Grid`](../layou
 ```csharp
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-new Grid { RowDefinitions = Rows.Define(Star, Auto) }
+new Grid()
+    .RowDefinitions(Star, Auto)
     .Children(
         new ScrollView()
             .Content(new Label().Text("A long text").Padding(24))

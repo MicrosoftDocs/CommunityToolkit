@@ -20,12 +20,10 @@ class WebContentPage : ContentPage
 
     public WebContentPage()
     {
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Star, Auto, Auto),
-            RowSpacing = 12,
-            Children =
-            {
+        Content = new Grid()
+            .RowDefinitions(Star, Auto, Auto)
+            .RowSpacing(12)
+            .Children(
                 new HybridWebView()
                     .Row(0).Column(0)
                     .Assign(out webView)
@@ -42,9 +40,7 @@ class WebContentPage : ContentPage
                     .Row(2).Column(0)
                     .Margins(left: 16, right: 16, bottom: 16)
                     .Invoke(button => button.Clicked += (_, _) =>
-                        webView.SendRawMessage("Hello from .NET"))
-            }
-        };
+                        webView.SendRawMessage("Hello from .NET")));
     }
 
     void HandleRawMessageReceived(object? sender, HybridWebViewRawMessageReceivedEventArgs e)

@@ -19,14 +19,11 @@ class HelpPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Star, Auto),
-            ColumnDefinitions = Columns.Define(Star, Star),
-            RowSpacing = 12,
-            ColumnSpacing = 12,
-            Children =
-            {
+        Content = new Grid()
+            .RowDefinitions(Star, Auto)
+            .ColumnDefinitions(Star, Star)
+            .Spacing(12)
+            .Children(
                 new WebView()
                     .Row(0).Column(0, 2)
                     .Bind(WebView.SourceProperty, static (HelpViewModel vm) => vm.Url)
@@ -46,9 +43,7 @@ class HelpPage : ContentPage
                     .Margins(right: 16, bottom: 16)
                     .Bind(Button.IsEnabledProperty,
                         static (WebView view) => view.CanGoForward, source: webView)
-                    .Invoke(button => button.Clicked += (_, _) => webView.GoForward())
-            }
-        };
+                    .Invoke(button => button.Clicked += (_, _) => webView.GoForward()));
     }
 }
 

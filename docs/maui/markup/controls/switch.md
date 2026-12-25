@@ -20,12 +20,12 @@ class NotificationsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            ColumnDefinitions = Columns.Define(Star, Auto),
-            ColumnSpacing = 12,
-            Children =
-            {
+        Content = new Grid()
+            .ColumnDefinitions(Star, Auto)
+            .ColumnSpacing(12)
+            .Padding(24)
+            .Top()
+            .Children(
                 new Label().Text("Push notifications").FontSize(18)
                     .Row(0).Column(0).CenterVertical(),
 
@@ -35,9 +35,7 @@ class NotificationsPage : ContentPage
                     .Bind(
                         Switch.IsToggledProperty,
                         static (NotificationsViewModel vm) => vm.IsPushEnabled,
-                        static (NotificationsViewModel vm, bool isOn) => vm.IsPushEnabled = isOn)
-            }
-        }.Padding(24).Top();
+                        static (NotificationsViewModel vm, bool isOn) => vm.IsPushEnabled = isOn));
     }
 }
 

@@ -129,6 +129,7 @@ Other names set something else on your control, and the build warns with [MCTM00
 | `Row` or `Column` of type `int` | The position in a `Grid` |
 | `Order` of type `int`, or `Grow` of type `float` | The value for a `FlexLayout` |
 | `Size` of type `double` | Width and height |
+| `Spacing` of type `double`, on a control that derives from `Grid` | `RowSpacing` and `ColumnSpacing` |
 
 ## Controls with a shared base class
 

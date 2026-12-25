@@ -1,13 +1,13 @@
 ---
 title: RatingView - .NET MAUI Community Toolkit
 author: GeorgeLeithead
-description: "The RatingView is an ItemTemplate designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms."
-ms.date: 09/19/2024
+description: "The RatingView is a control designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms."
+ms.date: 12/25/2026
 ---
 
 # RatingView
 
-The .NET MAUI Community Toolkit `RatingView` is an `ItemTemplate` designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms.
+The .NET MAUI Community Toolkit `RatingView` is a control designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms.
 
 ## Syntax
 
@@ -48,6 +48,7 @@ The following example shows how to create a `RatingView`:
 The equivalent C# code is:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
 partial class MyPage : ContentPage
@@ -85,15 +86,17 @@ partial class MyPage : ContentPage
 | IsReadOnly | `bool` | Gets whether this layout is read-only. The default value is false. This is a bindable property. |
 | Shape | `RatingViewShape` | Gets or sets the rating item shape. The property is of type [`RatingViewShape`](#set-shape) and is an enumeration. The default value is Star. This is a bindable property. |
 | ShapeDiameter | `double` | Gets or sets the shape diameter in points. The default value is 20. |
-| MaximumRating | `int` | Gets or sets the maximum number of ratings. The range of this value is 1 to 25; the default value is 5. This is a bindable property. |
+| MaximumRating | `int` | Gets or sets the maximum number of ratings. The range of this value is 1 to 10, and another value throws an `ArgumentOutOfRangeException`; the default value is 5. This is a bindable property. |
 | RatingChanged | `EventHandler<RatingChangedEventArgs>` | Event occurs when the rating is changed. |
 | FillOption | `RatingViewFillOption` | Gets or sets the element to fill when a Rating is set. The property is of type [`RatingViewFillOption`](#set-fill-option) and is an enumeration. The default value of this property is `RatingViewFillOption.Shape`. This is a bindable property. |
 | Rating | `double` | Gets or sets a value indicating the current rating value, allowing for both pre-defined ratings (e.g., from previous user input or stored data) and updates during runtime as the user interacts with the control. The default value is 0. This is a bindable property. |
 | ShapeBorderColor | `Color` | Gets or sets the border color of the rating item shape. The default value of this is Grey. This is a bindable property. |
-| ShapeBorderThickness | `Thickness` | Gets or sets the border thickness of the rating item shape. The default value is a Thickness with all values set to 1. This is a bindable property. |
+| ShapeBorderThickness | `double` | Gets or sets the border thickness of the rating item shape. The default value is 1. This is a bindable property. |
+| ShapePadding | `Thickness` | Gets or sets the padding around each rating item shape. The default value is 0. This is a bindable property. |
+| Spacing | `double` | Gets or sets the space between the rating item shapes. The default value is 10. This is a bindable property. |
 
 > [!TIP]
-> Additional base class properties can be found in the [HorizontalStackLayout Class](/dotnet/api/microsoft.maui.controls.horizontalstacklayout).
+> Additional base class properties can be found in the [TemplatedView Class](/dotnet/api/microsoft.maui.controls.templatedview).
 
 ## Set custom shape path
 The `CustomShapePath` property is a `string` that allows for the defining of custom SVG paths. This feature enables developers to implement unique SVG shapes, such as distinctive symbols, as rating items.
@@ -103,20 +106,25 @@ The `CustomShapePath` property is a `string` that allows for the defining of cus
 
 The following example sets the custom and shape properties:
 
-![Screenshot of a RatingView custom shape example](../images/views/RatingView_CustomShape.png "RatingView custom shape example")
+![Five diamonds in a row, three of them filled yellow and two empty, on iOS.](../images/views/ratingview-custom.png "RatingView custom shape example")
 
 ```xaml
 <toolkit:RatingView
-	CustomShapePath ="M 12 0C5.388 0 0 5.388 0 12s5.388 12 12 12 12-5.38 12-12c0-6.612-5.38-12-12-12z"
+	CustomShapePath ="M 12 0L24 12 12 24 0 12z"
+	Rating="3"
 	Shape="Custom" />
 ```
 
 The equivalent C# code is:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Views;
+
 RatingView ratingView = new()
 {
-	CustomShapePath = "M 12 0C5.388 0 0 5.388 0 12s5.388 12 12 12 12-5.38 12-12c0-6.612-5.38-12-12-12z",
+	CustomShapePath = "M 12 0L24 12 12 24 0 12z",
+	Rating = 3,
 	Shape = RatingViewShape.Custom,
 };
 ```
@@ -176,7 +184,7 @@ The equivalent C# code is:
 ```csharp
 RatingView readOnlyRatingView = new()
 {
-	IsReadOnly = True,
+	IsReadOnly = true,
 };
 ```
 
@@ -195,14 +203,14 @@ The equivalent C# code is:
 ```csharp
 RatingView ratingView = new()
 {
-	ShapePadding = new Tickness(3, 7, 7, 3),
+	ShapePadding = new Thickness(3, 7, 7, 3),
 };
 ```
 
 ## Set shape diameter
 The `ShapeDiameter` property is a `double` that customizes the shape size to fit the overall design of the application, providing the flexibility to adjust the control to various UI layouts.
 
-The following example sets the item padding property:
+The following example sets the shape diameter property:
 
 ```xaml
 <toolkit:RatingView
@@ -219,7 +227,7 @@ RatingView ratingView = new()
 ```
 
 ## Set maximum rating
-The `MaximumRating` property is an `int` for setting the total number of items (e.g., stars, hearts, etc., or custom shapes) available for rating. This allows for ratings of any scale, such as a 5-star or 10-star system, depending on the needs of the application. The range of this value is 1 to 25; the default value is 5.
+The `MaximumRating` property is an `int` for setting the total number of items (e.g., stars, hearts, etc., or custom shapes) available for rating. This allows for ratings of any scale, such as a 5-star or 10-star system, depending on the needs of the application. The range of this value is 1 to 10, and another value throws an `ArgumentOutOfRangeException`; the default value is 5.
 
 > [!NOTE]
 > If the value is set to 1, the control will toggle the rating between 0 and 1 when clicked/tapped. If the value is set below the current `Rating`, the rating is adjusted accordingly.
@@ -248,25 +256,32 @@ The `FillOption` property is an `enum` of type `RatingViewFillOption` for settin
 
 The following example sets the rating fill property:
 
-![Screenshot of a RatingView rating fill example](../images/views/RatingView_RatingFill.png "RatingView rating fill example")
+![Two rows of five stars with a rating of 2.5, on iOS. In the first row the stars are filled yellow, in the second row the squares behind the stars.](../images/views/ratingview-filloption.png "RatingView rating fill example")
 
 ```xaml
 <toolkit:RatingView
-	FillOption="Shape" />
+	FillOption="Shape"
+	Rating="2.5" />
 <toolkit:RatingView
-	FillOption ="Background" />
+	FillOption ="Background"
+	Rating="2.5" />
 ```
 
 The equivalent C# code is:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Views;
+
 RatingView shapeFillRatingView = new()
 {
 	FillOption = RatingViewFillOption.Shape,
+	Rating = 2.5,
 };
 RatingView itemFillRatingView = new()
 {
 	FillOption = RatingViewFillOption.Background,
+	Rating = 2.5,
 };
 ```
 
@@ -289,8 +304,27 @@ RatingView ratingView = new()
 };
 ```
 
+`Rating` binds `OneWay` by default. Use `Mode=TwoWay` when the view model needs the rating that the user selects. In this example, the view model has a `double` property `Rating`:
+
+```xaml
+<toolkit:RatingView
+	Rating="{Binding Rating, Mode=TwoWay}" />
+```
+
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
+The equivalent C# code is:
+
+```csharp
+RatingView ratingView = new();
+ratingView.SetBinding(RatingView.RatingProperty, static (ViewModel vm) => vm.Rating, BindingMode.TwoWay);
+```
+
+> [!NOTE]
+> `Rating` must be from 0 to `MaximumRating`, otherwise an `ArgumentOutOfRangeException` is thrown. Set `MaximumRating` before `Rating`.
+
 ## Handle rating changed event
-The `RatingChanged` event has the argument type of `RatingChangedEventArgs`. The event is raised when the `Rating` property is changed, and the element `IsReadOnly` is false.
+The `RatingChanged` event has the argument type of `RatingChangedEventArgs`. The event is raised whenever `Rating` changes: when the user taps a shape, and when code or a binding sets it, also while `IsReadOnly` is true.
 
 The `RatingChangedEventArgs` exposes a single property:
 - `Rating` - The new rating value.
@@ -312,7 +346,9 @@ The equivalent C# code is:
 The following example is the code-behind to handle the event:
 
 ```csharp
-void RatingView_RatingChanged(object sender, RatingChangedEventArgs e)
+using CommunityToolkit.Maui.Core;
+
+void RatingView_RatingChanged(object? sender, RatingChangedEventArgs e)
 {
 	double newRating = e.Rating;
 	// The developer can then perform further actions (such as save to DB).
@@ -329,9 +365,9 @@ The `Shape` property is an `enum` of type `RatingViewShape` for setting the rati
 - `Dislike`
 - `Custom` - Requires `CustomShapePath` to first be defined; will throw `InvalidOperationException` if `CustomShapePath` is `null`
 
-The following example sets the rating fill property:
+The following example sets the shape property:
 
-![Screenshot of a RatingView shape example](../images/views/RatingView_Shape.png "RatingView shape example")
+![Six rows of five empty shapes, on iOS: stars, hearts, circles, thumbs up, thumbs down and diamonds.](../images/views/ratingview-shapes.png "RatingView shape example")
 
 ```xaml
 <toolkit:RatingView
@@ -345,13 +381,16 @@ The following example sets the rating fill property:
 <toolkit:RatingView
 	Shape="Dislike" />
 <toolkit:RatingView
-    CustomShapePath="M 12 0C5.388 0 0 5.388 0 12s5.388 12 12 12 12-5.38 12-12c0-6.612-5.38-12-12-12z"
+    CustomShapePath="M 12 0L24 12 12 24 0 12z"
 	Shape="Custom" />
 ```
 
 The equivalent C# code is:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Views;
+
 RatingView starRatingView = new()
 {
 	Shape = RatingViewShape.Star,
@@ -374,7 +413,7 @@ RatingView dislikeRatingView = new()
 };
 RatingView customRatingView = new()
 {
-    CustomShapePath = "M 12 0C5.388 0 0 5.388 0 12s5.388 12 12 12 12-5.38 12-12c0-6.612-5.38-12-12-12z",
+    CustomShapePath = "M 12 0L24 12 12 24 0 12z",
 	Shape = RatingViewShape.Custom,
 };
 ```
@@ -426,4 +465,4 @@ You can find examples of this control in action in the .NET MAUI Community Toolk
 
 ## API
 
-You can find the source code for `RatingView` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/ImageSourcesViews/RatingView/RatingView.shared.cs).
+You can find the source code for `RatingView` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Views/RatingView/RatingView.shared.cs).

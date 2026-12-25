@@ -2,7 +2,7 @@
 title: StateContainer - .NET MAUI Community Toolkit
 author: nicjay
 description: StateContainer bindable properties enable any Layout derived element to become state-aware
-ms.date: 12/12/2022
+ms.date: 12/25/2026
 ---
 
 # StateContainer
@@ -34,11 +34,18 @@ Below is an example UI created using XAML. This sample UI is connected to the be
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:local="clr-namespace:MyProject"
              x:Class="MyProject.MyStatePage"
-             BindingContext="StateContainerViewModel">
+             x:DataType="local:StateContainerViewModel">
+
+    <ContentPage.BindingContext>
+        <local:StateContainerViewModel />
+    </ContentPage.BindingContext>
 
     <VerticalStackLayout 
-        toolkit:StateContainer.CurrentState="{Binding CurrentState}"
+        x:Name="MyLayout"
+        Padding="20"
+        toolkit:StateContainer.CurrentState="{Binding CurrentState, Mode=TwoWay}"
         toolkit:StateContainer.CanStateChange="{Binding CanStateChange}">
 
         <toolkit:StateContainer.StateViews>
@@ -57,11 +64,15 @@ Below is an example UI created using XAML. This sample UI is connected to the be
 </ContentPage>
 ```
 
+![A tap on Change State replaces the default content with the loading state, and two seconds later with the text Success, on iOS.](../images/layouts/statecontainer-loading.gif)
+
 ### C# Markup
 
 Below is the same UI as the XAML, above, created using [C# Markup](/dotnet/communitytoolkit/maui/markup/markup).
 
 This sample UI is connected to the below ViewModel, `StateContainerViewModel`.
+
+If the view model must start in a state, call `StateContainer.SetStateViews` before you set `Content`.
 
 ```csharp
 using CommunityToolkit.Maui.Layouts;
@@ -80,10 +91,12 @@ Content = new VerticalStackLayout()
             Button.CommandProperty,
             static (StateContainerViewModel vm) => vm.ChangeStateCommand,
             mode: BindingMode.OneTime)
-}.Bind(
+}.Padding(20)
+ .Bind(
     StateContainer.CurrentStateProperty,
     static (StateContainerViewModel vm) => vm.CurrentState,
-    static (StateContainerViewModel vm, string currentState) => vm.CurrentState = currentState)
+    static (StateContainerViewModel vm, string? currentState) => vm.CurrentState = currentState,
+    mode: BindingMode.TwoWay)
  .Bind(
     StateContainer.CanStateChangeProperty,
     static (StateContainerViewModel vm) => vm.CanStateChange,
@@ -107,6 +120,38 @@ StateView.SetStateKey(stateViews[0], States.Loading);
 StateView.SetStateKey(stateViews[1], States.Success);
 
 StateContainer.SetStateViews(layout, stateViews);
+```
+
+### ViewModel
+
+When using an `ICommand` to change `CurrentState` (e.g. when using `Button.Command` to change states),
+we recommend using `CanStateChange` for `ICommand.CanExecute()`.
+
+Below is an MVVM example using the [MVVM Community Toolkit](/windows/communitytoolkit/mvvm/introduction):
+
+```cs
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace MyProject;
+
+public partial class StateContainerViewModel : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ChangeStateCommand))]
+    public partial bool CanStateChange { get; set; }
+
+    [ObservableProperty]
+    public partial string? CurrentState { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanStateChange))]
+    async Task ChangeState(CancellationToken token)
+    {
+        CurrentState = States.Loading;
+        await Task.Delay(2000, token);
+        CurrentState = States.Success;
+    }
+}
 
 static class States
 {
@@ -115,55 +160,29 @@ static class States
 }
 ```
 
-### ViewModel
-
-When using an `ICommand` to change `CurrentState` (e.g. when using `Button.Command` to change states),
-we recommended using `CanStateBeChanged` for `ICommand.CanExecute()`. 
-
-Below is an MVVM example using the [MVVM Community Toolkit](/windows/communitytoolkit/mvvm/introduction):
-
-```cs
-[INotifyPropertyChanged]
-public partial class StateContainerViewModel
-{
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ChangeStateCommand))]
-    bool canStateChange;
-
-    [ObservableProperty]
-    string currentState = States.Loading;
-
-    [RelayCommand(CanExecute = nameof(CanStateChange))]
-    void ChangeState()
-    {
-        CurrentState = States.Success;
-    }
-}
-```
-
-By default `StateContainer` changes state without animation. To add a custom animation you can use the `ChangeStateWithAnimation` method:
+By default `StateContainer` changes state without animation. To add a custom animation you can use the `ChangeStateWithAnimation` method. In this example, `MyLayout` is the layout that has the state views, named with `x:Name="MyLayout"` in the XAML above. Its `CurrentState` is bound with `Mode=TwoWay`, because `ChangeStateWithAnimation` sets `CurrentState` on the layout, and that would remove a one-way binding:
 
 ```csharp
 async Task ChangeStateWithCustomAnimation()
 {
-    var targetState = "TargetState";
-    var currentState = StateContainer.GetCurrentState(MyBindableObject);
+    var targetState = States.Success;
+    var currentState = StateContainer.GetCurrentState(MyLayout);
     if (currentState == targetState)
     {
         await StateContainer.ChangeStateWithAnimation(
-            MyBindableObject,
+            MyLayout,
             null,
-            (element, token) => element.ScaleTo(0, 100, Easing.SpringIn).WaitAsync(token),
-            (element, token) => element.ScaleTo(1, 250, Easing.SpringOut).WaitAsync(token),
+            (element, token) => element.ScaleToAsync(0, 100, Easing.SpringIn).WaitAsync(token),
+            (element, token) => element.ScaleToAsync(1, 250, Easing.SpringOut).WaitAsync(token),
             CancellationToken.None);
     }
     else
     {
         await StateContainer.ChangeStateWithAnimation(
-            MyBindableObject,
+            MyLayout,
             targetState,
-            (element, token) => element.ScaleTo(0, 100, Easing.SpringIn).WaitAsync(token),
-            (element, token) => element.ScaleTo(1, 250, Easing.SpringOut).WaitAsync(token),
+            (element, token) => element.ScaleToAsync(0, 100, Easing.SpringIn).WaitAsync(token),
+            (element, token) => element.ScaleToAsync(1, 250, Easing.SpringOut).WaitAsync(token),
             CancellationToken.None);
     }
 }
@@ -183,7 +202,7 @@ The StateContainer properties can be used on any `Layout` inheriting element.
 |--------------------------|-------------|--------------------------------------------------------------------------------------|
 | StateViews | `IList<View>` | The available `View` elements to be used as state templates. |
 | CurrentState | `string` | Determines which `View` element with the corresponding `StateKey` should be displayed. <br/><br/> **Warning**: `CurrentState` cannot be changed while a state change is in progress |
-| CanStateChange | `bool` | When `true`, the `CurrentState` property can be changed. When `false`, cannot be changed because it is currently changing. <br/><br/> **Warning**: If `CurrentState` is changed when `CanStateChanged` is `false`, a `StateContainerException` is thrown. |
+| CanStateChange | `bool` | When `true`, the `CurrentState` property can be changed. When `false`, cannot be changed because it is currently changing. <br/><br/> **Warning**: If `CurrentState` is changed when `CanStateChange` is `false`, a `StateContainerException` is thrown. |
 
 ### StateView
 

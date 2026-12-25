@@ -2,7 +2,7 @@
 title: Expander - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Expander control provides an expandable container to host any content."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Expander
@@ -47,15 +47,16 @@ The following example shows how to add an `Expander` view in XAML.
     <toolkit:Expander.Header>
         <Label Text="Baboon"
                FontAttributes="Bold"
-               FontSize="Medium" />
+               FontSize="18" />
     </toolkit:Expander.Header>
     <HorizontalStackLayout Padding="10">
-        <Image Source="http://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/200px-Papio_anubis_%28Serengeti%2C_2009%29.jpg"
+        <Image Source="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg"
                Aspect="AspectFill"
                HeightRequest="120"
                WidthRequest="120" />
         <Label Text="Baboons are African and Arabian Old World monkeys belonging to the genus Papio, part of the subfamily Cercopithecinae."
-               FontAttributes="Italic" />
+               FontAttributes="Italic"
+               WidthRequest="200" />
     </HorizontalStackLayout>
 </toolkit:Expander>
 ```
@@ -73,7 +74,7 @@ var expander = new Expander
     {
         Text = "Baboon",
         FontAttributes = FontAttributes.Bold,
-        FontSize = Device.GetNamedSize(NamedSize.Medium, typeof(Label))
+        FontSize = 18
     }
 };
 
@@ -85,7 +86,7 @@ expander.Content = new HorizontalStackLayout
     {
         new Image
         {
-            Source = "http://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/200px-Papio_anubis_%28Serengeti%2C_2009%29.jpg",
+            Source = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg",
             Aspect = Aspect.AspectFill,
             HeightRequest = 120,
             WidthRequest = 120
@@ -94,7 +95,8 @@ expander.Content = new HorizontalStackLayout
         new Label
         {
             Text = "Baboons are African and Arabian Old World monkeys belonging to the genus Papio, part of the subfamily Cercopithecinae.",
-            FontAttributes = FontAttributes.Italic
+            FontAttributes = FontAttributes.Italic,
+            WidthRequest = 200
         }
     }
 };
@@ -102,7 +104,10 @@ expander.Content = new HorizontalStackLayout
 
 ### C# Markup
 
+The following example uses [C# Markup](/dotnet/communitytoolkit/maui/markup/markup).
+
 ```csharp
+using CommunityToolkit.Maui.Markup;
 using CommunityToolkit.Maui.Views;
 
 Content = new Expander
@@ -114,13 +119,14 @@ Content = new Expander
     Content = new HorizontalStackLayout
     {
         new Image()
-            .Source("http://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/200px-Papio_anubis_%28Serengeti%2C_2009%29.jpg")
+            .Source("https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg")
             .Size(120)
             .Aspect(Aspect.AspectFill),
 
         new Label()
             .Text("Baboons are African and Arabian Old World monkeys belonging to the genus Papio, part of the subfamily Cercopithecinae.")
             .Font(italic: true)
+            .Width(200)
 
     }.Padding(10)
 
@@ -134,7 +140,7 @@ By default, the `Content` appears and disappears at once. Add an `ExpanderAnimat
 In XAML:
 
 ```xml
-<toolkit:Expander>
+<toolkit:Expander Margin="20">
     <toolkit:Expander.Behaviors>
         <toolkit:ExpanderAnimationBehavior />
     </toolkit:Expander.Behaviors>
@@ -148,6 +154,8 @@ In XAML:
     </VerticalStackLayout>
 </toolkit:Expander>
 ```
+
+![A tap on the header Shipping opens the Expander smoothly and shows two lines of text below it. A second tap closes it, on iOS.](../images/views/expander-animation.gif)
 
 Expanding and collapsing each have their own length and easing:
 
@@ -171,6 +179,7 @@ var expander = new Expander
         Text = "Shipping",
         FontAttributes = FontAttributes.Bold
     },
+    Margin = 20,
     Content = new VerticalStackLayout
     {
         Padding = new Thickness(10),
@@ -271,7 +280,7 @@ The accessibility support changes what UI automation finds:
 `Content` | `IView?` | Defines the content to be displayed when the `Expander` expands.
 `ExpansionController` | `IExpansionController?` | Animates the `Content` when `IsExpanded` changes. The default is `null`: the `Content` appears and disappears at once. `ExpanderAnimationBehavior` sets it. See [Animate expanding and collapsing](#animate-expanding-and-collapsing).
 `Header` | `IView?` | Defines the header content.
-`IsExpanded` | `bool` | Determines if the `Expander` is expanded. This property uses the `TwoWay` binding mode, and has a default value of `false`.
+`IsExpanded` | `bool` | Determines if the `Expander` is expanded. The default is `false`. Bind it with `Mode=TwoWay` when the view model needs to know that the user opened or closed the `Expander`.
 
 The `ExpandDirection` enumeration defines the following members:
 

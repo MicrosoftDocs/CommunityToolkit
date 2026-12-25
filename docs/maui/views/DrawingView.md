@@ -2,7 +2,7 @@
 title: DrawingView - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The DrawingView allows to draw lines, save the image and restore it by settings the list of lines."
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # DrawingView
@@ -29,9 +29,13 @@ A common use case for this is to provide a signature box in an application.
             LineWidth="5" />
 ```
 
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app. `MyLines` is an `ObservableCollection<IDrawingLine>` property of the view model.
+
 ### C#
 
 ```csharp
+using System.Collections.ObjectModel;
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
 var drawingView = new DrawingView
@@ -53,7 +57,7 @@ By default `DrawingView` supports only 1 line. To enable `MultiLine` set `IsMult
 ### XAML
 
 ```xaml
-<views:DrawingView
+<toolkit:DrawingView
             Lines="{Binding MyLines}"
             IsMultiLineModeEnabled="true"
             ShouldClearOnFinish="false" />
@@ -62,9 +66,10 @@ By default `DrawingView` supports only 1 line. To enable `MultiLine` set `IsMult
 ### C#
 
 ```csharp
+using System.Collections.ObjectModel;
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
-var gestureImage = new Image();
 var drawingView = new DrawingView
 {
     Lines = new ObservableCollection<IDrawingLine>(),
@@ -85,7 +90,7 @@ The .NET MAUI Community Toolkit offers several options for saving the resulting 
 
 The `DrawingView` provides the `GetImageStream` method that will generate an image and return the contents in a `Stream`.
 
-The following example will export the drawing to an image at a desired width of 400 and a desired height of 300. The desired dimensions will be adjusted to make sure the aspect ratio of the drawing it retained.
+The following example will export the drawing to an image at a desired width of 400 and a desired height of 300. The desired dimensions will be adjusted to make sure the aspect ratio of the drawing is retained.
 
 ```csharp
 await drawingView.GetImageStream(desiredWidth: 400, desiredHeight: 300);
@@ -100,6 +105,8 @@ await drawingView.GetImageStream(desiredWidth: 400, desiredHeight: 300);
 The following example shows how to generate an image that directly matches the DrawingView surface displayed in an application:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+
 await drawingView.GetImageStream(desiredWidth: 400, desiredHeight: 300, imageOutputOption: DrawingViewOutputOption.FullCanvas);
 ```
 
@@ -112,8 +119,10 @@ Using the `DrawingView` methods can make it difficult to build an application us
 The following example shows how to generate an image stream of a desired width of 1920 and height of 1080 and a blue background. Developers can use the `ImageLineOptions.JustLines` method to provide suitable options to only export the lines drawn. To export the entire canvas see [`ImageLineOptions.FullCanvas`](./DrawingView.md#imagelineoptionsfullcanvas)
 
 ```csharp
+using CommunityToolkit.Maui.Core.Views;
+
 await using var stream = await DrawingViewService.GetImageStream(
-    ImageLineOptions.JustLines(Lines, new Size(1920, 1080), Brush.Blue));
+    ImageLineOptions.JustLines(MyLines, new Size(1920, 1080), Brush.Blue));
 ```
 
 #### `ImageLineOptions.FullCanvas`
@@ -121,8 +130,10 @@ await using var stream = await DrawingViewService.GetImageStream(
 In order to generate an image that directly matches the DrawingView surface the `ImageLineOptions.FullCanvas` method can be used as follows.
 
 ```csharp
+using CommunityToolkit.Maui.Core.Views;
+
 await using var stream = await DrawingViewService.GetImageStream(
-    ImageLineOptions.FullCanvas(Lines, new Size(1920, 1080), Brush.Blue, new Size(CanvasWidth, CanvasHeight)));
+    ImageLineOptions.FullCanvas(MyLines, new Size(1920, 1080), Brush.Blue, new Size(CanvasWidth, CanvasHeight)));
 ```
 
 For the purpose of this example the `CanvasWidth` and `CanvasHeight` properties have been data bound to the `Width` and `Height` properties of the `DrawingView` respectively. For the full solution please refer to the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Views/DrawingViewPage.xaml).
@@ -136,23 +147,27 @@ A line that is released outside the `DrawingView` still ends with `DrawingLineCo
 
 ## Handle event when Drawing Line Completed
 
-`DrawingView` allows to subscribe to the events like `OnDrawingLineCompleted`. The corresponding command `DrawingLineCompletedCommand` is also available.
+`DrawingView` allows to subscribe to the events like `DrawingLineCompleted`. The corresponding command `DrawingLineCompletedCommand` is also available.
 
 ### XAML
 
 ```xaml
-<views:DrawingView
+<toolkit:DrawingView
             Lines="{Binding MyLines}"
             DrawingLineCompletedCommand="{Binding DrawingLineCompletedCommand}"
-            OnDrawingLineCompleted="OnDrawingLineCompletedEvent" />
+            DrawingLineCompleted="OnDrawingLineCompletedEvent" />
 ```
+
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app. `OnDrawingLineCompletedEvent` is a method in the code-behind with the parameters `object? sender` and `DrawingLineCompletedEventArgs e`.
 
 ### C#
 
 ```csharp
+using System.Collections.ObjectModel;
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Views;
 
-var gestureImage = new Image();
+var gestureImage = new Image { HeightRequest = 200, WidthRequest = 200 };
 var drawingView = new DrawingView
 {
     Lines = new ObservableCollection<IDrawingLine>(),
@@ -164,7 +179,7 @@ var drawingView = new DrawingView
         gestureImage.Source = ImageSource.FromStream(() => stream);
     })
 };
-drawingView.OnDrawingLineCompleted += async (s, e) =>
+drawingView.DrawingLineCompleted += async (s, e) =>
 {
     var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
@@ -177,15 +192,18 @@ drawingView.OnDrawingLineCompleted += async (s, e) =>
 
 When using the `DrawingView` inside a `ScrollView` the touch interaction with the `ScrollView` can sometimes be intercepted on iOS. This can be prevented by setting the `ShouldDelayContentTouches` property to `false` on iOS as per the following example:
 
-I solved this problem, by addding the ios:ScrollView.ShouldDelayContentTouches="false" to the ScrollView that contains the DrawingView:
+I solved this problem, by adding the ios:ScrollView.ShouldDelayContentTouches="false" to the ScrollView that contains the DrawingView:
 
 ```xaml
 <ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls">
 
     <ScrollView ios:ScrollView.ShouldDelayContentTouches="false">
 
-        <DrawingView />
+        <toolkit:DrawingView HeightRequest="200" />
 
     </ScrollView>
 
@@ -204,9 +222,9 @@ To get the full benefits, the `DrawingView` provides the methods to get the imag
             x:Name="DrawingViewControl"
             Lines="{Binding MyLines}"
             IsMultiLineModeEnabled="true"
-            ShouldClearOnFinish="true"
+            ShouldClearOnFinish="false"
             DrawingLineCompletedCommand="{Binding DrawingLineCompletedCommand}"
-            OnDrawingLineCompleted="OnDrawingLineCompletedEvent"
+            DrawingLineCompleted="OnDrawingLineCompletedEvent"
             LineColor="Red"
             LineWidth="5"
             HorizontalOptions="Fill"
@@ -223,12 +241,17 @@ To get the full benefits, the `DrawingView` provides the methods to get the imag
 </toolkit:DrawingView>
 ```
 
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
 ### C#
 
 ```csharp
+using System.Collections.ObjectModel;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Core.Views;
 using CommunityToolkit.Maui.Views;
 
-var gestureImage = new Image();
+var gestureImage = new Image { HeightRequest = 200, WidthRequest = 200 };
 var drawingView = new DrawingView
 {
     Lines = new ObservableCollection<IDrawingLine>(),
@@ -243,9 +266,9 @@ var drawingView = new DrawingView
     }),
     LineColor = Colors.Red,
     LineWidth = 5,
-    Background = Brush.Red
+    Background = Brush.LightYellow
 };
-drawingView.OnDrawingLineCompleted += async (s, e) =>
+drawingView.DrawingLineCompleted += async (s, e) =>
 {
     var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
@@ -255,14 +278,12 @@ drawingView.OnDrawingLineCompleted += async (s, e) =>
 
 // get stream from lines collection
 var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-var lines = new List<IDrawingLine>();
+var lines = drawingView.Lines;
 var stream1 = await DrawingView.GetImageStream(
-                lines,
-                new Size(gestureImage.Width, gestureImage.Height),
-                Colors.Black.
+                ImageLineOptions.JustLines(lines, new Size(gestureImage.Width, gestureImage.Height), Colors.Black.AsPaint()),
                 cts.Token);
 
-// get steam from the current DrawingView
+// get stream from the current DrawingView
 var stream2 = await drawingView.GetImageStream(gestureImage.Width, gestureImage.Height, cts.Token);
 ```
 
@@ -270,19 +291,20 @@ var stream2 = await drawingView.GetImageStream(gestureImage.Width, gestureImage.
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| Lines | `ObservableCollection<IDrawingLine>` | Collection of `IDrawingLine` that are currently on the `DrawingView` |
-| IsMultiLineModeEnabled | `bool` | Toggles multi-line mode. When true, multiple lines can be drawn on the `DrawingView` while the tap/click is released in-between lines. Note: when `ClearOnFinish` is also enabled, the lines are cleared after the tap/click is released. Additionally, `DrawingLineCompletedCommand` will be fired after each line that is drawn. |
-| ShouldClearOnFinish | `bool` | Indicates whether the `DrawingView` is cleared after releasing the tap/click and a line is drawn. Note: when `IsMultiLineModeEnabled` is also enabled, this might cause unexpected behavior. |
-| DrawingLineStartedCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has started.
-| DrawingLineCancelledCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has cancelled.
-| DrawingLineCompletedCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has completed. . Note that this is fired after the tap or click is lifted. When `MultiLineMode` is enabled this command is fired multiple times. |
-| PointDrawnCommand | `ICommand` | This command is invoked whenever the drawing of a point on the `DrawingView` has completed. |
-| OnDrawingLineStarted | `EventHandler<DrawingLineStartedEventArgs>` | `DrawingView` event occurs when drawing line started. |
-| OnDrawingLineCancelled | `EventHandler<EventArgs>` | `DrawingView` event occurs when drawing line cancelled. |
-| OnDrawingLineCompleted | `EventHandler<DrawingLineCompletedEventArgs>` | `DrawingView` event occurs when drawing line completed. |
-| OnPointDrawn | `EventHandler<PointDrawnEventArgs>` | `DrawingView` event occurs when point drawn. |
-| LineColor | `Color` | The color that is used by default to draw a line on the `DrawingView`. |
-| LineWidth | `float` | The width that is used by default to draw a line on the `DrawingView`. |
+| Lines | `ObservableCollection<IDrawingLine>` | Collection of `IDrawingLine` that are currently on the `DrawingView`. The default is an empty collection. This property uses the `TwoWay` binding mode. |
+| IsMultiLineModeEnabled | `bool` | Toggles multi-line mode. The default value is `false`. When true, multiple lines can be drawn on the `DrawingView` while the tap/click is released in-between lines. Note: when `ShouldClearOnFinish` is also enabled, the lines are cleared after the tap/click is released. Additionally, `DrawingLineCompletedCommand` will be fired after each line that is drawn. |
+| ShouldClearOnFinish | `bool` | Indicates whether the `DrawingView` is cleared after releasing the tap/click and a line is drawn. The default value is `false`. Note: when `IsMultiLineModeEnabled` is also enabled, this might cause unexpected behavior. |
+| DrawingLineStartedCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has started. Its parameter is the `PointF` where the line starts. |
+| DrawingLineCancelledCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has cancelled. Its parameter is `null`. |
+| DrawingLineCompletedCommand | `ICommand` | This command is invoked whenever the drawing of a line on the `DrawingView` has completed. Its parameter is the drawn `IDrawingLine`. Note that this is fired after the tap or click is lifted. When `IsMultiLineModeEnabled` is enabled this command is fired multiple times. |
+| PointDrawnCommand | `ICommand` | This command is invoked whenever the drawing of a point on the `DrawingView` has completed. Its parameter is the `PointF`. |
+| DrawingLineStarted | `EventHandler<DrawingLineStartedEventArgs>` | `DrawingView` event occurs when drawing line started. |
+| DrawingLineCancelled | `EventHandler<EventArgs>` | `DrawingView` event occurs when drawing line cancelled. |
+| DrawingLineCompleted | `EventHandler<DrawingLineCompletedEventArgs>` | `DrawingView` event occurs when drawing line completed. |
+| PointDrawn | `EventHandler<PointDrawnEventArgs>` | `DrawingView` event occurs when point drawn. |
+| LineColor | `Color` | The color that is used by default to draw a line on the `DrawingView`. The default value is `Colors.Black`. |
+| LineWidth | `float` | The width that is used by default to draw a line on the `DrawingView`. The default value is `5`. |
+| DrawAction | `Action<ICanvas, RectF>?` | Your own drawing on the `DrawingView`, above the background and below the lines. The default value is `null`. |
 
 ### DrawingLine
 
@@ -296,37 +318,46 @@ The `DrawingLine` contains the list of points and allows configuring each line s
 | LineWidth | `float` | The width that is used to draw the line on the `DrawingView`. | `5` |
 | Points | `ObservableCollection<PointF>` | The collection of `PointF` that makes the line. | `new()` |
 | Granularity | `int` | The granularity of this line. Min value is 5. The higher the value, the smoother the line, the slower the program. | `5` |
-| ShouldSmoothPathWhenDrawn | `bool` | Enables or disables if this line is smoothed (anti-aliased) when drawn. | `false` |
+| ShouldSmoothPathWhenDrawn | `bool` | Enables or disables if this line is smoothed (anti-aliased) when drawn. | `true` |
 
 #### Custom IDrawingLine
 
-There are 2 steps to replace the default `DrawingLine` with the custom implementation:
-1. Create custom class which implements `IDrawingLine`:
+There are 3 steps to replace the default `DrawingLine` with the custom implementation:
+1. Create a custom class which implements `IDrawingLine`. The shortest way is to derive from `DrawingLine`:
     ```csharp
-    public class MyDrawingLine : IDrawingLine
-    {
-        public ObservableCollection<PointF> Points { get; } = new();
-        ...
-    }
+    using CommunityToolkit.Maui.Core.Views;
+
+    public class MyDrawingLine : DrawingLine;
     ```
-1. Create custom class which implements `IDrawingLineAdapter`.
+1. Create a custom class which implements `IDrawingLineAdapter`:
     ```csharp
+    using CommunityToolkit.Maui.Core;
+    using CommunityToolkit.Maui.Core.Handlers;
+    using CommunityToolkit.Maui.Core.Views;
+
     public class MyDrawingLineAdapter : IDrawingLineAdapter
     {
-        public IDrawingLine(MauiDrawingLine mauiDrawingLine)
+        public IDrawingLine ConvertMauiDrawingLine(MauiDrawingLine mauiDrawingLine) => new MyDrawingLine
         {
-            return new MyDrawingLine
-            {
-                Points = mauiDrawingLine.Points,
-                ...
-            }
-        }
+            Points = mauiDrawingLine.Points,
+            LineColor = mauiDrawingLine.LineColor,
+            LineWidth = mauiDrawingLine.LineWidth,
+            Granularity = mauiDrawingLine.Granularity,
+            ShouldSmoothPathWhenDrawn = mauiDrawingLine.ShouldSmoothPathWhenDrawn
+        };
     }
     ```
-1. Set custom `IDrawingLineAdapter` in `IDrawingViewHandler`:
+1. Set the custom `IDrawingLineAdapter` on the `IDrawingViewHandler` of your `DrawingView`:
     ```csharp
-    var myDrawingLineAdapter = new MyDrawingLineAdapter();
-    drawingViewHandler.SetDrawingLineAdapter(myDrawingLineAdapter);
+    using CommunityToolkit.Maui.Core.Handlers;
+
+    drawingView.HandlerChanged += (sender, e) =>
+    {
+        if (drawingView.Handler is IDrawingViewHandler handler)
+        {
+            handler.SetDrawingLineAdapter(new MyDrawingLineAdapter());
+        }
+    };
     ```
 
 ### DrawingLineStartedEventArgs
@@ -366,6 +397,9 @@ Event argument which contains last drawing point.
 |---------|---------|
 | GetImageStream | Retrieves a `Stream` containing an image of the `Lines` that are currently drawn on the `DrawingView`. |
 | GetImageStream (static) | Retrieves a `Stream` containing an image of the collection of `IDrawingLine` that is provided as a parameter. |
+| Clear | Removes all lines from `Lines`. |
+
+Without lines, `GetImageStream` returns `Stream.Null`. Check for it before you save or show the image.
 
 ## Examples
 

@@ -2,12 +2,12 @@
 title: AvatarView - .NET MAUI Community Toolkit
 author: GeorgeLeithead
 description: "The `AvatarView` is a control for displaying a user's avatar image or their initials."
-ms.date: 10/23/2026
+ms.date: 12/25/2026
 ---
 
 # AvatarView
 
-The CommunityToolKit MAUI `AvatarView` is a control for displaying a user's avatar image or their initials.  Avatars can be text, image, colored, shaped and supports shadow and gestures.
+The .NET MAUI Community Toolkit `AvatarView` is a control for displaying a user's avatar image or their initials.  Avatars can be text, image, colored, shaped and supports shadow and gestures.
 
 ## Syntax
 
@@ -25,11 +25,13 @@ The following example shows how to create an `AvatarView`:
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
-    <VerticalStackLayout>
-        <toolkit:AvatarView Text="ZS" />
+    <VerticalStackLayout Padding="20">
+        <toolkit:AvatarView Text="ZS" BackgroundColor="DarkSlateBlue" TextColor="White" />
     </VerticalStackLayout>
 </ContentPage>
 ```
+
+![A dark blue circle with the initials ZS in white, on iOS.](../images/views/avatarview-initials.png)
 
 The equivalent C# code is:
 
@@ -43,8 +45,11 @@ partial class MyPage : ContentPage
 		AvatarView avatarView = new()
 		{
 			Text = "ZS",
+			BackgroundColor = Colors.DarkSlateBlue,
+			TextColor = Colors.White,
 		};
 
+		Padding = 20;
 		Content = avatarView;
 	}
 }
@@ -57,11 +62,17 @@ partial class MyPage : ContentPage
 | BackgroundColor | `Color` | The `BackgroundColor` property is a Color that determines the background color of the control. If unset, the control has no background color. |
 | BorderColor | `Color` | The `BorderColor` property is a Color that determines the border color of the control.  If unset, the border will be the default Color object, which renders as White. |
 | BorderWidth | `double` | The `BorderWidth` property is a double that determines the rendered width of the control border.  If unset, the border width will be the default, which renders as 1.0. |
+| CharacterSpacing | `double` | The space between the characters of the `Text`. |
 | CornerRadius | `CornerRadius` | The `CornerRadius` property is a CornerRadius that determines the shape of the control.  It can be set to a single `double` uniform corner radius value, or a `CornerRadius` structure defined by four `double` values that are applied to the top left, top right, bottom left, and bottom right of the control.  This property is measured in device-independent units.  If unset, the corner radius will be the default CornerRadius object, which renders as 24. Use radii of 0 or more: .NET MAUI draws a negative radius as notched shapes. |
+| FontAttributes | `FontAttributes` | Makes the `Text` bold or italic. |
+| FontAutoScalingEnabled | `bool` | Determines whether the `Text` follows the text size setting of the operating system. The default value is `true`. |
+| FontFamily | `string?` | The font family of the `Text`. |
+| FontSize | `double` | The font size of the `Text`. |
 | ImageSource | `ImageSource` | The `ImageSource` property is an ImageSource that determines the image of the control.  It can be set to an image retrieved from a file, embedded resource, URI, or stream. If unset, empty, or the image fails to load, the control will render the `Text` property. |
 | Padding | `Thickness` | The `Padding` property is a Thickness that represents the distance between control border and the `Text` or `ImageSource`.  If unset, the padding will be the default Thickness object, which is 1. |
 | Text | `string` | The `Text` property is a string that determines the text of the control.  If unset, the text will be the default, which renders as '?'. |
 | TextColor | `Color` | The `TextColor` property is a Color that determines the text color of the control.  If unset, the text will be the default Colour object. |
+| TextTransform | `TextTransform` | Changes the `Text` to lowercase or uppercase. |
 
 These properties are backed by `BindableProperty` objects, which means that they can be targets of data bindings and styled.
 
@@ -184,10 +195,10 @@ AvatarView avatarView = new()
 
 The `ImageSource` property is an ImageSource that determines the image of the control.  It can be set to an image retrieved from a file, embedded resource, URI, or stream.
 
-The following example sets the `ImageSource` of an `AvatarView` to use an embedded resource:
+The following example sets the `ImageSource` of an `AvatarView` to use an image from the *Resources/Images* folder of the app:
 
 ```xaml
-<toolkit:AvatarView ImageSource="Avatar_Icon_.png" Text="IS" />
+<toolkit:AvatarView ImageSource="avatar_icon.png" Text="IS" />
 ```
 
 The equivalent C# code is:
@@ -195,7 +206,7 @@ The equivalent C# code is:
 ```csharp
 AvatarView avatarView = new()
 {
-	ImageSource = "Avatar_Icon_.png",
+	ImageSource = "avatar_icon.png",
 	Text = "IS",
 };
 ```

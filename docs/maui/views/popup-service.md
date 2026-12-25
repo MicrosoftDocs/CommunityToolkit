@@ -2,7 +2,7 @@
 title: PopupService - .NET MAUI Community Toolkit
 author: bijington
 description: The PopupService provides a mechanism for displaying Popups within an application using the MVVM pattern.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # PopupService
@@ -25,11 +25,9 @@ The XAML contents of the `Popup` can be defined as:
     x:Class="MyProject.Popups.NamePopup"
     HorizontalOptions="Center"
     VerticalOptions="Center"
-    Padding="10"
-    Spacing="6"
     x:DataType="viewModels:NamePopupViewModel">
 
-    <VerticalStackLayout>
+    <VerticalStackLayout Spacing="6">
         <Label Text="What is your name?" />
         <Entry Text="{Binding Name}" />
 
@@ -39,6 +37,8 @@ The XAML contents of the `Popup` can be defined as:
     
 </ContentView>
 ```
+
+![The popup asks "What is your name?" and has a text field with the name Ana, a Save button and a Cancel button, on iOS.](../images/views/popup/popup-service-name.png)
 
 The C# contents of the `Popup` can be defined as:
 
@@ -60,9 +60,15 @@ public partial class NamePopup : ContentView
 The backing view model for the `Popup` can be defined as:
 
 ```csharp
-public class NamePopupViewModel : ObservableObject
+using CommunityToolkit.Maui;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace MyProject.ViewModels;
+
+public partial class NamePopupViewModel : ObservableObject
 {
-    [ObservableProperty]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string Name { get; set; } = string.Empty;
 
     readonly IPopupService popupService;
@@ -72,6 +78,7 @@ public class NamePopupViewModel : ObservableObject
         this.popupService = popupService;
     }
 
+    [RelayCommand]
     void OnCancel()
     {
     }
@@ -81,7 +88,7 @@ public class NamePopupViewModel : ObservableObject
     {
     }
 
-    bool CanSave() => string.IsNullOrWhitespace(Name) is false;
+    bool CanSave() => string.IsNullOrWhiteSpace(Name) is false;
 }
 ```
 
@@ -95,16 +102,31 @@ Based on the example above the following code can be added to the MauiProgram.cs
 builder.Services.AddTransientPopup<NamePopup, NamePopupViewModel>();
 ```
 
+A popup can also be registered without a view model, such as the `SimplePopup` from [Popup](./Popup.md#building-a-popup-in-xaml). You then show it by its own type:
+
+```csharp
+// In MauiProgram.cs
+builder.Services.AddTransientPopup<SimplePopup>();
+
+// Where you show the popup
+await popupService.ShowPopupAsync<SimplePopup>(Shell.Current, PopupOptions.Empty);
+```
+
+`AddScopedPopup` and `AddSingletonPopup` register a popup with another lifetime.
+
 ## Presenting a Popup
 
 The .NET MAUI Community Toolkit provides a mechanism to instantiate and present popups in a .NET MAUI application. The popup service is automatically registered with the `MauiAppBuilder` when using the `UseMauiCommunityToolkit` initialization method. This enables you to resolve an `IPopupService` implementation in any part of your application.
 
-The `IPopupService` makes it possible to register a popup view and its associated view model. The ability to show a `Popup` requires a developer to pass in the current `INavigation` implementation for the current window in the application. The easiest way to achieve this is through the following example.
+The `IPopupService` makes it possible to register a popup view and its associated view model. The ability to show a `Popup` requires a developer to pass in the current `Page`, `Shell` or `INavigation` implementation for the current window in the application. The easiest way to achieve this is through the following example.
 
 The following example shows how to use the `IPopupService` to create and display a popup in a .NET MAUI application:
 
 ```csharp
-public class MyViewModel : INotifyPropertyChanged
+using CommunityToolkit.Maui;
+using MyProject.ViewModels;
+
+public class MyViewModel
 {
     private readonly IPopupService popupService;
 
@@ -123,13 +145,21 @@ public class MyViewModel : INotifyPropertyChanged
 Alternatively the caller can await the ShowPopupAsync method in order to handle a [result being returned](#returning-a-result). The `DisplayPopup` method can be rewritten as:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+
 public async Task DisplayPopup()
 {
-    var result = await this.popupService.ShowPopupAsync<NamePopupViewModel>(currentPage.Navigation);
+    IPopupResult<string> result = await this.popupService.ShowPopupAsync<NamePopupViewModel, string>(Shell.Current);
+
+    // Result is null when the popup closes without a name: after Cancel or a tap outside of the popup
+    if (result.Result is string name)
+    {
+        // Use the name
+    }
 }
 ```
 
-For a more concrete example please refer to our sample application and the example in [`MultiplePopupViewModel`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Views/Popup/MultiplePopupViewModel.cs)
+For a more concrete example please refer to our sample application and the example in [`PopupsViewModel`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Views/Popup/PopupsViewModel.cs)
 
 The `IPopupService` also provides methods to handle a result being returned from a Popup as covered in [Returning a result](./popup-service.md#returning-a-result).
 
@@ -140,14 +170,24 @@ When presenting a Popup we sometimes need to pass data across to the underlying 
 To extend the previous example of showing a `NamePopupViewModel` and its associated Popup, we can extend the `NamePopupViewModel` to implement the `IQueryAttributable` interface as follows:
 
 ```csharp
-public class NamePopupViewModel : ObservableObject, IQueryAttributable
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace MyProject.ViewModels;
+
+public partial class NamePopupViewModel : ObservableObject, IQueryAttributable
 {
-    [ObservableProperty]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string Name { get; set; } = "";
+
+    // ... the constructor and commands shown above
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        Name = (string)query[nameof(NamePopupViewModel.Name)];
+        // Shell also calls this method when you show the popup without shellParameters
+        if (query.TryGetValue(nameof(NamePopupViewModel.Name), out var name))
+        {
+            Name = (string)name;
+        }
     }
 }
 ```
@@ -155,7 +195,10 @@ public class NamePopupViewModel : ObservableObject, IQueryAttributable
 Then the view model that presents the popup and passes the data can look as follows:
 
 ```csharp
-public class MyViewModel : INotifyPropertyChanged
+using CommunityToolkit.Maui;
+using MyProject.ViewModels;
+
+public class MyViewModel
 {
     private readonly IPopupService popupService;
 
@@ -213,6 +256,29 @@ async Task OnSave()
 
 This will result in the most recently displayed `Popup` being closed and the caller being returned the value in `Name` wrapped inside of an `IPopupResult<T>` implementation. Show the popup with a `TResult` of exactly the type of `Name`, here `string`, such as `ShowPopupAsync<NamePopupViewModel, string>`. See [Results of another type](Popup.md#results-of-another-type). For more information on creating a `Popup` that can return a result see [`Popup` - Returning a result](./popup/popup-result.md).
 
+## Apps without Shell
+
+`Shell.Current` is `null` in an app without Shell. Pass the current page instead, also to `ClosePopupAsync`:
+
+```csharp
+if (Application.Current?.Windows[0].Page is Page page)
+{
+    await popupService.ShowPopupAsync<NamePopupViewModel>(page);
+}
+```
+
+`shellParameters` need Shell. Without it, set the view model before you show the popup. Here `services` is the app's `IServiceProvider` and `page` is the current `Page`:
+
+```csharp
+using CommunityToolkit.Maui.Extensions;
+using MyProject.Popups;
+using MyProject.ViewModels;
+
+var popup = services.GetRequiredService<NamePopup>();
+((NamePopupViewModel)popup.BindingContext).Name = "Shaun";
+await page.ShowPopupAsync<string>(popup);
+```
+
 ## Showing and closing a Popup without exceptions
 
 The `Try` extension methods for `IPopupService` return the failure instead of throwing it. They are extension methods in the `CommunityToolkit.Maui.Extensions` namespace, so existing `IPopupService` implementations keep compiling. Each overload of `ShowPopupAsync` and `ClosePopupAsync` has a `Try` counterpart:
@@ -235,8 +301,8 @@ public async Task<string> AskForNameAsync(INavigation navigation, CancellationTo
 {
     return await popupService.TryShowPopupAsync<NamePopupViewModel, string>(navigation, PopupOptions.Empty, token) switch
     {
-        IPopupResult<string> { WasDismissedByTappingOutsideOfPopup: true } => "Dismissed",
-        IPopupResult<string> popupResult => $"Hello, {popupResult.Result}",
+        IPopupResult<string> { Result: string name } => $"Hello, {name}",
+        IPopupResult<string> => "No name",
         OperationCanceledException => "Canceled",
         Exception exception => $"Failed: {exception.Message}"
     };
@@ -257,7 +323,7 @@ You can find an example of this feature in action in the [.NET MAUI Community To
 
 ## API
 
-You can find the source code for `Popup` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/tree/main/src/CommunityToolkit.Maui/Views/Popup).
+You can find the source code for `PopupService` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Services/PopupService.shared.cs).
 
 ## Additional Resources
 

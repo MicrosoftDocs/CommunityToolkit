@@ -38,9 +38,10 @@ class SignInPage : ContentPage
                         static (SignInViewModel vm) => vm.Password,
                         static (SignInViewModel vm, string? password) =>
                             vm.Password = password ?? ""),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Sign in", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
+                    .CornerRadius(8)
                     .BindCommand(static (SignInViewModel vm) => vm.SignInCommand));
     }
 }

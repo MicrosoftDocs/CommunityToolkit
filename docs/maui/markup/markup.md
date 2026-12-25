@@ -183,8 +183,12 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Text | `Text` | `Text` | [Text and fonts](text-and-fonts.md) |
 | Text color | `TextColor` | `TextColor`, or a second value in `Text` | [Text and fonts](text-and-fonts.md) |
 | Font size | `FontSize` | `FontSize`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Font | `FontFamily` | `Font` | [Text and fonts](text-and-fonts.md) |
+| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font`, and `FontAttributes` of a `Button` | [Text and fonts](text-and-fonts.md) |
+| Font | `FontFamily` | `Font`, and `FontFamily` of a `Button` | [Text and fonts](text-and-fonts.md) |
+| Font size follows the text size of the device | `FontAutoScalingEnabled` | `FontAutoScalingEnabled` of a `Button` | [Button](controls/button.md#text-and-fonts) |
+| Space between characters | `CharacterSpacing` | `CharacterSpacing` of a `Button` | [Button](controls/button.md#text-and-fonts) |
+| Capital or small letters | `TextTransform` | `TextTransform` of a `Button` | [Button](controls/button.md#text-and-fonts) |
+| Wrap or cut off long text | `LineBreakMode` | `LineBreakMode` of a `Button` | [Button](controls/button.md#text-and-fonts) |
 | Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight` | [Text and fonts](text-and-fonts.md) |
 | Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom` | [Text and fonts](text-and-fonts.md) |
 | Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
@@ -205,6 +209,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Scale | `Scale`, `ScaleX`, `ScaleY` | `Scale`, `ScaleX`, `ScaleY` | [Colors, visibility and transforms](appearance.md) |
 | Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY` | [Colors, visibility and transforms](appearance.md) |
 | Center of a rotation or scale | `AnchorX`, `AnchorY` | `AnchorX`, `AnchorY`, `Anchor` | [Colors, visibility and transforms](appearance.md) |
+| Border and rounded corners of a button | `BorderColor`, `BorderWidth`, `CornerRadius` | `BorderColor`, `BorderWidth`, `CornerRadius` | [Button](controls/button.md#border-and-corners), [ImageButton](controls/imagebutton.md#border-and-corners) |
 | Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
 | Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
 | Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
@@ -214,6 +219,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | To set | .NET MAUI property | In C# Markup | Page |
 | ------ | ------------------ | ------------ | ---- |
 | Image | `Source`, `Aspect`, `IsOpaque` | `Source`, `Aspect`, `IsOpaque` | [Image](controls/image.md) |
+| Icon next to the text of a button | `ImageSource`, `ContentLayout` | `ImageSource`, `ContentLayout` | [Button](controls/button.md#icon) |
 | Items of a list and their look | `ItemsSource`, `ItemTemplate` | `ItemsSource`, `ItemTemplate` | [CollectionView](controls/collectionview.md) |
 | What an empty list shows | `EmptyView`, `EmptyViewTemplate` | `EmptyView`, `EmptyViewTemplate` | [CollectionView](controls/collectionview.md) |
 | Load more items while scrolling | `RemainingItemsThreshold` | `RemainingItemsThreshold`, `RemainingItemsThresholdReachedCommand`, `RemainingItemsThresholdReachedCommandParameter` | [CollectionView](controls/collectionview.md) |
@@ -226,7 +232,8 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | You want to | In C# Markup | Page |
 | ----------- | ------------ | ---- |
 | Bind a property to a view model or to another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
-| Run a command when the user clicks a button | `BindCommand` | [Commands](commands.md) |
+| Run a command when the user clicks a button | `BindCommand`, or `Command` for a command that you already hold | [Commands](commands.md) |
+| Pass a fixed parameter to the command of a button | `CommandParameter` | [Commands](commands.md#pass-a-parameter) |
 | Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
 | Move or zoom with the fingers | `PanGesture`, `PinchGesture` | [Gestures](gestures.md) |

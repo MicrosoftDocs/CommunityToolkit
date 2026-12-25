@@ -26,13 +26,15 @@ class PhotoActionsPage : ContentPage
             .Padding(24)
             .Center()
             .Children(
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Share photo", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
+                    .CornerRadius(8)
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.ShareCommand),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Delete photo", Colors.White)
                     .BackgroundColor(Colors.DarkRed)
+                    .CornerRadius(8)
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.DeleteCommand))
             .Assign(out actions);
 

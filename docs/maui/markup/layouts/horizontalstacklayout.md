@@ -24,21 +24,23 @@ class QuantityPage : ContentPage
             .Spacing(16)
             .Center()
             .Children(
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("-", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
+                    .CornerRadius(8)
                     .BindCommand(static (QuantityViewModel vm) => vm.RemoveCommand),
                 new Label()
                     .FontSize(20)
                     .CenterVertical()
                     .Bind(Label.TextProperty, static (QuantityViewModel vm) => vm.Quantity),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("+", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
+                    .CornerRadius(8)
                     .BindCommand(static (QuantityViewModel vm) => vm.AddCommand));
     }
 }

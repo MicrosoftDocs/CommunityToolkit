@@ -19,10 +19,11 @@ class SavePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Button { CornerRadius = 8 }
+        Content = new Button()
             .Text("Save", Colors.White)
             .FontSize(18)
             .Bold()
+            .CornerRadius(8)
             .BackgroundColor(Colors.DarkGreen)
             .Padding(24, 12)
             .Center()
@@ -38,7 +39,7 @@ class SaveViewModel
 
 ![A dark green button with rounded corners and the bold white text Save](../../images/markup/button-save.png)
 
-Each method returns the [`Button`](xref:Microsoft.Maui.Controls.Button), so you can chain them. Properties without a method, such as `CornerRadius`, go in the braces after `new Button`. [Properties](#properties) lists both kinds.
+Each method returns the [`Button`](xref:Microsoft.Maui.Controls.Button), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Button`. [Properties](#properties) lists the button's own properties.
 
 [!INCLUDE [How to add C# Markup to your app](../../includes/markup-setup.md)]
 
@@ -91,10 +92,31 @@ new Button()
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
-new Button { CommandParameter = "pdf" }
+new Button()
     .Text("Export as PDF")
+    .CommandParameter("pdf")
     .BindCommand(static (DocumentViewModel vm) => vm.ExportCommand);
 ```
+
+### A command that you already have
+
+`Command` sets a command that you already hold, for example from the view model that the page gets in its constructor. Add a second value to pass a parameter:
+
+```csharp
+class DraftPage : ContentPage
+{
+    public DraftPage(DocumentViewModel viewModel)
+    {
+        Content = new Button()
+            .Text("Export the draft")
+            .Command(viewModel.ExportCommand, "draft");
+    }
+}
+```
+
+`Command(command, parameter)` sets the parameter first, so `CanExecute` never gets `null` in its place. `Command` takes an `ICommand`, not a lambda. To run a lambda, use [`OnClicked`](#events).
+
+Use `BindCommand` when the command comes from the binding context, or can change.
 
 ### Run a command from a list
 
@@ -163,8 +185,12 @@ new Button()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new Button { LineBreakMode = LineBreakMode.WordWrap }` | Wraps long text |
-| `new Button { TextTransform = TextTransform.Uppercase }` | Shows the text in capital letters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither (`FontAttributes.None`). It replaces what `Bold`, `Italic` or `Font` set before. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device. The default is `true`. |
+| `CharacterSpacing(1.5)` | The space between the characters |
+| `TextTransform(TextTransform.Uppercase)` | Shows the text in capital letters |
+| `LineBreakMode(LineBreakMode.WordWrap)` | Wraps long text. By default, the text doesn't wrap. |
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -175,54 +201,56 @@ A `Button` has no text alignment, so `TextCenter` doesn't apply to it. `Center` 
 Put the image in the *Resources/Images* folder of your project. For an SVG file, use the `.png` extension in your code. Set the image with `ImageSource`, and its place next to the text with `ContentLayout`:
 
 ```csharp
-new Button
-{
-    ImageSource = "download.png",
-    ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 8)
-}
-.Text("Download");
+using static Microsoft.Maui.Controls.Button.ButtonContentLayout;
+
+new Button()
+    .Text("Download")
+    .ImageSource("download.png")
+    .ContentLayout(ImagePosition.Left, 8);
 ```
 
-`ImagePosition` is `Left`, `Top`, `Right` or `Bottom`. The number is the space between the icon and the text. Choose an icon color that shows in both the light and the dark theme.
+`ImagePosition` is `Left`, `Top`, `Right` or `Bottom`. The number is the space between the icon and the text, 10 if you leave it out. The `using static` line lets you write `ImagePosition.Left` without `Button.ButtonContentLayout` in front. `ContentLayout` also takes a `Button.ButtonContentLayout` that you already have, and throws an `ArgumentNullException` for `null`. Choose an icon color that shows in both the light and the dark theme.
 
-Don't use the `Source` method on a `Button`: it throws a `NotSupportedException`. For a button that shows only an image, use an [`ImageButton`](imagebutton.md).
+`Source` also sets the image of a `Button`, but `ImageSource` names the property that it sets. For a button that shows only an image, use an [`ImageButton`](imagebutton.md).
 
 An icon can also come from an icon font. `FontFamily` is a font that your app registers with `ConfigureFonts` in *MauiProgram.cs*:
 
 ```csharp
-new Button
-{
-    ImageSource = new FontImageSource
+new Button()
+    .Text("Download", Colors.White)
+    .BackgroundColor(Colors.DarkGreen)
+    .ImageSource(new FontImageSource
     {
         FontFamily = "MaterialIcons",
         Glyph = "\uf090",
         Color = Colors.White,
         Size = 20
-    }
-}
-.Text("Download", Colors.White)
-.BackgroundColor(Colors.DarkGreen);
+    });
 ```
 
 ## Border and corners
 
-Set `BorderColor`, `BorderWidth` and `CornerRadius` in the braces. Set both the color and the width of a border, because the defaults differ per platform. In an app from the template, a color alone draws no border, because its *Styles.xaml* sets `BorderWidth` to 0:
+`BorderColor` and `BorderWidth` draw a border, and `CornerRadius` rounds all four corners. Set both the color and the width of a border, because the defaults differ per platform. In an app from the template, a color alone draws no border, because its *Styles.xaml* sets `BorderWidth` to 0:
 
 ```csharp
-new Button { BorderColor = Colors.Gray, BorderWidth = 2, CornerRadius = 8 }
+new Button()
     .Text("Cancel", Colors.Gray)
-    .BackgroundColor(Colors.Transparent);
+    .BackgroundColor(Colors.Transparent)
+    .BorderColor(Colors.Gray)
+    .BorderWidth(2)
+    .CornerRadius(8);
 ```
 
-For a shadow, set `Shadow` in the braces too: `new Button { Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f } }`. For more, see [Shadow](../appearance.md#shadow).
+There's no method for a shadow. Set `Shadow` in the braces: `new Button { Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f } }`. For more, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new Button { CornerRadius = 8 }
+new Button()
     .Text("Upgrade", Colors.White)
+    .CornerRadius(8)
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DeepPink, 1)],
         new Point(0, 0),
@@ -376,28 +404,28 @@ new Button()
 
 | `Button` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
-| `BorderColor` | `Color` | `new Button { BorderColor = Colors.Gray }` |
-| `BorderWidth` | `double` | `new Button { BorderWidth = 2 }` |
-| `CharacterSpacing` | `double` | `new Button { CharacterSpacing = 1 }` |
-| `Command` | `ICommand` | `BindCommand(...)`, or `new Button { Command = saveCommand }` |
-| `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `new Button { CommandParameter = "pdf" }` |
-| `ContentLayout` | `ButtonContentLayout` | `new Button { ContentLayout = ... }`, see [Icon](#icon) |
-| `CornerRadius` | `int` | `new Button { CornerRadius = 8 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new Button { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `BorderColor` | `Color` | `BorderColor(Colors.Gray)` |
+| `BorderWidth` | `double` | `BorderWidth(2)` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `Command` | `ICommand` | `BindCommand(...)`, or `Command(saveCommand)` |
+| `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `CommandParameter("pdf")` |
+| `ContentLayout` | `ButtonContentLayout` | `ContentLayout(ImagePosition.Left, 8)`, see [Icon](#icon) |
+| `CornerRadius` | `int` | `CornerRadius(8)` |
+| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, `Font(bold: true, italic: true)` or `FontAttributes(FontAttributes.Bold)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `ImageSource` | `ImageSource` | `new Button { ImageSource = "save.png" }` |
+| `ImageSource` | `ImageSource` | `ImageSource("save.png")` |
 | `IsPressed` | `bool` | Read-only: `true` while the button is pressed |
-| `LineBreakMode` | `LineBreakMode` | `new Button { LineBreakMode = LineBreakMode.WordWrap }` |
+| `LineBreakMode` | `LineBreakMode` | `LineBreakMode(LineBreakMode.WordWrap)` |
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
 | `Text` | `string` | `Text("Save")` |
 | `TextColor` | `Color` | `TextColor(Colors.White)` |
-| `TextTransform` | `TextTransform` | `new Button { TextTransform = TextTransform.Uppercase }` |
+| `TextTransform` | `TextTransform` | `TextTransform(TextTransform.Uppercase)` |
 
 ## Examples
 
-You can find a `Button` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsDetailPage.cs).
+You can find a `Button` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ButtonsPage.cs).
 
 ## API
 

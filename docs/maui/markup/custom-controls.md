@@ -71,7 +71,7 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
-| `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
+| `Button` | Also `Padding`, `BindCommand`, the methods for text and fonts without the text alignment, and the methods for its [command, icon and border](controls/button.md#properties) |
 | `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
 
 Two things are different for your own class:

@@ -32,10 +32,11 @@ class PhotoPage : ContentPage
     }
 
     static ImageButton CreateButton(string icon, string description) =>
-        new ImageButton { CornerRadius = 12 }
+        new ImageButton()
             .Source(icon)
             .Size(56)
             .Padding(14, 14)
+            .CornerRadius(12)
             .SemanticDescription(description)
             .AppThemeBinding(ImageButton.BackgroundColorProperty,
                 Colors.Gainsboro, Color.FromArgb("#262626"));
@@ -51,7 +52,7 @@ class PhotoViewModel
 
 ![Three square buttons with rounded corners that show a heart, a share and a delete icon](../../images/markup/imagebutton-actions.png)
 
-Each method returns the [`ImageButton`](xref:Microsoft.Maui.Controls.ImageButton), so you can chain them. Properties without a method, such as `CornerRadius`, go in the braces after `new ImageButton`. [Properties](#properties) lists both kinds.
+Each method returns the [`ImageButton`](xref:Microsoft.Maui.Controls.ImageButton), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ImageButton`. [Properties](#properties) lists the button's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -125,10 +126,33 @@ new ImageButton()
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
-new ImageButton { CommandParameter = "mail" }
+new ImageButton()
     .Source("share.png")
+    .CommandParameter("mail")
     .BindCommand(static (TrackViewModel vm) => vm.ShareCommand);
 ```
+
+### A command that you already have
+
+`Command` sets a command that you already hold, for example from the view model that the page gets in its constructor. Add a second value to pass a parameter:
+
+```csharp
+class TrackPage : ContentPage
+{
+    public TrackPage(TrackViewModel viewModel)
+    {
+        Content = new ImageButton()
+            .Source("share.png")
+            .Size(48)
+            .Padding(12, 12)
+            .Center()
+            .SemanticDescription("Share")
+            .Command(viewModel.ShareCommand, "mail");
+    }
+}
+```
+
+`Command(command, parameter)` sets the parameter first, so `CanExecute` never gets `null` in its place. `Command` takes an `ICommand`, not a lambda. To run a lambda, use [`OnClicked`](#events). Use `BindCommand` when the command comes from the binding context, or can change.
 
 ### Run a command from a list
 
@@ -191,37 +215,42 @@ For more, see [Events](../events.md).
 
 ## Border and corners
 
-Set `BorderColor`, `BorderWidth` and `CornerRadius` in the braces. Set both the color and the width of a border. The *Styles.xaml* of the .NET MAUI app template gives every image button a transparent border with a width of 0, so one of them alone shows nothing:
+`BorderColor` and `BorderWidth` draw a border, and `CornerRadius` rounds all four corners. Set both the color and the width of a border. The *Styles.xaml* of the .NET MAUI app template gives every image button a transparent border with a width of 0, so one of them alone shows nothing:
 
 ```csharp
-new ImageButton { BorderColor = Colors.Gray, BorderWidth = 2, CornerRadius = 8 }
+new ImageButton()
     .Source("search.png")
     .Size(48)
-    .Padding(12, 12);
+    .Padding(12, 12)
+    .BorderColor(Colors.Gray)
+    .BorderWidth(2)
+    .CornerRadius(8);
 ```
 
 For a round button, set the same width and height, and a `CornerRadius` of half of it:
 
 ```csharp
-new ImageButton { CornerRadius = 28 }
+new ImageButton()
     .Source("heart.png")
     .Size(56)
     .Padding(14, 14)
+    .CornerRadius(28)
     .SemanticDescription("Add to favorites")
     .BackgroundColor(Colors.Gainsboro);
 ```
 
-For a shadow, set `Shadow` in the braces too, see [Shadow](../appearance.md#shadow).
+There's no method for a shadow. Set `Shadow` in the braces, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new ImageButton { CornerRadius = 8 }
+new ImageButton()
     .Source("download.png")
     .Size(48)
     .Padding(12, 12)
+    .CornerRadius(8)
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.LightYellow, 0), new GradientStop(Colors.Gold, 1)],
         new Point(0, 0),
@@ -387,11 +416,11 @@ new ImageButton()
 | `ImageButton` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
 | `Aspect` | `Aspect` | `Aspect(Aspect.AspectFill)` |
-| `BorderColor` | `Color` | `new ImageButton { BorderColor = Colors.Gray }` |
-| `BorderWidth` | `double` | `new ImageButton { BorderWidth = 2 }` |
-| `Command` | `ICommand` | `BindCommand(...)`, or `new ImageButton { Command = saveCommand }` |
-| `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `new ImageButton { CommandParameter = "mail" }` |
-| `CornerRadius` | `int` | `new ImageButton { CornerRadius = 8 }` |
+| `BorderColor` | `Color` | `BorderColor(Colors.Gray)` |
+| `BorderWidth` | `double` | `BorderWidth(2)` |
+| `Command` | `ICommand` | `BindCommand(...)`, or `Command(saveCommand)` |
+| `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `CommandParameter("mail")` |
+| `CornerRadius` | `int` | `CornerRadius(8)` |
 | `IsLoading` | `bool` | Read-only: `true` while the image loads, see [Show a loading indicator](image.md#show-a-loading-indicator) |
 | `IsOpaque` | `bool` | `IsOpaque(true)` |
 | `IsPressed` | `bool` | Read-only: `true` while the button is pressed |
@@ -400,7 +429,7 @@ new ImageButton()
 
 ## Examples
 
-The sample application doesn't use an `ImageButton`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `ImageButton` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ButtonsPage.cs).
 
 ## API
 

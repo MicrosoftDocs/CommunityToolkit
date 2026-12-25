@@ -91,10 +91,10 @@ There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn
 ```csharp
 new Button
 {
-    CornerRadius = 8,
     Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f }
 }
 .Text("Pay", Colors.White)
+.CornerRadius(8)
 .BackgroundColor(Colors.DarkGreen);
 ```
 

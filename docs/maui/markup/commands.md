@@ -100,8 +100,9 @@ When `SelectedFormat` changes and the view model raises `PropertyChanged`, the p
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
-new Button { CommandParameter = "pdf" }
+new Button()
     .Text("Print as PDF")
+    .CommandParameter("pdf")
     .BindCommand(static (OrderViewModel vm) => vm.PrintCommand);
 ```
 
@@ -179,7 +180,7 @@ class OrderHistoryPage : ContentPage
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
 | `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
 
-On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
+On other controls, `BindCommand` compiles but throws an `ArgumentException`. For them, see [Commands of other controls](#commands-of-other-controls) and [Views without a command](#views-without-a-command). For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
 A toolbar item gets the view model from its page:
 
@@ -196,6 +197,24 @@ class OrderPage : ContentPage
     }
 }
 ```
+
+## Command on a Button or ImageButton
+
+When you already hold the command, for example from the view model that the page gets in its constructor, set it with `Command`. A [`Button`](controls/button.md) and an [`ImageButton`](controls/imagebutton.md) have this method. Add a second value to pass a parameter:
+
+```csharp
+class PrintPage : ContentPage
+{
+    public PrintPage(OrderViewModel viewModel)
+    {
+        Content = new Button()
+            .Text("Print as PDF")
+            .Command(viewModel.PrintCommand, "pdf");
+    }
+}
+```
+
+`Command(command, parameter)` sets the parameter first, so `CanExecute` never gets `null` in its place. `Command` takes an `ICommand`, not a lambda. To run a lambda, use [`OnClicked`](events.md). Use `BindCommand` when the command comes from the binding context, or can change.
 
 ## Commands of other controls
 

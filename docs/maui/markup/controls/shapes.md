@@ -172,7 +172,7 @@ new Ellipse()
 
 In this sample and the next ones, `ContactViewModel` stands for your own view model. It must be the shape's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsOnline` or `vm.Contact.IsOnline`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.IsOnline` or `vm.Contact.IsOnline`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 To draw new data in a `Polygon` or a `Polyline`, bind `PointsProperty` to a `PointCollection`, as in the first sample.
 

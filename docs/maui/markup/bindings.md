@@ -63,8 +63,10 @@ class ProfileViewModel : INotifyPropertyChanged
 A binding needs three things:
 
 - **The property of the control**, such as `Label.TextProperty`. It's the name of the property plus `Property`.
-- **A lambda that names a public property of the view model**, such as `static (ProfileViewModel vm) => vm.Name`. `static` is optional. It stops the lambda from using variables around it by mistake.
+- **A lambda that names a property of the view model**, such as `static (ProfileViewModel vm) => vm.Name`. `static` is optional. It stops the lambda from using variables around it by mistake.
 - **A view model that raises `PropertyChanged`** when a value changes. The [MVVM Toolkit](/dotnet/communitytoolkit/mvvm/) can write this code for you.
+
+The bindings that these lambdas create work in apps that use trimming or NativeAOT. The overloads that take the name of a property as a `string` aren't safe there, because trimming can remove the property.
 
 `Bind` returns the control, so you can chain it with other methods. It works on every control, layout and page. For a property of the page itself, write `this.Bind(TitleProperty, ...)` in its constructor.
 
@@ -74,7 +76,7 @@ A binding needs three things:
 
 A binding reads from the `BindingContext` of its control. A control without its own binding context uses the one of its parent. So you set it once, on the page, as in the first sample. In a list, the binding context of each row is its item. For a sample, see [Item template](controls/collectionview.md#item-template).
 
-When the binding context isn't set, or doesn't have the property, the control shows no value. There's no exception.
+When the binding context isn't set, the control shows no value. There's no exception. When it has another type than the one in the lambda, `Bind` [throws an exception](#a-binding-context-of-the-wrong-type).
 
 In the samples below, `OrderViewModel` stands for your own view model.
 
@@ -89,16 +91,16 @@ new Label()
     .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.OrderNumber);
 ```
 
-The lambda must name a public property. A field or an `internal` property compiles, but shows no value. The lambdas with "No" in this table compile too, but throw an `InvalidOperationException` when the page is created:
+The lambda names a property or a field that your code can read. The lambdas with "No" in this table compile too, but throw an `InvalidOperationException` when the page is created:
 
 | Lambda | Works? |
 | ------ | ------ |
 | `vm => vm.OrderNumber` | Yes |
 | `vm => vm.ShippingAddress.City` | Yes, see [Nested objects](#nested-objects) |
 | `vm => vm.Products.Count` | Yes |
-| `vm => !vm.IsBusy`, `vm => $"Order {vm.OrderNumber}"` | No. Change the value with [`convert`](#inline-conversion). |
+| `product => product` | Yes, to show the item itself. Such a binding can't write back. |
+| `vm => !vm.IsBusy`, `vm => $"Order {vm.OrderNumber}"` | No. Change the value with [`convert`](#inline-conversion), or [name the properties yourself](#name-the-properties-yourself). |
 | `vm => vm.Products[0]` | No. Use a [compiled binding](#compiled-bindings). |
-| `product => product` | No. Name a property of the item, such as `product.Name`, or use a [compiled binding](#compiled-bindings). |
 
 ### Two-way binding
 
@@ -149,7 +151,9 @@ new Entry { Keyboard = Keyboard.Numeric }
 
 `Tip` is a `decimal?`, so an empty entry gives `null`. Text that isn't a number doesn't reach the view model, which keeps its last value.
 
-The number has the format of `CultureInfo.CurrentUICulture`. On Windows, that's the display language, not the regional format: on an English Windows with German formats, `7,5` becomes 75. To use the regional format, convert the value yourself:
+A `double` or `float` has the format of `CultureInfo.CurrentCulture`, the regional format. A `decimal` or `DateTime` has the format of `CultureInfo.CurrentUICulture`, the display language. When the two use different decimal separators, such as on an English Windows with German formats, the user can type either one in a `decimal`: `2,75` and `2.75` are the same number. Group separators aren't read then, so `1,000` is 1.
+
+To always use the regional format, add `stringFormat`:
 
 ```csharp
 new Entry { Keyboard = Keyboard.Numeric }
@@ -157,11 +161,49 @@ new Entry { Keyboard = Keyboard.Numeric }
         Entry.TextProperty,
         static (OrderViewModel vm) => vm.Tip,
         static (OrderViewModel vm, decimal? tip) => vm.Tip = tip,
-        convert: static (decimal? tip) => tip?.ToString() ?? "",
-        convertBack: static (string? text) => decimal.TryParse(text, out decimal tip) ? tip : null);
+        stringFormat: "{0}");
 ```
 
-Here, text that isn't a number gives `null`.
+#### When the view model changes the value
+
+A view model can limit or refuse the user's change, for example a quantity of at most 10. The control shows the value of the view model again only when the view model raises `PropertyChanged`. Raise it also when the value stays the same. Otherwise a `Stepper` shows 11 while the view model keeps 10:
+
+```csharp
+using System.ComponentModel;
+
+class TicketViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public int Quantity
+    {
+        get;
+        set
+        {
+            field = Math.Min(value, 10);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Quantity)));
+        }
+    }
+}
+```
+
+For a number or a date, also set the limit on the control, such as `Maximum`.
+
+For text that the user types, raise `PropertyChanged` only when the value changes. Otherwise a view model that trims the text removes each space that the user types.
+
+#### A value outside the limits of the control
+
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set or bind `Minimum` and `Maximum` before you bind the value:
+
+```csharp
+new Slider { Maximum = 100 }
+    .Bind(
+        Slider.ValueProperty,
+        static (OrderViewModel vm) => vm.Volume,
+        static (OrderViewModel vm, double volume) => vm.Volume = volume);
+```
+
+When a two-way binding with a second lambda gets such a value, C# Markup writes a warning with `Trace.TraceWarning`.
 
 ### Nested objects
 
@@ -423,7 +465,7 @@ new Entry()
 It differs from a binding with lambdas in these points:
 
 - A two-way binding needs no second lambda.
-- The lambda must be `static`. It can use `?.`, an index such as `vm.Products[0]`, a cast, and the item itself (`product => product`).
+- The lambda must be `static`. It can use `?.` and an index such as `vm.Products[0]`.
 - Other logic is a build error, not an exception.
 - It takes an `IValueConverter`, not a `convert` function.
 
@@ -440,7 +482,21 @@ new Label()
 
 ### Name the properties yourself
 
-The `handlers` parameter lists the names of the properties in the lambda. You rarely need it, because `Bind` reads the names from the lambda. With `handlers`, the lambda can use `?.`:
+`Bind` reads the names of the properties from the lambda. With the `handlers` parameter, you name them instead. The lambda can then use any C#, and the control shows its result. Each entry names one property to watch, and returns the object that has it. The control changes when one of these properties changes:
+
+```csharp
+new Label()
+    .Bind(
+        Label.TextProperty,
+        static (OrderViewModel vm) => $"{vm.FirstName} {vm.LastName}",
+        handlers:
+        [
+            (static vm => vm, nameof(OrderViewModel.FirstName)),
+            (static vm => vm, nameof(OrderViewModel.LastName))
+        ]);
+```
+
+For a nested property, add one entry for each level of the path. With `?.`, the lambda can read an object that can be `null`:
 
 ```csharp
 new Entry()
@@ -455,7 +511,7 @@ new Entry()
         setter: static (OrderViewModel vm, string? city) => vm.BillingAddress?.City = city ?? "");
 ```
 
-The names are the levels of one path: together, this sample binds to `BillingAddress.City`. They aren't a list of properties to watch. The control shows the property at the end of the path, so the first lambda must return that property. Logic in it, such as `!vm.IsBusy`, is ignored without an error. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+Each name is one property, such as `City`, not a path such as `BillingAddress.City`. A property that isn't in the list doesn't update the control.
 
 ### Default property
 
@@ -471,7 +527,7 @@ A value that you set after `Bind` removes a one-way binding. For example, `.Bind
 
 ### RemoveTypedBinding
 
-`RemoveTypedBinding` removes a binding. The control keeps its last value:
+`RemoveTypedBinding` removes a binding with lambdas, together with its [check of the binding context](#a-binding-context-of-the-wrong-type). The control keeps its last value:
 
 ```csharp
 Entry entry = new Entry()
@@ -483,7 +539,7 @@ Entry entry = new Entry()
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
 
-Don't use the `RemoveBinding` method of .NET MAUI for a binding with a second lambda. The user's changes would still reach the view model.
+The `RemoveBinding` method of .NET MAUI removes the binding too, but keeps the check. The check also stays when you replace the binding with `SetBinding`, or with a `Bind` that takes the result of `BindingBase.Create`. Call `RemoveTypedBinding` first.
 
 ## Parameters
 
@@ -499,18 +555,42 @@ Don't use the `RemoveBinding` method of .NET MAUI for a binding with a second la
 | `source` | [Read from this object](#bind-to-another-object) instead of the binding context |
 | `targetNullValue` | [Replace `null`](#null-and-missing-values) |
 | `fallbackValue` | [Replace a missing value](#null-and-missing-values) |
-| `handlers` | [Name the properties yourself](#name-the-properties-yourself) |
+| `handlers` | [Name the properties yourself](#name-the-properties-yourself), and use logic in the first lambda |
 
 ## When a binding doesn't work
 
 | You see | Check |
 | ------- | ----- |
-| The control stays empty | Is the `BindingContext` set, and does it have the type in the lambda? Does the lambda name a public property? A field or an `internal` property compiles, but shows no value. |
+| The control stays empty | Is the `BindingContext` set? Does the first lambda or `convert` throw an exception? .NET MAUI catches it, so the app keeps running. Set a breakpoint in the lambda. |
 | The control doesn't follow changes | Does the view model raise `PropertyChanged` with the name of the property? Did you set the same property after `Bind`? |
 | The user's change doesn't reach the view model | Is there a second lambda? With `convert`, is there also a `convertBack`? |
 | `InvalidOperationException`: "Invalid getter" | Is there logic in the lambda? See [One-way binding](#one-way-binding). |
+| `InvalidOperationException`: "has a typed binding for a BindingContext of type" | See [A binding context of the wrong type](#a-binding-context-of-the-wrong-type). |
+| Build error `MCTM001` or `MCTM002` | See [Diagnostics](diagnostics.md). |
 | Compiler error CS0121 with `fallbackValue` or `targetNullValue` | Add `convert`. |
 | Compiler error CS1660 or CS0411 with `converter` | Use a [compiled binding](#converter). |
+
+### A binding context of the wrong type
+
+`Bind`, `BindCommand`, `BindTapGesture` and `BindSwipeGesture` with lambdas throw an `InvalidOperationException` when the `BindingContext` isn't `null` and doesn't have the type that the lambda takes. They throw when you call them, or later, when the `BindingContext` changes. For example, a label that is bound with `static (OrderViewModel vm) => vm.OrderNumber` throws when its `BindingContext` becomes a `Product`.
+
+When your code shows the type of the binding context, the build reports this mistake as error [`MCTM001`](diagnostics.md#mctm001) or [`MCTM002`](diagnostics.md#mctm002).
+
+To fix it:
+
+- Give the control, or one of its parents, a binding context of the type that the lambda takes, or pass the object as [`source`](#bind-to-another-object).
+- When a view has another view model than its parent, set the view's `BindingContext` before you add it to the parent. When its view model comes later, set the `BindingContext` to `null` until then.
+- When you replace a view and its view model, set the `BindingContext` of the new view, not of the parent, such as `host.Content = new ShippingView { BindingContext = shippingViewModel }`.
+
+Don't catch the exception. The view ignores all later changes to the property that you set, such as `BindingContext` or `Content`.
+
+The type isn't checked in these cases:
+
+- The binding has a `source`.
+- The binding is on `BindableObject.BindingContextProperty`.
+- A page has no view model of its own yet, and gets the one of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
+- The object gets the binding context of its owner but has no parent element, such as the `SearchHandler` of a page, the row definitions of a `Grid`, or a `Brush`.
+- On Windows, a new `ListView` cell before it gets its item, and the header or footer template of a `CollectionView` before `Header` or `Footer` is set.
 
 ## Examples
 

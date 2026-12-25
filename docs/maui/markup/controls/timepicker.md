@@ -90,7 +90,7 @@ Without the second lambda, the user's choice doesn't reach the view model. The t
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()

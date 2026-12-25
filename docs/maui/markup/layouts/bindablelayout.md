@@ -85,16 +85,14 @@ new VerticalStackLayout()
         .Bind(Label.TextProperty, static (Product product) => product.Name));
 ```
 
-The lambda must return a view. A binding in it must name a public property of the item: a lambda that returns the item itself throws an `InvalidOperationException`.
-
-To show the item itself, such as a `string`, use `BindingBase.Create`:
+The lambda must return a view. To show the item itself, such as a `string`, return it from the lambda of `Bind`:
 
 ```csharp
 new HorizontalStackLayout { Spacing = 8 }
     .ItemsSource(new[] { "Small", "Medium", "Large" })
     .ItemTemplate(() => new Label()
         .Bold()
-        .Bind(Label.TextProperty, BindingBase.Create(static (string size) => size)));
+        .Bind(Label.TextProperty, static (string size) => size));
 ```
 
 ## ItemTemplateSelector
@@ -177,7 +175,7 @@ class OrderPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a public property of the item. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item). For more, see [Commands](../commands.md).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item). For more, see [Commands](../commands.md).
 
 ## Light and dark theme
 

@@ -109,7 +109,7 @@ new ProfileCard()
 
 In this sample and the next ones, `TeamViewModel` stands for your own view model. It must be the binding context of the view: set it as the `BindingContext` of the page, as in the first sample. `RoleProperty` is a second property, made like `FullNameProperty`.
 
-The lambda must name a public property, such as `vm.LeadName`. Logic, such as `vm.LeadName.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.LeadName`. Logic, such as `vm.LeadName.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 

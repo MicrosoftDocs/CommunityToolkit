@@ -142,7 +142,7 @@ new Label()
         stringFormat: "{0} comments");
 ```
 
-The lambda must name a public property, such as `vm.Title` or `vm.Article.Title`. Logic, such as `vm.Title.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.Title` or `vm.Article.Title`. Logic, such as `vm.Title.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new Label()

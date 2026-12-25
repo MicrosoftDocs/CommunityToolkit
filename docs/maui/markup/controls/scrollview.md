@@ -167,7 +167,7 @@ new ScrollView()
 
 In this sample, `TermsViewModel` stands for your own view model. It must be the binding context of the scroll view: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Direction`. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.Direction`. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 

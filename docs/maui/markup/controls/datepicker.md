@@ -63,7 +63,7 @@ Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker),
 new DatePicker { MinimumDate = DateTime.Today, MaximumDate = DateTime.Today.AddDays(30) };
 ```
 
-The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
+The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit, and a two-way binding writes the new date to the view model. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
 
 ## Date format
 
@@ -99,7 +99,7 @@ Without the second lambda, the user's choice doesn't reach the view model. The d
 
 In this sample and the next ones, `BookingViewModel` stands for your own view model. It must be the date picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
+The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
 
 ```csharp
 new DatePicker()

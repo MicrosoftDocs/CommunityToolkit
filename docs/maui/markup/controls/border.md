@@ -94,7 +94,7 @@ new Border { StrokeThickness = 2 }
 
 In this sample and the next ones, `InvoiceViewModel` stands for your own view model. It must be the border's binding context: set it as the `BindingContext` of the page, as in the first sample. The views in the border get the same binding context.
 
-The lambda must name a public property, such as `vm.IsLate` or `vm.Invoice.IsLate`. Logic, such as `!vm.IsPaid`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.IsLate` or `vm.Invoice.IsLate`. Logic, such as `!vm.IsPaid`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 

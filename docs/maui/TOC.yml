@@ -431,6 +431,10 @@ items:
           href: markup/converters/func-multi-converter.md
     - name: Your own and third-party controls
       href: markup/custom-controls.md
+    - name: Reference
+      items:
+        - name: Diagnostics
+          href: markup/diagnostics.md
 - name: "Native Library Interop"
   items:
     - name: Overview

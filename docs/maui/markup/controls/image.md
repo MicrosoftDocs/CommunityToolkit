@@ -172,7 +172,7 @@ In this sample and the next ones, `ProfileViewModel` stands for your own view mo
 
 The property can be a `string` with a file name or a web address, a `Uri`, or an `ImageSource`.
 
-The lambda must name a public property, such as `vm.AvatarUrl` or `vm.User.AvatarUrl`. Logic, such as `!vm.IsOnline`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. This image shows a default picture when the user has none:
+The lambda must name a property, such as `vm.AvatarUrl` or `vm.User.AvatarUrl`. Logic, such as `!vm.IsOnline`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. This image shows a default picture when the user has none:
 
 ```csharp
 new Image()

@@ -185,7 +185,7 @@ new SwipeItem()
 
 In this sample and the next ones, `TodoViewModel` stands for your own view model. It must be the binding context: set it as the `BindingContext` of the page. In a row of a list, the binding context is the item of the row.
 
-The lambda must name a public property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -199,7 +199,7 @@ new SwipeItem()
     .BindCommand(static (TodoViewModel vm) => vm.ArchiveCommand);
 ```
 
-In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. `parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException`. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 

@@ -81,7 +81,7 @@ new Image()
     .BindTapGesture(static (PhotoViewModel vm) => vm.OpenCommand);
 ```
 
-The lambda must name a public property, such as `vm.OpenCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. With a field or an `internal` property, nothing throws, but the command never runs.
+The lambda names the command, such as `vm.OpenCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`.
 
 For a double tap, set `numberOfTapsRequired`:
 
@@ -127,7 +127,7 @@ class AlbumPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a public property of the item. To pass the whole item, name the command with `handlers`. Then `parameterGetter` can return any value:
+To pass the whole item, return it from `parameterGetter`:
 
 ```csharp
 class FavoritesPage : ContentPage
@@ -141,7 +141,6 @@ class FavoritesPage : ContentPage
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.ShareCommand,
-                    handlers: [(static vm => vm, nameof(AlbumViewModel.ShareCommand))],
                     source: viewModel,
                     parameterGetter: static (Photo photo) => photo)));
     }
@@ -438,7 +437,7 @@ Not every user can swipe, pan or pinch. Offer another way to do the same, such a
 | `parameterSource` | Read the parameter from this object instead of the binding context |
 | `numberOfTapsRequired` | Set the number of taps. The default is 1. |
 | `direction`, `threshold` | Choose the [swipes](#bindswipegesture) that count |
-| `handlers`, `parameterHandlers` | Name the properties yourself, see [Tap a row of a list](#tap-a-row-of-a-list) |
+| `handlers`, `parameterHandlers` | Name the properties yourself, see [Bindings](bindings.md#name-the-properties-yourself) |
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode) |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.

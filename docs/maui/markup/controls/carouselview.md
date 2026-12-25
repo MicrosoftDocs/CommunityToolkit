@@ -176,7 +176,7 @@ new CarouselView()
 
 In this sample and the next ones, `TravelViewModel` stands for your own view model. It must be the carousel's binding context: set it as the `BindingContext` of the page.
 
-The lambda must name a public property, such as `vm.Places` or `vm.Trip.Places`. Logic, such as `vm.Places.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Places` or `vm.Trip.Places`. Logic, such as `vm.Places.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 
@@ -224,7 +224,7 @@ class PlacesPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a property of the item. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 

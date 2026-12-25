@@ -99,17 +99,20 @@ Without the second lambda, the user's change doesn't reach the view model. The s
 
 In this sample and the next ones, `PlayerViewModel` stands for your own view model. It must be the slider's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
-`Maximum` can come from the view model too, such as the length of a song. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the slider shows a wrong value when `Maximum` changes:
+`Maximum` can come from the view model too, such as the length of a song. Bind it before `Value`:
 
 ```csharp
 new Slider()
     .Bind(Slider.MaximumProperty, static (PlayerViewModel vm) => vm.Duration)
-    .Invoke(static slider => slider.SetBinding(
+    .Bind(
         Slider.ValueProperty,
-        static (PlayerViewModel vm) => vm.Position));
+        static (PlayerViewModel vm) => vm.Position,
+        static (PlayerViewModel vm, double position) => vm.Position = position);
 ```
+
+The slider lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, such as for the next song, change `Duration` first.
 
 For more, see [Bindings](../bindings.md).
 
@@ -243,7 +246,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the slider shows a wrong value. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
+If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the slider has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 

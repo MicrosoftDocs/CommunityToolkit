@@ -95,7 +95,7 @@ The bar moves when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `DownloadViewModel` stands for your own view model. It must be the bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Progress`. Logic, such as `vm.Percent / 100.0`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.Progress`. Logic, such as `vm.Percent / 100.0`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ProgressBar()

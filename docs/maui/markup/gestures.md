@@ -145,18 +145,22 @@ To let the user choose rows of a list, you don't need a gesture. Use the [select
 
 ### Tap a part of a text
 
-A `Span` in a [`Label`](controls/label.md) can have its own tap, for example for a link:
+A `Span` in a [`Label`](controls/label.md) can have its own tap, for example to show your terms of use:
 
 ```csharp
 new Label()
     .FormattedText(
     [
-        new Span { Text = "By signing up, you accept our " },
-        new Span { Text = "terms of use", TextDecorations = TextDecorations.Underline }
+        new Span().Text("By signing up, you accept our "),
+        new Span()
+            .Text("terms of use")
+            .Underline()
             .BindTapGesture(static (PhotoViewModel vm) => vm.ShowTermsCommand),
-        new Span { Text = "." }
+        new Span().Text(".")
     ]);
 ```
+
+To open a web address, use [`Hyperlink`](controls/label.md#links) instead.
 
 ## TapGesture
 

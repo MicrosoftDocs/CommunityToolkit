@@ -50,7 +50,7 @@ static class AppStyle
 
 ![The bold heading Your account above two wide dark green buttons with rounded corners and white text, Edit profile and Sign out](../images/markup/styles-account.png)
 
-The `Style` method works on every control, layout and page. It returns the control, so you can chain other methods.
+The `Style` method works on every control, layout and page, and on a [`Span`](controls/label.md#formattedtext). It returns the control, so you can chain other methods.
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
 
@@ -125,6 +125,10 @@ new Label()
 ```
 
 For more, see [Resources](resources.md).
+
+## A style for another control
+
+C# accepts some styles that are for another control, such as a `Style<Label>` on a `Span`. .NET MAUI applies the style anyway, and only a part of it might work. When your code shows this, the build reports the error [`MCTM017`](diagnostics.md#mctm017).
 
 ## Constructors
 

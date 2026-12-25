@@ -213,8 +213,10 @@ new Entry()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new Entry { TextTransform = TextTransform.Uppercase }` | Changes the text to capital letters |
+| `Uppercase()`, `Lowercase()` | Changes the text to capital or small letters |
 | `new Entry { CharacterSpacing = 2 }` | Adds space between the characters |
+
+`Uppercase` and `Lowercase` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -392,7 +394,7 @@ For more, see [Accessibility](../accessibility.md).
 | `SelectionLength` | `int` | `new Entry { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Ana Silva")` |
 | `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `TextTransform` | `TextTransform` | `new Entry { TextTransform = TextTransform.Uppercase }` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 
 ## Examples

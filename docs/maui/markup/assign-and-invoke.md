@@ -158,18 +158,17 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 
 | You want to | Write |
 | ----------- | ----- |
-| Set a value when you create the control | `new Label { MaxLines = 2 }` |
-| Set a bindable property later in the chain | `Set(Label.MaxLinesProperty, 2)` |
+| Set a value when you create the control | `new Picker { Title = "Size" }` |
+| Set a bindable property later in the chain | `Set(Picker.TitleProperty, "Size")` |
 | Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
-| Bind the property to your view model | `Bind(Label.MaxLinesProperty, ...)` |
+| Bind the property to your view model | `Bind(Picker.TitleProperty, ...)` |
 | Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.BackgroundColorProperty, Colors.White, Colors.Black)` |
-| Use a value from the resources | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Use a value from the resources | `DynamicResource(Picker.TitleProperty, "SizeTitle")` |
 
-The braces come right after `new Label`, before the first method:
+The braces come right after `new Picker`, before the first method:
 
 ```csharp
-new Label { MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation }
-    .Text("The museum opens its new building on Saturday, with free entry for families.")
+new Picker { Title = "Size", Items = { "Small", "Large" } }
     .FontSize(18);
 ```
 

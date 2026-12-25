@@ -183,12 +183,19 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Text | `Text` | `Text` | [Text and fonts](text-and-fonts.md) |
 | Text color | `TextColor` | `TextColor`, or a second value in `Text` | [Text and fonts](text-and-fonts.md) |
 | Font size | `FontSize` | `FontSize`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Font | `FontFamily` | `Font` | [Text and fonts](text-and-fonts.md) |
-| Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight` | [Text and fonts](text-and-fonts.md) |
-| Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom` | [Text and fonts](text-and-fonts.md) |
+| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font`, `FontAttributes` | [Text and fonts](text-and-fonts.md#bold) |
+| Font | `FontFamily` | `Font`, `FontFamily` | [Text and fonts](text-and-fonts.md#font) |
+| Font size that follows the device settings | `FontAutoScalingEnabled` | `FontAutoScalingEnabled` | [Text and fonts](text-and-fonts.md#font) |
+| Underline and strikethrough | `TextDecorations` | `Underline`, `Strikethrough`, `TextDecorations` | [Text and fonts](text-and-fonts.md#underline-and-strikethrough) |
+| Capital or small letters | `TextTransform` | `Uppercase`, `Lowercase`, `TextTransform` | [Text and fonts](text-and-fonts.md#uppercase-and-lowercase) |
+| Letter spacing and line height | `CharacterSpacing`, `LineHeight` | `CharacterSpacing`, `LineHeight` | [Text and fonts](text-and-fonts.md#letter-spacing-and-line-height) |
+| Long text | `LineBreakMode`, `MaxLines` | `LineBreakMode`, `MaxLines` | [Label](controls/label.md#long-text) |
+| HTML text | `TextType` | `TextType` | [Label](controls/label.md#html) |
+| Link | `TextDecorations` and a tap gesture | `Hyperlink` | [Label](controls/label.md#links) |
+| Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight`, `HorizontalTextAlignment` | [Text and fonts](text-and-fonts.md) |
+| Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom`, `VerticalTextAlignment` | [Text and fonts](text-and-fonts.md) |
 | Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
-| Text with several styles | `FormattedText` | `FormattedText` | [Label](controls/label.md) |
+| Text with several styles | `FormattedText`, `FormattedString.Spans` | `FormattedText`, `AddSpans`, `Spans` | [Label](controls/label.md#formattedtext) |
 | Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md) |
 
 ### Colors and look

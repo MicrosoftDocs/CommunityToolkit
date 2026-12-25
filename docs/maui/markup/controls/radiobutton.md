@@ -202,7 +202,9 @@ new RadioButton { Content = "Express" }
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new RadioButton { TextTransform = TextTransform.Uppercase }` | Shows the text in capital letters |
+| `Uppercase()`, `Lowercase()` | Shows the text in capital or small letters |
+
+`Uppercase` and `Lowercase` ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold). A `RadioButton` has no text alignment, so `TextCenter` doesn't apply to it.
 
@@ -364,7 +366,7 @@ new RadioButton { Content = "1-2" }
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |
 | `TextColor` | `Color` | `TextColor(Colors.SeaGreen)` |
-| `TextTransform` | `TextTransform` | `new RadioButton { TextTransform = TextTransform.Uppercase }` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
 | `Value` | `object` | `new RadioButton { Value = "express" }` |
 
 ## Examples

@@ -71,8 +71,8 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
-| `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
-| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
+| `Button` | Also `Padding`, `BindCommand`, and [the methods for text and fonts that a `Button` has](text-and-fonts.md#which-controls) |
+| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and [the methods for text and fonts that these controls have](text-and-fonts.md#which-controls) |
 
 Two things are different for your own class:
 
@@ -84,6 +84,7 @@ Two things are different for your own class:
 Write a method yourself when the build can't generate what you need, for example for properties of a .NET MAUI control that you often set together. Follow the pattern of C# Markup:
 
 - Name the method for what it sets, such as `Truncate`, not `SetTruncate`.
+- Give it a name that C# Markup doesn't use. Otherwise the call can fail to compile with the error CS0121, or use C# Markup's method instead of yours without a warning.
 - A type parameter, such as `TLabel`, keeps the type of the control. When a class derives from `Label`, the chain still knows its type.
 - Return the control that the method gets, so the chain goes on.
 
@@ -308,7 +309,7 @@ class PriceTag : ContentView, ITextAlignment
 - Call the methods on the control, as in `.TextCenter()`, not through the generated class. The name of that class can change.
 - In a UI library, give each control that gets these methods its own class name, also `internal` ones. When you add a second control with the same class name, apps that were built against the older version throw a `TypeLoadException` until they're built again.
 
-A class that derives from `Label`, `Entry`, `Editor`, `Picker` or `SearchBar` has the methods already.
+A class that derives from `Label`, `Entry`, `Editor`, `Picker`, `SearchBar` or `SearchHandler` has the methods already.
 
 ## Controls of other libraries
 

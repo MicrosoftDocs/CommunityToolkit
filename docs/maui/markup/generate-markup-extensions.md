@@ -148,8 +148,7 @@ If a UI library grants `InternalsVisibleTo` to your app, your app uses the metho
 ```csharp
 new Label()
     .Text("Total: 42.50")
-    .Set(ToolTipProperties.TextProperty, "Order total")
-    .Set(Label.MaxLinesProperty, 1);
+    .Set(ToolTipProperties.TextProperty, "Order total");
 ```
 
 Pass a value of the property's own type, such as `0.5f` for a `float` property. .NET MAUI converts some other types, and can ignore a value that it can't convert, without an exception.

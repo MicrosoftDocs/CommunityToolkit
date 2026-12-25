@@ -1,7 +1,7 @@
 ---
 title: Label in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Show text with a .NET MAUI Label in C# Markup, format parts of it with spans, wrap or shorten long text, bind it to a view model, and make it tappable.
+description: Show text with a .NET MAUI Label in C# Markup, format parts of it with spans, wrap or shorten long text, add links, bind it to a view model, and make it tappable.
 ms.date: 12/25/2026
 ---
 
@@ -28,14 +28,17 @@ class StoryPage : ContentPage
                     .Font(size: 22, bold: true),
 
                 new Label().FormattedText(
-                    new Span { Text = "By " },
-                    new Span { Text = "Ana Silva" }.Bold()),
+                    new Span().Text("By "),
+                    new Span().Text("Ana Silva").Bold()),
 
-                new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 }
+                new Label()
+                    .LineBreakMode(LineBreakMode.TailTruncation)
+                    .MaxLines(2)
                     .Bind(Label.TextProperty, static (ArticleViewModel vm) => vm.Summary),
 
-                new Label { TextDecorations = TextDecorations.Underline }
+                new Label()
                     .Text("Read the full story")
+                    .Underline()
                     .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
                     .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
@@ -52,17 +55,19 @@ class ArticleViewModel
 
 ![A news story with a large bold title, the line By Ana Silva with the name in bold, two lines of text that end in an ellipsis, and an underlined blue link](../../images/markup/label-story.png)
 
-Each method returns the [`Label`](xref:Microsoft.Maui.Controls.Label), so you can chain them. Properties without a method, such as `MaxLines`, go in the braces after `new Label`. [Properties](#properties) lists both kinds.
+Each method returns the [`Label`](xref:Microsoft.Maui.Controls.Label), so you can chain them. [Properties](#properties) lists the method for each property of a label.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Long text
 
-A label wraps long text onto more lines. To show only some of them, set `MaxLines`, and set `LineBreakMode` to say how the text ends:
+A label wraps long text onto more lines. To show only some of them, call `MaxLines`, and call `LineBreakMode` to say how the text ends:
 
 ```csharp
-new Label { MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }
-    .Text("The city opened its new library on Saturday. It has three floors and a garden.");
+new Label()
+    .Text("The city opened its new library on Saturday. It has three floors and a garden.")
+    .LineBreakMode(LineBreakMode.TailTruncation)
+    .MaxLines(1);
 ```
 
 | `LineBreakMode` value | Long text |
@@ -76,7 +81,7 @@ new Label { MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }
 
 Without `MaxLines`, `TailTruncation` shows one line. `HeadTruncation` and `MiddleTruncation` always show one line on Android and iOS, and on Windows their ellipsis is at the end.
 
-Use `LineHeight` to change the space between lines, and `\n` in a string to start a new line.
+Use `LineHeight` to change the space between lines, such as `LineHeight(1.5)`, and `\n` in a string to start a new line.
 
 ## FormattedText
 
@@ -84,36 +89,113 @@ Use `FormattedText` to give parts of the text their own font and color. Each par
 
 ```csharp
 new Label().FormattedText(
-    new Span { Text = "Total: " },
-    new Span { Text = "$42.00" }.Bold().FontSize(20));
+    new Span().Text("Total: "),
+    new Span().Text("$42.00").Bold().FontSize(20));
 ```
 
-A `Span` has the methods `Bold`, `Italic`, `FontSize` and `Font`. It doesn't have `Text` or `TextColor` methods, so set those properties in the braces. `FormattedText` replaces all spans that the label had.
+A `Span` has methods for its text, colors, font and text settings:
+
+```csharp
+new Label().FormattedText(
+    new Span().Text("$59.00").Strikethrough(),
+    new Span().Text(" $42.00", Colors.OrangeRed).Bold(),
+    new Span().Text(" New").TextColor(Colors.Black).BackgroundColor(Colors.Yellow));
+```
+
+A span uses the font and text settings of its label only for the ones that you don't set on the span. `FontFamily(null)`, `FontAttributes(FontAttributes.None)` and `TextDecorations(TextDecorations.None)` count as set, and replace what the label says. `TextColor(null)` doesn't: the span then has the text color of the label. `Underline` and `Strikethrough` add to the span's own value, not to the label's: on a label with a strikethrough, a span with `Underline()` shows only the underline.
+
+`FormattedText` replaces all spans that the label had, and clears `Text`. `AddSpans` adds spans after the ones that are there, and skips `null`, so you can leave a part out:
+
+```csharp
+bool isMember = true;
+
+new Label()
+    .FormattedText(new Span().Text("Total: $42.00"))
+    .AddSpans(isMember ? new Span().Text(" Member price").Italic() : null);
+```
+
+On a label without spans, the first span that `AddSpans` adds clears `Text`. A call without a span to add changes nothing. When the label already has a `FormattedString`, `AddSpans` changes that object, also when other labels or your view model use it.
+
+`Spans` adds spans to a `FormattedString` that you create yourself. Give it to a label with [`Set`](../assign-and-invoke.md#set-a-property-that-has-no-method):
+
+```csharp
+FormattedString greeting = new FormattedString().Spans(
+    new Span().Text("Hello, "),
+    new Span().Text("World").Bold());
+
+new Label().Set(Label.FormattedTextProperty, greeting);
+```
 
 A span can bind to the view model too:
 
 ```csharp
 new Label().FormattedText(
-    new Span { Text = "By " },
+    new Span().Text("By "),
     new Span().Bold().Bind(Span.TextProperty, static (StoryViewModel vm) => vm.Author));
 ```
+
+A `Span` has a `Style` method for a `Style<Span>`:
+
+```csharp
+Style<Span> warningStyle = new((Span.TextColorProperty, Colors.OrangeRed));
+
+new Label().FormattedText(
+    new Span().Text("Low stock").Style(warningStyle));
+```
+
+A style for a `Label` on a `Span` is a build error, see [`MCTM017`](../diagnostics.md#mctm017).
 
 To make one part of the text tappable, add `BindTapGesture` to its span:
 
 ```csharp
 new Label().FormattedText(
-    new Span { Text = "Read the " },
-    new Span { Text = "full story", TextDecorations = TextDecorations.Underline }
+    new Span().Text("Read the "),
+    new Span()
+        .Text("full story")
+        .Underline()
         .BindTapGesture(static (StoryViewModel vm) => vm.OpenCommand));
 ```
+
+A span supports only tap gestures.
+
+## Links
+
+`Hyperlink` turns a label or a span into a link. It underlines the text, and a tap opens the URL in the device's default app for it, such as the browser. The text color stays as it is, so set a color that shows that the text is a link:
+
+```csharp
+new Label()
+    .Text("Privacy policy")
+    .TextColor(Colors.DodgerBlue)
+    .Hyperlink(new Uri("https://example.com/privacy"));
+```
+
+On a `Label`, the whole label is the link. To link part of a sentence, call `Hyperlink` on a `Span`:
+
+```csharp
+new Label().FormattedText(
+    new Span().Text("By continuing you accept the "),
+    new Span()
+        .Text("terms of service", Colors.DodgerBlue)
+        .Hyperlink(new Uri("https://example.com/terms")),
+    new Span().Text("."));
+```
+
+- Calling `Hyperlink` again changes the URL. Passing `null` throws an `ArgumentNullException`.
+- You don't need to change *AndroidManifest.xml* or *Info.plist*.
+- When the URL can't be opened, the tap does nothing, the app doesn't crash, and `System.Diagnostics.Trace` gets a message with the URL without its query and fragment.
+- The URL can't be bound. For a URL from your view model, such as in a `DataTemplate`, or to react when a link can't open, use `Underline()` with [`BindTapGesture`](#commands).
+- A screen reader doesn't get a linked span as a link of its own. Put an important link in its own `Label`.
+- On iOS and Mac Catalyst, the `Padding` of a label moves the tap area of a linked span away from its text. Give the label a `Margin` instead.
+- On iOS and Mac Catalyst, a label with spans doesn't show its own underline, so link its spans, not the label.
 
 ## HTML
 
 A label can also show simple HTML. Which tags work depends on the platform. Set the text color too. On iOS and Mac Catalyst, HTML text without a text color is black, also in the dark theme:
 
 ```csharp
-new Label { TextType = TextType.Html }
+new Label()
     .Text("The <b>new</b> library is <i>open</i>.")
+    .TextType(TextType.Html)
     .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
 ```
 
@@ -170,6 +252,8 @@ new Label()
     .TapGesture(static () => Console.WriteLine("Tapped"));
 ```
 
+To open a web address, use [`Hyperlink`](#links).
+
 In a list, the binding context of a label is the item of its row. To run a command of the page's view model, pass the view model as `source`: `BindTapGesture(static (StoryViewModel vm) => vm.OpenCommand, source: viewModel)`.
 
 Don't use `BindCommand` on a `Label`: it compiles, but throws an `ArgumentException`.
@@ -191,14 +275,26 @@ new Label()
 | `Text("Welcome", Colors.White)` | The text and its color |
 | `TextColor(Colors.White)` | The color of the text |
 | `FontSize(24)` | The font size |
+| `FontFamily("OpenSansSemibold")` | The font family |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
+| `FontAttributes(FontAttributes.None)` | Replaces bold and italic at once |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new Label { TextDecorations = TextDecorations.Strikethrough }` | Underlines the text or strikes it through |
-| `new Label { TextTransform = TextTransform.Uppercase }` | Shows the text in capital letters |
-| `new Label { CharacterSpacing = 1 }` | Adds space between the characters |
-| `new Label { LineHeight = 1.2 }` | Changes the space between lines |
+| `FontAutoScalingEnabled(false)` | Stops the font size from following the text size of the device settings |
+| `Underline()`, `Strikethrough()` | Adds a line under or through the text. Each keeps the other. |
+| `TextDecorations(TextDecorations.None)` | Replaces both lines at once |
+| `Uppercase()`, `Lowercase()` | Shows the text in capital or small letters |
+| `TextTransform(TextTransform.None)` | Shows the text as written |
+| `CharacterSpacing(1)` | Adds space between the characters |
+| `LineHeight(1.2)` | Changes the space between lines |
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
+
+`Uppercase` and `Lowercase` don't change `Label.Text`. They ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
+
+When a label has spans:
+
+- On iOS and Mac Catalyst, it doesn't show its own `TextDecorations`, so call `Underline` or `Strikethrough` on each span.
+- On Android, it ignores its own `LineHeight`, so set `LineHeight` on each span. A span's `LineHeight` has no effect on Windows.
 
 ### Text alignment
 
@@ -216,6 +312,8 @@ new Label()
 | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()` | Horizontally |
 | `TextTop()`, `TextCenterVertical()`, `TextBottom()` | Vertically |
 | `TextCenter()` | In the middle, in both directions |
+
+To choose the alignment in your code, pass a value: `HorizontalTextAlignment(TextAlignment.End)` or `VerticalTextAlignment(TextAlignment.Center)`.
 
 `TextCenter` moves the text, and `Center` moves the whole label. For left and right, see [Text and fonts](../text-and-fonts.md#text-alignment).
 
@@ -347,7 +445,7 @@ new Label()
     .AutomationId("LatestNewsHeading");
 ```
 
-For a tappable label, `SemanticHint` can say what a tap does. `AutomationId` is the name that UI tests use to find the label. For more, see [Accessibility](../accessibility.md).
+For a tappable label, `SemanticHint` can say what a tap does. For links, see [Links](#links). `AutomationId` is the name that UI tests use to find the label. For more, see [Accessibility](../accessibility.md).
 
 ## Properties
 
@@ -355,27 +453,27 @@ For a tappable label, `SemanticHint` can say what a tap does. `AutomationId` is 
 
 | `Label` property | Type | In C# Markup |
 | ---------------- | ---- | ------------ |
-| `CharacterSpacing` | `double` | `new Label { CharacterSpacing = 1 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new Label { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, `FontAttributes(FontAttributes.Bold)`, or `Font(bold: true, italic: true)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(24)` |
-| `FormattedText` | `FormattedString` | `FormattedText(...)` |
-| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()` |
-| `LineBreakMode` | `LineBreakMode` | `new Label { LineBreakMode = LineBreakMode.TailTruncation }` |
-| `LineHeight` | `double` | `new Label { LineHeight = 1.2 }` |
-| `MaxLines` | `int` | `new Label { MaxLines = 2 }` |
+| `FormattedText` | `FormattedString` | `FormattedText(...)`, `AddSpans(...)` |
+| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()`, `HorizontalTextAlignment(TextAlignment.End)` |
+| `LineBreakMode` | `LineBreakMode` | `LineBreakMode(LineBreakMode.TailTruncation)` |
+| `LineHeight` | `double` | `LineHeight(1.2)` |
+| `MaxLines` | `int` | `MaxLines(2)` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)` |
 | `Text` | `string` | `Text("Welcome")` |
 | `TextColor` | `Color` | `TextColor(Colors.White)` |
-| `TextDecorations` | `TextDecorations` | `new Label { TextDecorations = TextDecorations.Underline }` |
-| `TextTransform` | `TextTransform` | `new Label { TextTransform = TextTransform.Uppercase }` |
-| `TextType` | `TextType` | `new Label { TextType = TextType.Html }` |
-| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
+| `TextDecorations` | `TextDecorations` | `Underline()`, `Strikethrough()`, `TextDecorations(TextDecorations.None)` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
+| `TextType` | `TextType` | `TextType(TextType.Html)` |
+| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()`, `VerticalTextAlignment(TextAlignment.Center)` |
 
 ## Examples
 
-You can find a `Label` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsDetailPage.cs).
+You can find a `Label` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TextPage.cs).
 
 ## API
 

@@ -22,6 +22,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM017`](#mctm017) | Error | A style is for another control, such as a `Style<Label>` on a `Span`. | Use a style for this control. | Yes, for most styles |
 
 ## MCTM001
 
@@ -538,7 +539,9 @@ The fix keeps the order of the properties, and converts the objects inside too. 
 
 Some methods have another name than the property: `HeightRequest = 40` becomes `.Height(40)`, and `HorizontalOptions = LayoutOptions.Center` becomes `.CenterHorizontal()`.
 
-A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`.
+A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`. Where the `FormattedString` stays an object of its own, `new FormattedString { Spans = { first, second } }` becomes `new FormattedString().Spans(first, second)`. `Spans` skips a `null` item, which the initializer doesn't accept.
+
+`TextTransform = TextTransform.Uppercase` becomes `.Uppercase()`, and `TextTransform.Lowercase` becomes `.Lowercase()`. Another value becomes `.TextTransform(value)` on a `Label` or `Span`, and stays in the initializer on other controls. A [style for another control](#mctm017) stays in the initializer too.
 
 On a control that you [opted in](generate-markup-extensions.md), [the methods that C# Markup already has](generate-markup-extensions.md#names-that-c-markup-already-has), such as `Text` and `TextColor`, set the bindable property. Code that you added to the property's setter doesn't run, as with a XAML binding or style. Put such code in the `propertyChanged` of the `BindableProperty`.
 
@@ -756,6 +759,85 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 ```ini
 [*.cs]
 dotnet_diagnostic.MCTM011.severity = warning
+```
+
+## MCTM017
+
+**Style for another control** (Error, category `Usage`)
+
+It appears on the style that you pass to `Style`, with one of these messages:
+
+- `This style is for '{0}', not for '{1}'. .NET MAUI applies it anyway, but a setter for a property that '{1}' doesn't share with '{0}' is ignored or throws an exception. Use a 'Style<{1}>'.`
+- `This style is for '{0}' and sets '{2}', which '{1}' doesn't have. .NET MAUI ignores that setter or throws an exception. Use a 'Style<{1}>'.`
+
+`{0}` is the type that the style is for, `{1}` the type of the control, and `{2}` the property.
+
+C# accepts a `Style<Label>` on a `Span` or a `Button`. .NET MAUI logs a warning and applies it. A property that both have, such as `TextColor`, usually changes. A setter for a property that the control doesn't have is ignored or throws an `InvalidCastException`, which leaves the control with half the style.
+
+Example that triggers it:
+
+```csharp
+new Span()
+    .Text("$9.99")
+    .Style(new Style<Label>((Label.TextColorProperty, Colors.Red)));
+
+new Button()
+    .Text("Delete")
+    .Style(new Style<Label>(
+        (Label.TextColorProperty, Colors.Red),
+        (Label.TextDecorationsProperty, TextDecorations.Underline)));
+```
+
+How to fix it: use a style for the control.
+
+```csharp
+new Span()
+    .Text("$9.99")
+    .Style(new Style<Span>((Span.TextColorProperty, Colors.Red)));
+
+new Button()
+    .Text("Delete")
+    .Style(new Style<Button>((Button.TextColorProperty, Colors.Red)));
+```
+
+To share one style on purpose, declare it as a `Style` for a type that the controls derive from, and set only properties that all of them have:
+
+```csharp
+static class AppStyle
+{
+    public static Style Alert { get; } = new Style<Element>((Label.TextColorProperty, Colors.Red));
+}
+```
+
+### When the build reports it
+
+The build reports only what your code proves. It reads the type from a `Style<T>`, from `new Style(typeof(Label))`, or from the value of a `readonly` field or a property without a setter in your project.
+
+- **On a `Span`:** every style for a type that isn't the span's type, a base type of it or a type that derives from it.
+- **On a control:** such a style, when your code also shows that it sets a property that the control doesn't have. So an `Entry` style with only a text color is fine on an `Editor`.
+
+It doesn't report:
+
+- a style from a resource
+- a parameter or a local variable declared as `Style`
+- a field or property declared as `Style` that can change, or that another project declares
+- the object initializer `new Span { Style = labelStyle }`
+- the `Style` property of a class of your own, such as a behavior
+- on a control, a `Style<Label>` whose setters it can't see, such as a local variable or a field that can change
+
+### Code fixes for MCTM017
+
+The fix changes a style that you write in the call into a style for the control. A shared style never changes: the fix adds a copy below it, such as `SpanStyle` below `LabelStyle`, or uses the `SpanStyle` that is there already. When the fix leaves out setters, its title names them. Fix All changes every call that uses the same shared style on the same type of control.
+
+There's no fix for a style with a base style, a behavior, a trigger, visual states or an attached property, for `new Style(typeof(Label))`, for a style with `#if` in it, for a shared style inside an `#if` block, or when no setter is left. Write a style for the control yourself.
+
+### Change the severity of MCTM017
+
+To report it as a warning, add this to an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM017.severity = warning
 ```
 
 ## See also

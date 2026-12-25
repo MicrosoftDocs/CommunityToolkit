@@ -164,7 +164,9 @@ new Button()
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
 | `new Button { LineBreakMode = LineBreakMode.WordWrap }` | Wraps long text |
-| `new Button { TextTransform = TextTransform.Uppercase }` | Shows the text in capital letters |
+| `Uppercase()`, `Lowercase()` | Shows the text in capital or small letters |
+
+`Uppercase` and `Lowercase` ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -393,7 +395,7 @@ new Button()
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
 | `Text` | `string` | `Text("Save")` |
 | `TextColor` | `Color` | `TextColor(Colors.White)` |
-| `TextTransform` | `TextTransform` | `new Button { TextTransform = TextTransform.Uppercase }` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
 
 ## Examples
 

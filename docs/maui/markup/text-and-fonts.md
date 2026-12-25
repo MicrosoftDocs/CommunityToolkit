@@ -1,7 +1,7 @@
 ---
 title: Text and fonts in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Set the text, text color, font family, font size, bold, italic and text alignment of .NET MAUI controls with C# Markup methods.
+description: Set text, text color, font, bold, italic, underline, letter case, links and text alignment of .NET MAUI controls with C# Markup methods.
 ms.date: 12/25/2026
 ---
 
@@ -48,13 +48,19 @@ Each method returns the control, so you can chain them.
 
 | Methods | Work on |
 | ------- | ------- |
-| `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
-| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
-| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
-| Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
+| `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `Span`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
+| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span`, `SwipeItem`, `TimePicker` |
+| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem` |
+| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled` | `Label`, `Span` |
+| `Underline`, `Strikethrough`, `TextDecorations` | `Label`, `Span` |
+| `Uppercase`, `Lowercase` | `Button`, `Editor`, `Entry`, `Label`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span` |
+| `TextTransform`, `CharacterSpacing`, `LineHeight` | `Label`, `Span` |
+| `LineBreakMode`, `MaxLines`, `TextType` | `Label`. See [Long text](controls/label.md#long-text) and [HTML](controls/label.md#html). |
+| `Hyperlink` | `Label`, `Span` |
+| Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar`, `SearchHandler` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
-On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the font methods throw it.
+On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor`, `FontSize`, `Bold`, `Italic` and `Font` compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the last four throw it.
 
 On Mac Catalyst, `DatePicker` and `TimePicker` ignore the text color and the font.
 
@@ -94,10 +100,10 @@ new Label()
 
 For more, see [Light and dark theme](theming.md).
 
-To give parts of one text their own color or font, use the spans of a `Label`, see [FormattedText](controls/label.md#formattedtext). A `Span` has no `TextColor` method. Set the property in the braces:
+To give parts of one text their own color or font, use the spans of a `Label`, see [FormattedText](controls/label.md#formattedtext):
 
 ```csharp
-new Span { Text = "Sale", TextColor = Colors.Red };
+new Span().Text("Sale", Colors.Red);
 ```
 
 ## Font Size
@@ -150,7 +156,73 @@ builder.ConfigureFonts(fonts =>
 });
 ```
 
-C# Markup has no method for underline or letter spacing. Set those properties in the braces, for example `new Label { TextDecorations = TextDecorations.Underline }` or `new Label { CharacterSpacing = 2 }`. For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
+On a `Label` or a `Span`, you can also set one font property at a time:
+
+```csharp
+new Label()
+    .Text("Important")
+    .FontFamily("OpenSansSemibold")
+    .FontAttributes(FontAttributes.Bold | FontAttributes.Italic)
+    .FontAutoScalingEnabled(false);
+```
+
+`FontAutoScalingEnabled(false)` stops the font size from following the text size that the user chose in the device settings.
+
+For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
+
+## Underline and strikethrough
+
+`Underline` and `Strikethrough` add a line under or through the text of a `Label` or `Span`, and each keeps the other. `TextDecorations` replaces both, for example to remove an underline that a style sets:
+
+```csharp
+new Label().Text("Old price").Underline().Strikethrough();
+
+new Label().Text("New price").TextDecorations(TextDecorations.None);
+```
+
+On iOS and Mac Catalyst, a label with spans doesn't show its own underline or strikethrough. Call these methods on each span.
+
+## Uppercase and lowercase
+
+`Uppercase` and `Lowercase` set the `TextTransform` of a control, which changes the case of the text that's shown:
+
+```csharp
+new Button().Text("Save").Uppercase();
+
+new Label().Text("SKU").Lowercase();
+```
+
+They ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
+
+On an `Entry`, `Editor` or `SearchBar`, they can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. On a `SearchHandler`, they can also change some letters of `Query`, so ignore case when you search with it.
+
+`Label` and `Span` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
+
+## Letter spacing and line height
+
+On a `Label` or `Span`, `CharacterSpacing` adds space between the characters, and `LineHeight` multiplies the space between lines:
+
+```csharp
+new Label()
+    .Text("Terms of delivery")
+    .CharacterSpacing(1.5)
+    .LineHeight(1.4);
+```
+
+Other controls with text, such as `Entry` and `Button`, have no method for letter spacing. Set it in the braces, for example `new Entry { CharacterSpacing = 2 }`. For the limits of `LineHeight` with spans, see [Text and fonts of a label](controls/label.md#text-and-fonts).
+
+## Links
+
+`Hyperlink` underlines a `Label` or `Span`, and opens a URL when the user taps it:
+
+```csharp
+new Label()
+    .Text("Privacy policy")
+    .TextColor(Colors.DodgerBlue)
+    .Hyperlink(new Uri("https://example.com/privacy"));
+```
+
+For more, such as what happens when a URL can't be opened, see [Links](controls/label.md#links).
 
 ## Text alignment
 
@@ -163,7 +235,17 @@ new Label()
     .TextCenter();
 ```
 
-These methods work on `Editor`, `Entry`, `Label`, `Picker` and `SearchBar`, and on classes of your app that implement `ITextAlignment`. A `Button` has no text alignment.
+These methods work on `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` and `SearchHandler`, and on classes of your app that implement `ITextAlignment`. A `Button` has no text alignment.
+
+A `Label` also has `HorizontalTextAlignment` and `VerticalTextAlignment`, for a value that your code chooses:
+
+```csharp
+bool isAmount = true;
+
+new Label()
+    .Text("12.50")
+    .HorizontalTextAlignment(isAmount ? TextAlignment.End : TextAlignment.Start);
+```
 
 ### TextStart
 
@@ -306,11 +388,11 @@ For more, see [Styles](styles.md).
 
 ## Examples
 
-You can find these methods in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Views/News/StoryDataTemplate.cs).
+You can find these methods in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TextPage.cs).
 
 ## API
 
-You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/Emitter/TextAlignmentEmitter.cs) for text alignment.
+You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs), [`LabelExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/LabelExtensions.cs), [`SpanExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/SpanExtensions.cs) and [`HyperlinkExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/HyperlinkExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/Emitter/TextAlignmentEmitter.cs) for text alignment.
 
 ## See also
 

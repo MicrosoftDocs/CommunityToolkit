@@ -313,44 +313,132 @@ items:
   items:
     - name: Overview
       href: markup/markup.md
-    - name: "AbsoluteLayout extensions"
-      href: markup/extensions/absolute-layout-extensions.md
-    - name: "BindableLayout extensions"
-      href: markup/extensions/bindable-layout-extensions.md
-    - name: "BindableObject extensions"
-      href: markup/extensions/bindable-object-extensions.md
-    - name: "DynamicResourceHandler extensions"
-      href: markup/extensions/dynamic-resource-handler-extensions.md
-    - name: "Element extensions"
-      href: markup/extensions/element-extensions.md
-    - name: "FlexLayout extensions"
-      href: markup/extensions/flex-layout-extensions.md
-    - name: FuncConverter
-      href: markup/converters/func-converter.md
-    - name: FuncMultiConverter
-      href: markup/converters/func-multi-converter.md
-    - name: "Grid extensions"
-      href: markup/extensions/grid-extensions.md
-    - name: "Image extensions"
-      href: markup/extensions/image-extensions.md
-    - name: "ItemsView extensions"
-      href: markup/extensions/itemsview-extensions.md
-    - name: "Label extensions"
-      href: markup/extensions/label-extensions.md
-    - name: "Object extensions"
-      href: markup/extensions/object-extensions.md
-    - name: "Placeholder extensions"
-      href: markup/extensions/placeholder-extensions.md
-    - name: "SemanticProperty extensions"
-      href: markup/extensions/semantic-properties.md
-    - name: "Style<T>"
-      href: markup/extensions/style.md
-    - name: "TextAlignment extensions"
-      href: markup/extensions/text-alignment-extensions.md
-    - name: "View extensions"
-      href: markup/extensions/view-extensions.md
-    - name: "VisualElement extensions"
-      href: markup/extensions/visual-element-extensions.md
+    - name: Hot Reload
+      href: markup/dotnet-hot-reload.md
+    - name: Controls
+      items:
+        - name: ActivityIndicator
+          href: markup/controls/activityindicator.md
+        - name: Border
+          href: markup/controls/border.md
+        - name: BoxView
+          href: markup/controls/boxview.md
+        - name: Button
+          href: markup/controls/button.md
+        - name: CarouselView
+          href: markup/controls/carouselview.md
+        - name: CheckBox
+          href: markup/controls/checkbox.md
+        - name: CollectionView
+          href: markup/controls/collectionview.md
+        - name: ContentView
+          href: markup/controls/contentview.md
+        - name: DatePicker
+          href: markup/controls/datepicker.md
+        - name: Editor
+          href: markup/controls/editor.md
+        - name: Entry
+          href: markup/controls/entry.md
+        - name: GraphicsView
+          href: markup/controls/graphicsview.md
+        - name: HybridWebView
+          href: markup/controls/hybridwebview.md
+        - name: Image
+          href: markup/controls/image.md
+        - name: ImageButton
+          href: markup/controls/imagebutton.md
+        - name: IndicatorView
+          href: markup/controls/indicatorview.md
+        - name: Label
+          href: markup/controls/label.md
+        - name: Picker
+          href: markup/controls/picker.md
+        - name: ProgressBar
+          href: markup/controls/progressbar.md
+        - name: RadioButton
+          href: markup/controls/radiobutton.md
+        - name: RefreshView
+          href: markup/controls/refreshview.md
+        - name: ScrollView
+          href: markup/controls/scrollview.md
+        - name: SearchBar
+          href: markup/controls/searchbar.md
+        - name: Shapes
+          href: markup/controls/shapes.md
+        - name: Slider
+          href: markup/controls/slider.md
+        - name: Stepper
+          href: markup/controls/stepper.md
+        - name: SwipeView
+          href: markup/controls/swipeview.md
+        - name: Switch
+          href: markup/controls/switch.md
+        - name: TimePicker
+          href: markup/controls/timepicker.md
+        - name: WebView
+          href: markup/controls/webview.md
+    - name: Layouts
+      items:
+        - name: AbsoluteLayout
+          href: markup/layouts/absolutelayout.md
+        - name: BindableLayout
+          href: markup/layouts/bindablelayout.md
+        - name: FlexLayout
+          href: markup/layouts/flexlayout.md
+        - name: Grid
+          href: markup/layouts/grid.md
+        - name: HorizontalStackLayout
+          href: markup/layouts/horizontalstacklayout.md
+        - name: StackLayout
+          href: markup/layouts/stacklayout.md
+        - name: VerticalStackLayout
+          href: markup/layouts/verticalstacklayout.md
+    - name: Pages
+      items:
+        - name: ContentPage
+          href: markup/pages/contentpage.md
+    - name: Look and feel
+      items:
+        - name: "Size, margin and position"
+          href: markup/size-and-position.md
+        - name: Text and fonts
+          href: markup/text-and-fonts.md
+        - name: "Colors, visibility and transforms"
+          href: markup/appearance.md
+        - name: Styles
+          href: markup/styles.md
+        - name: Light and dark theme
+          href: markup/theming.md
+        - name: Resources
+          href: markup/resources.md
+        - name: Accessibility
+          href: markup/accessibility.md
+    - name: "Bindings, commands and events"
+      items:
+        - name: Bindings
+          href: markup/bindings.md
+        - name: Commands
+          href: markup/commands.md
+        - name: Events
+          href: markup/events.md
+        - name: Gestures
+          href: markup/gestures.md
+        - name: "Assign, Invoke and Behaviors"
+          href: markup/assign-and-invoke.md
+        - name: FuncConverter
+          href: markup/converters/func-converter.md
+        - name: FuncMultiConverter
+          href: markup/converters/func-multi-converter.md
+    - name: Your own and third-party controls
+      href: markup/custom-controls.md
+    - name: Generate methods for any control
+      href: markup/generate-markup-extensions.md
+    - name: Reference
+      items:
+        - name: Diagnostics
+          href: markup/diagnostics.md
+        - name: Obsolete APIs
+          href: markup/obsoletions.md
 - name: "Native Library Interop"
   items:
     - name: Overview

@@ -103,7 +103,7 @@ new TimePicker()
 
 ## Events
 
-`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `Invoke` gives you the time picker, so you can subscribe in the same chain:
+`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `OnTimeSelected`, `OnOpened` and `OnClosed` add a handler and return the time picker:
 
 ```csharp
 class AlarmPage : ContentPage
@@ -111,12 +111,7 @@ class AlarmPage : ContentPage
     public AlarmPage()
     {
         Content = new TimePicker()
-            .Invoke(timePicker => timePicker.TimeSelected += HandleTimeSelected);
-    }
-
-    void HandleTimeSelected(object? sender, TimeChangedEventArgs e)
-    {
-        Title = e.NewTime?.ToString(@"hh\:mm");
+            .OnTimeSelected(e => Title = e.NewTime?.ToString(@"hh\:mm"));
     }
 }
 ```

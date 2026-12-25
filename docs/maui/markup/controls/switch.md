@@ -93,7 +93,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `Switch` raises `Toggled` when `IsToggled` changes, whether the user, your code or a binding changes it. `Invoke` gives you the switch, so you can subscribe in the same chain:
+A `Switch` raises `Toggled` when `IsToggled` changes, whether the user, your code or a binding changes it. `OnToggled` adds a handler and returns the switch. The handler can be async:
 
 ```csharp
 class LocationPage : ContentPage
@@ -102,15 +102,13 @@ class LocationPage : ContentPage
     {
         Content = new Switch()
             .Center()
-            .Invoke(toggle => toggle.Toggled += HandleLocationToggled);
-    }
-
-    async void HandleLocationToggled(object? sender, ToggledEventArgs e)
-    {
-        if (e.Value)
-        {
-            await DisplayAlertAsync("Location", "Your location is now shared.", "OK");
-        }
+            .OnToggled(async e =>
+            {
+                if (e.Value)
+                {
+                    await DisplayAlertAsync("Location", "Your location is now shared.", "OK");
+                }
+            });
     }
 }
 ```

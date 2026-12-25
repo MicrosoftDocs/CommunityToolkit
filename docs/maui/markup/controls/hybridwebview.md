@@ -27,7 +27,7 @@ class WebContentPage : ContentPage
                 new HybridWebView()
                     .Row(0).Column(0)
                     .Assign(out webView)
-                    .Invoke(view => view.RawMessageReceived += HandleRawMessageReceived),
+                    .OnRawMessageReceived(HandleRawMessageReceived),
 
                 new Label()
                     .Text("No message yet")
@@ -39,11 +39,10 @@ class WebContentPage : ContentPage
                     .Text("Send to web page")
                     .Row(2).Column(0)
                     .Margins(left: 16, right: 16, bottom: 16)
-                    .Invoke(button => button.Clicked += (_, _) =>
-                        webView.SendRawMessage("Hello from .NET")));
+                    .OnClicked(() => webView.SendRawMessage("Hello from .NET")));
     }
 
-    void HandleRawMessageReceived(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
+    void HandleRawMessageReceived(HybridWebViewRawMessageReceivedEventArgs e)
     {
         Dispatcher.Dispatch(() => statusLabel.Text = e.Message);
     }
@@ -199,19 +198,11 @@ A `HybridWebView` has no command, and `BindCommand` throws an `ArgumentException
 ```csharp
 class SupportPage : ContentPage
 {
-    readonly HelpViewModel viewModel;
-
     public SupportPage(HelpViewModel viewModel)
     {
-        this.viewModel = viewModel;
-
         Content = new HybridWebView()
-            .Invoke(view => view.RawMessageReceived += HandleRawMessageReceived);
-    }
-
-    void HandleRawMessageReceived(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
-    {
-        Dispatcher.Dispatch(() => viewModel.OpenTopicCommand.Execute(e.Message));
+            .OnRawMessageReceived(e =>
+                Dispatcher.Dispatch(() => viewModel.OpenTopicCommand.Execute(e.Message)));
     }
 }
 ```
@@ -219,6 +210,8 @@ class SupportPage : ContentPage
 For more, see [Commands](../commands.md).
 
 ## Events
+
+Each event has a method with `On` in front of its name, such as `OnRawMessageReceived`, which adds a handler and returns the view. The handlers of `OnWebViewInitializing` and `OnWebResourceRequested` can't be async, because .NET MAUI uses what they set as soon as they return. An async handler is a build error, [`MCTM011`](../diagnostics.md#mctm011).
 
 | Event | Raised when |
 | ----- | ----------- |
@@ -231,7 +224,7 @@ The following view answers the request for *settings.json* from C#. In your web 
 
 ```csharp
 new HybridWebView()
-    .Invoke(view => view.WebResourceRequested += (_, e) =>
+    .OnWebResourceRequested(e =>
     {
         if (e.Uri.AbsolutePath is "/settings.json")
         {

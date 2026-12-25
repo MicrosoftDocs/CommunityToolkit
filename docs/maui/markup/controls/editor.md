@@ -124,7 +124,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. `Invoke` gives you the editor, so you can subscribe in the same chain:
+`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. `OnTextChanged` and `OnCompleted` add a handler and return the editor:
 
 ```csharp
 class NotePage : ContentPage
@@ -135,12 +135,7 @@ class NotePage : ContentPage
 
         Content = new Editor()
             .Placeholder("Add a note")
-            .Invoke(editor => editor.TextChanged += HandleTextChanged);
-    }
-
-    void HandleTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        Title = $"{e.NewTextValue?.Length ?? 0} characters";
+            .OnTextChanged(e => Title = $"{e.NewTextValue?.Length ?? 0} characters");
     }
 }
 ```

@@ -112,7 +112,7 @@ new DatePicker()
 
 ## Events
 
-`DatePicker` has the events `DateSelected`, `Opened` and `Closed`. `DateSelected` is raised when `Date` changes, whether the user or your code changes it. `Invoke` gives you the date picker, so you can subscribe in the same chain:
+`DatePicker` has the events `DateSelected`, `Opened` and `Closed`. `DateSelected` is raised when `Date` changes, whether the user or your code changes it. `OnDateSelected`, `OnOpened` and `OnClosed` add a handler and return the date picker:
 
 ```csharp
 class CheckInPage : ContentPage
@@ -120,12 +120,7 @@ class CheckInPage : ContentPage
     public CheckInPage()
     {
         Content = new DatePicker()
-            .Invoke(datePicker => datePicker.DateSelected += HandleDateSelected);
-    }
-
-    void HandleDateSelected(object? sender, DateChangedEventArgs e)
-    {
-        Title = e.NewDate?.ToShortDateString();
+            .OnDateSelected(e => Title = e.NewDate?.ToShortDateString());
     }
 }
 ```

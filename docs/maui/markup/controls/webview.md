@@ -35,7 +35,7 @@ class HelpPage : ContentPage
                     .Margins(left: 16, bottom: 16)
                     .Bind(Button.IsEnabledProperty,
                         static (WebView view) => view.CanGoBack, source: webView)
-                    .Invoke(button => button.Clicked += (_, _) => webView.GoBack()),
+                    .OnClicked(() => webView.GoBack()),
 
                 new Button()
                     .Text("Forward")
@@ -43,7 +43,7 @@ class HelpPage : ContentPage
                     .Margins(right: 16, bottom: 16)
                     .Bind(Button.IsEnabledProperty,
                         static (WebView view) => view.CanGoForward, source: webView)
-                    .Invoke(button => button.Clicked += (_, _) => webView.GoForward()));
+                    .OnClicked(() => webView.GoForward()));
     }
 }
 
@@ -105,14 +105,14 @@ The file can load CSS files, scripts and images that are also in *Resources/Raw*
 ```csharp
 new Button()
     .Text("Reload")
-    .Invoke(button => button.Clicked += (_, _) => webView.Reload());
+    .OnClicked(() => webView.Reload());
 ```
 
 In this sample and the next ones, `webView` is a `WebView` that you keep with `Assign`, as in the first sample.
 
 ## JavaScript
 
-`EvaluateJavaScriptAsync` runs JavaScript in the page and returns the result as a `string`. Call it after the page has loaded, for example in a `Navigated` handler:
+`EvaluateJavaScriptAsync` runs JavaScript in the page and returns the result as a `string`. Call it after the page has loaded, for example in an `OnNavigated` handler:
 
 ```csharp
 class ArticlePage : ContentPage
@@ -120,12 +120,12 @@ class ArticlePage : ContentPage
     public ArticlePage()
     {
         Content = new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
-            .Invoke(webView => webView.Navigated += HandleNavigated);
+            .OnNavigated(HandleNavigated);
     }
 
-    async void HandleNavigated(object? sender, WebNavigatedEventArgs e)
+    async Task HandleNavigated(WebView webView, WebNavigatedEventArgs e)
     {
-        if (sender is WebView webView && e.Result is WebNavigationResult.Success)
+        if (e.Result is WebNavigationResult.Success)
         {
             Title = await webView.EvaluateJavaScriptAsync("document.title");
         }
@@ -185,19 +185,10 @@ A `WebView` has no command, and `BindCommand` throws an `ArgumentException` on i
 ```csharp
 class ReaderPage : ContentPage
 {
-    readonly ArticleViewModel viewModel;
-
     public ReaderPage(ArticleViewModel viewModel)
     {
-        this.viewModel = viewModel;
-
         Content = new WebView { Source = viewModel.Url }
-            .Invoke(webView => webView.Navigated += HandleNavigated);
-    }
-
-    void HandleNavigated(object? sender, WebNavigatedEventArgs e)
-    {
-        viewModel.MarkAsReadCommand.Execute(e.Url);
+            .OnNavigated(e => viewModel.MarkAsReadCommand.Execute(e.Url));
     }
 }
 ```
@@ -212,7 +203,14 @@ For more, see [Commands](../commands.md).
 | `Navigated` | The web view finished loading. `e.Result` says whether it succeeded. |
 | `ProcessTerminated` | The system process that shows the page stopped unexpectedly |
 
-The following page opens links to other sites in the browser of the device:
+`OnNavigating`, `OnNavigated` and `OnProcessTerminated` add a handler and return the web view:
+
+```csharp
+new WebView()
+    .OnNavigating(e => e.Cancel = !e.Url.StartsWith("https://", StringComparison.Ordinal));
+```
+
+The handler of `OnNavigating` can't be async, because .NET MAUI reads `e.Cancel` as soon as it returns. An async handler is a build error, [`MCTM011`](../diagnostics.md#mctm011). When your handler must `await` something after it sets `e.Cancel`, add it to the event with `Invoke` and `+=`. The following page opens links to other sites in the browser of the device:
 
 ```csharp
 class DocsPage : ContentPage
@@ -245,20 +243,16 @@ class NewsPage : ContentPage
 {
     public NewsPage()
     {
+        ActivityIndicator indicator = new ActivityIndicator().Row(0).Column(0).Center();
+
         Content = new Grid()
             .Children(
                 new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
                     .Row(0).Column(0)
-                    .Assign(out WebView webView),
+                    .OnNavigating(() => indicator.IsRunning = true)
+                    .OnNavigated(() => indicator.IsRunning = false),
 
-                new ActivityIndicator()
-                    .Row(0).Column(0)
-                    .Center()
-                    .Invoke(indicator =>
-                    {
-                        webView.Navigating += (_, _) => indicator.IsRunning = true;
-                        webView.Navigated += (_, _) => indicator.IsRunning = false;
-                    }));
+                indicator);
     }
 }
 ```

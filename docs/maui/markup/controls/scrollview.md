@@ -115,14 +115,11 @@ class ArticlePage : ContentPage
                         .Text(string.Join("\n\n", Enumerable.Repeat("A long article.", 60))),
                     new Button()
                         .Text("Back to top")
-                        .Invoke(button => button.Clicked += HandleBackToTopClicked)))
+                        .OnClicked(HandleBackToTopClicked)))
             .Assign(out scrollView);
     }
 
-    async void HandleBackToTopClicked(object? sender, EventArgs e)
-    {
-        await scrollView.ScrollToAsync(0, 0, animated: true);
-    }
+    Task HandleBackToTopClicked() => scrollView.ScrollToAsync(0, 0, animated: true);
 }
 ```
 
@@ -161,7 +158,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Events
 
-`ScrollView` has the event `Scrolled`. `Invoke` gives you the scroll view, so you can subscribe in the same chain:
+`ScrollView` has the event `Scrolled`. `OnScrolled` adds a handler and returns the scroll view:
 
 ```csharp
 class ReaderPage : ContentPage
@@ -172,12 +169,7 @@ class ReaderPage : ContentPage
             .Content(new Label()
                 .Text(string.Join("\n\n", Enumerable.Repeat("A long story.", 60)))
                 .Padding(24))
-            .Invoke(scrollView => scrollView.Scrolled += HandleScrolled);
-    }
-
-    void HandleScrolled(object? sender, ScrolledEventArgs e)
-    {
-        Title = e.ScrollY > 100 ? "Reading" : "Start";
+            .OnScrolled(e => Title = e.ScrollY > 100 ? "Reading" : "Start");
     }
 }
 ```

@@ -33,14 +33,12 @@ class ReaderPage : ContentPage
 
                 new Button()
                     .Text("Night mode")
-                    .Invoke(button => button.Clicked += HandleNightModeClicked))
+                    .OnClicked(() =>
+                    {
+                        Resources["PageColor"] = Colors.Black;
+                        Resources["PageTextColor"] = Colors.White;
+                    }))
             .DynamicResource(VisualElement.BackgroundColorProperty, "PageColor");
-    }
-
-    void HandleNightModeClicked(object? sender, EventArgs e)
-    {
-        Resources["PageColor"] = Colors.Black;
-        Resources["PageTextColor"] = Colors.White;
     }
 }
 ```

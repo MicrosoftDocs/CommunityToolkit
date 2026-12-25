@@ -133,8 +133,7 @@ class QuantityView : ContentView
                 new Button()
                     .Text("-")
                     .SemanticDescription("One less")
-                    .Invoke(button => button.Clicked += (_, _) =>
-                        Quantity = Math.Max(1, Quantity - 1)),
+                    .OnClicked(() => Quantity = Math.Max(1, Quantity - 1)),
 
                 new Label()
                     .CenterVertical()
@@ -146,7 +145,7 @@ class QuantityView : ContentView
                 new Button()
                     .Text("+")
                     .SemanticDescription("One more")
-                    .Invoke(button => button.Clicked += (_, _) => Quantity++));
+                    .OnClicked(() => Quantity++));
     }
 
     public int Quantity

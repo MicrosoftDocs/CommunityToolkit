@@ -128,7 +128,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-A `Slider` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `DragStarted` and `DragCompleted` are raised only when the user drags it. `Invoke` gives you the slider, so you can subscribe in the same chain:
+A `Slider` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `DragStarted` and `DragCompleted` are raised only when the user drags it. `OnValueChanged`, `OnDragStarted` and `OnDragCompleted` add a handler and return the slider:
 
 ```csharp
 class BrightnessPage : ContentPage
@@ -142,12 +142,7 @@ class BrightnessPage : ContentPage
             .Children(
                 preview,
                 new Slider { Value = 1 }
-                    .Invoke(slider => slider.ValueChanged += HandleBrightnessChanged));
-    }
-
-    void HandleBrightnessChanged(object? sender, ValueChangedEventArgs e)
-    {
-        preview.Opacity = e.NewValue;
+                    .OnValueChanged(e => preview.Opacity = e.NewValue));
     }
 }
 ```

@@ -130,7 +130,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `Invoke` gives you the search bar, so you can subscribe in the same chain:
+`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `OnTextChanged` and `OnSearchButtonPressed` add a handler and return the search bar:
 
 ```csharp
 class SearchPage : ContentPage
@@ -139,13 +139,7 @@ class SearchPage : ContentPage
     {
         Content = new SearchBar()
             .Placeholder("Search")
-            .Invoke(searchBar => searchBar.SearchButtonPressed += HandleSearchButtonPressed);
-    }
-
-    void HandleSearchButtonPressed(object? sender, EventArgs e)
-    {
-        if (sender is SearchBar searchBar)
-            Title = $"Results for {searchBar.Text}";
+            .OnSearchButtonPressed((searchBar, _) => Title = $"Results for {searchBar.Text}");
     }
 }
 ```

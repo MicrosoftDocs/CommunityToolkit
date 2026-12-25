@@ -167,7 +167,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ## Events
 
-`HorizontalStackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `Invoke` gives you the layout, so you can subscribe in the same chain:
+`HorizontalStackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `OnLoaded`, `OnSizeChanged` and the other `On` methods add a handler and return the layout:
 
 ```csharp
 class ToolbarPage : ContentPage
@@ -175,15 +175,7 @@ class ToolbarPage : ContentPage
     public ToolbarPage()
     {
         Content = new HorizontalStackLayout()
-            .Invoke(layout => layout.SizeChanged += HandleSizeChanged);
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e)
-    {
-        if (sender is HorizontalStackLayout layout)
-        {
-            Title = $"Width: {layout.Width:F0}";
-        }
+            .OnSizeChanged((layout, _) => Title = $"Width: {layout.Width:F0}");
     }
 }
 ```

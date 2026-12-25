@@ -267,16 +267,13 @@ class CookbookPage : ContentPage
         {
             Header = new Button()
                 .Text("Go to recipe 50")
-                .Invoke(button => button.Clicked += HandleGoToRecipeClicked)
+                .OnClicked(HandleGoToRecipeClicked)
         }
         .ItemsSource(Enumerable.Range(1, 100).Select(number => $"Recipe {number}").ToList())
         .Assign(out recipeList);
     }
 
-    void HandleGoToRecipeClicked(object? sender, EventArgs e)
-    {
-        recipeList.ScrollTo(49, position: ScrollToPosition.Start);
-    }
+    void HandleGoToRecipeClicked() => recipeList.ScrollTo(49, position: ScrollToPosition.Start);
 }
 ```
 
@@ -348,7 +345,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`CollectionView` has the events `SelectionChanged`, `RemainingItemsThresholdReached`, `Scrolled`, `ScrollToRequested` and `ReorderCompleted`. `Invoke` gives you the list, so you can subscribe in the same chain:
+`CollectionView` has the events `SelectionChanged`, `RemainingItemsThresholdReached`, `Scrolled`, `ScrollToRequested` and `ReorderCompleted`. Each has a method with `On` in front of its name, which adds a handler and returns the list:
 
 ```csharp
 class MealsPage : ContentPage
@@ -357,12 +354,12 @@ class MealsPage : ContentPage
     {
         Content = new CollectionView { SelectionMode = SelectionMode.Single }
             .ItemsSource(new[] { "Breakfast", "Lunch", "Dinner" })
-            .Invoke(list => list.SelectionChanged += HandleSelectionChanged);
+            .OnSelectionChanged(HandleSelectionChanged);
     }
 
-    async void HandleSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    async Task HandleSelectionChanged(CollectionView list, SelectionChangedEventArgs e)
     {
-        if (sender is CollectionView list && e.CurrentSelection.FirstOrDefault() is string meal)
+        if (e.CurrentSelection.FirstOrDefault() is string meal)
         {
             list.SelectedItem = null;
             await Navigation.PushAsync(new ContentPage { Title = meal });

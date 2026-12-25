@@ -131,12 +131,12 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-A `CheckBox` raises `CheckedChanged` when `IsChecked` changes, whether the user, your code or a binding changes it. `Invoke` gives you the check box, so you can subscribe in the same chain:
+A `CheckBox` raises `CheckedChanged` when `IsChecked` changes, whether the user, your code or a binding changes it. `OnCheckedChanged` adds a handler and returns the check box:
 
 ```csharp
 class TermsPage : ContentPage
 {
-    readonly Button continueButton = new Button { IsEnabled = false }.Text("Continue");
+    readonly Button continueButton = new Button().Text("Continue").IsEnabled(false);
 
     public TermsPage()
     {
@@ -148,15 +148,10 @@ class TermsPage : ContentPage
                     .Children(
                         new CheckBox()
                             .SemanticDescription("I accept the terms")
-                            .Invoke(box => box.CheckedChanged += HandleTermsCheckedChanged),
+                            .OnCheckedChanged(e => continueButton.IsEnabled = e.Value),
 
                         new Label().Text("I accept the terms").CenterVertical()),
                 continueButton);
-    }
-
-    void HandleTermsCheckedChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        continueButton.IsEnabled = e.Value;
     }
 }
 ```

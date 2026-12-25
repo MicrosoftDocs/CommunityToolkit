@@ -86,7 +86,7 @@ new ContentPage
 };
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
 
 To hide the bar with the title and the toolbar, call the method for your kind of navigation in the constructor of the page:
 
@@ -191,11 +191,11 @@ class NewsPage : ContentPage
 }
 ```
 
-`ContentPage` has the events `Appearing`, `Disappearing`, `NavigatedTo`, `NavigatingFrom`, `NavigatedFrom` and `LayoutChanged`, and the events that every view has, such as `Loaded` and `SizeChanged`. To subscribe to an event of a page that you create with `new`, use `Invoke`:
+`ContentPage` has the events `Appearing`, `Disappearing`, `NavigatedTo`, `NavigatingFrom` and `NavigatedFrom`, and the events that every view has, such as `Loaded` and `SizeChanged`. Each has a method with `On` in front of its name, which adds a handler and returns the page. In your own page class, call it on `this`, as in `this.OnAppearing(() => viewModel.LoadAsync())`. A page that you create with `new` takes it in the chain:
 
 ```csharp
 new ContentPage()
-    .Invoke(page => page.Appearing += static (sender, e) => Console.WriteLine("Appeared"));
+    .OnAppearing(static () => Console.WriteLine("Appeared"));
 ```
 
 For more, see [Events](../events.md).

@@ -157,12 +157,7 @@ class TaskPage : ContentPage
 
                 new Button()
                     .Text("Show actions")
-                    .Invoke(button => button.Clicked += HandleShowActionsClicked));
-    }
-
-    void HandleShowActionsClicked(object? sender, EventArgs e)
-    {
-        taskRow.Open(OpenSwipeItem.RightItems);
+                    .OnClicked(() => taskRow.Open(OpenSwipeItem.RightItems)));
     }
 }
 ```
@@ -201,7 +196,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`SwipeView` has the events `SwipeStarted`, `SwipeChanging` and `SwipeEnded`. A `SwipeItem` has the event `Invoked`. `Invoke` gives you the object, so you can subscribe in the same chain:
+`SwipeView` has the events `SwipeStarted`, `SwipeChanging` and `SwipeEnded`. A `SwipeItem` has the event `Invoked`. `OnSwipeStarted`, `OnSwipeChanging`, `OnSwipeEnded` and `OnInvoked` add a handler and return the object:
 
 ```csharp
 class MailPage : ContentPage
@@ -214,22 +209,12 @@ class MailPage : ContentPage
             [
                 new SwipeItem { BackgroundColor = Colors.SteelBlue }
                     .Text("Archive", Colors.White)
-                    .Invoke(item => item.Invoked += HandleArchiveInvoked)
+                    .OnInvoked(() => Title = "Archived")
             ]
         }
         .Content(new Label().Text("Lunch on Friday?").Padding(16, 20))
         .CenterVertical()
-        .Invoke(row => row.SwipeEnded += HandleSwipeEnded);
-    }
-
-    void HandleArchiveInvoked(object? sender, EventArgs e)
-    {
-        Title = "Archived";
-    }
-
-    void HandleSwipeEnded(object? sender, SwipeEndedEventArgs e)
-    {
-        Title = e.IsOpen ? "Open" : "Closed";
+        .OnSwipeEnded(e => Title = e.IsOpen ? "Open" : "Closed");
     }
 }
 ```

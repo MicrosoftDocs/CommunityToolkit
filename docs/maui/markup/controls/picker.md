@@ -140,7 +140,7 @@ The first lambda must name a property. Logic in the lambda compiles but throws a
 
 ## Events
 
-`Picker` has the events `SelectedIndexChanged`, `Opened` and `Closed`. `SelectedIndexChanged` is raised when the selection changes. `Invoke` gives you the picker, so you can subscribe in the same chain:
+`Picker` has the events `SelectedIndexChanged`, `Opened` and `Closed`. `SelectedIndexChanged` is raised when the selection changes. `OnSelectedIndexChanged`, `OnOpened` and `OnClosed` add a handler and return the picker:
 
 ```csharp
 class SizePage : ContentPage
@@ -148,13 +148,7 @@ class SizePage : ContentPage
     public SizePage()
     {
         Content = new Picker { Title = "Size", Items = { "Small", "Medium", "Large" } }
-            .Invoke(picker => picker.SelectedIndexChanged += HandleSizeChanged);
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e)
-    {
-        if (sender is Picker picker)
-            Title = picker.SelectedItem?.ToString();
+            .OnSelectedIndexChanged((picker, _) => Title = picker.SelectedItem?.ToString());
     }
 }
 ```

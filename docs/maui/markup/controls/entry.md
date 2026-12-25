@@ -179,7 +179,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`Entry` has the events `TextChanged` and `Completed`. `Completed` is raised when the user presses the return key. `TextChanged` is raised on every change of the text, also when your code changes it. `Invoke` gives you the entry, so you can subscribe in the same chain:
+`Entry` has the events `TextChanged` and `Completed`. `Completed` is raised when the user presses the return key. `TextChanged` is raised on every change of the text, also when your code changes it. `OnTextChanged` and `OnCompleted` add a handler and return the entry:
 
 ```csharp
 class NamePage : ContentPage
@@ -188,17 +188,12 @@ class NamePage : ContentPage
     {
         Content = new Entry()
             .Placeholder("Name")
-            .Invoke(entry => entry.TextChanged += HandleTextChanged);
-    }
-
-    void HandleTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        Title = e.NewTextValue;
+            .OnTextChanged(e => Title = e.NewTextValue);
     }
 }
 ```
 
-The `Focused` and `Unfocused` events tell you when the cursor enters and leaves the entry. To put the cursor in an entry from code, keep the entry in a field with [`Assign`](../assign-and-invoke.md#assign) and call its `Focus` method.
+`OnFocused` and `OnUnfocused` tell you when the cursor enters and leaves the entry. To put the cursor in an entry from code, keep the entry in a field with [`Assign`](../assign-and-invoke.md#assign) and call its `Focus` method.
 
 For more, see [Events](../events.md).
 

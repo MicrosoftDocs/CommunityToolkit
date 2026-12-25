@@ -63,43 +63,22 @@ class LoginPage : ContentPage
             .Children(
                 new Entry()
                     .Placeholder("User name")
-                    .Invoke(entry => entry.Completed += HandleUserNameCompleted),
+                    .OnCompleted(HandleUserNameCompleted),
 
                 new Entry { IsPassword = true }
                     .Placeholder("Password")
                     .Assign(out passwordEntry));
     }
 
-    void HandleUserNameCompleted(object? sender, EventArgs e) => passwordEntry.Focus();
+    void HandleUserNameCompleted() => passwordEntry.Focus();
 }
 ```
 
 ## Invoke
 
-Use `Invoke` for everything that has no method of its own. Its most common use is an event:
+Use `Invoke` for everything that has no method of its own. Events of .NET MAUI's controls have `On<Event>` methods, such as `OnClicked`. For an event without one, such as an event of your own control, use `Invoke` and `+=`. For more, see [Events](events.md).
 
-```csharp
-class CitiesPage : ContentPage
-{
-    public CitiesPage()
-    {
-        Title = "Cities";
-
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
-            .ItemsSource((string[])["Lisbon", "Nairobi", "Seattle"])
-            .Invoke(collectionView => collectionView.SelectionChanged += HandleSelectionChanged);
-    }
-
-    void HandleSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        Title = e.CurrentSelection.FirstOrDefault() as string;
-    }
-}
-```
-
-For more, see [Events](events.md).
-
-You can also call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
+You can call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
 
 ```csharp
 new Border { Stroke = Colors.Gray }

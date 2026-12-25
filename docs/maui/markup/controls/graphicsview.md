@@ -20,7 +20,7 @@ class GoalPage : ContentPage
         RingDrawable ring = new();
         GraphicsView ringView = new GraphicsView { Drawable = ring }.Size(180).CenterHorizontal();
         Slider slider = new Slider()
-            .Invoke(control => control.ValueChanged += (_, e) =>
+            .OnValueChanged(e =>
             {
                 ring.Progress = (float)e.NewValue;
                 ringView.Invalidate();
@@ -114,7 +114,7 @@ new VerticalStackLayout()
             .Assign(out GraphicsView logoView),
         new Button()
             .Text("Draw again")
-            .Invoke(button => button.Clicked += (_, _) => logoView.Invalidate()));
+            .OnClicked(() => logoView.Invalidate()));
 ```
 
 ## Bindings
@@ -155,7 +155,7 @@ class ChartPage : ContentPage
     {
         Content = new GraphicsView { Drawable = viewModel.Chart }
             .Size(300, 150)
-            .Invoke(view => view.EndInteraction += (_, _) => viewModel.OpenCommand.Execute(null));
+            .OnEndInteraction(() => viewModel.OpenCommand.Execute(null));
     }
 }
 ```
@@ -174,7 +174,7 @@ A `GraphicsView` tells you where the user touches it:
 | `CancelInteraction` | Something else takes over the touch, for example because the user scrolls the page |
 | `StartHoverInteraction`, `MoveHoverInteraction`, `EndHoverInteraction` | A pointer enters, moves over and leaves the view |
 
-This page draws a dot where the user touches:
+Each event has a method with `On` in front of its name, which adds a handler and returns the view. This page draws a dot where the user touches:
 
 ```csharp
 class TouchPage : ContentPage
@@ -184,16 +184,11 @@ class TouchPage : ContentPage
     public TouchPage()
     {
         Content = new GraphicsView { Drawable = dot }
-            .Invoke(view => view.StartInteraction += HandleStartInteraction);
-    }
-
-    void HandleStartInteraction(object? sender, TouchEventArgs e)
-    {
-        if (sender is GraphicsView view)
-        {
-            dot.Position = e.Touches[0];
-            view.Invalidate();
-        }
+            .OnStartInteraction((view, e) =>
+            {
+                dot.Position = e.Touches[0];
+                view.Invalidate();
+            });
     }
 }
 

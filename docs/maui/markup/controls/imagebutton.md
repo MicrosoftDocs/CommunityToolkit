@@ -167,7 +167,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`ImageButton` has the events `Clicked`, `Pressed` and `Released`. `Invoke` gives you the button, so you can subscribe to an event in the same chain:
+`ImageButton` has the events `Clicked`, `Pressed` and `Released`. `OnClicked`, `OnPressed` and `OnReleased` add a handler and return the button. The handler can be async, or return a `Task` as here:
 
 ```csharp
 class RecipePage : ContentPage
@@ -180,12 +180,7 @@ class RecipePage : ContentPage
             .Padding(12, 12)
             .Center()
             .SemanticDescription("Share")
-            .Invoke(button => button.Clicked += HandleShareClicked);
-    }
-
-    async void HandleShareClicked(object? sender, EventArgs e)
-    {
-        await Share.RequestAsync("Tomato soup with basil", "Share the recipe");
+            .OnClicked(() => Share.RequestAsync("Tomato soup with basil", "Share the recipe"));
     }
 }
 ```

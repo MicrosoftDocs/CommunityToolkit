@@ -170,7 +170,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`RefreshView` has the event `Refreshing`. `Invoke` gives you the refresh view, so you can subscribe in the same chain:
+`RefreshView` has the event `Refreshing`. `OnRefreshing` adds a handler and returns the refresh view. The handler can be async:
 
 ```csharp
 class InboxPage : ContentPage
@@ -180,17 +180,11 @@ class InboxPage : ContentPage
         Content = new RefreshView()
             .Content(new ScrollView()
                 .Content(new Label().Text("No new messages").Padding(16, 12)))
-            .Invoke(refreshView => refreshView.Refreshing += HandleRefreshing);
-    }
-
-    async void HandleRefreshing(object? sender, EventArgs e)
-    {
-        await Task.Delay(TimeSpan.FromSeconds(1));
-
-        if (sender is RefreshView refreshView)
-        {
-            refreshView.IsRefreshing = false;
-        }
+            .OnRefreshing(async (refreshView, _) =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1));
+                refreshView.IsRefreshing = false;
+            });
     }
 }
 ```

@@ -232,7 +232,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`CarouselView` has the events `CurrentItemChanged`, `PositionChanged`, `Scrolled`, `ScrollToRequested` and `RemainingItemsThresholdReached`. `Invoke` gives you the carousel, so you can subscribe in the same chain:
+`CarouselView` has the events `CurrentItemChanged`, `PositionChanged`, `Scrolled`, `ScrollToRequested` and `RemainingItemsThresholdReached`. Each has a method with `On` in front of its name, which adds a handler and returns the carousel:
 
 ```csharp
 class TourPage : ContentPage
@@ -241,12 +241,7 @@ class TourPage : ContentPage
     {
         Content = new CarouselView()
             .ItemsSource(new[] { "Welcome", "Choose a plan", "Get started" })
-            .Invoke(carousel => carousel.PositionChanged += HandlePositionChanged);
-    }
-
-    void HandlePositionChanged(object? sender, PositionChangedEventArgs e)
-    {
-        Title = $"Step {e.CurrentPosition + 1}";
+            .OnPositionChanged(e => Title = $"Step {e.CurrentPosition + 1}");
     }
 }
 ```

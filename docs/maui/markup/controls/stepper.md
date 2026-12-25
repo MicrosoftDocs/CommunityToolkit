@@ -126,7 +126,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `Invoke` gives you the stepper, so you can subscribe in the same chain:
+A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `OnValueChanged` adds a handler and returns the stepper:
 
 ```csharp
 class FontSizePage : ContentPage
@@ -140,12 +140,7 @@ class FontSizePage : ContentPage
             .Children(
                 preview,
                 new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
-                    .Invoke(stepper => stepper.ValueChanged += HandleFontSizeChanged));
-    }
-
-    void HandleFontSizeChanged(object? sender, ValueChangedEventArgs e)
-    {
-        preview.FontSize = e.NewValue;
+                    .OnValueChanged(e => preview.FontSize = e.NewValue));
     }
 }
 ```

@@ -164,7 +164,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one:
+A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one. `OnCheckedChanged` adds a handler and returns the button:
 
 ```csharp
 class PaymentPage : ContentPage
@@ -177,14 +177,10 @@ class PaymentPage : ContentPage
             .Padding(24)
             .Children(
                 new RadioButton { Content = "Pay on delivery" }
-                    .Invoke(button => button.CheckedChanged += HandleDeliveryCheckedChanged),
+                    .OnCheckedChanged(
+                        e => hint.Text = e.Value ? "Have the exact amount ready" : ""),
                 new RadioButton { Content = "Pay by card" },
                 hint);
-    }
-
-    void HandleDeliveryCheckedChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        hint.Text = e.Value ? "Have the exact amount ready" : "";
     }
 }
 ```

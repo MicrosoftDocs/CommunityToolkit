@@ -128,7 +128,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`Button` has the events `Clicked`, `Pressed` and `Released`. `Invoke` gives you the button, so you can subscribe to an event in the same chain:
+`Button` has the events `Clicked`, `Pressed` and `Released`. `OnClicked`, `OnPressed` and `OnReleased` add a handler and return the button. The handler can be async, or return a `Task` as here:
 
 ```csharp
 class ClosePage : ContentPage
@@ -137,12 +137,7 @@ class ClosePage : ContentPage
     {
         Content = new Button()
             .Text("Close")
-            .Invoke(button => button.Clicked += HandleCloseClicked);
-    }
-
-    async void HandleCloseClicked(object? sender, EventArgs e)
-    {
-        await Navigation.PopAsync();
+            .OnClicked(() => Navigation.PopAsync());
     }
 }
 ```

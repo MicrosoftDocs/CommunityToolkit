@@ -21,6 +21,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
+| [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
 
 ## MCTM001
 
@@ -670,9 +671,97 @@ Set its severity in an `.editorconfig` file. Use `none` to turn it off, or `warn
 dotnet_diagnostic.MCTM007.severity = none
 ```
 
+## MCTM011
+
+**Async handler for an event that doesn't wait for it** (Error, category `Usage`)
+
+Message: `Pass {0} a handler that isn't async. .NET MAUI uses what a '{1}' handler sets as soon as the handler returns, and an async handler returns at its first await. If yours sets nothing after that, use '.Invoke({2} => {2}.{3} += ...)' instead.`
+
+- `{0}`: the C# Markup method, such as `OnNavigating`.
+- `{1}`: the event, such as `WebView.Navigating`.
+- `{2}`: the control, such as `webView`.
+- `{3}`: the event's name, such as `Navigating`.
+
+It reports an async handler for these events: `WebView.Navigating`, `Window.ModalPopping`, `Application.ModalPopping`, `Window.Backgrounding`, `HybridWebView.WebViewInitializing` and `HybridWebView.WebResourceRequested`. An async handler is an `async` lambda, a lambda that only returns a `Task` or `ValueTask`, or a method that is `async` or returns one of them. For more about these events, see [Events that need an answer right away](events.md#events-that-need-an-answer-right-away).
+
+Example that triggers it:
+
+```csharp
+new WebView()
+    .OnNavigating(async e => e.Cancel = !await viewModel.CanOpenAsync(e.Url));
+```
+
+.NET MAUI reads `Cancel` while `CanOpenAsync` is still running, so the page opens anyway.
+
+How to fix it: decide without waiting.
+
+```csharp
+new WebView()
+    .OnNavigating(e => e.Cancel = !viewModel.IsAllowed(e.Url));
+```
+
+For `HybridWebView.WebResourceRequested`, `SetResponse` takes a `Task` for content that is still loading:
+
+```csharp
+new HybridWebView()
+    .OnWebResourceRequested(e =>
+    {
+        if (e.Uri.AbsolutePath is "/data.json")
+        {
+            e.Handled = true;
+            e.SetResponse(200, "OK", "application/json", viewModel.OpenDataAsync());
+        }
+    });
+```
+
+When you must wait for the answer, cancel first, then ask, and open the page yourself. An async handler that sets nothing after its first `await` works, but you add it to the event itself. In this example, `AskToAllowAsync` also makes `IsAllowed` accept the address, so the second navigation goes through:
+
+```csharp
+new WebView()
+    .Invoke(webView => webView.Navigating += async (_, e) =>
+    {
+        if (viewModel.IsAllowed(e.Url))
+        {
+            return;
+        }
+
+        e.Cancel = true;
+
+        if (await viewModel.AskToAllowAsync(e.Url))
+        {
+            webView.Source = e.Url;
+        }
+    });
+```
+
+### Code fixes for MCTM011
+
+The light bulb offers one of these fixes:
+
+- **`Remove 'async'`**, when the `async` lambda has nothing to await.
+- **`Add the async handler with Invoke and +=`** changes `.OnNavigating(async e => ...)` to `.Invoke(webView => webView.Navigating += async (_, e) => ...)`. It also adds the `await` that a lambda such as `e => SaveAsync(e.Url)` lacks.
+
+Neither fix is offered when the handler has `#if` code for another platform, because that can hide an `await` or a value. The first fix is also not offered when a function inside the lambda, such as the one in `Dispatcher.Dispatch(async () => ...)`, could set the value. The second fix is also not offered when:
+
+- the code could set a value below the first `await`, even in another `if` branch, or in the same loop as an `await`;
+- the handler is a method that needs more than the control and the event args;
+- the lambda is only a call with `?.`, such as `() => viewModel?.SaveAsync()`;
+- the handler is a method whose code is in an interface or another project, and that method takes the event args;
+- you wrote the call as `WebViewExtensions.OnNavigating(webView, ...)`.
+
+### Change the severity of MCTM011
+
+`MCTM011` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM011.severity = warning
+```
+
 ## See also
 
 - [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type)
 - [Bindings](bindings.md)
 - [Commands](commands.md)
+- [Events](events.md)
 - [Gestures](gestures.md)

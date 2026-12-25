@@ -36,13 +36,10 @@ class PhotoActionsPage : ContentPage
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.DeleteCommand))
             .Assign(out actions);
 
-        SizeChanged += HandleSizeChanged;
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e) =>
-        actions.Orientation = Width > Height
+        this.OnSizeChanged(() => actions.Orientation = Width > Height
             ? StackOrientation.Horizontal
-            : StackOrientation.Vertical;
+            : StackOrientation.Vertical);
+    }
 }
 
 class PhotoActionsViewModel
@@ -174,7 +171,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ## Events
 
-`StackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `Invoke` gives you the layout, so you can subscribe in the same chain:
+`StackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `OnLoaded`, `OnSizeChanged` and the other `On` methods add a handler and return the layout:
 
 ```csharp
 class ToolbarPage : ContentPage
@@ -182,15 +179,7 @@ class ToolbarPage : ContentPage
     public ToolbarPage()
     {
         Content = new StackLayout()
-            .Invoke(layout => layout.SizeChanged += HandleSizeChanged);
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e)
-    {
-        if (sender is StackLayout layout)
-        {
-            Title = $"Width: {layout.Width:F0}";
-        }
+            .OnSizeChanged((layout, _) => Title = $"Width: {layout.Width:F0}");
     }
 }
 ```

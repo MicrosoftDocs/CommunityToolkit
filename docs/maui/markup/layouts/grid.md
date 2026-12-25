@@ -263,7 +263,7 @@ new Button().Text("Submit")
 `RowSpan` sets how many rows a view covers:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.Row(0).Column(0).RowSpan(3);
+new BoxView().Color(Colors.Teal).Row(0).Column(0).RowSpan(3);
 ```
 
 ### All&lt;TEnum>
@@ -271,7 +271,7 @@ new BoxView { Color = Colors.Teal }.Row(0).Column(0).RowSpan(3);
 `All<TEnum>()` is the number of names in the enum, when its values are 0, 1, 2 and so on. A view covers every row with it:
 
 ```csharp
-new BoxView { Color = Colors.Teal }
+new BoxView().Color(Colors.Teal)
     .Row(Row.Username).Column(Column.Description)
     .RowSpan(All<Row>());
 ```
@@ -354,10 +354,7 @@ new Grid()
     .Children(
         new Label().Text("Summer sale", Colors.White).Row(0).Column(0).Center())
     .Padding(24)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners around the grid, put it in a [`Border`](../controls/border.md).

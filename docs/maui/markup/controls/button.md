@@ -214,7 +214,7 @@ new Button { BorderColor = Colors.Gray, BorderWidth = 2, CornerRadius = 8 }
     .BackgroundColor(Colors.Transparent);
 ```
 
-For a shadow, set `Shadow` in the braces too: `new Button { Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f } }`. For more, see [Shadow](../appearance.md#shadow).
+For a shadow, set `Shadow` in the braces too: `new Button { Shadow = new Shadow().Brush(Colors.Gray).Offset(4, 4).Opacity(0.8) }`. For more, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -223,10 +223,7 @@ For a shadow, set `Shadow` in the braces too: `new Button { Shadow = new Shadow 
 ```csharp
 new Button { CornerRadius = 8 }
     .Text("Upgrade", Colors.White)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DeepPink, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DeepPink));
 ```
 
 `Opacity(0.5)` makes the whole button half transparent. For more, see [Colors, visibility and transforms](../appearance.md).

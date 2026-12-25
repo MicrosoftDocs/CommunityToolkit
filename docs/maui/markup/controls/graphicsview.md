@@ -18,7 +18,7 @@ class GoalPage : ContentPage
     {
         BindingContext = viewModel;
         RingDrawable ring = new();
-        GraphicsView ringView = new GraphicsView { Drawable = ring }.Size(180).CenterHorizontal();
+        GraphicsView ringView = new GraphicsView().Drawable(ring).Size(180).CenterHorizontal();
         Slider slider = new Slider()
             .OnValueChanged(e =>
             {
@@ -61,13 +61,25 @@ class GoalViewModel
 
 ![A gray ring, about two thirds of it covered in green, above a slider](../../images/markup/graphicsview-ring.png)
 
-Each method returns the [`GraphicsView`](xref:Microsoft.Maui.Controls.GraphicsView), so you can chain them. Properties without a method, such as `Drawable`, go in the braces after `new GraphicsView`. [Properties](#properties) lists them.
+Each method returns the [`GraphicsView`](xref:Microsoft.Maui.Controls.GraphicsView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new GraphicsView`. [Properties](#properties) lists the view's own property.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Drawing
 
-A `GraphicsView` shows what its `Drawable` draws. A drawable is a class that implements `IDrawable`. Its `Draw` method gets a canvas and the area to draw in:
+A `GraphicsView` shows what its `Drawable` draws. The `Drawable` method takes a lambda that draws. It gets a canvas and the area to draw in:
+
+```csharp
+new GraphicsView()
+    .Drawable((canvas, dirtyRect) =>
+    {
+        canvas.FillColor = Colors.MediumPurple;
+        canvas.FillRoundedRectangle(dirtyRect, 16);
+    })
+    .Size(120);
+```
+
+For a drawing that you use more than once, or that holds its own values, write a class that implements `IDrawable`, and pass an object of it:
 
 ```csharp
 class LogoDrawable : IDrawable
@@ -81,7 +93,8 @@ class LogoDrawable : IDrawable
 ```
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .Size(120);
 ```
 
@@ -102,19 +115,38 @@ For more, see [Draw graphical objects](/dotnet/maui/user-interface/graphics/draw
 
 ### Redraw when a value changes
 
-The view doesn't know when a value in your drawable changes. Change the value, and then call `Invalidate` to draw again, as in the first sample.
+The view doesn't know when a value that your drawing uses changes. A lambda runs again only when the view draws again, so change the value and then call `Invalidate`.
 
-`Assign` keeps the view in a variable while you build the page, so an event handler can use it:
+`Assign` keeps the view in a variable while you build the page, so an event handler can use it. This page draws a bar that grows with every click:
 
 ```csharp
-new VerticalStackLayout()
-    .Children(
-        new GraphicsView { Drawable = new LogoDrawable() }
-            .Size(120)
-            .Assign(out GraphicsView logoView),
-        new Button()
-            .Text("Draw again")
-            .OnClicked(() => logoView.Invalidate()));
+class UploadPage : ContentPage
+{
+    float progress = 0.2f;
+
+    public UploadPage()
+    {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
+                new GraphicsView()
+                    .Height(16)
+                    .Drawable((canvas, dirtyRect) =>
+                    {
+                        canvas.FillColor = Colors.SeaGreen;
+                        canvas.FillRectangle(0, 0, dirtyRect.Width * progress, dirtyRect.Height);
+                    })
+                    .Assign(out GraphicsView progressBar),
+                new Button()
+                    .Text("Upload the next photo")
+                    .OnClicked(() =>
+                    {
+                        progress = Math.Min(progress + 0.2f, 1);
+                        progressBar.Invalidate();
+                    }));
+    }
+}
 ```
 
 ## Bindings
@@ -153,7 +185,8 @@ class ChartPage : ContentPage
 {
     public ChartPage(SalesViewModel viewModel)
     {
-        Content = new GraphicsView { Drawable = viewModel.Chart }
+        Content = new GraphicsView()
+            .Drawable(viewModel.Chart)
             .Size(300, 150)
             .OnEndInteraction(() => viewModel.OpenCommand.Execute(null));
     }
@@ -183,7 +216,8 @@ class TouchPage : ContentPage
 
     public TouchPage()
     {
-        Content = new GraphicsView { Drawable = dot }
+        Content = new GraphicsView()
+            .Drawable(dot)
             .OnStartInteraction((view, e) =>
             {
                 dot.Position = e.Touches[0];
@@ -214,7 +248,8 @@ For more, see [Events](../events.md).
 The drawable sets the colors of the drawing. `BackgroundColor` sets the color behind it:
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .BackgroundColor(Colors.Gainsboro)
     .Size(120);
 ```
@@ -226,7 +261,8 @@ new GraphicsView { Drawable = new LogoDrawable() }
 Give the view a size, so that the drawing has room:
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .Size(120, 80)
     .Margin(16, 8);
 ```
@@ -238,7 +274,8 @@ new GraphicsView { Drawable = new LogoDrawable() }
 A view fills the space that its layout gives it, unless you position it:
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .Size(64)
     .End()
     .Bottom();
@@ -249,7 +286,8 @@ new GraphicsView { Drawable = new LogoDrawable() }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`:
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .Row(1)
     .Column(0);
 ```
@@ -295,7 +333,8 @@ static class GraphicsViewStyles
 ```
 
 ```csharp
-new GraphicsView { Drawable = new LogoDrawable() }
+new GraphicsView()
+    .Drawable(new LogoDrawable())
     .Style(GraphicsViewStyles.Chart);
 ```
 
@@ -351,11 +390,11 @@ new GraphicsView()
 
 | `GraphicsView` property | Type | In C# Markup |
 | ----------------------- | ---- | ------------ |
-| `Drawable` | `IDrawable` | `new GraphicsView { Drawable = new LogoDrawable() }` |
+| `Drawable` | `IDrawable` | `Drawable(new LogoDrawable())`, `Drawable((canvas, dirtyRect) => canvas.DrawEllipse(dirtyRect))` |
 
 ## Examples
 
-The sample application doesn't use a `GraphicsView`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `GraphicsView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ShapesPage.cs).
 
 ## API
 

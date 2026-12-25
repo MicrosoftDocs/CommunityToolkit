@@ -11,7 +11,6 @@ The following page shows the next delivery as a card with rounded corners:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
-using Microsoft.Maui.Controls.Shapes;
 
 class OrderPage : ContentPage
 {
@@ -19,24 +18,22 @@ class OrderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Border
-        {
-            Stroke = Colors.Gray,
-            StrokeThickness = 2,
-            StrokeShape = new RoundRectangle { CornerRadius = 12 }
-        }
-        .Content(new VerticalStackLayout()
-            .Spacing(4)
-            .Children(
-                new Label()
-                    .FontSize(18)
-                    .Bold()
-                    .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.Title),
-                new Label()
-                    .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.Delivery)))
-        .Padding(16, 12)
-        .Margin(16)
-        .CenterVertical();
+        Content = new Border()
+            .RoundRectangle(12)
+            .Stroke(Colors.Gray)
+            .StrokeThickness(2)
+            .Padding(16, 12)
+            .Margin(16)
+            .CenterVertical()
+            .Content(new VerticalStackLayout()
+                .Spacing(4)
+                .Children(
+                    new Label()
+                        .FontSize(18)
+                        .Bold()
+                        .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.Title),
+                    new Label()
+                        .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.Delivery)));
     }
 }
 
@@ -49,7 +46,7 @@ class OrderViewModel
 
 ![A card with a gray line and rounded corners around a bold product name and a delivery date](../../images/markup/border-card.png)
 
-Each method returns the [`Border`](xref:Microsoft.Maui.Controls.Border), so you can chain them. Properties without a method, such as `Stroke`, go in the braces after `new Border`. [Properties](#properties) lists both kinds.
+Each method returns the [`Border`](xref:Microsoft.Maui.Controls.Border), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Border`. [Properties](#properties) lists the methods of the border.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -58,13 +55,14 @@ Each method returns the [`Border`](xref:Microsoft.Maui.Controls.Border), so you 
 A `Border` holds one view, which the `Content` method sets. To put a border around several views, use a layout as the content:
 
 ```csharp
-new Border { Stroke = Colors.Gray }
+new Border()
+    .Stroke(Colors.Gray)
+    .Padding(12, 8)
     .Content(new HorizontalStackLayout()
         .Spacing(8)
         .Children(
             new Image().Source("heart.png").Size(24),
-            new Label().Text("Favorite").CenterVertical()))
-    .Padding(12, 8);
+            new Label().Text("Favorite").CenterVertical()));
 ```
 
 A `Border` also cuts its content to its shape. A picture in a border with rounded corners gets rounded corners.
@@ -74,7 +72,8 @@ A `Border` also cuts its content to its shape. A picture in a border with rounde
 `Bind` connects a property of the border to a property of the view model. The border changes when the view model raises `PropertyChanged`. This border is red when a payment is late:
 
 ```csharp
-new Border { StrokeThickness = 2 }
+new Border()
+    .StrokeThickness(2)
     .Bind(
         Border.StrokeProperty,
         static (InvoiceViewModel vm) => vm.IsLate,
@@ -92,9 +91,10 @@ For more, see [Bindings](../bindings.md).
 A border has no `Command`, and `BindCommand` throws an `ArgumentException` on it. To run a command when the user taps the border, use `BindTapGesture`:
 
 ```csharp
-new Border { Stroke = Colors.Gray }
-    .Content(new Label().Text("Invoice 1024"))
+new Border()
+    .Stroke(Colors.Gray)
     .Padding(16, 12)
+    .Content(new Label().Text("Invoice 1024"))
     .BindTapGesture(static (InvoiceViewModel vm) => vm.OpenCommand);
 ```
 
@@ -104,106 +104,103 @@ For more, see [Gestures](../gestures.md).
 
 ## Stroke and corners
 
-`Stroke` is the brush of the line around the border, and `StrokeThickness` is its width, 1 by default:
+`Stroke` sets the brush of the line around the border, and `StrokeThickness` its width, 1 by default:
 
 ```csharp
-new Border { Stroke = Colors.DarkGreen, StrokeThickness = 4 };
+new Border()
+    .Stroke(Colors.DarkGreen)
+    .StrokeThickness(4);
 ```
 
-For no line, set `StrokeThickness = 0`. It isn't enough to leave out `Stroke`, because the *Styles.xaml* of the .NET MAUI app template gives every border a gray line.
+For no line, use `StrokeThickness(0)`. It isn't enough to leave out `Stroke`, because the *Styles.xaml* of the .NET MAUI app template gives every border a gray line. When the line depends on a condition, choose between a brush and `null`, such as `isLate ? Brush.Red : null`. With a `Color` that is `null`, the app crashes on Windows.
 
-`StrokeShape` sets the shape of the border. It's a rectangle if you don't set it. For rounded corners, use a `RoundRectangle`:
+`RoundRectangle` rounds the corners. One number rounds all four:
+
+```csharp
+new Border()
+    .RoundRectangle(16)
+    .Stroke(Colors.Gray);
+```
+
+To give each corner its own radius, pass four numbers. They are the top left, top right, bottom left and bottom right corners:
+
+```csharp
+new Border()
+    .RoundRectangle(16, 16, 0, 0)
+    .Stroke(Colors.Gray);
+```
+
+`RoundRectangle` sets the `StrokeShape` of the border, which is a rectangle if you don't set it. For another shape, use `StrokeShape`. For a circle, pass an `Ellipse` and give the border the same width and height:
 
 ```csharp
 using Microsoft.Maui.Controls.Shapes;
 
-new Border
-{
-    Stroke = Colors.Gray,
-    StrokeShape = new RoundRectangle { CornerRadius = 16 }
-};
+new Border()
+    .StrokeShape(new Ellipse())
+    .Stroke(Colors.Gray)
+    .StrokeThickness(2)
+    .Size(96)
+    .Content(new Image().Source("photo.png").Aspect(Aspect.AspectFill));
 ```
 
-To round some corners only, give four values. They are the top left, top right, bottom left and bottom right corners:
+For a dashed line, use `StrokeDashArray`. The numbers are the lengths of the dashes and the gaps, as multiples of the stroke thickness. With a thickness of 2, a dash here is 8 long and a gap is 4:
 
 ```csharp
-using Microsoft.Maui.Controls.Shapes;
-
-new Border
-{
-    Stroke = Colors.Gray,
-    StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(16, 16, 0, 0) }
-};
+new Border()
+    .Stroke(Colors.Gray)
+    .StrokeThickness(2)
+    .StrokeDashArray(4, 2)
+    .Padding(24, 16)
+    .Content(new Label().Text("Drop a file here"));
 ```
 
-For a circle, use an `Ellipse` and give the border the same width and height:
+An odd number of lengths is used twice: `StrokeDashArray(4)` means a dash of 4 and a gap of 4. To pass a list, write `StrokeDashArray([.. lengths])`.
+
+`StrokeDashOffset` moves the start of the dashes. `StrokeLineCap` sets the look of the ends of each dash, and `StrokeLineJoin` and `StrokeMiterLimit` the look of the corners:
 
 ```csharp
-using Microsoft.Maui.Controls.Shapes;
-
-new Border
-{
-    Stroke = Colors.Gray,
-    StrokeThickness = 2,
-    StrokeShape = new Ellipse()
-}
-.Content(new Image().Source("photo.png").Aspect(Aspect.AspectFill))
-.Size(96);
-```
-
-For a dashed line, set `StrokeDashArray`. The numbers are the lengths of the dashes and the gaps, as multiples of `StrokeThickness`. Here, a dash is 8 long and a gap is 4:
-
-```csharp
-new Border
-{
-    Stroke = Colors.Gray,
-    StrokeThickness = 2,
-    StrokeDashArray = [4, 2]
-}
-.Content(new Label().Text("Drop a file here"))
-.Padding(24, 16);
+new Border()
+    .Stroke(Colors.Gray)
+    .StrokeThickness(6)
+    .StrokeDashArray(3, 2)
+    .StrokeLineCap(PenLineCap.Round)
+    .StrokeLineJoin(PenLineJoin.Round)
+    .Size(160, 80);
 ```
 
 ## Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` has no method on the border, so set it in the braces. The [`Shadow`](xref:Microsoft.Maui.Controls.Shadow) itself has methods: `Brush`, `Offset`, `Radius` and `Opacity`. A black shadow doesn't show on a black background, so this one is gray:
 
 ```csharp
-using Microsoft.Maui.Controls.Shapes;
-
-new Border
-{
-    StrokeShape = new RoundRectangle { CornerRadius = 12 },
-    StrokeThickness = 0,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(0, 4), Opacity = 0.8f }
-}
-.Content(new Label().Text("Order 1024", Colors.Black))
-.Padding(16)
-.BackgroundColor(Colors.White);
+new Border { Shadow = new Shadow().Brush(Colors.Gray).Offset(0, 4).Radius(8).Opacity(0.8) }
+    .RoundRectangle(12)
+    .StrokeThickness(0)
+    .Padding(16)
+    .BackgroundColor(Colors.White)
+    .Content(new Label().Text("Order 1024", Colors.Black));
 ```
 
-For more, see [Shadow](../appearance.md#shadow).
+`Offset(0, 4)` moves the shadow 4 down. `Radius` sets how far its edge is blurred. For more, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
-`BackgroundColor` sets one color inside the border. `Background` takes a brush, for example a gradient:
+`BackgroundColor` sets one color inside the border. `Background` takes a brush, for example a gradient. `Gradients.Horizontal` makes one from left to right:
 
 ```csharp
 new Border()
-    .Content(new Label().Text("Premium", Colors.White))
     .Padding(16, 8)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DeepPink, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DeepPink))
+    .Content(new Label().Text("Premium", Colors.White));
 ```
 
-`Stroke` takes a color or a brush, so the line can have a gradient too. `Opacity(0.5)` makes the border and its content half transparent. For more, see [Colors, visibility and transforms](../appearance.md).
+`Stroke` takes a color or a brush, so the line can have a gradient too. For other gradients, see [Brushes and gradients](../brushes.md). `Opacity(0.5)` makes the border and its content half transparent. For more, see [Colors, visibility and transforms](../appearance.md).
 
 ## Size and margin
 
 ```csharp
-new Border { Stroke = Colors.Gray }
+new Border()
+    .Stroke(Colors.Gray)
     .Size(200, 80)
     .Padding(16, 8)
     .Margin(16, 8);
@@ -216,11 +213,12 @@ new Border { Stroke = Colors.Gray }
 A border fills the space that its layout gives it, unless you position it:
 
 ```csharp
-new Border { Stroke = Colors.Gray }
-    .Content(new Label().Text("New"))
+new Border()
+    .Stroke(Colors.Gray)
     .Padding(8, 4)
     .End()
-    .Top();
+    .Top()
+    .Content(new Label().Text("New"));
 ```
 
 [!INCLUDE [Position](../../includes/markup-position.md)]
@@ -228,7 +226,8 @@ new Border { Stroke = Colors.Gray }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`:
 
 ```csharp
-new Border { Stroke = Colors.Gray }
+new Border()
+    .Stroke(Colors.Gray)
     .Row(1)
     .Column(0);
 ```
@@ -260,7 +259,7 @@ static class BorderStyles
 {
     public static Style<Border> Card { get; } = new Style<Border>(
             (Border.StrokeThicknessProperty, 1.0),
-            (Border.StrokeShapeProperty, new RoundRectangle { CornerRadius = 12 }),
+            (Border.StrokeShapeProperty, new RoundRectangle().CornerRadius(12)),
             (Border.PaddingProperty, new Thickness(16)))
         .AddAppThemeBinding(Border.StrokeProperty, Colors.DarkGray, Colors.LightGray);
 }
@@ -298,9 +297,10 @@ For more, see [Styles](../styles.md).
 `IsVisible(false)` hides the border and its content. To show it only when the view model has something to show, bind `IsVisible`:
 
 ```csharp
-new Border { Stroke = Colors.Red }
-    .Content(new Label().Text("Your payment is late"))
+new Border()
+    .Stroke(Colors.Red)
     .Padding(16, 8)
+    .Content(new Label().Text("Your payment is late"))
     .Bind(Border.IsVisibleProperty, static (InvoiceViewModel vm) => vm.IsLate);
 ```
 
@@ -309,10 +309,11 @@ new Border { Stroke = Colors.Red }
 Screen readers read the text of the views in the border. They say nothing about a line or a background color, so put its meaning in a text too:
 
 ```csharp
-new Border { Stroke = Colors.Red }
-    .Content(new Label().Text("Late: invoice 1024"))
+new Border()
+    .Stroke(Colors.Red)
     .Padding(16, 8)
-    .AutomationId("LateInvoice");
+    .AutomationId("LateInvoice")
+    .Content(new Label().Text("Late: invoice 1024"));
 ```
 
 `AutomationId` is the name that UI tests use to find the border. For more, see [Accessibility](../accessibility.md).
@@ -326,20 +327,20 @@ new Border { Stroke = Colors.Red }
 | `Content` | `View` | `Content(new Label())` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
-| `Stroke` | `Brush` | `new Border { Stroke = Colors.Gray }` |
-| `StrokeDashArray` | `DoubleCollection` | `new Border { StrokeDashArray = [4, 2] }` |
-| `StrokeDashOffset` | `double` | `new Border { StrokeDashOffset = 1 }` |
-| `StrokeLineCap` | `PenLineCap` | `new Border { StrokeLineCap = PenLineCap.Round }` |
-| `StrokeLineJoin` | `PenLineJoin` | `new Border { StrokeLineJoin = PenLineJoin.Round }` |
-| `StrokeMiterLimit` | `double` | `new Border { StrokeMiterLimit = 4 }` |
-| `StrokeShape` | `IShape` | `new Border { StrokeShape = new RoundRectangle { CornerRadius = 12 } }` |
-| `StrokeThickness` | `double` | `new Border { StrokeThickness = 2 }` |
+| `Stroke` | `Brush` | `Stroke(Colors.Gray)` |
+| `StrokeDashArray` | `DoubleCollection` | `StrokeDashArray(4, 2)` |
+| `StrokeDashOffset` | `double` | `StrokeDashOffset(1)` |
+| `StrokeLineCap` | `PenLineCap` | `StrokeLineCap(PenLineCap.Round)` |
+| `StrokeLineJoin` | `PenLineJoin` | `StrokeLineJoin(PenLineJoin.Round)` |
+| `StrokeMiterLimit` | `double` | `StrokeMiterLimit(4)` |
+| `StrokeShape` | `IShape` | `RoundRectangle(12)`, `RoundRectangle(12, 12, 0, 0)`, `StrokeShape(new Rectangle())` |
+| `StrokeThickness` | `double` | `StrokeThickness(2)` |
 
 `SafeAreaEdges` sets on which sides the content stays clear of the system bars, the notch and the keyboard.
 
 ## Examples
 
-You can find a `Border` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/LayoutsPage.cs).
+You can find a `Border` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ShapesPage.cs).
 
 ## API
 
@@ -349,4 +350,5 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 
 - [Border in .NET MAUI](/dotnet/maui/user-interface/controls/border)
 - [Shapes in C# Markup](shapes.md)
+- [Brushes and gradients](../brushes.md)
 - [BoxView in C# Markup](boxview.md)

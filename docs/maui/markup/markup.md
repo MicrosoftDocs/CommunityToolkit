@@ -122,6 +122,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | Lists | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [IndicatorView](controls/indicatorview.md), [BindableLayout](layouts/bindablelayout.md) |
 | Pull to refresh and swipe | [RefreshView](controls/refreshview.md), [SwipeView](controls/swipeview.md) |
 | Images and drawings | [Image](controls/image.md), [Shapes](controls/shapes.md), [BoxView](controls/boxview.md), [GraphicsView](controls/graphicsview.md) |
+| Colors and gradients | [Brushes and gradients](brushes.md) |
 | Progress | [ActivityIndicator](controls/activityindicator.md), [ProgressBar](controls/progressbar.md) |
 | Web content | [WebView](controls/webview.md), [HybridWebView](controls/hybridwebview.md) |
 | A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
@@ -199,7 +200,10 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Hide or disable a view | `IsVisible`, `IsEnabled` | `IsVisible`, `IsEnabled` | [Colors, visibility and transforms](appearance.md) |
 | Transparency | `Opacity` | `Opacity` | [Colors, visibility and transforms](appearance.md) |
 | Let taps through | `InputTransparent`, `CascadeInputTransparent` of a layout or `ScrollView` | `InputTransparent`, `CascadeInputTransparent` | [Colors, visibility and transforms](appearance.md) |
-| Show only a part of a view, such as a circle | `Clip` | `Clip` | [Colors, visibility and transforms](appearance.md) |
+| Gradient | `Background`, `Fill`, `Stroke` | `Gradients.Horizontal`, `Gradients.Vertical`, `Gradients.Linear`, `Gradients.Radial` | [Brushes and gradients](brushes.md) |
+| Colors and positions in a gradient brush | `GradientStops`, `StartPoint`, `EndPoint`, `Center`, `Radius` | `GradientStop`, `GradientStops`, `StartPoint`, `EndPoint`, `Center`, `Radius` | [Brushes and gradients](brushes.md#gradient-stops) |
+| Color of a `SolidColorBrush` or a `GradientStop` | `Color`, `Offset` | `Color`, `Offset` | [Brushes and gradients](brushes.md) |
+| Show only a part of a view, such as a circle | `Clip` | `ClipToEllipse`, `ClipToRoundRectangle`, `Clip` | [Colors, visibility and transforms](appearance.md#cliptoellipse) |
 | Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
 | Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |
 | Scale | `Scale`, `ScaleX`, `ScaleY` | `Scale`, `ScaleX`, `ScaleY` | [Colors, visibility and transforms](appearance.md) |
@@ -208,6 +212,24 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
 | Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
 | Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+
+### Borders, shapes and drawings
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Rounded corners of a `Border` | `StrokeShape` | `RoundRectangle` | [Border](controls/border.md) |
+| Shape of a `Border` | `StrokeShape` | `StrokeShape` | [Border](controls/border.md) |
+| Rounded corners of a box or a shape | `CornerRadius`, `RadiusX`, `RadiusY` | `CornerRadius`, `RadiusX`, `RadiusY` | [BoxView](controls/boxview.md), [Shapes](controls/shapes.md) |
+| Color of a box | `Color` | `Color` | [BoxView](controls/boxview.md) |
+| Inside of a box or a shape | `Fill` | `Fill` | [BoxView](controls/boxview.md), [Shapes](controls/shapes.md) |
+| Line around a border or a shape | `Stroke`, `StrokeThickness` | `Stroke`, `StrokeThickness` | [Border](controls/border.md), [Shapes](controls/shapes.md) |
+| Dashes, line ends and corners of that line | `StrokeDashArray`, `StrokeDashOffset`, `StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit` | `StrokeDashArray`, `StrokeDashOffset`, `StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit` | [Border](controls/border.md), [Shapes](controls/shapes.md) |
+| Stretch a shape | `Aspect` | `Aspect` | [Shapes](controls/shapes.md) |
+| Points of a line or a polygon | `X1`, `Y1`, `X2`, `Y2`, `Points`, `FillRule` | `X1`, `Y1`, `X2`, `Y2`, `Points`, `FillRule` | [Shapes](controls/shapes.md) |
+| Form of a `Path` | `Data` | `Data`, `Geometries.Circle` and others, `PathSegments.Arc`, `IsClosed` | [Shapes](controls/shapes.md#geometries) |
+| Turn, scale or move what a `Path` draws | `RenderTransform` | `RenderTransform`, `Transforms.Group`, `Transforms.Matrix`, and the methods of a `CompositeTransform`, such as `ScaleX` | [Shapes](controls/shapes.md#transforms) |
+| Drawing of a `GraphicsView` | `Drawable` | `Drawable` | [GraphicsView](controls/graphicsview.md) |
+| Color and position of a `Shadow` | `Brush`, `Offset`, `Radius`, `Opacity` | `Brush`, `Offset`, `Radius`, `Opacity` | [Colors, visibility and transforms](appearance.md#shadow), [Border](controls/border.md#shadow) |
 
 ### Images and lists
 

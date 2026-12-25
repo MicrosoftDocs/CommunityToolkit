@@ -81,7 +81,8 @@ Use `Invoke` for everything that has no method of its own. Events of .NET MAUI's
 You can call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
 
 ```csharp
-new Border { Stroke = Colors.Gray }
+new Border()
+    .Stroke(Colors.Gray)
     .Content(new Label().Text("Quarterly report"))
     .Padding(16)
     .Invoke(static border =>

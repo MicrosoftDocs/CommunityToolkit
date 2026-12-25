@@ -405,6 +405,8 @@ items:
           href: markup/text-and-fonts.md
         - name: "Colors, visibility and transforms"
           href: markup/appearance.md
+        - name: Brushes and gradients
+          href: markup/brushes.md
         - name: Styles
           href: markup/styles.md
         - name: Light and dark theme

@@ -133,7 +133,7 @@ A `ControlTemplate` draws a frame around whatever `Content` is. The `ContentPres
 new ContentView
 {
     ControlTemplate = new ControlTemplate(() =>
-        new Border { Stroke = Colors.Gray }.Content(new ContentPresenter()).Padding(16, 12))
+        new Border().Stroke(Colors.Gray).Content(new ContentPresenter()).Padding(16, 12))
 }
 .Content(new Label().Text("Your order is on its way"));
 ```

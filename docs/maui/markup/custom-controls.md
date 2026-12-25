@@ -70,6 +70,8 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | ------------------------- | ------- |
 | Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
+| `Border`, `BoxView` or `GraphicsView` | Also the methods on the page of that control: [Border](controls/border.md), [BoxView](controls/boxview.md) or [GraphicsView](controls/graphicsview.md) |
+| `Shape` | Also the methods that [every shape](controls/shapes.md#properties) has, such as `Fill` and `Stroke` |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
 | `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
@@ -231,7 +233,8 @@ public static class MauiProgram
 Then `BindCommand` works as on a button:
 
 ```csharp
-new ProductCard { Stroke = Colors.Gray }
+new ProductCard()
+    .Stroke(Colors.Gray)
     .Content(new Label().Text("Blue teapot"))
     .Padding(16)
     .BindCommand(
@@ -314,7 +317,7 @@ A class that derives from `Label`, `Entry`, `Editor`, `Picker` or `SearchBar` ha
 
 A control of another library has all methods of the .NET MAUI class that it derives from, as in the [table above](#methods-that-work-on-your-control). For example, a control that derives from `Entry` also has `Text`, `Placeholder` and `TextCenter`.
 
-To get methods for the properties of the other library's control, opt it in with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#a-control-of-another-library). The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it also has the methods for every view and `Padding`. It's in the `CommunityToolkit.Maui` NuGet package:
+To get methods for the properties of the other library's control, opt it in with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#a-control-of-another-library). The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it also has the methods for every view and for a [Border](controls/border.md). It's in the `CommunityToolkit.Maui` NuGet package:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;

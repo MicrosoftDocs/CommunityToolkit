@@ -26,13 +26,14 @@ class EventPage : ContentPage
             .RowSpacing(6)
             .ColumnSpacing(12)
             .Children(
-                new BoxView { CornerRadius = 3 }
+                new BoxView()
+                    .CornerRadius(3)
                     .BackgroundColor(Colors.Transparent)
                     .Row(0).RowSpan(2).Column(0)
                     .Bind(BoxView.ColorProperty, static (EventViewModel vm) => vm.CategoryColor),
                 new Label().Text("Design review").FontSize(18).Bold().Row(0).Column(1),
                 new Label().Text("Monday, 10:00 to 11:00").Row(1).Column(1),
-                new BoxView { Color = Colors.Gray }.Row(2).Column(0).ColumnSpan(2));
+                new BoxView().Color(Colors.Gray).Row(2).Column(0).ColumnSpan(2));
     }
 }
 
@@ -44,7 +45,7 @@ class EventViewModel
 
 ![A purple bar with rounded ends beside the bold title Design review and its time, above a thin gray line](../../images/markup/boxview-event.png)
 
-Each method returns the [`BoxView`](xref:Microsoft.Maui.Controls.BoxView), so you can chain them. Properties without a method, such as `Color` and `CornerRadius`, go in the braces after `new BoxView`. [Properties](#properties) lists both kinds.
+Each method returns the [`BoxView`](xref:Microsoft.Maui.Controls.BoxView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new BoxView`. [Properties](#properties) lists the methods of the box.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -53,14 +54,16 @@ Each method returns the [`BoxView`](xref:Microsoft.Maui.Controls.BoxView), so yo
 A `BoxView` draws a filled rectangle. Set its color with `Color`, and its size with `Size`:
 
 ```csharp
-new BoxView { Color = Colors.CornflowerBlue }
+new BoxView()
+    .Color(Colors.CornflowerBlue)
     .Size(120, 80);
 ```
 
 For a horizontal dividing line, set only the height. For a vertical line, set only the width:
 
 ```csharp
-new BoxView { Color = Colors.Gray }
+new BoxView()
+    .Color(Colors.Gray)
     .Height(1);
 ```
 
@@ -88,7 +91,8 @@ new BoxView()
 For a bar that shows a value, such as used storage, bind the width:
 
 ```csharp
-new BoxView { Color = Colors.SeaGreen }
+new BoxView()
+    .Color(Colors.SeaGreen)
     .Height(8)
     .Start()
     .Bind(BoxView.WidthRequestProperty, static (TaskViewModel vm) => vm.BarWidth);
@@ -101,7 +105,8 @@ For more, see [Bindings](../bindings.md).
 A box has no `Command`, and `BindCommand` throws an `ArgumentException` on it. To run a command when the user taps the box, such as a color to choose, use `BindTapGesture`:
 
 ```csharp
-new BoxView { Color = Colors.Tomato }
+new BoxView()
+    .Color(Colors.Tomato)
     .Size(44)
     .SemanticDescription("Tomato red")
     .BindTapGesture(static (TaskViewModel vm) => vm.ChooseColorCommand);
@@ -116,17 +121,21 @@ For more, see [Gestures](../gestures.md).
 `CornerRadius` rounds the corners. One number rounds all four:
 
 ```csharp
-new BoxView { Color = Colors.CornflowerBlue, CornerRadius = 16 }
+new BoxView()
+    .Color(Colors.CornflowerBlue)
+    .CornerRadius(16)
     .BackgroundColor(Colors.Transparent)
     .Size(120, 80);
 ```
 
 The *Styles.xaml* of the .NET MAUI app template gives every `BoxView` a background color. It shows behind rounded corners, so set `BackgroundColor(Colors.Transparent)` as in the sample.
 
-To round some corners only, give four values. They are the top left, top right, bottom left and bottom right corners:
+To give each corner its own radius, pass four numbers. They are the top left, top right, bottom left and bottom right corners:
 
 ```csharp
-new BoxView { Color = Colors.CornflowerBlue, CornerRadius = new CornerRadius(16, 16, 0, 0) }
+new BoxView()
+    .Color(Colors.CornflowerBlue)
+    .CornerRadius(16, 16, 0, 0)
     .BackgroundColor(Colors.Transparent)
     .Size(120, 80);
 ```
@@ -134,34 +143,36 @@ new BoxView { Color = Colors.CornflowerBlue, CornerRadius = new CornerRadius(16,
 A square with a radius of half its side is a circle:
 
 ```csharp
-new BoxView { Color = Colors.SeaGreen, CornerRadius = 8 }
+new BoxView()
+    .Color(Colors.SeaGreen)
+    .CornerRadius(8)
     .BackgroundColor(Colors.Transparent)
     .Size(16);
 ```
 
-For a shadow, set `Shadow` in the braces too, see [Shadow](../appearance.md#shadow).
+For a shadow, set `Shadow` in the braces, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
-`Color` is the color of the box. `Fill` takes a brush, for example a gradient, and has priority over `Color`:
+`Color` sets the color of the box. `Fill` takes a brush, for example a gradient, and has priority over `Color`:
 
 ```csharp
-new BoxView
-{
-    Fill = new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DeepPink, 1)],
-        new Point(0, 0),
-        new Point(1, 0))
-}
-.Height(8);
+new BoxView()
+    .Fill(Gradients.Horizontal(Colors.Purple, Colors.DeepPink))
+    .Height(8);
 ```
+
+`Fill(brush)` paints the box. `Fill()` without a value is another method: it makes the box fill its space in a layout. With `Fill(null)`, the box has its `Color` again. For other gradients, see [Brushes and gradients](../brushes.md).
+
+When `Fill` depends on a condition, choose between a brush and `null`, such as `isSelected ? Brush.Orange : null`. A `Color` that is `null` paints the box white.
 
 When the box has a `Color` or a `Fill`, `BackgroundColor` paints the rectangle behind it, which shows at rounded corners. `Opacity(0.5)` makes the box half transparent. For more, see [Colors, visibility and transforms](../appearance.md).
 
 ## Size and margin
 
 ```csharp
-new BoxView { Color = Colors.Gray }
+new BoxView()
+    .Color(Colors.Gray)
     .Height(1)
     .Margin(16, 8);
 ```
@@ -173,7 +184,8 @@ new BoxView { Color = Colors.Gray }
 A box fills the space that its layout gives it, unless you position it:
 
 ```csharp
-new BoxView { Color = Colors.CornflowerBlue }
+new BoxView()
+    .Color(Colors.CornflowerBlue)
     .Size(40)
     .End()
     .Bottom();
@@ -184,7 +196,8 @@ new BoxView { Color = Colors.CornflowerBlue }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`:
 
 ```csharp
-new BoxView { Color = Colors.Gray }
+new BoxView()
+    .Color(Colors.Gray)
     .Row(1)
     .Column(0);
 ```
@@ -247,7 +260,8 @@ For more, see [Styles](../styles.md).
 `IsVisible(false)` hides the box. To show it only when the view model has something to show, bind `IsVisible`:
 
 ```csharp
-new BoxView { Color = Colors.Red }
+new BoxView()
+    .Color(Colors.Red)
     .Size(12)
     .Bind(BoxView.IsVisibleProperty, static (TaskViewModel vm) => vm.IsOverdue);
 ```
@@ -257,7 +271,8 @@ new BoxView { Color = Colors.Red }
 A screen reader can't tell what a color means. When the box means something, say it in a text near it, or add a description:
 
 ```csharp
-new BoxView { Color = Colors.Red }
+new BoxView()
+    .Color(Colors.Red)
     .Size(12)
     .SemanticDescription("Overdue")
     .AutomationId("OverdueMarker");
@@ -271,13 +286,13 @@ new BoxView { Color = Colors.Red }
 
 | `BoxView` property | Type | In C# Markup |
 | ------------------ | ---- | ------------ |
-| `Color` | `Color` | `new BoxView { Color = Colors.Gray }` |
-| `CornerRadius` | `CornerRadius` | `new BoxView { CornerRadius = 8 }` |
-| `Fill` | `Brush` | `new BoxView { Fill = Brush.SeaGreen }` |
+| `Color` | `Color` | `Color(Colors.Gray)` |
+| `CornerRadius` | `CornerRadius` | `CornerRadius(8)`, `CornerRadius(8, 8, 0, 0)` |
+| `Fill` | `Brush` | `Fill(Brush.SeaGreen)` |
 
 ## Examples
 
-The sample application doesn't use a `BoxView`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `BoxView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ShapesPage.cs).
 
 ## API
 
@@ -288,3 +303,4 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 - [BoxView in .NET MAUI](/dotnet/maui/user-interface/controls/boxview)
 - [Shapes in C# Markup](shapes.md)
 - [Border in C# Markup](border.md)
+- [Brushes and gradients](../brushes.md)

@@ -112,13 +112,13 @@ The values are `Auto`, `Stretch`, `Start`, `Center` and `End`. `Auto`, the defau
 `Basis` is the size of a view on the main axis before `Grow` and `Shrink` change it. A number is a size in device-independent units:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.Basis(120);
+new BoxView().Color(Colors.Teal).Basis(120);
 ```
 
 With `true` as the second value, the number is a share of the layout, from 0 to 1. Half of the layout is `0.5f`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.Basis(0.5f, true);
+new BoxView().Color(Colors.Teal).Basis(0.5f, true);
 ```
 
 A number above 1 with `true`, or a number below 0, throws an `ArgumentException`. The default, `FlexBasis.Auto`, uses the size of the view.
@@ -126,7 +126,7 @@ A number above 1 with `true`, or a number below 0, throws an `ArgumentException`
 `BasisPercentage` takes the share as a percentage, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. Half of the layout is `50`, not `0.5`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.BasisPercentage(50);
+new BoxView().Color(Colors.Teal).BasisPercentage(50);
 ```
 
 A number outside that range throws an `ArgumentException`.
@@ -198,10 +198,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new FlexLayout()
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).

@@ -270,7 +270,7 @@ new Button().Text("Done").Bottom();
 `FillVertical` makes the view as tall as the space that it gets:
 
 ```csharp
-new BoxView { Color = Colors.Gray }.Width(1).FillVertical();
+new BoxView().Color(Colors.Gray).Width(1).FillVertical();
 ```
 
 ### Center
@@ -288,6 +288,8 @@ new ActivityIndicator { IsRunning = true }.Center();
 ```csharp
 new CollectionView().Fill();
 ```
+
+`Fill` with a color or a brush is another method: it paints a [BoxView](controls/boxview.md#colors) or a [shape](controls/shapes.md#colors).
 
 ## LeftToRight
 

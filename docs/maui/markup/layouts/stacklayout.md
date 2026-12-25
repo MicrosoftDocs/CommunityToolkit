@@ -194,10 +194,7 @@ For more, see [Events](../events.md).
 new StackLayout()
     .Children(new Label().Text("Premium", Colors.White))
     .Padding(16)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners, put the layout in a [`Border`](../controls/border.md).

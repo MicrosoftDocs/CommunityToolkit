@@ -70,7 +70,7 @@ It skips `null`, so you can write a condition such as `isNew ? newLabel : null` 
 `LayoutBounds` sets the position and size of a view in an `AbsoluteLayout`: x, y, width and height.
 
 ```csharp
-new BoxView { Color = Colors.Teal }.LayoutBounds(20, 40, 100, 50);
+new BoxView().Color(Colors.Teal).LayoutBounds(20, 40, 100, 50);
 ```
 
 Without a width and height, the view has the size that its content needs, or the size that you request with `Size`:
@@ -107,7 +107,7 @@ To use more than one flag, pass them all in one call:
 ```csharp
 using Microsoft.Maui.Layouts;
 
-new BoxView { Color = Colors.Teal }
+new BoxView().Color(Colors.Teal)
     .LayoutFlags(AbsoluteLayoutFlags.XProportional, AbsoluteLayoutFlags.WidthProportional)
     .LayoutBounds(0.5, 20, 0.8, 40);
 ```
@@ -115,7 +115,7 @@ new BoxView { Color = Colors.Teal }
 A second `LayoutFlags` call replaces the flags of the first one. `ClearLayoutFlags()` sets the flags back to `None`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }
+new BoxView().Color(Colors.Teal)
     .ClearLayoutFlags()
     .LayoutBounds(20, 40, 100, 50);
 ```
@@ -139,7 +139,7 @@ new BoxView { Color = Colors.Teal }
 `Bind` moves a view when a value of the view model changes. Bind `AbsoluteLayout.LayoutBoundsProperty` on the view in the layout:
 
 ```csharp
-new BoxView { Color = Colors.Red }
+new BoxView().Color(Colors.Red)
     .Size(16)
     .Bind(AbsoluteLayout.LayoutBoundsProperty, static (MapViewModel vm) => vm.PinBounds);
 ```
@@ -165,10 +165,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new AbsoluteLayout()
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(0, 1)));
+    .Background(Gradients.Vertical(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).

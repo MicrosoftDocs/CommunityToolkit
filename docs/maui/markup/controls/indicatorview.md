@@ -81,7 +81,7 @@ new IndicatorView { Count = 3, Position = 1, IndicatorColor = Colors.Gray }
 ```csharp
 new IndicatorView
 {
-    IndicatorTemplate = new DataTemplate(() => new Border { StrokeThickness = 0 }.Size(24, 6)),
+    IndicatorTemplate = new DataTemplate(() => new Border().StrokeThickness(0).Size(24, 6)),
     IndicatorColor = Colors.Gray,
     SelectedIndicatorColor = Colors.DodgerBlue
 };

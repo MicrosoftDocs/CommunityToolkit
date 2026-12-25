@@ -196,19 +196,29 @@ For more, see [Gestures](../gestures.md).
 
 ## Round picture
 
-`Clip` cuts the image to a shape, for example a circle for a profile picture. For a circle, the center and the radius are half the size of the image:
+`ClipToEllipse` cuts the image to an ellipse, so a square image becomes a circle, for example for a profile picture:
 
 ```csharp
-using Microsoft.Maui.Controls.Shapes;
-
 new Image()
     .Source("photo.png")
     .Aspect(Aspect.AspectFill)
     .Size(80)
-    .Clip(new EllipseGeometry { Center = new Point(40, 40), RadiusX = 40, RadiusY = 40 });
+    .ClipToEllipse();
 ```
 
-For rounded corners or a line around the image, put it in a [`Border`](border.md).
+`ClipToRoundRectangle` rounds the corners:
+
+```csharp
+new Image()
+    .Source("photo.png")
+    .Aspect(Aspect.AspectFill)
+    .Size(160, 90)
+    .ClipToRoundRectangle(12);
+```
+
+To give each corner its own radius, pass four numbers, such as `ClipToRoundRectangle(12, 12, 0, 0)` for round corners at the top.
+
+A clip doesn't always cut the background color of the image, which can keep its square corners. For a line around the image or a round background, put it in a [`Border`](border.md). For other shapes, see [Clip](../appearance.md#clip).
 
 For a shadow, set `Shadow` in the braces after `new Image`, see [Shadow](../appearance.md#shadow).
 

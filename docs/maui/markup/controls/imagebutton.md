@@ -222,10 +222,7 @@ new ImageButton { CornerRadius = 8 }
     .Source("download.png")
     .Size(48)
     .Padding(12, 12)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.LightYellow, 0), new GradientStop(Colors.Gold, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.LightYellow, Colors.Gold));
 ```
 
 The color of an icon comes from the image file. `Opacity(0.5)` makes the whole button half transparent. For more, see [Colors, visibility and transforms](../appearance.md).

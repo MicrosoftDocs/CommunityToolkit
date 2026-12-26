@@ -55,7 +55,7 @@ class BookingViewModel : INotifyPropertyChanged
 
 ![A row with the text Guests: 4 on the left and a stepper with a minus and a plus button on the right](../../images/markup/stepper-guests.png)
 
-Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Stepper`. [Properties](#properties) lists the stepper's own properties.
+Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method go in the braces after `new Stepper`. [Properties](#properties) lists the stepper's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

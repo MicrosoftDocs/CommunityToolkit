@@ -53,7 +53,7 @@ class NotificationsViewModel : INotifyPropertyChanged
 
 ![A settings row with the text Push notifications on the left and a switch that is on at the right](../../images/markup/switch-settings.png)
 
-Each method returns the [`Switch`](xref:Microsoft.Maui.Controls.Switch), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Switch`. [Properties](#properties) lists the switch's own properties.
+Each method returns the [`Switch`](xref:Microsoft.Maui.Controls.Switch), so you can chain them. Properties without a method go in the braces after `new Switch`. [Properties](#properties) lists the switch's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -40,7 +40,7 @@ class CourseViewModel
 
 ![The text 3 of 5 lessons done above a progress bar that is filled a little more than halfway](../../images/markup/progressbar-course.png)
 
-Each method returns the [`ProgressBar`](xref:Microsoft.Maui.Controls.ProgressBar), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ProgressBar`. [Properties](#properties) lists the progress bar's own properties.
+Each method returns the [`ProgressBar`](xref:Microsoft.Maui.Controls.ProgressBar), so you can chain them. Properties without a method go in the braces after `new ProgressBar`. [Properties](#properties) lists the progress bar's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

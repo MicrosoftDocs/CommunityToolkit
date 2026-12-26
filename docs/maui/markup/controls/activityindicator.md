@@ -48,7 +48,7 @@ class LoadingViewModel : INotifyPropertyChanged
 
 ![A gray activity indicator in the middle of the page, above the text Loading your news](../../images/markup/activityindicator-loading.png)
 
-Each method returns the [`ActivityIndicator`](xref:Microsoft.Maui.Controls.ActivityIndicator), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ActivityIndicator`. [Properties](#properties) lists the indicator's own properties.
+Each method returns the [`ActivityIndicator`](xref:Microsoft.Maui.Controls.ActivityIndicator), so you can chain them. Properties without a method go in the braces after `new ActivityIndicator`. [Properties](#properties) lists the indicator's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -50,7 +50,7 @@ class VolumeViewModel : INotifyPropertyChanged
 
 ![The text Volume: 70% above a slider whose white handle is at about two thirds of its width](../../images/markup/slider-volume.png)
 
-Each method returns the [`Slider`](xref:Microsoft.Maui.Controls.Slider), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Slider`. [Properties](#properties) lists the slider's own properties.
+Each method returns the [`Slider`](xref:Microsoft.Maui.Controls.Slider), so you can chain them. Properties without a method go in the braces after `new Slider`. [Properties](#properties) lists the slider's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

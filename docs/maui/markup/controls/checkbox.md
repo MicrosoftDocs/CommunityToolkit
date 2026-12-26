@@ -49,7 +49,7 @@ class SignInViewModel : INotifyPropertyChanged
 
 ![A checked check box followed by the text Remember me](../../images/markup/checkbox-remember-me.png)
 
-Each method returns the [`CheckBox`](xref:Microsoft.Maui.Controls.CheckBox), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new CheckBox`. [Properties](#properties) lists the check box's own properties.
+Each method returns the [`CheckBox`](xref:Microsoft.Maui.Controls.CheckBox), so you can chain them. Properties without a method go in the braces after `new CheckBox`. [Properties](#properties) lists the check box's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -2,7 +2,7 @@
 title: ShakeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The ShakeAnimation shakes a VisualElement sideways around its original position, with each swing smaller than the last.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # ShakeAnimation
@@ -28,7 +28,7 @@ For use within XAML the `ShakeAnimation` must be used in conjunction with the [`
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `ShakeAnimation` must be used in conjunction with the [`
 </ContentPage>
 ```
 
+![The label "Tap this Label" shakes from side to side with smaller and smaller moves, until it is back in its place.](../images/animations/shake-animation.gif)
+
 ### C#
 
 The `ShakeAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

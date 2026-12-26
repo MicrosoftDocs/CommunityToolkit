@@ -2,7 +2,7 @@
 title: Native Library Interop - .NET MAUI Community Toolkit
 author: mikeparker104
 description: The .NET MAUI Community Toolkit Native Library Interop components
-ms.date: 06/18/2024
+ms.date: 12/25/2026
 ---
 
 # Native Library Interop
@@ -77,4 +77,4 @@ An iOS binding library project must include an explicitly defined API. To help w
 
 ![Conceptual overview: NativeLibraryInterop for iOS](../images/native-library-interop/nativelibraryinterop-conceptual-overview-ios.png "Conceptual overview of NativeLibraryInterop for iOS")
 
-The requisite native dependencies are embedded into the binding assembly. When a .NET project adds a reference to the native project, the native dependencies are included in the app automatically.
+The requisite native dependencies are embedded into the binding assembly. When a .NET project adds a reference to the binding project, the native dependencies are included in the app automatically.

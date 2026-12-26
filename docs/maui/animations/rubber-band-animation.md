@@ -2,7 +2,7 @@
 title: RubberBandAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The RubberBandAnimation stretches a VisualElement wide and flat, then tall and thin, and wobbles it back to rest like a plucked rubber band.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # RubberBandAnimation
@@ -28,7 +28,7 @@ For use within XAML the `RubberBandAnimation` must be used in conjunction with t
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `RubberBandAnimation` must be used in conjunction with t
 </ContentPage>
 ```
 
+![The label "Tap this Label" gets wide and flat, then tall and thin, and wobbles back to its normal shape.](../images/animations/rubber-band-animation.gif)
+
 ### C#
 
 The `RubberBandAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

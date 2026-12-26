@@ -2,12 +2,14 @@
 title: Upgrading from the experimental bindable property generators - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What changed in the BindableProperty and AttachedBindableProperty generators since they were experimental, and what to change in your code."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Upgrading from the experimental release
 
 From CommunityToolkit.Maui v18.0.0, `[BindableProperty]` and `[AttachedBindableProperty<T>]` are no longer experimental. The same release also fixes bugs the toolkit found while testing them, and some fixes change behavior. This page lists every change that can break existing code.
+
+The examples on this page need `using CommunityToolkit.Maui;`.
 
 | # | Change | You must change something when |
 | - | ------ | ------------------------------ |

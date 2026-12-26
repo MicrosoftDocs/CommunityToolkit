@@ -2,16 +2,18 @@
 title: Options - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: CommunityToolkit.Maui.Options allows to customize the CommunityToolkit.Maui.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # CommunityToolkit.Maui.Options
 
-`CommunityToolkit.Maui.Options` allows developers to customize `CommunityToolkit.Maui`. The toolkit may behave different depends on these settings.
+`CommunityToolkit.Maui.Options` allows developers to customize `CommunityToolkit.Maui`. The toolkit may behave differently depending on these settings.
 
 `Options` should be assigned at startup when calling `.UseMauiCommunityToolkit()`:
 
 ```cs
+using CommunityToolkit.Maui;
+
 var builder = MauiApp.CreateBuilder();
 builder.UseMauiCommunityToolkit(options =>
 {
@@ -43,14 +45,12 @@ When set to `true`, a default value will be returned when a `Converter` throws a
 
 Two default values are included:
 
-- `public object? ICommunityToolkitValueConverter.DefaultConvertReturnValue { get; set; }`
-   - `Default value returned when Convert(object? value, Type targetType, object? parameter, CultureInfo? culture)` throws an `Exception`
-- `public object ICommunityToolkitValueConverter.DefaultConvertBackReturnValue { get; set; }`
-   - `Default value returned when ConvertBack(object? value, Type targetType, object? parameter, CultureInfo? culture)` throws an `Exception`
+- `DefaultConvertReturnValue`: returned when `Convert` throws an `Exception`
+- `DefaultConvertBackReturnValue`: returned when `ConvertBack` throws an `Exception`. One-way converters don't support it: setting it throws a `NotSupportedException`.
 
 Here is an example setting the default values for `BoolToObjectConverter`:
 
-XAML
+XAML, with `xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"` on the page:
 ```xml
 <ContentPage.Resources>
     <SolidColorBrush x:Key="TrueColorBrush">Green</SolidColorBrush>
@@ -65,6 +65,8 @@ XAML
 
 C#
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 var boolToColorBrushConverter = new BoolToObjectConverter
 {
     TrueObject = new SolidColorBrush(Colors.Green),
@@ -155,5 +157,21 @@ var builder = MauiApp.CreateBuilder();
 builder.UseMauiCommunityToolkit(options =>
 {
     options.SetShouldUseStatusBarBehaviorOnAndroidModalPage(true);
+});
+```
+
+## SetShouldEnableSnackbarOnWindows
+
+Set it to `true` to use `Snackbar` and `Toast` on Windows. Without it, both throw an `InvalidOperationException` there. Packaged apps also need changes in *Package.appxmanifest*: see [Snackbar](alerts/snackbar.md#platform-specific-initialization).
+
+Default value is `false`.
+
+### Example
+
+```csharp
+var builder = MauiApp.CreateBuilder();
+builder.UseMauiCommunityToolkit(options =>
+{
+    options.SetShouldEnableSnackbarOnWindows(true);
 });
 ```

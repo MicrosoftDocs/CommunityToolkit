@@ -2,7 +2,7 @@
 title: Toast - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Toast is a timed alert that appears at the bottom of the screen by default."
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # Toast
@@ -25,6 +25,7 @@ To display `Toast`, first create it using the static method `Toast.Make()`, then
 
 ```csharp
 using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
 
 CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
@@ -37,7 +38,7 @@ var toast = Toast.Make(text, duration, fontSize);
 await toast.Show(cancellationTokenSource.Token);
 ```
 
-When calling `Toast.Make()`, its parameter `string text` is required. All other parameters are optional. Its optional parameter `ToastDuration duration` uses the default duration of `ToastDuration.Short`. Its optional parameter `double fontSize` uses the default value of `14.0`.
+When calling `Toast.Make()`, its parameter `string message` is required. All other parameters are optional. Its optional parameter `ToastDuration duration` uses the default duration of `ToastDuration.Short`. Its optional parameter `double textSize` uses the default value of `14.0`.
 
 The following screenshot shows the resulting Toast:
 ### [Android](#tab/toast-preview-android)

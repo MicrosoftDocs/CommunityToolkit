@@ -187,7 +187,7 @@ new HybridWebView()
     .Bind(HybridWebView.HybridRootProperty, static (HelpViewModel vm) => vm.ContentFolder);
 ```
 
-In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows.
+In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app currently crashes when the page loads ([dotnet/maui#42496](https://github.com/dotnet/maui/issues/42496)).
 
 For more, see [Bindings](../bindings.md).
 

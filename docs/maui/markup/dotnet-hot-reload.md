@@ -63,7 +63,7 @@ Hot Reload works only in the `Debug` configuration.
 dotnet watch -f net11.0-android
 ```
 
-Then save your edits. This works on the iOS simulator, the Android emulator and Windows. It hasn't been shown to work on Mac Catalyst yet. If `dotnet watch` rejects your edits on Android with `CS0518` errors, leave only the Android framework in `TargetFrameworks` while you use it.
+Then save your edits. This works on the iOS simulator, the Android emulator and Windows. On Mac Catalyst, `dotnet watch` currently stops with an error before the app starts. The cause is a default build setting, which changes in .NET 12 ([dotnet/macios#26804](https://github.com/dotnet/macios/issues/26804)). On a Mac, use the iOS simulator or the Android emulator. If `dotnet watch` rejects your edits on Android with `CS0518` errors, leave only the Android framework in `TargetFrameworks` while you use it.
 
 **In Visual Studio**, start your app with the debugger (**F5**), change the code, and select the **Hot Reload** button (the 🔥 button) in the toolbar, or press **Alt+F10**.
 
@@ -78,13 +78,13 @@ In `Build()`, only create UI and assign it. Anything else in it also runs again 
 | `Content`, with the bindings, commands and events of its views | `Build()` | The old views go away, with everything on them. |
 | `Title`, `BackgroundColor` and other properties of the page | `Build()` | In the constructor, an edit of them doesn't show. |
 | `BindingContext = viewModel` | Constructor | The page keeps its view model. |
-| `ToolbarItems.Add(...)` | Constructor | Each edit would add the item again. |
+| Adding toolbar items or menus to the page, such as `ToolbarItems.Add(...)` | Constructor | Each edit would add them again. |
 | Gestures of the view itself, such as `this.TapGesture(...)` | Constructor | Each edit would add the gesture again. |
 | Event handlers on a view model or a service | Constructor | Each edit would add the handler again. |
 | `Resources.Add(...)` | Constructor | The second call throws an `ArgumentException`. |
 | Loading data, timers, navigation | Constructor, or where you have them now | Each edit would start them again. |
 
-An edit of a line in the constructor doesn't show on a page that already exists. Open the page again. If your app keeps the page object, for example with `AddSingleton`, restart the app.
+An edit of a line in the constructor doesn't show on a page that already exists. If your app creates the page each time you open it, open it again. If your app keeps the page object, restart the app. An app keeps its first page, the page in a tab of a `Shell`, and a page that is registered with `AddSingleton`.
 
 A view that adds children to itself, such as your own `HorizontalStackLayout`, calls `Clear()` first in `Build()`. Without it, each edit adds the children again.
 
@@ -199,7 +199,7 @@ A page that was closed during an edit is rebuilt when your app opens the same pa
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
 - **Hot Reload is off in a `Release` app.** There, `Build()` runs only when your code calls it.
 
-If `Build()` throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. The message starts with the class name, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.
+If `Build()` throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.
 
 ## Advanced Usage
 

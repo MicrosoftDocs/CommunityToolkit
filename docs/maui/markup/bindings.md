@@ -299,7 +299,7 @@ new Label()
 
 To use the same function in several bindings, see [FuncConverter](converters/func-converter.md).
 
-Some properties are two-way by default, such as `Entry.Text` and `Slider.Value`. On them, a `FuncConverter` without `convertBack` sets the property of your view model to `null` or 0 as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
+Some properties are two-way by default, such as `Entry.Text` and `Switch.IsToggled`. On them, a `FuncConverter` without `convertBack` sets the property of your view model to `null`, 0 or `false` as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
 
 ### Null and missing values
 

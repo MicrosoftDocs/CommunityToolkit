@@ -72,7 +72,7 @@ On Windows, the date picker currently changes some dates when the page opens. A 
 
 Don't use `DateTime.MinValue` as `MinimumDate`: on Windows, it currently crashes the app in time zones ahead of UTC ([dotnet/maui#42468](https://github.com/dotnet/maui/issues/42468)).
 
-If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before you set the next item.
+If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before the switch, and set it again afterwards.
 
 ## Date format
 
@@ -82,7 +82,12 @@ If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can curren
 new DatePicker { Format = "dd MMM yyyy" };
 ```
 
-`D` shows the long date on Android and iOS, but only the day of the week on Windows. On Mac Catalyst, `Format` has no effect.
+Some formats currently look wrong:
+
+- On Windows, `D` shows only the day of the week, commas disappear, and a format such as `ddd dd/MM/yyyy` shows a wrong date ([dotnet/maui#30154](https://github.com/dotnet/maui/issues/30154)). Formats such as `yyyy-MM-dd` and `dd.MM.yyyy` are right.
+- On iOS, a format with `/` shows the names of days and months in English in every language ([dotnet/maui#42475](https://github.com/dotnet/maui/issues/42475)). Use spaces instead, such as `ddd d MMM yyyy`, which is also right on Windows.
+
+On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
@@ -175,6 +180,8 @@ new DatePicker()
 ```
 
 On Mac Catalyst, .NET MAUI currently ignores the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)). Set no background color there, or the date can be hard to read in the dark theme.
+
+On Android and iOS, `TextColor(null)` currently keeps the color that was set before ([dotnet/maui#42476](https://github.com/dotnet/maui/issues/42476)). To go back to the normal color, set the normal color in a [style](../styles.md) and call `ClearValue(DatePicker.TextColorProperty)`.
 
 For more, see [Colors, visibility and transforms](../appearance.md).
 

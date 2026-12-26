@@ -2,7 +2,7 @@
 title: FolderPicker - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The FolderPicker provides the ability to pick a folder from the file system.
-ms.date: 12/11/2022
+ms.date: 12/25/2026
 ---
 
 # FolderPicker
@@ -65,6 +65,10 @@ The `FolderPicker` can be added to a .NET MAUI application in the following way.
 Developers must manually request Permissions.StorageRead:
 
 ```csharp
+using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Storage;
+
 var readPermissionsRequest = await Permissions.RequestAsync<Permissions.StorageRead>();
 ```
 
@@ -85,6 +89,31 @@ async Task PickFolder(CancellationToken cancellationToken)
 }
 ```
 
+### Choose the folder that the picker opens in
+
+Pass an initial path to open the picker in that folder: on Android a path such as `"DCIM"`, on the other platforms the full path of a folder.
+
+```csharp
+async Task PickFolderFrom(string initialPath, CancellationToken cancellationToken)
+{
+#if ANDROID
+    if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+    {
+        await Toast.Make("Choosing the initial folder requires Android 8.0 (API 26) or later").Show(cancellationToken);
+        return;
+    }
+#endif
+
+    var result = await FolderPicker.Default.PickAsync(initialPath, cancellationToken);
+    if (result.IsSuccessful)
+    {
+        await Toast.Make($"The folder was picked: Name - {result.Folder.Name}, Path - {result.Folder.Path}", ToastDuration.Long).Show(cancellationToken);
+    }
+}
+```
+
+On Android, the initial path needs Android 8.0 (API 26) or later. An app that supports older versions gets warning `CA1416` without the `OperatingSystem.IsAndroidVersionAtLeast(26)` check.
+
 ### Folder
 
 The `Folder` record represents a folder in the file system. It defines the following properties:
@@ -103,6 +132,7 @@ Stores information from `PickAsync`.
 | Folder | `Folder` | Gets the `Folder` that represents the selected folder in the file system. |
 | Exception | `Exception` | Gets the `Exception` if the pick operation failed. |
 | IsSuccessful | `bool` | Gets a value determining whether the operation was successful. |
+| IsCancelled | `bool` | Gets a value determining whether the operation was cancelled. |
 
 #### Methods
 
@@ -117,7 +147,7 @@ Stores information from `PickAsync`.
 
 |Method  |Description  |
 |---------|---------|
-| PickAsync | Asks for permission and allows selecting a folder in the file system. |
+| PickAsync | Allows selecting a folder in the file system. |
 
 ## Dependency Registration
 
@@ -125,6 +155,9 @@ In case you want to inject service, you first need to register it.
 Update `MauiProgram.cs` with the next changes:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()

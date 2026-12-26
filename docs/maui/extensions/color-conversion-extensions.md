@@ -2,7 +2,7 @@
 title: ColorConversionExtensions - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorConversionExtensions provide a series of extension methods that support converting, modifying or inspecting Colors."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # ColorConversionExtensions
@@ -73,7 +73,7 @@ The following methods allow you to determine whether the `Color` is considered d
 
 ### IsDark
 
-The `IsDark` method if the `Color` is dark.
+The `IsDark` method determines if the `Color` is dark.
 
 The following example shows how to determine if `Colors.Red` is considered dark:
 
@@ -85,7 +85,7 @@ Colors.Red.IsDark();
 
 ### IsDarkForTheEye
 
-The `IsDarkForTheEye` method if the `Color` is dark for the human eye.
+The `IsDarkForTheEye` method determines if the `Color` is dark for the human eye.
 
 The following example shows how to determine if `Colors.Red` is considered dark for the human eye:
 
@@ -240,6 +240,7 @@ Pass a culture to format the numbers with it, for example the **alpha** value wi
 
 ```csharp
 using System.Globalization;
+using CommunityToolkit.Maui.Core.Extensions;
 
 new Color(0, 0, 0, 0.5f).ToCmykaString();                         // returns "CMYKA(0%,0%,0%,100%,0.5)" on every machine
 new Color(0, 0, 0, 0.5f).ToCmykaString(new CultureInfo("en-US")); // returns "CMYKA(0%,0%,0%,100%,0.5)"
@@ -262,6 +263,7 @@ Pass a culture to format the percentages with it:
 
 ```csharp
 using System.Globalization;
+using CommunityToolkit.Maui.Core.Extensions;
 
 Colors.Red.ToCmykString();                             // returns "CMYK(0%,100%,100%,0%)" on every machine
 Colors.Red.ToCmykString(CultureInfo.InvariantCulture); // returns "CMYK(0%,100%,100%,0%)"
@@ -284,6 +286,7 @@ Pass a culture to format the numbers with it, for example the **alpha** value wi
 
 ```csharp
 using System.Globalization;
+using CommunityToolkit.Maui.Core.Extensions;
 
 new Color(0, 0, 0, 0.5f).ToHslaString();                         // returns "HSLA(0,0%,0%,0.5)" on every machine
 new Color(0, 0, 0, 0.5f).ToHslaString(new CultureInfo("en-US")); // returns "HSLA(0,0%,0%,0.5)"
@@ -306,6 +309,7 @@ Pass a culture to format the percentages with it:
 
 ```csharp
 using System.Globalization;
+using CommunityToolkit.Maui.Core.Extensions;
 
 Colors.Red.ToHslString();                         // returns "HSL(360,100%,50%)" on every machine
 Colors.Red.ToHslString(new CultureInfo("tr-TR")); // returns "HSL(360,%100,%50)"
@@ -327,6 +331,7 @@ Pass a culture to format the numbers with it, for example the **alpha** value wi
 
 ```csharp
 using System.Globalization;
+using CommunityToolkit.Maui.Core.Extensions;
 
 new Color(0, 0, 0, 0.5f).ToRgbaString();                         // returns "RGBA(0,0,0,0.5)" on every machine
 new Color(0, 0, 0, 0.5f).ToRgbaString(new CultureInfo("en-US")); // returns "RGBA(0,0,0,0.5)"
@@ -432,10 +437,6 @@ using CommunityToolkit.Maui.Core.Extensions;
 
 Colors.Red.WithBlackKey(0.5);
 ```
-
-## Examples
-
-You can find an example of this extension in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Extensions/ColorConversionExtensionsPage.xaml).
 
 ## API
 

@@ -2,7 +2,7 @@
 title: SpeechToText - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The SpeechToText provides the ability to convert speech to text.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # SpeechToText
@@ -14,10 +14,16 @@ The `SpeechToText` API provides the ability to convert speech to text using onli
 The following preconditions required for the `SpeechToText`:
 # [Android](#tab/android)
 
-Add permissions to `AndroidManifest.xml`:
+Add permissions to `AndroidManifest.xml`. Android 11 (API 30) and later also need the `<queries>` entry for the speech recognition service:
 
 ```xml
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+<queries>
+    <intent>
+        <action android:name="android.speech.RecognitionService" />
+    </intent>
+</queries>
 ```
 
 For `OfflineSpeechToText`, Android 14 (API 34) or higher is required.
@@ -62,6 +68,10 @@ The `SpeechToText` can be added to a .NET MAUI application in the following way.
 Developers must manually request Permissions.Microphone and also call ISpeechToText.RequestPermissions():
     
 ```csharp
+using System.Globalization;
+using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Media;
+
 static async Task<bool> ArePermissionsGranted(ISpeechToText speechToText)
 {
     var microphonePermissionStatus = await Permissions.RequestAsync<Permissions.Microphone>();
@@ -74,6 +84,8 @@ static async Task<bool> ArePermissionsGranted(ISpeechToText speechToText)
 
 ### Speech To Text
 
+In this example, `speechToText` is an `ISpeechToText` (see [Dependency Registration](#dependency-registration)) and `RecognitionText` is a `string` property that your page shows.
+
 ```csharp
 async Task StartListening(CancellationToken cancellationToken)
 {
@@ -84,6 +96,7 @@ async Task StartListening(CancellationToken cancellationToken)
         return;
     }
 
+    RecognitionText = string.Empty;
     speechToText.RecognitionResultUpdated += OnRecognitionTextUpdated;
     speechToText.RecognitionResultCompleted += OnRecognitionTextCompleted;
     await speechToText.StartListenAsync(new SpeechToTextOptions	{ Culture = CultureInfo.CurrentCulture, ShouldReportPartialResults = true }, CancellationToken.None);
@@ -92,18 +105,21 @@ async Task StartListening(CancellationToken cancellationToken)
 async Task StopListening(CancellationToken cancellationToken)
 {
     await speechToText.StopListenAsync(CancellationToken.None);
-    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
-    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
 }
 
 void OnRecognitionTextUpdated(object? sender, SpeechToTextRecognitionResultUpdatedEventArgs args)
 {
-    RecognitionText += args.RecognitionResult;
+    // Windows reports only the new words. The other platforms report the whole text so far.
+    RecognitionText = OperatingSystem.IsWindows() ? $"{RecognitionText} {args.RecognitionResult}" : args.RecognitionResult;
 }
 
 void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCompletedEventArgs args)
 {
-    RecognitionText = args.RecognitionResult;
+    // The final text arrives after StopListenAsync, so the handlers are removed here
+    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
+    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
+
+    RecognitionText = args.RecognitionResult.IsSuccessful ? args.RecognitionResult.Text : args.RecognitionResult.Exception.Message;
 }
 ```
 
@@ -363,6 +379,9 @@ In case you want to inject service, you first need to register it.
 Update `MauiProgram.cs` with the next changes:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Media;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -396,7 +415,7 @@ public partial class MainPage : ContentPage
         this.speechToText = speechToText;
 	}
 	
-	public async void Listen(object sender, EventArgs args)
+	public async void Listen(object? sender, EventArgs args)
 	{
 		cancellationTokenSource?.Cancel();
 		cancellationTokenSource = new CancellationTokenSource();

@@ -5,6 +5,8 @@ items:
   items:
     - name: Get started
       href: get-started.md
+    - name: Options
+      href: options.md
     - name: Trimming and Native AOT
       href: trimming-and-native-aot.md
 - name: "Alerts"
@@ -229,6 +231,8 @@ items:
       href: imagesources/GravatarImageSource.md
 - name: "Layouts"
   items:
+    - name: Overview
+      href: layouts/index.md
     - name: "DockLayout"
       href: layouts/DockLayout.md
     - name: "StateContainer"

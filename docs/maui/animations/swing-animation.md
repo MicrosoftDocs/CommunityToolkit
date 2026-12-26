@@ -2,7 +2,7 @@
 title: SwingAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The SwingAnimation swings a VisualElement like a sign hanging from its top edge.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # SwingAnimation
@@ -28,7 +28,7 @@ For use within XAML the `SwingAnimation` must be used in conjunction with the [`
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `SwingAnimation` must be used in conjunction with the [`
 </ContentPage>
 ```
 
+![The label "Tap this Label" swings like a sign that hangs from its top edge, less each time, until it is level again.](../images/animations/swing-animation.gif)
+
 ### C#
 
 The `SwingAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

@@ -2,7 +2,7 @@
 title: ServiceCollectionExtensions - .NET MAUI Community Toolkit
 author: rjygraham
 description: "The ServiceCollectionExtensions provide a series of extension methods that simplify registering Views and ViewModels within a .NET MAUI  IServiceCollection."
-ms.date: 07/19/2022
+ms.date: 12/25/2026
 ---
 
 <!-- markdownlint-configure-file { "MD024": { "allow_different_nesting": true } } -->
@@ -43,6 +43,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddScoped<HomePage, HomePageViewModel>();
+
+        return builder.Build();
     }
 }
 ```
@@ -86,6 +88,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddSingleton<HomePage, HomePageViewModel>();
+
+        return builder.Build();
     }
 }
 ```
@@ -129,6 +133,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddTransient<HomePage, HomePageViewModel>();
+
+        return builder.Build();
     }
 }
 ```
@@ -176,6 +182,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddScopedWithShellRoute<HomePage, HomePageViewModel>("HomePage");
+
+        return builder.Build();
     }
 }
 ```
@@ -227,6 +235,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddSingletonWithShellRoute<HomePage, HomePageViewModel>("HomePage");
+
+        return builder.Build();
     }
 }
 ```
@@ -278,6 +288,8 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddTransientWithShellRoute<HomePage, HomePageViewModel>("HomePage");
+
+        return builder.Build();
     }
 }
 ```
@@ -319,6 +331,8 @@ The following methods allow you to register Popup based Views and ViewModels wit
 
 Adds a transient View of the type specified in TPopupView and ViewModel of the type TPopupViewModel to the specified IServiceCollection.
 
+`AddScopedPopup` and `AddSingletonPopup` register a popup with another lifetime. For a popup without a view model, leave out the second type: `AddTransientPopup<SimplePopup>()`.
+
 ```csharp
 using CommunityToolkit.Maui;
 
@@ -333,19 +347,21 @@ public static class MauiProgram
                             .UseMauiApp<App>();
 
         builder.Services.AddTransientPopup<UpdatingPopup, UpdatingPopupViewModel>();
+
+        return builder.Build();
     }
 }
 ```
 
 #### Type Parameters
 
-##### TView
+##### TPopupView
 
-The type of the View to add. Constrained to `Popup`
+The type of the View to add. Constrained to `View`
 
-##### TViewModel
+##### TPopupViewModel
 
-The type of the ViewModel to add. Constrained to reference types implementing `INotifyPropertyChanged`
+The type of the ViewModel to add. Any type that isn't nullable
 
 #### Parameters
 

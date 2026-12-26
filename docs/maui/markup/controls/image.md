@@ -40,7 +40,7 @@ class DestinationViewModel
 
 ![A landscape with two snowy mountains, green hills and a yellow sun, above the bold name Mountain View Trail and a short description](../../images/markup/image-destination.png)
 
-Each method returns the [`Image`](xref:Microsoft.Maui.Controls.Image), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Image`. [Properties](#properties) lists both kinds.
+Each method returns the [`Image`](xref:Microsoft.Maui.Controls.Image), so you can chain them. Properties without a method go in the braces after `new Image`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

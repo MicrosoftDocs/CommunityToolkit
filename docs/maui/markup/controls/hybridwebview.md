@@ -51,7 +51,7 @@ class WebContentPage : ContentPage
 
 ![A web page with the bold heading My web page and a Send to .NET button, above the text No message yet and a blue Send to web page button](../../images/markup/hybridwebview-messages.png)
 
-Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new HybridWebView`. [Properties](#properties) lists the view's own properties.
+Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method go in the braces after `new HybridWebView`. [Properties](#properties) lists the view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

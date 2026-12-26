@@ -55,7 +55,7 @@ class HelpViewModel
 
 ![The .NET MAUI documentation in a web view, with a Back button and a Forward button below it](../../images/markup/webview-help.png)
 
-Each method returns the [`WebView`](xref:Microsoft.Maui.Controls.WebView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new WebView`. [Properties](#properties) lists the web view's own properties.
+Each method returns the [`WebView`](xref:Microsoft.Maui.Controls.WebView), so you can chain them. Properties without a method go in the braces after `new WebView`. [Properties](#properties) lists the web view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -108,7 +108,7 @@ To show an HTML file of your app, put it in the *Resources/Raw* folder of your p
 new WebView().Source("terms.html");
 ```
 
-Pass the name as a `string`. A `Uri` with only a file name throws an `InvalidOperationException`. The file can load CSS files, scripts and images that are also in *Resources/Raw*.
+Pass the name as a `string`, not as a `Uri`. A `Uri` works only with a whole address: `new Uri("terms.html")` throws a `UriFormatException`. The file can load CSS files, scripts and images that are also in *Resources/Raw*.
 
 ## Navigation
 

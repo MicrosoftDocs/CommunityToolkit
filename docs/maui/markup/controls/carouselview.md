@@ -101,7 +101,7 @@ new CarouselView()
 
 To choose between templates that you keep in fields, use `ItemTemplateSelector` with a lambda. For more, see [Data templates](../data-templates.md#choose-a-template-for-each-item).
 
-Give a `CarouselView` a height, or a `*` row of a `Grid`. In a `VerticalStackLayout` it has no fixed height of its own.
+Give a `CarouselView` a height, or a `Star` row of a [`Grid`](../layouts/grid.md). In a `VerticalStackLayout` it has no fixed height of its own.
 
 ## Empty view
 
@@ -126,7 +126,7 @@ new CarouselView()
 
 `HorizontalList(itemSpacing: 8)` adds space between the items and keeps the direction. The space is 0 when you leave it out. Both methods stop at one item at a time, as a carousel does by default.
 
-`ItemsLayout` takes a `LinearItemsLayout` that you create. A new `LinearItemsLayout` doesn't stop at an item, so set the snap points too:
+`ItemsLayout` takes a `LinearItemsLayout` that you create. With a new `LinearItemsLayout`, a swipe can end between two items, so set the snap points too:
 
 ```csharp
 new CarouselView()
@@ -211,7 +211,7 @@ new CarouselView()
         static (TravelViewModel vm) => vm.LoadMoreCommand);
 ```
 
-Set `Loop` to `false`, because the command might not run on Android in a carousel that goes around.
+On iOS and Mac Catalyst, the command currently doesn't run when the user swipes sideways, so no more items are loaded there. Keep `Loop` set to `false`: with `true`, the default, the command still doesn't run on a swipe, and on iOS it currently runs while the page opens, which can crash the app ([dotnet/maui#41536](https://github.com/dotnet/maui/issues/41536)).
 
 `RemainingItemsThresholdReachedCommand(command)` sets a command that you already have, and `RemainingItemsThresholdReachedCommandParameter` sets its parameter.
 

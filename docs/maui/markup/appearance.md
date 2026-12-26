@@ -145,7 +145,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout. In .NET MAUI 11, a `ContentView` or a `ScrollView` with `InputTransparent(true)` blocks input to its content, even with `CascadeInputTransparent(false)`. Use a layout instead.
 
 ## Drawing order and clip
 

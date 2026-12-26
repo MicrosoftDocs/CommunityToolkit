@@ -201,7 +201,7 @@ new CollectionView()
 
 A `LinearItemsLayout` and a `GridItemsLayout` both have the methods `SnapPointsType` and `SnapPointsAlignment`. A `GridItemsLayout` also has `Span`, `VerticalItemSpacing` and `HorizontalItemSpacing`.
 
-A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `VerticalStackLayout`, because it then has no fixed height to scroll in. Make it the content of the page, or give it a `*` row of a `Grid`.
+A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `VerticalStackLayout`, because it then has no fixed height to scroll in. Make it the content of the page, or give it a `Star` row of a [`Grid`](../layouts/grid.md).
 
 ## Selection
 

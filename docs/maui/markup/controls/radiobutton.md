@@ -130,14 +130,26 @@ class DeliveryPage : ContentPage
 new RadioButton { Content = "Pay by card", Value = "card" };
 ```
 
-A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) with `ControlTemplate`. A `ContentPresenter` marks where the `Content` goes:
+A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) with `ControlTemplate`. A `ContentPresenter` marks where the `Content` goes. The template replaces the circle too, so it must show which button is selected. Here, a check mark shows while `IsChecked` is `true`:
 
 ```csharp
 new RadioButton { Content = "Pay by card", Value = "card" }
     .ControlTemplate(() => new Border { Stroke = Colors.Gray }
-        .Content(new ContentPresenter())
-        .Padding(16, 12));
+        .Padding(16, 12)
+        .Content(new HorizontalStackLayout()
+            .Spacing(8)
+            .Children(
+                new ContentPresenter(),
+                new Label()
+                    .Text("✓")
+                    .Bind(
+                        Label.IsVisibleProperty,
+                        BindingBase.Create(
+                            static (RadioButton button) => button.IsChecked,
+                            source: RelativeBindingSource.TemplatedParent)))));
 ```
+
+For more, see [Control templates](../data-templates.md#control-templates).
 
 ## Bindings
 

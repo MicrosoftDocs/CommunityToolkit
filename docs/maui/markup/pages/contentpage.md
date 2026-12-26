@@ -86,7 +86,7 @@ new ContentPage
 };
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`: without one, .NET MAUI currently throws an `ArgumentNullException` on iOS and Mac Catalyst, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)). To run code of the page instead of a command, use `OnClicked`.
 
 To hide the bar with the title and the toolbar, call the method for your kind of navigation in the constructor of the page:
 

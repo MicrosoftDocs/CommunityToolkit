@@ -75,13 +75,6 @@ new Switch()
 
 Without the second lambda, the user's change doesn't reach the view model. The switch changes when the view model raises `PropertyChanged`.
 
-For a value that doesn't come from a view model, use `IsToggled`:
-
-```csharp
-new Switch()
-    .IsToggled(true);
-```
-
 In this sample and the next ones, `SettingsViewModel` stands for your own view model. It must be the switch's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
 The lambda must name a property, such as `vm.IsMuted`. Logic, such as `!vm.IsMuted`, compiles but throws an `InvalidOperationException`. For a switch that shows the opposite value, add `convert` and `convertBack`:
@@ -94,6 +87,13 @@ new Switch()
         static (SettingsViewModel vm, bool isMuted) => vm.IsMuted = isMuted,
         convert: static (bool isMuted) => !isMuted,
         convertBack: static (bool isSoundOn) => !isSoundOn);
+```
+
+For a value that doesn't come from a view model, use `IsToggled`:
+
+```csharp
+new Switch()
+    .IsToggled(true);
 ```
 
 For more, see [Bindings](../bindings.md).
@@ -270,7 +270,7 @@ new Switch()
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `Switch` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

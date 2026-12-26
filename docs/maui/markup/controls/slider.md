@@ -68,14 +68,25 @@ new Slider()
 
 Call `Range`, `Minimum` and `Maximum` before you bind `Value`. When one of them comes after the binding:
 
-- A binding without a second lambda stops. The slider no longer follows the view model, and there's no error.
-- A binding with a second lambda that already has its view model first moves the value into the old range, and writes it to the view model. A volume of 50 becomes 1.
+- A binding without a second lambda currently stops. The slider no longer follows the view model, and there's no error ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+- A binding with a second lambda that already has its view model currently moves the value into the old range first, and writes it to the view model. A volume of 50 becomes 1 ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)).
 
 When you learn the range only later, such as the length of a video, call `Range` and then bind `Value` again.
 
 In a class that derives from `Slider`, write `this.Range(0, 100)` and `this.Value(40)`. Without `this.`, the code doesn't compile.
 
-A `Slider` has no step size. For whole numbers, bind `Value` to an `int` property: the view model gets the rounded value. To let the user choose in fixed steps, use a [`Stepper`](stepper.md).
+A `Slider` has no step size. For whole numbers, bind `Value` to an `int` property: the view model gets the rounded value. For fixed steps with a plus and a minus button, use a [`Stepper`](stepper.md).
+
+For fixed steps on a slider, such as 0, 5 and 10, round the value in `OnValueChanged`. Call it last, after `Range`, `Value` and `Bind`:
+
+```csharp
+new Slider()
+    .Range(0, 100)
+    .Value(40)
+    .OnValueChanged(static (slider, e) => slider.Value = Math.Round(e.NewValue / 5) * 5);
+```
+
+When `Value` is bound with a second lambda, the view model can get two values for one move: first the exact one, then the rounded one.
 
 ## Current value
 
@@ -134,6 +145,8 @@ new Slider()
 ```
 
 The slider lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, such as for the next song, change `Duration` first.
+
+Keep the second lambda for `Value`, also for a slider that only shows the position. Without it, the slider currently doesn't follow the view model when `Maximum` is bound, or after the user drags the slider ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 For more, see [Bindings](../bindings.md).
 
@@ -271,7 +284,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the slider has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the slider itself, with `Range` before `Bind`.
+If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can currently come too late: the slider has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the slider itself, with `Range` before `Bind`.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 
@@ -338,7 +351,7 @@ new Slider()
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `Slider` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

@@ -209,7 +209,7 @@ These controls have a command, but `BindCommand` doesn't know it. Bind the comma
 | [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
 | [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
-| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more](controls/collectionview.md#load-more). |
+| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
 | [`CarouselView`](controls/carouselview.md) | `CurrentItemChangedCommand`, `PositionChangedCommand` | another item is shown |
 
 This entry searches when the user presses the return key:
@@ -331,6 +331,8 @@ The commands of the MVVM Toolkit have `NotifyCanExecuteChanged` instead of `Chan
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode). `BindingMode.OneTime` is enough for a command that never changes. |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.
+
+With `handlers` and without `parameterHandlers`, the parameter of the command is read only when the binding context changes. To follow its changes, also name its property in `parameterHandlers`.
 
 ## Examples
 

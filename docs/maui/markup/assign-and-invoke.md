@@ -122,7 +122,12 @@ class DigitsOnlyBehavior : Behavior<Entry>
     {
         if (sender is Entry entry)
         {
-            entry.Text = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+            string digits = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+
+            if (entry.Text != digits)
+            {
+                entry.Text = digits;
+            }
         }
     }
 }

@@ -99,16 +99,16 @@ new CheckBox()
 
 Without the second lambda, the user's change doesn't reach the view model. The box changes when the view model raises `PropertyChanged`.
 
+In this sample and the next ones, `AccountViewModel` stands for your own view model. It must be the check box's binding context: set it as the `BindingContext` of the page, as in the first sample.
+
+The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+
 For a value that doesn't come from a view model, use `IsChecked`:
 
 ```csharp
 new CheckBox()
     .IsChecked(true);
 ```
-
-In this sample and the next ones, `AccountViewModel` stands for your own view model. It must be the check box's binding context: set it as the `BindingContext` of the page, as in the first sample.
-
-The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 
@@ -143,6 +143,8 @@ new CheckBox()
     .CommandParameter("newsletter")
     .BindCommand(static (AccountViewModel vm) => vm.SubscribeCommand);
 ```
+
+In a list, such as a [`CollectionView`](collectionview.md), don't use the command of a check box. The list reuses its rows while the user scrolls. `IsChecked` can then change, and the command runs although the user changed nothing. Its parameter can even be the item that the row showed before. Instead, bind `IsChecked` to a property of the item with a second lambda, and do the work in the setter of that property.
 
 For more, see [Commands](../commands.md).
 
@@ -314,7 +316,7 @@ new CheckBox()
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `CheckBox` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

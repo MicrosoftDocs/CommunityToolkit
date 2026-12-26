@@ -134,27 +134,19 @@ Other statements can come before the `Content`, such as `Shell.SetNavBarIsVisibl
 Example that triggers it:
 
 ```csharp
-new ContentPage
-{
-    BindingContext = person,
-    Content = new VerticalStackLayout
-    {
-        new Label().Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name)
-    }
-};
+new ContentPage { BindingContext = person }
+    .Content(new VerticalStackLayout()
+        .Children(
+            new Label().Bind(Label.TextProperty, static (CompanyViewModel company) => company.Name)));
 ```
 
 How to fix it:
 
 ```csharp
-new ContentPage
-{
-    BindingContext = person,
-    Content = new VerticalStackLayout
-    {
-        new Label().Bind(Label.TextProperty, static (PersonViewModel person) => person.Name)
-    }
-};
+new ContentPage { BindingContext = person }
+    .Content(new VerticalStackLayout()
+        .Children(
+            new Label().Bind(Label.TextProperty, static (PersonViewModel person) => person.Name)));
 ```
 
 ### An item of the ItemsSource
@@ -358,20 +350,19 @@ class NewsPage : ContentPage
 {
     public NewsPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new CollectionView()
-                .ItemTemplate(new StoryDataTemplate())
-                .Bind(
-                    CollectionView.ItemsSourceProperty,
-                    static (NewsViewModel viewModel) => viewModel.Stories),
+        Content = new VerticalStackLayout()
+            .Children(
+                new CollectionView()
+                    .ItemTemplate(new StoryDataTemplate())
+                    .Bind(
+                        CollectionView.ItemsSourceProperty,
+                        static (NewsViewModel viewModel) => viewModel.Stories),
 
-            new CollectionView()
-                .ItemTemplate(new StoryDataTemplate()) // The error: these items are comments
-                .Bind(
-                    CollectionView.ItemsSourceProperty,
-                    static (NewsViewModel viewModel) => viewModel.Comments)
-        };
+                new CollectionView()
+                    .ItemTemplate(new StoryDataTemplate()) // The error: these items are comments
+                    .Bind(
+                        CollectionView.ItemsSourceProperty,
+                        static (NewsViewModel viewModel) => viewModel.Comments));
     }
 }
 ```

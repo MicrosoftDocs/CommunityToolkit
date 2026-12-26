@@ -190,7 +190,7 @@ For text that the user types, raise `PropertyChanged` only when the value change
 
 #### A value outside the limits of the control
 
-`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set the range of a `Slider` or `Stepper` with `Range`, or bind `Minimum` and `Maximum`, before you bind the value:
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can currently become 1 when you bind `Value` first ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). Set the range of a `Slider` or `Stepper` with `Range`, or bind `Minimum` and `Maximum`, before you bind the value:
 
 ```csharp
 new Slider()
@@ -203,7 +203,7 @@ new Slider()
 
 When a two-way binding with a second lambda gets such a value, C# Markup writes a warning with `Trace.TraceWarning`.
 
-When you call `Range` after a binding without a second lambda, that binding stops, without an error.
+On a `Slider` or `Stepper`, a binding of `Value` without a second lambda currently stops when you set the range after it, when `Minimum` or `Maximum` is bound, or when the user changes the value. There's no error ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 ### Nested objects
 
@@ -517,7 +517,7 @@ Each name is one property, such as `City`, not a path such as `BillingAddress.Ci
 
 ### Default property
 
-In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label`.
+In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label` or `Command` for a `Button`. The full list is in [DefaultBindableProperties.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
 
 Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe. With a lambda, always name the property of the control.
 

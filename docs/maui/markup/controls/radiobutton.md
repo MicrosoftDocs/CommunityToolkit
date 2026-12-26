@@ -66,7 +66,7 @@ The bound property holds the `Value` of the selected button. Set the group name 
 
 Give each group on a page its own name, and its own layout. Buttons with the same group name clear each other, also when they're in different layouts.
 
-Give every button of a named group a `Value`. Without it, you can't tell the buttons apart in `SelectedValue`. Also, because of a problem in .NET MAUI, such a button clears itself at the first tap after another button was selected.
+Give every button of a named group a `Value`. Without it, you can't tell the buttons apart in `SelectedValue`. Also, such a button currently clears itself at the first tap after another button was selected ([dotnet/maui#42443](https://github.com/dotnet/maui/issues/42443)).
 
 `RadioButtonGroupSelectedValue` selects the button with a value, without a binding. With `null`, no button is selected:
 
@@ -80,7 +80,7 @@ new VerticalStackLayout()
         new RadioButton().Content("Large").Value("large"));
 ```
 
-To start with a selected button in a named group, use this method or a binding, not `IsChecked(true)`. A button that's already checked when the group gets its name doesn't set the selected value.
+To start with a selected button in a named group, use this method or a binding, not `IsChecked(true)`. A button that's already checked when the group gets its name currently doesn't set the selected value ([dotnet/maui#42441](https://github.com/dotnet/maui/issues/42441)).
 
 If you don't need the selected value, buttons in the same layout are one group without a name. Use `IsChecked` to select one from the start:
 
@@ -140,7 +140,7 @@ class DeliveryPage : ContentPage
 
 ## Content
 
-`Content` is what the button shows next to its circle. Usually it's a string. It can also be a view on iOS, Mac Catalyst and Windows. Android shows the result of the view's `ToString` method instead, unless the button has a `ControlTemplate`. For a number or an enum value, pass a string: iOS and Mac Catalyst show only the circle for other types.
+`Content` is what the button shows next to its circle. Usually it's a string. It can also be a view on iOS, Mac Catalyst and Windows. Android shows the result of the view's `ToString` method instead, unless the button has a `ControlTemplate`. For a number or an enum value, pass a string: otherwise, iOS and Mac Catalyst currently show only the circle ([dotnet/maui#42445](https://github.com/dotnet/maui/issues/42445)).
 
 ```csharp
 new RadioButton()
@@ -224,7 +224,7 @@ new RadioButton()
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
 | `FontFamily("OpenSansSemibold")` | The font |
 | `FontAttributes(FontAttributes.Bold)` | Bold or italic text, or both. It replaces what `Bold()` or `Italic()` set. |
-| `FontAutoScalingEnabled(false)` | Keeps the font size when the user chooses a larger text size on the device. It has no effect on iOS and Mac Catalyst. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user chooses a larger text size on the device. It currently has no effect on iOS and Mac Catalyst ([dotnet/maui#42446](https://github.com/dotnet/maui/issues/42446)). |
 | `CharacterSpacing(1.5)` | Space between the characters |
 | `TextTransform(TextTransform.Uppercase)` | Shows the text in capital letters |
 
@@ -399,7 +399,7 @@ new RadioButton()
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `RadioButton` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

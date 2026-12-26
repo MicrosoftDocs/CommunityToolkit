@@ -34,7 +34,6 @@ class BookingPage : ContentPage
                 new Stepper()
                     .Range(1, 12)
                     .Row(0).Column(1)
-                    .SemanticDescription("Number of guests")
                     .Bind(
                         Stepper.ValueProperty,
                         static (BookingViewModel vm) => vm.Guests,
@@ -76,8 +75,8 @@ Use `Range` when you set both ends. `Minimum` can't be above `Maximum` at any mo
 
 Call `Range`, `Minimum` and `Maximum` before you bind `Value`. When one of them comes after the binding:
 
-- A binding without a second lambda stops. The stepper no longer follows the view model, and there's no error.
-- A binding with a second lambda that already has its view model first moves the value into the old range, and writes it to the view model. A quantity of 250 becomes 100.
+- A binding without a second lambda currently stops. The stepper no longer follows the view model, and there's no error ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+- A binding with a second lambda that already has its view model currently moves the value into the old range first, and writes it to the view model. A quantity of 250 becomes 100 ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)).
 
 When you learn the range only later, call `Range` and then bind `Value` again.
 
@@ -142,6 +141,8 @@ new Stepper()
 ```
 
 The stepper lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, change `Stock` first.
+
+Keep the second lambda for `Value`. Without it, the stepper currently doesn't follow the view model when `Maximum` is bound, or after the user taps one of its buttons ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 When your view model limits the number, set `Maximum` too. For the reason, see [When the view model changes the value](../bindings.md#when-the-view-model-changes-the-value).
 
@@ -250,7 +251,7 @@ new Stepper()
 
 Give each value the type of its property. `Range` isn't available in a style, so list `Maximum` before `Minimum`. When the maximum is below 0, list `Minimum` first.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the stepper has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the stepper itself, with `Range` before `Bind`.
+If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can currently come too late: the stepper has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the stepper itself, with `Range` before `Bind`.
 
 To use the style for every stepper of the app, add it in the constructor of your `App` class, after `InitializeComponent()`:
 
@@ -286,16 +287,16 @@ A disabled stepper that sets its own colors can look like an enabled one. To giv
 
 ## Accessibility and UI tests
 
-A stepper has no text, so tell screen readers what it changes:
+A stepper has no text, so say what it changes in a label next to it, as in the first sample. Don't set `SemanticDescription` or `SemanticHint` on the stepper: on iOS, a screen reader currently can't reach its two buttons then ([dotnet/maui#11762](https://github.com/dotnet/maui/issues/11762)).
+
+`AutomationId` is the name that UI tests use to find the stepper:
 
 ```csharp
 new Stepper()
-    .SemanticDescription("Quantity")
-    .SemanticHint("Changes how many you order")
     .AutomationId("QuantityStepper");
 ```
 
-`AutomationId` is the name that UI tests use to find the stepper. For more, see [Accessibility](../accessibility.md).
+For more, see [Accessibility](../accessibility.md).
 
 ## Properties
 
@@ -310,7 +311,7 @@ new Stepper()
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `Stepper` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

@@ -107,6 +107,8 @@ new Label().FormattedText(
         .BindTapGesture(static (StoryViewModel vm) => vm.OpenCommand));
 ```
 
+Don't set `Padding` on a label with a tappable span. With `Padding`, taps on the text currently miss the span on iOS ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)). Use `Margin` instead.
+
 ## HTML
 
 A label can also show simple HTML. Which tags work depends on the platform. Set the text color too. On iOS and Mac Catalyst, HTML text without a text color is black, also in the dark theme:
@@ -270,7 +272,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A label without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A label without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
 
 ```csharp
 new Label()

@@ -160,6 +160,19 @@ new WebView
 
 `UserAgent` is the name that the web view sends to the web server.
 
+In .NET MAUI 11, cookies behave differently on each platform:
+
+| While `Cookies` is set | iOS and Mac Catalyst | Android | Windows |
+| ---------------------- | -------------------- | ------- | ------- |
+| The first request has the app's cookies | Yes | Yes | No, only later requests |
+| A cookie that the website sets | Is kept, also in the container | Is deleted | Is deleted |
+| The app adds a cookie after the page has loaded, then the user follows a link | It isn't sent, and it's removed from the container | It's sent | It isn't sent, and it's removed from the container |
+| The app adds a cookie after the page has loaded, then changes `Source` | It's sent | It's sent | It's sent |
+
+- Add your cookies before the page loads.
+- Don't keep `Cookies` set on a web view in which the user signs in on a website. Android and Windows currently delete the website's session cookie, even when the container is empty, so the sign-in doesn't last ([dotnet/maui#42495](https://github.com/dotnet/maui/issues/42495)). They also delete the cookies that JavaScript sets. If the web view needs cookies from your app, set `Cookies` to `null` in the `Navigated` event, when the first page has loaded. The web view then keeps the cookies that it has.
+- On Windows, the first request currently doesn't have the app's cookies ([dotnet/maui#42497](https://github.com/dotnet/maui/issues/42497)). The issue shows a workaround.
+
 ## Bindings
 
 `Bind` connects a property of the web view to a property of the view model. The web view loads the new page when the view model raises `PropertyChanged`:

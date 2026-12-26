@@ -176,7 +176,7 @@ class OrderHistoryPage : ContentPage
 | [`Button`](controls/button.md), [`ImageButton`](controls/imagebutton.md) | clicks the button |
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
-| `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
+| [`ToolbarItem`](pages/toolbar.md), `MenuItem`, [`MenuFlyoutItem`](pages/menus.md) | chooses the menu item |
 | `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
 
 On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
@@ -190,11 +190,32 @@ class OrderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        ToolbarItems.Add(new ToolbarItem()
+        this.ToolbarItems(new ToolbarItem()
             .Text("Send")
             .BindCommand(static (OrderViewModel vm) => vm.SendCommand));
     }
 }
+```
+
+### Set the command of a menu item
+
+Toolbar items, menu items and swipe items also have methods that set a command without a binding. In the sample below, `viewModel` is your `OrderViewModel`.
+
+| Method | What it sets |
+| ------ | ------------ |
+| `Command(command)` | The command |
+| `Command(command, parameter)` | The parameter and then the command, so `CanExecute` gets the parameter from the start |
+| `CommandParameter(parameter)` | The parameter, for example next to `BindCommand` |
+
+```csharp
+new MenuFlyoutItem()
+    .Text("Print as PDF")
+    .Command(viewModel.PrintCommand, "pdf");
+
+new MenuFlyoutItem()
+    .Text("Print as image")
+    .CommandParameter("png")
+    .BindCommand(static (OrderViewModel vm) => vm.PrintCommand);
 ```
 
 ## Commands of other controls

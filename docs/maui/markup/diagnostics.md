@@ -22,6 +22,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM023`](#mctm023) | Error | A menu gets an item that .NET MAUI can't show. | Use a `MenuFlyoutItem`. | Yes, for most code |
 
 ## MCTM001
 
@@ -749,6 +750,68 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 dotnet_diagnostic.MCTM011.severity = warning
 ```
 
+## MCTM023
+
+**Item that .NET MAUI can't show in a menu** (Error, category `Usage`)
+
+Message: `'{0}' can't be shown in a menu: .NET MAUI throws an exception when it builds the menu. Use a 'MenuFlyoutItem'.`
+
+`{0}` is the type of the item: `MenuItem`, `ToolbarItem` or `SwipeItem`.
+
+The `Items` method of a `MenuBarItem`, `MenuFlyoutSubItem` or `MenuFlyout` takes every menu element, as the `Add` method of .NET MAUI does. Of .NET MAUI's own classes, a menu can only show a `MenuFlyoutItem`, `MenuFlyoutSubItem` or `MenuFlyoutSeparator`. With one of the three types above, the app throws an exception when it builds the menu. The error also shows when you build for Android or iOS.
+
+Example that triggers it:
+
+```csharp
+using CommunityToolkit.Maui.Markup;
+
+new MenuBarItem()
+    .Text("File")
+    .Items(new ToolbarItem().Text("New"));
+```
+
+How to fix it:
+
+```csharp
+new MenuBarItem()
+    .Text("File")
+    .Items(new MenuFlyoutItem().Text("New"));
+```
+
+For an item class of your own, derive from `MenuFlyoutItem`.
+
+### What MCTM023 does not report
+
+An item without an error can still throw. The analyzer doesn't report:
+
+- An item class of your own, also one that derives from `MenuItem`, `ToolbarItem` or `SwipeItem`, and items in a menu class of your own that doesn't derive from a .NET MAUI menu.
+- An item whose type the code doesn't show, such as a parameter, field, property, method result or `foreach` variable, or a variable that is changed later.
+- Items in an array or list that a variable holds, from `Select(CreateItem)` with a method name, from a `from ... select` query, or from a `Select` followed by a `Where`.
+- Items that you add with .NET MAUI's own `Add` or in braces, such as `new MenuBarItem { ... }`.
+
+### Code fix for MCTM023
+
+**`Use MenuFlyoutItem`** creates a `MenuFlyoutItem` and keeps the initializer, the methods and the comments. Fix All works for a document, a project and the solution.
+
+It isn't offered in these cases. Change the code by hand:
+
+- The code needs something that a `MenuFlyoutItem` doesn't have, such as `Order`, `Priority` or a badge of a `ToolbarItem`, or `BackgroundColor` or `Invoked` of a `SwipeItem`.
+- The same item is also used as its own type, such as in `this.ToolbarItems(shareItem)`. Create two items.
+- The code would compile but do something else: a `Bind` that doesn't name the property on a `ToolbarItem` or `SwipeItem`, a cast such as `(ToolbarItem)sender`, or `SwipeItem.IsVisibleProperty`.
+- `#if` code for another platform is in the same statement, or uses the item's variable.
+- Several `ToolbarItem` or `SwipeItem` objects need the same type, as in `new[] { new ToolbarItem(), new ToolbarItem() }`.
+
+The fix looks for casts only in the method that creates the item. When a handler in another method casts `sender` to `ToolbarItem`, change that cast too, or it throws an `InvalidCastException` when the user clicks the item.
+
+### Change the severity of MCTM023
+
+`MCTM023` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM023.severity = warning
+```
+
 ## See also
 
 - [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type)
@@ -756,3 +819,4 @@ dotnet_diagnostic.MCTM011.severity = warning
 - [Commands](commands.md)
 - [Events](events.md)
 - [Gestures](gestures.md)
+- [Menus](pages/menus.md)

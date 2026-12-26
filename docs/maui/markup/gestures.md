@@ -218,6 +218,8 @@ new Image()
 
 This works with a mouse on Android, Mac Catalyst and Windows.
 
+To show a menu on a right click, use the `ContextFlyout` method, which works on Windows and Mac Catalyst. See [Menus](pages/menus.md).
+
 ## BindSwipeGesture
 
 `BindSwipeGesture` runs a command when the user swipes over the view:

@@ -48,13 +48,15 @@ Each method returns the control, so you can chain them.
 
 | Methods | Work on |
 | ------- | ------- |
-| `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
+| `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuBarItem`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
 | `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
 | `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
 On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the font methods throw it.
+
+A [`TitleBar`](controls/titlebar.md) has `Title`, `Subtitle`, `ForegroundColor` and `TitleFontAttributes` for its text.
 
 On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
 

@@ -340,12 +340,12 @@ This table lists the methods that you need most often. For any other event, the 
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | `OnInvoked` | `EventArgs` |
 | [`Switch`](controls/switch.md) | `OnToggled` | `ToggledEventArgs` |
 | [`TimePicker`](controls/timepicker.md) | `OnTimeSelected` | `TimeChangedEventArgs` |
-| `ToolbarItem`, `MenuItem` | `OnClicked` | `EventArgs` |
+| [`ToolbarItem`](pages/toolbar.md), `MenuItem`, [`MenuFlyoutItem`](pages/menus.md) | `OnClicked` | `EventArgs` |
 | [`WebView`](controls/webview.md) | `OnNavigating` | `WebNavigatingEventArgs` |
 | | `OnNavigated` | `WebNavigatedEventArgs` |
 | `NavigationPage` | `OnPushed`, `OnPopped`, `OnPoppedToRoot` | `NavigationEventArgs` |
 | `TabbedPage` | `OnCurrentPageChanged` | `EventArgs` |
-| `Window` | `OnCreated`, `OnActivated`, `OnDeactivated`, `OnStopped`, `OnResumed`, `OnDestroying` | `EventArgs` |
+| [`Window`](pages/window.md) | `OnCreated`, `OnActivated`, `OnDeactivated`, `OnStopped`, `OnResumed`, `OnDestroying` | `EventArgs` |
 | `Shell` | `OnNavigating` | `ShellNavigatingEventArgs` |
 | | `OnNavigated` | `ShellNavigatedEventArgs` |
 | `Application` | `OnRequestedThemeChanged` | `AppThemeChangedEventArgs` |

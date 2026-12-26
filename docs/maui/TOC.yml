@@ -375,6 +375,8 @@ items:
           href: markup/controls/switch.md
         - name: TimePicker
           href: markup/controls/timepicker.md
+        - name: TitleBar
+          href: markup/controls/titlebar.md
         - name: WebView
           href: markup/controls/webview.md
     - name: Layouts
@@ -397,6 +399,12 @@ items:
       items:
         - name: ContentPage
           href: markup/pages/contentpage.md
+        - name: Menus
+          href: markup/pages/menus.md
+        - name: Toolbar
+          href: markup/pages/toolbar.md
+        - name: Window
+          href: markup/pages/window.md
     - name: Look and feel
       items:
         - name: "Size, margin and position"

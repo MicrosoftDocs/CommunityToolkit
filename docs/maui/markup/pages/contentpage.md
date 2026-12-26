@@ -20,7 +20,7 @@ class ProfilePage : ContentPage
         BindingContext = viewModel;
         Title = "Profile";
 
-        ToolbarItems.Add(new ToolbarItem()
+        this.ToolbarItems(new ToolbarItem()
             .Text("Save")
             .BindCommand(static (ProfileViewModel vm) => vm.SaveCommand));
 
@@ -69,24 +69,23 @@ In your own page class, assign `Content`, as in the first sample. To set it at t
 
 ## Toolbar
 
-Add a `ToolbarItem` to `ToolbarItems` for each button in the toolbar. `Text` sets its label and `BindCommand` runs a command of the view model:
+`ToolbarItems` adds a button to the toolbar for each `ToolbarItem`. `Text` sets its label, `IconImageSource` its icon, and `BindCommand` runs a command of the view model:
 
 ```csharp
-new ContentPage
-{
-    ToolbarItems =
-    {
-        new ToolbarItem { IconImageSource = "share.png" }
-            .Text("Share")
-            .BindCommand(static (DetailViewModel vm) => vm.ShareCommand),
-        new ToolbarItem { Order = ToolbarItemOrder.Secondary }
-            .Text("Delete")
-            .BindCommand(static (DetailViewModel vm) => vm.DeleteCommand)
-    }
-};
+new ContentPage().ToolbarItems(
+    new ToolbarItem()
+        .Text("Share")
+        .IconImageSource("share.png")
+        .BindCommand(static (DetailViewModel vm) => vm.ShareCommand),
+    new ToolbarItem()
+        .Text("Delete")
+        .Order(ToolbarItemOrder.Secondary)
+        .BindCommand(static (DetailViewModel vm) => vm.DeleteCommand));
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
+
+For badges, the order of the items and more, see [Toolbar](toolbar.md). `MenuBarItems` adds menus to the menu bar on Windows and Mac Catalyst, see [Menus](menus.md).
 
 To hide the bar with the title and the toolbar, call the method for your kind of navigation in the constructor of the page:
 
@@ -316,9 +315,11 @@ new ContentPage { Title = "Settings" }
 | `ControlTemplate` | `ControlTemplate` | `new ContentPage { ControlTemplate = new ControlTemplate(() => new ContentPresenter()) }` |
 | `HideSoftInputOnTapped` | `bool` | `new ContentPage { HideSoftInputOnTapped = true }` |
 | `IconImageSource` | `ImageSource` | `new ContentPage { IconImageSource = "heart.png" }`, the icon of the page in a tab |
+| `MenuBarItems` | `IList<MenuBarItem>` | `MenuBarItems(new MenuBarItem().Text("File"))`, see [Menus](menus.md) |
 | `Padding` | `Thickness` | `Padding(24, 16)`, `Paddings(left: 24)` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 | `Title` | `string` | `new ContentPage { Title = "Profile" }` |
+| `ToolbarItems` | `IList<ToolbarItem>` | `ToolbarItems(new ToolbarItem().Text("Save"))`, see [Toolbar](toolbar.md) |
 
 ## Examples
 

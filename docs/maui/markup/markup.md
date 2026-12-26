@@ -107,6 +107,8 @@ public partial class App : Application
 }
 ```
 
+To set the title and size of the window, see [Window](pages/window.md).
+
 When your app uses *AppShell.xaml*, name the page there instead: `ContentTemplate="{DataTemplate local:SignInPage}"`. Then register the view model in *MauiProgram.cs* with `builder.Services.AddTransient<SignInViewModel>()`, so that the page gets it.
 
 ## Controls, layouts and pages
@@ -127,6 +129,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
 | Layouts | [Grid](layouts/grid.md), [VerticalStackLayout](layouts/verticalstacklayout.md), [HorizontalStackLayout](layouts/horizontalstacklayout.md), [StackLayout](layouts/stacklayout.md), [FlexLayout](layouts/flexlayout.md), [AbsoluteLayout](layouts/absolutelayout.md) |
 | Pages | [ContentPage](pages/contentpage.md) |
+| The window, its bars and menus | [Window](pages/window.md), [TitleBar](controls/titlebar.md), [Toolbar](pages/toolbar.md), [Menus](pages/menus.md) |
 | Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md), [Generate methods for any control](generate-markup-extensions.md) |
 
 <a id="extensions"></a>
@@ -175,6 +178,39 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Several cells of a `Grid` | `Grid.RowSpan`, `Grid.ColumnSpan` | `RowSpan`, `ColumnSpan` | [Grid](layouts/grid.md) |
 | Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |
 | Place in an `AbsoluteLayout` | `AbsoluteLayout.LayoutBounds`, `AbsoluteLayout.LayoutFlags` | `LayoutBounds`, `LayoutFlags`, `ClearLayoutFlags` | [AbsoluteLayout](layouts/absolutelayout.md) |
+
+### Window, title bar and app theme
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Title of a window | `Title` | `Title` | [Window](pages/window.md) |
+| Page of a window, and its reading direction | `Page`, `FlowDirection` | `Page`, `FlowDirection` | [Window](pages/window.md) |
+| Size of a window | `Width`, `Height` | `Width`, `Height`, `Size` | [Window](pages/window.md) |
+| Position of a window | `X`, `Y` | `X`, `Y`, `CenterOnScreen` | [Window](pages/window.md) |
+| Smallest and largest size of a window | `MinimumWidth`, `MinimumHeight`, `MaximumWidth`, `MaximumHeight` | `MinWidth`, `MinHeight`, `MinSize`, `MaxWidth`, `MaxHeight`, `MaxSize` | [Window](pages/window.md) |
+| Minimize and maximize buttons | `IsMinimizable`, `IsMaximizable` | `IsMinimizable`, `IsMaximizable` | [Window](pages/window.md) |
+| Status bar icons on Android and iOS | `StatusBarTheme` | `StatusBarTheme` | [Window](pages/window.md) |
+| Your own title bar | `Window.TitleBar` | `TitleBar` | [TitleBar](controls/titlebar.md) |
+| Icon and texts of a title bar | `Icon`, `Title`, `Subtitle` | `Icon`, `Title`, `Subtitle` | [TitleBar](controls/titlebar.md) |
+| Views in a title bar | `LeadingContent`, `Content`, `TrailingContent` | `LeadingContent`, `Content`, `TrailingContent` | [TitleBar](controls/titlebar.md) |
+| Look of the title and subtitle | `ForegroundColor`, `TitleFontAttributes` | `ForegroundColor`, `TitleFontAttributes` | [TitleBar](controls/titlebar.md) |
+| Clickable views of a title bar template | `PassthroughElements` | `PassthroughElements` | [TitleBar](controls/titlebar.md) |
+| Light or dark theme for the whole app | `Application.UserAppTheme` | `UserAppTheme` | [Light and dark theme](theming.md) |
+
+### Toolbars and menus
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Toolbar items of a page | `ToolbarItems` | `ToolbarItems` | [Toolbar](pages/toolbar.md) |
+| Command of a toolbar item, menu item or swipe item | `Command`, `CommandParameter` | `Command`, `CommandParameter`, `BindCommand` | [Commands](commands.md) |
+| Icon of an item, or disable it | `IconImageSource`, `IsEnabled` | `IconImageSource`, `IsEnabled` | [Toolbar](pages/toolbar.md) |
+| Place of a toolbar item | `Order`, `Priority` | `Order`, `Priority` | [Toolbar](pages/toolbar.md) |
+| Badge of a toolbar item | `BadgeText`, `BadgeColor`, `BadgeTextColor` | `BadgeText`, `BadgeColor`, `BadgeTextColor` | [Toolbar](pages/toolbar.md) |
+| Menu bar of a page | `MenuBarItems` | `MenuBarItems` | [Menus](pages/menus.md) |
+| Menu of the menu bar | `Text`, `IsEnabled`, `Priority` | `Text`, `IsEnabled`, `Priority` | [Menus](pages/menus.md) |
+| Items of a menu or submenu | None, only the `Add` method | `Items` | [Menus](pages/menus.md) |
+| Keyboard shortcut of a menu item | `KeyboardAccelerators`, `Key`, `Modifiers` | `KeyboardAccelerator`, `KeyboardAccelerators`, `Key`, `Modifiers` | [Menus](pages/menus.md) |
+| Context menu of a view | `FlyoutBase.ContextFlyout` | `ContextFlyout` | [Menus](pages/menus.md) |
 
 ### Text
 

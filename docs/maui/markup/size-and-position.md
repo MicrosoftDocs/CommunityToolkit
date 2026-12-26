@@ -61,6 +61,8 @@ These methods set the size that you ask for. The layout can give a view a differ
 | `MinWidth(120)` | `MinimumWidthRequest` |
 | `MinSize(120, 44)` | `MinimumWidthRequest` and `MinimumHeightRequest` |
 
+These methods work on views. A window has its own `Size`, `MinSize` and `MaxSize`, see [Window](pages/window.md).
+
 ### Height
 
 `Height` sets `HeightRequest`:
@@ -354,6 +356,8 @@ new Label().Text("Back").Right();
 ```csharp
 new ContentPage().FlowDirection(FlowDirection.RightToLeft);
 ```
+
+To set it for all pages of a window, call it on the [`Window`](pages/window.md).
 
 ## Rows, columns and other layouts
 

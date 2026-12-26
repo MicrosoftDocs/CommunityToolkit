@@ -113,7 +113,7 @@ Use `AppThemeBinding`: it does the same for colors and also works for every othe
 
 ## Choose or read the theme
 
-These are .NET MAUI properties of your `Application`. Set `UserAppTheme` to use one theme, no matter what the device uses, and `AppTheme.Unspecified` to follow the device again:
+The `UserAppTheme` method of your `Application` sets one theme, no matter what the device uses. `AppTheme.Unspecified` follows the device again:
 
 ```csharp
 static class ThemeSettings
@@ -122,11 +122,13 @@ static class ThemeSettings
     {
         if (Application.Current is Application app)
         {
-            app.UserAppTheme = AppTheme.Dark;
+            app.UserAppTheme(AppTheme.Dark);
         }
     }
 }
 ```
+
+In your `App` class, write `this.UserAppTheme(AppTheme.Dark)`.
 
 `Application.Current.RequestedTheme` tells you which theme is in use. To run code when it changes, use `Application.Current?.OnRequestedThemeChanged(HandleThemeChanged)`. Pass a method of your page or `App` class, [not a lambda](events.md#remove-a-handler). .NET MAUI doesn't save `UserAppTheme`, so set it each time the app starts. For more, see [System theme changes](/dotnet/maui/user-interface/system-theme-changes).
 

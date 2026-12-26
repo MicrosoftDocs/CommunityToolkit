@@ -437,7 +437,7 @@ new ImageButton()
 
 ## Examples
 
-The sample application doesn't use an `ImageButton`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `ImageButton` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/ImagesPage.cs).
 
 ## API
 

@@ -1,0 +1,57 @@
+---
+title: Obsolete APIs in C# Markup - .NET MAUI Community Toolkit
+author: TheCodeTraveler
+description: The obsolete APIs of the C# Markup package, with the warning that each one reports and what to use instead.
+ms.date: 12/25/2026
+---
+
+# Obsolete APIs in C# Markup
+
+Each obsolete API reports a warning that names what to use instead. The APIs on this page will be removed in the .NET 12 release, so change your code before you move to it.
+
+| ID | Obsolete | Use instead |
+| -- | -------- | ----------- |
+| [MCTM102](#MCTM102) | Text alignment calls by class name, such as `TextAlignmentExtensions_Label.TextCenter(label)` | `label.TextCenter()` |
+| [MCTM103](#MCTM103) | Text alignment methods for `EntryCell` | An `Entry` in a `CollectionView` |
+
+`#pragma warning disable CS0618` and `<NoWarn>CS0618</NoWarn>` don't hide these two warnings. Use their own ids.
+
+<a id="MCTM102"></a>
+
+## MCTM102
+
+Text alignment methods such as `TextCenter` are extension methods: call them on the control. A call with the class name, such as `TextAlignmentExtensions_Label`, still compiles, with this warning. The classes `TextAlignmentExtensions_Editor`, `_Entry`, `_EntryCell`, `_Label`, `_Picker` and `_SearchBar` are affected:
+
+```csharp
+Label label = new Label();
+
+// Obsolete
+TextAlignmentExtensions_Label.TextCenter(label);
+
+// Use
+label.TextCenter();
+```
+
+A file that imports one of these classes with `using static` also needs `using CommunityToolkit.Maui.Markup;` to call `label.TextCenter()`. Without it, the call reports CS1061.
+
+The classes that the build generates for your own controls that implement `ITextAlignment` aren't obsolete.
+
+<a id="MCTM103"></a>
+
+## MCTM103
+
+The text alignment methods for `EntryCell` are obsolete, because .NET MAUI's `ListView` and `TableView`, which show an `EntryCell`, are obsolete. Use a [`CollectionView`](controls/collectionview.md) with an [`Entry`](controls/entry.md) in its item template:
+
+```csharp
+// Obsolete
+new EntryCell().TextCenter();
+
+// Use
+new CollectionView()
+    .ItemTemplate(() => new Entry().TextCenter());
+```
+
+## See also
+
+- [Generate methods for any control](generate-markup-extensions.md)
+- [Text and fonts in C# Markup](text-and-fonts.md#text-alignment)

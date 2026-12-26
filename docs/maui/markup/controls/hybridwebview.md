@@ -51,7 +51,7 @@ class WebContentPage : ContentPage
 
 ![A web page with the bold heading My web page and a Send to .NET button, above the text No message yet and a blue Send to web page button](../../images/markup/hybridwebview-messages.png)
 
-Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method, such as `HybridRoot`, go in the braces after `new HybridWebView`. [Properties](#properties) lists them.
+Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new HybridWebView`. [Properties](#properties) lists the view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -88,11 +88,15 @@ Put your web files in the *Resources/Raw/wwwroot* folder of your project. The vi
 
 The `_framework/hybridwebview.js` script is part of .NET MAUI. You don't add that file to your project.
 
-For another folder or start page, set `HybridRoot` and `DefaultFile`:
+For another folder or start page, call `HybridRoot` and `DefaultFile`. This view shows *Resources/Raw/help/start.html*:
 
 ```csharp
-new HybridWebView { HybridRoot = "help", DefaultFile = "start.html" };
+new HybridWebView()
+    .HybridRoot("help")
+    .DefaultFile("start.html");
 ```
+
+Call both before the view is shown. A later change does nothing until the page loads again. With `null`, both methods throw an `ArgumentNullException`, because the app would crash when the page loads. For a value that may be missing, write the default yourself, such as `.DefaultFile(startPage ?? "index.html")`.
 
 To inspect your web page with the developer tools of a browser, call `builder.Services.AddHybridWebViewDeveloperTools()` in *MauiProgram.cs* for debug builds.
 
@@ -187,7 +191,7 @@ new HybridWebView()
     .Bind(HybridWebView.HybridRootProperty, static (HelpViewModel vm) => vm.ContentFolder);
 ```
 
-In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows.
+In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app crashes when the page loads.
 
 For more, see [Bindings](../bindings.md).
 
@@ -337,12 +341,12 @@ For more, see [Accessibility](../accessibility.md).
 
 | `HybridWebView` property | Type | In C# Markup |
 | ------------------------ | ---- | ------------ |
-| `DefaultFile` | `string` | `new HybridWebView { DefaultFile = "start.html" }` |
-| `HybridRoot` | `string` | `new HybridWebView { HybridRoot = "help" }` |
+| `DefaultFile` | `string` | `new HybridWebView().DefaultFile("start.html")` |
+| `HybridRoot` | `string` | `new HybridWebView().HybridRoot("help")` |
 
 ## Examples
 
-You can find C# Markup pages in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `HybridWebView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/WebViewsPage.cs).
 
 ## API
 

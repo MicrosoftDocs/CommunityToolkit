@@ -55,48 +55,60 @@ class HelpViewModel
 
 ![The .NET MAUI documentation in a web view, with a Back button and a Forward button below it](../../images/markup/webview-help.png)
 
-Each method returns the [`WebView`](xref:Microsoft.Maui.Controls.WebView), so you can chain them. Properties without a method, such as `Source`, go in the braces after `new WebView`. [Properties](#properties) lists them.
+Each method returns the [`WebView`](xref:Microsoft.Maui.Controls.WebView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new WebView`. [Properties](#properties) lists the web view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Web pages
 
-To show a web page, set `Source` to its address. Write the whole address, with `https://`:
+To show a web page, pass its address to `Source`, as a `string` or a `Uri`. Write the whole address, with `https://`:
 
 ```csharp
-new WebView { Source = "https://learn.microsoft.com/dotnet/maui" };
+new WebView().Source("https://learn.microsoft.com/dotnet/maui");
 ```
 
 Android, iOS and Mac Catalyst block addresses that start with `http://` unless your app allows them. See [Android network configuration](/dotnet/maui/data-cloud/local-web-services#android-network-configuration) and, for iOS and Mac Catalyst, [App Transport Security](/dotnet/maui/user-interface/controls/webview#configure-app-transport-security-on-ios-and-mac-catalyst).
 
 ## HTML
 
-To show HTML that your app builds, set `Source` to an `HtmlWebViewSource`:
+To show HTML that your app builds, pass it to `SourceFromHtml`:
 
 ```csharp
-new WebView
-{
-    Source = new HtmlWebViewSource
-    {
-        Html = """
-            <html>
-            <head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-            <body><h1>Welcome</h1><p>Thanks for joining.</p></body>
-            </html>
-            """
-    }
-};
+new WebView()
+    .SourceFromHtml("""
+        <html>
+        <head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+        <body><h1>Welcome</h1><p>Thanks for joining.</p></body>
+        </html>
+        """);
 ```
 
 Keep the `viewport` line in your HTML. Without it, the text is very small on an iPhone.
 
-To show an HTML file of your app, put it in the *Resources/Raw* folder of your project and set `Source` to its name:
+Relative links, images and scripts in the HTML start from the app's own files, in the *Resources/Raw* folder. To start them from a website, pass `baseUrl`. End a folder's address with `/`, or its last part is dropped:
 
 ```csharp
-new WebView { Source = "terms.html" };
+new WebView()
+    .SourceFromHtml("""
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <a href="faq.html">Questions and answers</a>
+        """,
+        baseUrl: "https://example.com/help/");
 ```
 
-The file can load CSS files, scripts and images that are also in *Resources/Raw*.
+This link goes to `https://example.com/help/faq.html`.
+
+`SourceFromHtml` sets the HTML once. For HTML that changes, [bind it](#bindings).
+
+To clear the web view, call `SourceFromHtml("")`. `Source(null)` doesn't always remove the page, and for a `string` variable that is `null`, Windows shows an error page.
+
+To show an HTML file of your app, put it in the *Resources/Raw* folder of your project and pass its name to `Source`:
+
+```csharp
+new WebView().Source("terms.html");
+```
+
+Pass the name as a `string`. A `Uri` with only a file name throws an `InvalidOperationException`. The file can load CSS files, scripts and images that are also in *Resources/Raw*.
 
 ## Navigation
 
@@ -119,7 +131,8 @@ class ArticlePage : ContentPage
 {
     public ArticlePage()
     {
-        Content = new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
+        Content = new WebView()
+            .Source("https://learn.microsoft.com/dotnet/maui")
             .OnNavigated(HandleNavigated);
     }
 
@@ -137,7 +150,7 @@ To send messages between JavaScript and C#, use a [`HybridWebView`](hybridwebvie
 
 ## Cookies and user agent
 
-To send a cookie with the requests of the web view, set `Cookies` before `Source`:
+To send a cookie with the requests of the web view, pass a `CookieContainer` with the cookie to `Cookies`:
 
 ```csharp
 using System.Net;
@@ -145,15 +158,26 @@ using System.Net;
 var cookies = new CookieContainer();
 cookies.Add(new Cookie("theme", "compact", "/", "example.com"));
 
-new WebView
-{
-    Cookies = cookies,
-    UserAgent = "ContosoApp/1.0",
-    Source = "https://example.com"
-};
+new WebView()
+    .Cookies(cookies)
+    .UserAgent("ContosoApp/1.0")
+    .Source("https://example.com");
 ```
 
 `UserAgent` is the name that the web view sends to the web server.
+
+In .NET MAUI 11, cookies behave differently on each platform:
+
+| While `Cookies` is set | iOS and Mac Catalyst | Android | Windows |
+| ---------------------- | -------------------- | ------- | ------- |
+| The first request has the app's cookies | Yes | Yes | No, only later requests |
+| A cookie that the website sets | Is kept, also in the container | Is deleted | Is deleted |
+| The app adds a cookie after the page has loaded, then the user follows a link | It isn't sent, and it's removed from the container | It's sent | It isn't sent, and it's removed from the container |
+| The app adds a cookie after the page has loaded, then changes `Source` | It's sent | It's sent | It's sent |
+
+- Add your cookies before the page loads.
+- Don't set `Cookies` on a web view in which the user signs in on a website. Android and Windows delete the website's session cookie, even when the container is empty, so the sign-in doesn't last. They also delete the cookies that JavaScript sets.
+- On Windows, don't rely on an app cookie in the first request.
 
 ## Bindings
 
@@ -166,15 +190,15 @@ new WebView()
 
 In this sample and the next ones, `ArticleViewModel` stands for your own view model. It must be the web view's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The property can be a `string` or a `Uri`. To show HTML from the view model, add `convert`:
+The property can be a `string` or a `Uri`. To show HTML from the view model, bind the `Html` of an `HtmlWebViewSource`. The source gets the web view's binding context:
 
 ```csharp
 new WebView()
-    .Bind(
-        WebView.SourceProperty,
-        static (ArticleViewModel vm) => vm.Html,
-        convert: static (string? html) => new HtmlWebViewSource { Html = html });
+    .Source(new HtmlWebViewSource()
+        .Bind(HtmlWebViewSource.HtmlProperty, static (ArticleViewModel vm) => vm.Html));
 ```
+
+To clear the page, set `Html` in the view model to an empty string. With `null`, iOS and Mac Catalyst keep the old page.
 
 For more, see [Bindings](../bindings.md).
 
@@ -187,7 +211,8 @@ class ReaderPage : ContentPage
 {
     public ReaderPage(ArticleViewModel viewModel)
     {
-        Content = new WebView { Source = viewModel.Url }
+        Content = new WebView()
+            .Source(viewModel.Url)
             .OnNavigated(e => viewModel.MarkAsReadCommand.Execute(e.Url));
     }
 }
@@ -217,7 +242,8 @@ class DocsPage : ContentPage
 {
     public DocsPage()
     {
-        Content = new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
+        Content = new WebView()
+            .Source("https://learn.microsoft.com/dotnet/maui")
             .Invoke(webView => webView.Navigating += HandleNavigating);
     }
 
@@ -247,7 +273,8 @@ class NewsPage : ContentPage
 
         Content = new Grid()
             .Children(
-                new WebView { Source = "https://learn.microsoft.com/dotnet/maui" }
+                new WebView()
+                    .Source("https://learn.microsoft.com/dotnet/maui")
                     .Row(0).Column(0)
                     .OnNavigating(() => indicator.IsRunning = true)
                     .OnNavigated(() => indicator.IsRunning = false),
@@ -268,7 +295,8 @@ A web view shows the colors of the web page. To change them, change the HTML or 
 A web view has no size of its own. In a [`Grid`](../layouts/grid.md) or as the content of a page, it fills its space. In a `VerticalStackLayout`, `HorizontalStackLayout` or `StackLayout`, set its size, or it doesn't show:
 
 ```csharp
-new WebView { Source = "terms.html" }
+new WebView()
+    .Source("terms.html")
     .Height(300)
     .Margin(16, 8);
 ```
@@ -280,7 +308,8 @@ new WebView { Source = "terms.html" }
 Let a web view fill the space that its layout gives it. To place a web view that doesn't fill its layout, also set its size:
 
 ```csharp
-new WebView { Source = "terms.html" }
+new WebView()
+    .Source("terms.html")
     .Size(320, 400)
     .CenterHorizontal()
     .Top();
@@ -291,7 +320,8 @@ new WebView { Source = "terms.html" }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`:
 
 ```csharp
-new WebView { Source = "terms.html" }
+new WebView()
+    .Source("terms.html")
     .Row(0)
     .Column(0);
 ```
@@ -306,20 +336,14 @@ For your own HTML, `AppThemeBinding` can choose one page for the light theme and
 new WebView()
     .AppThemeBinding<WebView, WebViewSource>(
         WebView.SourceProperty,
-        new HtmlWebViewSource
-        {
-            Html = """
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <body style="background:white;color:black"><h1>Welcome</h1></body>
-                """
-        },
-        new HtmlWebViewSource
-        {
-            Html = """
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <body style="background:black;color:white"><h1>Welcome</h1></body>
-                """
-        });
+        new HtmlWebViewSource().Html("""
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <body style="background:white;color:black"><h1>Welcome</h1></body>
+            """),
+        new HtmlWebViewSource().Html("""
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <body style="background:black;color:white"><h1>Welcome</h1></body>
+            """));
 ```
 
 For more, see [Light and dark theme](../theming.md).
@@ -338,7 +362,8 @@ static class WebViewStyles
 ```
 
 ```csharp
-new WebView { Source = "terms.html" }
+new WebView()
+    .Source("terms.html")
     .Style(WebViewStyles.Preview);
 ```
 
@@ -359,7 +384,8 @@ new WebView()
 Screen readers read the content of the web page, so give your own HTML headings and descriptions for its images. `AutomationId` is the name that UI tests use to find the web view:
 
 ```csharp
-new WebView { Source = "terms.html" }
+new WebView()
+    .Source("terms.html")
     .AutomationId("TermsWebView");
 ```
 
@@ -373,13 +399,21 @@ For more, see [Accessibility](../accessibility.md).
 | ------------------ | ---- | ------------ |
 | `CanGoBack` | `bool` | Read-only: `true` when `GoBack` has a page to go to |
 | `CanGoForward` | `bool` | Read-only: `true` when `GoForward` has a page to go to |
-| `Cookies` | `CookieContainer` | `new WebView { Cookies = new System.Net.CookieContainer() }` |
-| `Source` | `WebViewSource` | `new WebView { Source = "https://learn.microsoft.com" }` |
-| `UserAgent` | `string` | `new WebView { UserAgent = "ContosoApp/1.0" }` |
+| `Cookies` | `CookieContainer` | `new WebView().Cookies(new System.Net.CookieContainer())` |
+| `Source` | `WebViewSource` | `new WebView().Source("https://learn.microsoft.com")`, or `SourceFromHtml` for HTML |
+| `UserAgent` | `string` | `new WebView().UserAgent("ContosoApp/1.0")` |
+
+`Source` holds a `UrlWebViewSource` or an `HtmlWebViewSource`. Their properties have methods too:
+
+| Property of the source | Type | In C# Markup |
+| ---------------------- | ---- | ------------ |
+| `HtmlWebViewSource.BaseUrl` | `string` | `new HtmlWebViewSource().BaseUrl("https://example.com/")` |
+| `HtmlWebViewSource.Html` | `string` | `new HtmlWebViewSource().Html("<h1>Welcome</h1>")` |
+| `UrlWebViewSource.Url` | `string` | `new UrlWebViewSource().Url("https://example.com/")` |
 
 ## Examples
 
-You can find a `WebView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsDetailPage.cs).
+You can find a `WebView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/WebViewsPage.cs).
 
 ## API
 

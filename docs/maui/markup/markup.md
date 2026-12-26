@@ -221,6 +221,15 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Scroll bars of a list | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [CollectionView](controls/collectionview.md) |
 | Items of a layout | `BindableLayout.ItemsSource` and others | `ItemsSource`, `ItemTemplate`, `ItemTemplateSelector`, `EmptyView`, `EmptyViewTemplate` | [BindableLayout](layouts/bindablelayout.md) |
 
+### Web content
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Web page or HTML of a `WebView` | `Source` | `Source`, `SourceFromHtml` | [WebView](controls/webview.md) |
+| Address, HTML and base address of a web view's source | `Url`, `Html`, `BaseUrl` | `Url`, `Html`, `BaseUrl` | [WebView](controls/webview.md) |
+| Cookies and user agent | `Cookies`, `UserAgent` | `Cookies`, `UserAgent` | [WebView](controls/webview.md#cookies-and-user-agent) |
+| Folder and start page of a `HybridWebView` | `HybridRoot`, `DefaultFile` | `HybridRoot`, `DefaultFile` | [HybridWebView](controls/hybridwebview.md) |
+
 ### Bindings, commands and events
 
 | You want to | In C# Markup | Page |

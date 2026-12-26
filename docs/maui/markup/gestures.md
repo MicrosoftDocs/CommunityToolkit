@@ -158,6 +158,8 @@ new Label()
     ]);
 ```
 
+Don't set `Padding` on a label with a tappable span. With `Padding`, taps on the text currently miss the span on iOS ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)). Use `Margin` instead.
+
 ## TapGesture
 
 `TapGesture` runs your code when the user taps the view:
@@ -230,7 +232,7 @@ new Image()
 
 Always pass `direction`. Without it, no swipe is recognized.
 
-`threshold` is the shortest swipe that counts, in device-independent units. The default is 100. .NET MAUI 11.0.20 ignores it on iOS and Mac Catalyst.
+`threshold` is the shortest swipe that counts, in device-independent units. The default is 100. iOS and Mac Catalyst currently ignore it ([dotnet/maui#20039](https://github.com/dotnet/maui/issues/20039)).
 
 `BindSwipeGesture` can also pass a parameter to the command, as in [BindTapGesture](#bindtapgesture):
 
@@ -435,6 +437,8 @@ Not every user can swipe, pan or pinch. Offer another way to do the same, such a
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode) |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.
+
+With `handlers` and without `parameterHandlers`, the parameter of the command is read only when the binding context changes. To follow its changes, also name its property in `parameterHandlers`.
 
 ## API
 

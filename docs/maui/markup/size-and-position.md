@@ -153,7 +153,7 @@ new Label().Text("Total").Paddings(bottom: 20);
 
 | `Padding` and `Paddings` work on |
 | -------------------------------- |
-| `Border`, `Button`, `ContentView`, `ImageButton`, `Label`, `ScrollView` |
+| `Border`, `Button`, `ContentPresenter`, `ContentView`, `ImageButton`, `Label`, `ScrollView` |
 | Layouts: `AbsoluteLayout`, `FlexLayout`, `Grid`, `HorizontalStackLayout`, `StackLayout`, `VerticalStackLayout` |
 | `RadioButton`, `RefreshView`, `SwipeItemView`, `SwipeView`, `TemplatedView` |
 | Pages, such as `ContentPage` |
@@ -372,7 +372,7 @@ new Button()
     .Column(0);
 ```
 
-To give a view the space that the other views leave, put it in a `*` row or column of a `Grid`.
+To give a view the space that the other views leave, put it in a `Star` row or column of a `Grid`.
 
 To move, turn or scale a view without changing the layout, see [Colors, visibility and transforms](appearance.md).
 

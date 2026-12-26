@@ -66,7 +66,7 @@ On Windows, a format with `H` shows 24 hours. Every other format, also the defau
 
 `Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. `null` means that no time is chosen, also when it comes from the view model.
 
-To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this has no effect.
+To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently has no effect ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
 
 ## Bindings
 
@@ -152,7 +152,7 @@ new TimePicker()
     .BackgroundColor(Colors.WhiteSmoke);
 ```
 
-On Mac Catalyst, .NET MAUI 11.0.20 ignores the text color. Set no background color there, or the time can be hard to read in the dark theme.
+On Mac Catalyst, .NET MAUI currently ignores the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)). Set no background color there, or the time can be hard to read in the dark theme.
 
 For more, see [Colors, visibility and transforms](../appearance.md).
 
@@ -191,7 +191,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A time picker without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A time picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
 
 ```csharp
 new TimePicker()

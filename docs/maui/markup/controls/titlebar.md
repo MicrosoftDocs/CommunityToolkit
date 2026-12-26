@@ -81,7 +81,7 @@ With `null`, each of these parts is hidden.
 
 ## Your own content
 
-A title bar has three places for your views. The user can click the views, and drag the rest of the bar to move the window.
+A title bar has three places for your views. The user can click the views, and drag the rest of the bar to move the window. On a Mac, only the top part of the bar moves the window.
 
 | In C# Markup | Place |
 | ------------ | ----- |
@@ -96,7 +96,7 @@ new TitleBar()
     .TrailingContent(new Button().Text("Account"));
 ```
 
-On a Mac, a `SearchBar` draws a background in its own color and is a little higher than the title bar. Set its `BackgroundColor`, center it with `CenterVertical` and use `Height(56)` for the title bar, as in the first sample.
+On a Mac, a `SearchBar` draws a background in its own color and is about 51 units high. Set its `BackgroundColor`, center it with `CenterVertical` and use `Height(56)` for the title bar, as in the first sample.
 
 ## Bindings
 
@@ -130,6 +130,7 @@ For more, see [Commands](../commands.md).
 new TitleBar()
     .Title("Notes")
     .ForegroundColor(Colors.White)
+    .BackgroundColor(Colors.DarkGreen)
     .TitleFontAttributes(FontAttributes.Bold);
 ```
 
@@ -148,8 +149,11 @@ class MainWindow : Window
 {
     public MainWindow(Page page, NotesViewModel viewModel) : base(page)
     {
+        // Centered, because a button that fills the bar leaves no place to move the window
         Button newNoteButton = new Button()
             .Text("New note")
+            .Row(0).Column(0)
+            .CenterHorizontal()
             .BindCommand(static (NotesViewModel vm) => vm.NewNoteCommand, source: viewModel);
 
         this.TitleBar(new TitleBar
@@ -184,7 +188,7 @@ new TitleBar()
 
 ## Size and margin
 
-A title bar is 32 units high. `Height` makes it higher:
+`Height` sets the height of the title bar. Without it, the bar is at least 32 units high on Windows, and only as high as its content on a Mac:
 
 ```csharp
 new TitleBar()

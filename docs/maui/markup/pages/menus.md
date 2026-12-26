@@ -172,11 +172,13 @@ A second call replaces the menu, and `ContextFlyout(null)` removes it. On Mac Ca
 `Items` takes a list too. Spread the list to create an item for each entry:
 
 ```csharp
+using System.Windows.Input;
+
 class RecentPage : ContentPage
 {
     public RecentPage(string[] recentNotes, ICommand openCommand)
     {
-        this.MenuBarItems(new MenuBarItem().Text("Open").Items(
+        this.MenuBarItems(new MenuBarItem().Text("Recent").Items(
             [.. recentNotes.Select(title => new MenuFlyoutItem()
                 .Text(title)
                 .Command(openCommand, title))]));
@@ -190,7 +192,7 @@ For an item that is only there sometimes, choose between two lists, as for [tool
 
 - **Give every menu and item a `Text`.** Without one, Mac Catalyst throws an `ArgumentNullException` when it builds the menu, and the menu doesn't show. For a `MenuBarItem` or `MenuFlyoutSubItem`, an empty text or only spaces fails too. A separator needs none.
 - **Icons must be files or font icons.** An image from a `Uri` or a stream throws an `InvalidOperationException`.
-- **Some names join the Mac's own menus.** The items of a menu named "File", "Edit", "View", "Window" or "Help", in this spelling, are added to the Mac's menu of that name.
+- **Some names join the Mac's own menus.** The items of a menu named "File", "Edit", "Format", "View", "Window" or "Help", in this spelling, are added to the Mac's menu of that name. The same happens with the names of the Mac's submenus, such as "Find" or "Font".
 
 ## Bindings
 
@@ -230,7 +232,7 @@ For more, see [Events](../events.md).
 
 ## Text and fonts
 
-`Text` is the only text method that works on a menu item. `TextColor`, `FontSize` and the other font methods compile, but throw a `NotSupportedException`.
+Of the text methods, only `Text("Open")` works on a menu item. `Text` with a color, `TextColor`, `FontSize` and the other font methods compile, but throw a `NotSupportedException`.
 
 ## Light and dark theme
 
@@ -241,6 +243,8 @@ The system draws menus in its own colors. For a different icon in each theme, us
 To use the same menu on several pages, create it in a method, so that each page gets its own items:
 
 ```csharp
+using System.Windows.Input;
+
 static class AppMenus
 {
     public static MenuBarItem CreateHelpMenu(ICommand openHelp) => new MenuBarItem()
@@ -253,7 +257,11 @@ static class AppMenus
 
 `IsEnabled(false)` disables an item or a menu. A command whose `CanExecute` returns `false` disables its item too. On Mac Catalyst, a disabled `MenuBarItem` grays out its own items, but not those in its submenus.
 
+Menus and their items have no `IsVisible`. To hide one, don't add it, as in [Items from a list](#items-from-a-list).
+
 ## Properties
+
+[`MenuBarItem`](xref:Microsoft.Maui.Controls.MenuBarItem), `MenuFlyoutItem` and `KeyboardAccelerator` declare these properties or get them from a base type. `ContextFlyout` is an attached property that you set on a view.
 
 | Property | Type | In C# Markup |
 | -------- | ---- | ------------ |
@@ -263,6 +271,7 @@ static class AppMenus
 | `MenuFlyoutItem.Command` | `ICommand` | `BindCommand(...)`, `Command(...)` |
 | `MenuFlyoutItem.CommandParameter` | `object` | `new MenuFlyoutItem().CommandParameter("pdf")` |
 | `MenuFlyoutItem.IconImageSource` | `ImageSource` | `new MenuFlyoutItem().IconImageSource("share.png")` |
+| `MenuFlyoutItem.IsDestructive` | `bool` | No effect on a menu item |
 | `MenuFlyoutItem.IsEnabled` | `bool` | `new MenuFlyoutItem().IsEnabled(false)` |
 | `MenuFlyoutItem.KeyboardAccelerators` | `IList<KeyboardAccelerator>` | `KeyboardAccelerator(...)`, `KeyboardAccelerators(...)` |
 | `MenuFlyoutItem.Text` | `string` | `new MenuFlyoutItem().Text("Open")` |

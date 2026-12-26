@@ -129,7 +129,7 @@ Set both before the page is shown, because a later change isn't noticed. Neither
 
 ## Icons
 
-`IconImageSource` takes a file name, a `Uri` or an icon from a font:
+`IconImageSource` sets the icon. Put an image file in the *Resources/Images* folder of your project and use its name, as in the first sample. For an SVG file, use the `.png` extension in your code. A `Uri` or an icon from a font works too:
 
 ```csharp
 new ToolbarItem()
@@ -144,7 +144,7 @@ new ToolbarItem()
 
 `MaterialIcons` stands for an icon font that your app registers with `ConfigureFonts` in *MauiProgram.cs*.
 
-Give an item with an icon a `Text` too: screen readers read it. iOS and Mac Catalyst show the icon or the text, not both. In the overflow menu on iOS and Mac Catalyst, an icon must be a file or a font icon, or the app throws an `InvalidOperationException`.
+Give an item with an icon a `Text` too: screen readers read it, and Windows shows it next to the icon. In the toolbar, Android, iOS and Mac Catalyst show only the icon, but an iPhone Duo with iOS 27.1 or later can show both. In the overflow menu on iOS and Mac Catalyst, an icon must be a file or a font icon, or the app throws an `InvalidOperationException`.
 
 ## Badges
 
@@ -180,6 +180,8 @@ new ToolbarItem()
 `BindCommand` binds a command of the view model. `Command` sets a command that you already have, with a parameter if the command takes one:
 
 ```csharp
+using System.Windows.Input;
+
 class DocumentPage : ContentPage
 {
     public DocumentPage(ICommand exportCommand)
@@ -213,7 +215,7 @@ For more, see [Events](../events.md).
 
 ## Text and fonts
 
-`Text` is the only text method that works on a toolbar item. `TextColor`, `FontSize` and the other font methods compile, but throw a `NotSupportedException`.
+Of the text methods, only `Text("Save")` works on a toolbar item. `Text` with a color, `TextColor`, `FontSize` and the other font methods compile, but throw a `NotSupportedException`.
 
 ## Light and dark theme
 
@@ -235,6 +237,8 @@ The two files stand for your own images. For more, see [Light and dark theme](..
 To give items on several pages the same text, icon and position, create them in one method:
 
 ```csharp
+using System.Windows.Input;
+
 static class AppToolbarItems
 {
     public static ToolbarItem CreateShareItem(ICommand command) => new ToolbarItem()
@@ -253,14 +257,16 @@ A toolbar item has no `IsVisible`. To hide one, don't add it, or remove it from 
 
 ## Accessibility and UI tests
 
-Screen readers read the `Text` of an item. On Windows, iOS and Mac Catalyst, `AutomationId` is the name that UI tests use to find the item. Set it in the braces:
+Screen readers read the `Text` of an item. `AutomationId` is the name that UI tests use to find the item. On Android, a screen reader reads the `AutomationId` instead of the text, so choose one that reads well:
 
 ```csharp
-new ToolbarItem { AutomationId = "SaveButton" }
+new ToolbarItem { AutomationId = "Save" }
     .Text("Save");
 ```
 
 ## Properties
+
+[`ToolbarItem`](xref:Microsoft.Maui.Controls.ToolbarItem) declares these properties or gets them from its base type `MenuItem`.
 
 | `ToolbarItem` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |

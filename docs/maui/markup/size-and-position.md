@@ -115,7 +115,7 @@ new Button().Text("+").MinSize(44);
 new Button().Text("Save").MinSize(120, 44);
 ```
 
-There's no method for the largest size. Set `MaximumWidthRequest` and `MaximumHeightRequest` in the braces:
+There's no method for the largest size of a view. Set `MaximumWidthRequest` and `MaximumHeightRequest` in the braces:
 
 ```csharp
 new Entry { MaximumWidthRequest = 400 };

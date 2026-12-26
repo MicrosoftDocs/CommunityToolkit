@@ -179,7 +179,7 @@ class OrderHistoryPage : ContentPage
 | [`ToolbarItem`](pages/toolbar.md), `MenuItem`, [`MenuFlyoutItem`](pages/menus.md) | chooses the menu item |
 | `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
 
-On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
+On other controls, `BindCommand` compiles but throws an `ArgumentException`. For them, see [Commands of other controls](#commands-of-other-controls) and [Views without a command](#views-without-a-command). For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
 A toolbar item gets the view model from its page:
 

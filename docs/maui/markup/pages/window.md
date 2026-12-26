@@ -43,7 +43,7 @@ class NotesPage : ContentPage
 
 `CreateWindow` is in *App.xaml.cs* of the app template. If your app uses Shell, pass `new AppShell()` instead of the page.
 
-Each method returns the [`Window`](xref:Microsoft.Maui.Controls.Window), so you can chain them. `BindingContext` and `Style` have no method, so they go in the braces after `new Window(page)`. [Properties](#properties) lists the methods.
+Each method returns the [`Window`](xref:Microsoft.Maui.Controls.Window), so you can chain them. Properties without a method, such as `Style`, go in the braces after `new Window(page)`. [Properties](#properties) lists the methods.
 
 [!INCLUDE [How to add C# Markup to your app](../../includes/markup-setup.md)]
 
@@ -90,7 +90,7 @@ new Window(new ContentPage())
     .OnCreated(static (window, _) => window.Size(1100, 720).X(40).Y(40));
 ```
 
-On Mac Catalyst, .NET MAUI replaces a size or position that you set earlier, such as in `CreateWindow` ([dotnet/maui#27304](https://github.com/dotnet/maui/issues/27304)). `OnCreated` runs after that and before the user sees the window. On Windows, both places work.
+On Mac Catalyst, .NET MAUI currently replaces a size or position that you set earlier, such as in `CreateWindow` ([dotnet/maui#27304](https://github.com/dotnet/maui/issues/27304)). `OnCreated` runs after that and before the user sees the window. On Windows, both places work.
 
 | In C# Markup | Sets |
 | ------------ | ---- |
@@ -209,6 +209,8 @@ The `Style` method is only for views and pages, so set the property. For more, s
 
 ## Properties
 
+`Window` declares these properties. It also has `DisplayDensity`, `Overlays` and `VisualDiagnosticsOverlay`, which are read-only.
+
 | `Window` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
 | `FlowDirection` | `FlowDirection` | `FlowDirection(FlowDirection.RightToLeft)` |
@@ -223,7 +225,7 @@ The `Style` method is only for views and pages, so set the property. For more, s
 | `Page` | `Page` | `new Window(new ContentPage())`, `Page(new ContentPage())` |
 | `StatusBarTheme` | `StatusBarTheme` | `StatusBarTheme(StatusBarTheme.Dark)` |
 | `Title` | `string` | `Title("Notes")` |
-| `TitleBar` | `TitleBar` | `TitleBar(new TitleBar())` |
+| `TitleBar` | `ITitleBar` | `TitleBar(new TitleBar())` |
 | `Width` | `double` | `Width(1100)`, `Size(1100, 720)` |
 | `X` | `double` | `X(40)` |
 | `Y` | `double` | `Y(40)` |

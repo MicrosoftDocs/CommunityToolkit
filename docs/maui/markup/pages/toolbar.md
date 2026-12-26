@@ -125,7 +125,7 @@ new ContentPage()
 Set both before the page is shown, because a later change isn't noticed. Neither can be bound. `Order` takes a `ToolbarItemOrder`: `Order(1)` also compiles, but it sets the order in a [`FlexLayout`](../layouts/flexlayout.md).
 
 > [!IMPORTANT]
-> On iOS and Mac Catalyst, an item in the overflow menu without `Text` ends the app.
+> On iOS and Mac Catalyst, give every item in the overflow menu a `Text`. Without one, or while a bound text is still `null`, .NET MAUI currently throws an `ArgumentNullException`, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)).
 
 ## Icons
 
@@ -162,7 +162,7 @@ new ToolbarItem()
 - `BadgeText(null)` removes the badge, and `BadgeText("")` shows a dot.
 - Windows shows only whole numbers of 0 or more. Any other text, such as "99+" or "new", is a dot. Format a number with `CultureInfo.InvariantCulture`, as in the first sample.
 - An item in the overflow menu shows no badge.
-- On Windows, .NET MAUI currently cuts off the badge of a font icon, and shows the name twice for an item with a badge and no icon. Use a picture file as the icon.
+- On Windows, use a picture file as the icon of an item with a badge. .NET MAUI currently cuts off the badge of a font icon ([dotnet/maui#42504](https://github.com/dotnet/maui/issues/42504)), and shows the name twice for an item with a badge and no icon ([dotnet/maui#42505](https://github.com/dotnet/maui/issues/42505)).
 
 ## Bindings
 

@@ -105,7 +105,7 @@ A raw message is a `string` that you send between C# and JavaScript:
 | C# to JavaScript | `webView.SendRawMessage(text)` | The `HybridWebViewMessageReceived` event of `window` |
 | JavaScript to C# | `window.HybridWebView.SendRawMessage(text)` | The `RawMessageReceived` event |
 
-Android raises `RawMessageReceived` on a background thread. To change a control in the handler, use `Dispatcher.Dispatch`, as in the first sample.
+Android currently raises `RawMessageReceived` on a background thread, and the app crashes when the handler changes a control there ([dotnet/maui#42498](https://github.com/dotnet/maui/issues/42498)). Use `Dispatcher.Dispatch` for such a change, as in the first sample.
 
 ## Call JavaScript
 
@@ -187,7 +187,7 @@ new HybridWebView()
     .Bind(HybridWebView.HybridRootProperty, static (HelpViewModel vm) => vm.ContentFolder);
 ```
 
-In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows.
+In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app currently crashes when the page loads ([dotnet/maui#42496](https://github.com/dotnet/maui/issues/42496)).
 
 For more, see [Bindings](../bindings.md).
 

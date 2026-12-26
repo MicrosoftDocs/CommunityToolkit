@@ -83,7 +83,7 @@ new ContentPage().ToolbarItems(
         .BindCommand(static (DetailViewModel vm) => vm.DeleteCommand));
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`: without one, .NET MAUI currently throws an `ArgumentNullException` on iOS and Mac Catalyst, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)). To run code of the page instead of a command, use `OnClicked`.
 
 For badges, the order of the items and more, see [Toolbar](toolbar.md). `MenuBarItems` adds menus to the menu bar on Windows and Mac Catalyst, see [Menus](menus.md).
 

@@ -248,7 +248,7 @@ class NotesPage : ContentPage
 }
 ```
 
-The title bar belongs to the window, so it stays when the user goes to another page unless you remove it. To show it again, create a new `TitleBar`. A removed one no longer dims when the window is inactive.
+The title bar belongs to the window, so it stays when the user goes to another page unless you remove it. To show it again, create a new `TitleBar`. If you set a removed one again, it currently no longer dims on Windows when the window is inactive, and no longer follows `FlowDirection` on Windows and Mac Catalyst ([dotnet/maui#42506](https://github.com/dotnet/maui/issues/42506)).
 
 ## Properties
 

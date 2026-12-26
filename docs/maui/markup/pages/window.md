@@ -182,6 +182,8 @@ new Window(new ContentPage())
     .OnStopped(static (_, _) => Console.WriteLine("The window is stopped"));
 ```
 
+On Mac Catalyst, the `OnDeactivated` handler currently doesn't run when the user switches to another app ([dotnet/maui#30093](https://github.com/dotnet/maui/issues/30093)).
+
 For more, see [Events](../events.md).
 
 ## Light and dark theme

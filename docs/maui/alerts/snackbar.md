@@ -58,9 +58,7 @@ When calling `Snackbar.Make()`, its parameter `string message` is required. All 
 The following screenshot shows the resulting Snackbar:
 # [Android](#tab/snackbar-preview-android)
 
-![Screenshot of a Snackbar on Android](../images/alerts/snackbar-android.gif "Snackbar on Android")
-
-This recording uses `TextColor = Colors.Green`.
+![A red Snackbar on Android with white text and a yellow action button below it. It appears at the bottom of the screen and disappears after three seconds.](../images/alerts/snackbar-android.gif "Snackbar on Android")
 
 # [iOS](#tab/snackbar-preview-ios)
 

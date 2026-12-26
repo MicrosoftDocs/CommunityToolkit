@@ -45,7 +45,7 @@ class EventViewModel
 
 ![A purple bar with rounded ends beside the bold title Design review and its time, above a thin gray line](../../images/markup/boxview-event.png)
 
-Each method returns the [`BoxView`](xref:Microsoft.Maui.Controls.BoxView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new BoxView`. [Properties](#properties) lists the methods of the box.
+Each method returns the [`BoxView`](xref:Microsoft.Maui.Controls.BoxView), so you can chain them. Properties without a method go in the braces after `new BoxView`. [Properties](#properties) lists the methods of the box.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

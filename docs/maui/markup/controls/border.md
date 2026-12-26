@@ -46,7 +46,7 @@ class OrderViewModel
 
 ![A card with a gray line and rounded corners around a bold product name and a delivery date](../../images/markup/border-card.png)
 
-Each method returns the [`Border`](xref:Microsoft.Maui.Controls.Border), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Border`. [Properties](#properties) lists the methods of the border.
+Each method returns the [`Border`](xref:Microsoft.Maui.Controls.Border), so you can chain them. Properties without a method go in the braces after `new Border`. [Properties](#properties) lists the methods of the border.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

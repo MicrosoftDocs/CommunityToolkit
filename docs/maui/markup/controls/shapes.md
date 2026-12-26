@@ -51,7 +51,7 @@ class ActivityViewModel
 
 The shapes are [`Rectangle`](xref:Microsoft.Maui.Controls.Shapes.Rectangle), [`RoundRectangle`](xref:Microsoft.Maui.Controls.Shapes.RoundRectangle), [`Ellipse`](xref:Microsoft.Maui.Controls.Shapes.Ellipse), [`Line`](xref:Microsoft.Maui.Controls.Shapes.Line), [`Polygon`](xref:Microsoft.Maui.Controls.Shapes.Polygon), [`Polyline`](xref:Microsoft.Maui.Controls.Shapes.Polyline) and [`Path`](xref:Microsoft.Maui.Controls.Shapes.Path). They're in the `Microsoft.Maui.Controls.Shapes` namespace.
 
-Each method returns the shape, so you can chain them. Properties without a method, such as `Shadow`, go in the braces. [Properties](#properties) lists the methods of the shapes.
+Each method returns the shape, so you can chain them. Properties without a method go in the braces. [Properties](#properties) lists the methods of the shapes.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -61,7 +61,7 @@ class GoalViewModel
 
 ![A gray ring, about two thirds of it covered in green, above a slider](../../images/markup/graphicsview-ring.png)
 
-Each method returns the [`GraphicsView`](xref:Microsoft.Maui.Controls.GraphicsView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new GraphicsView`. [Properties](#properties) lists the view's own property.
+Each method returns the [`GraphicsView`](xref:Microsoft.Maui.Controls.GraphicsView), so you can chain them. Properties without a method go in the braces after `new GraphicsView`. [Properties](#properties) lists the view's own property.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -89,6 +89,96 @@
       "source_path_from_root": "/docs/windows/Triggers/Triggers.md",
       "redirect_url": "/windows/triggers",
       "redirect_document_id": false
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/absolute-layout-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/layouts/absolutelayout",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/automation-properties.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/accessibility",
+      "redirect_document_id": false
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/bindable-layout-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/layouts/bindablelayout",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/bindable-object-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/bindings",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/dynamic-resource-handler-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/resources",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/element-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/text-and-fonts",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/flex-layout-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/layouts/flexlayout",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/grid-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/layouts/grid",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/image-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/controls/image",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/itemsview-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/controls/collectionview",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/label-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/controls/label",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/object-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/assign-and-invoke",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/placeholder-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/controls/entry",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/semantic-properties.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/accessibility",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/style.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/styles",
+      "redirect_document_id": true
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/text-alignment-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/text-and-fonts",
+      "redirect_document_id": false
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/view-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/size-and-position",
+      "redirect_document_id": false
+    },
+    {
+      "source_path_from_root": "/docs/maui/markup/extensions/visual-element-extensions.md",
+      "redirect_url": "/dotnet/communitytoolkit/maui/markup/size-and-position",
+      "redirect_document_id": true
     }
   ]
 }

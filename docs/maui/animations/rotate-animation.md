@@ -2,7 +2,7 @@
 title: RotateAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The RotateAnimation turns a VisualElement by a specified angle from its own rotation and then returns it to the original rotation.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # RotateAnimation
@@ -28,7 +28,7 @@ For use within XAML the `RotateAnimation` must be used in conjunction with the [
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `RotateAnimation` must be used in conjunction with the [
 </ContentPage>
 ```
 
+![The label "Tap this Label" makes one full turn clockwise.](../images/animations/rotate-animation.gif)
+
 ### C#
 
 The `RotateAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

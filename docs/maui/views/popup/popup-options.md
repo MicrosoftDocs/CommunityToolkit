@@ -2,7 +2,7 @@
 title: PopupOptions - .NET MAUI Community Toolkit
 author: bijington
 description: The PopupOptions class provides the ability to customize the appearance and behavior of the Popup.
-ms.date: 10/23/2026
+ms.date: 12/25/2026
 ---
 
 # PopupOptions - Customizing the popup behavior and appearance
@@ -10,6 +10,8 @@ ms.date: 10/23/2026
 The `PopupOptions` class provides the ability to customize the appearance and behavior of the `Popup`.
 
 All of the examples in this page make use of the `SimplePopup` example that is covered at [`Popup`](../Popup.md).
+
+The examples need `using CommunityToolkit.Maui;`, `using CommunityToolkit.Maui.Extensions;` and, for `RoundRectangle` and `Rectangle`, `using Microsoft.Maui.Controls.Shapes;`.
 
 The options that you don't set start with the values of `DefaultPopupOptionsSettings`, which you can change with `SetPopupOptionsDefaults`. A `Popup` that is shown without `PopupOptions` uses these values too. See [Setting Popup Defaults](../Popup.md#setting-popup-defaults) for how they combine with the other settings of a `Popup`.
 
@@ -41,7 +43,7 @@ await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 });
 ```
 
-![Popup page overlay](../../images/views/popup/popup-page-overlay-opaque.png "Popup rendering with an opaque orange background")
+![The SimplePopup over an opaque orange overlay that hides the page, on iOS.](../../images/views/popup/popup-page-overlay-opaque.png "Popup rendering with an opaque orange background")
 
 The above `Popup` renders with an opaque background, to control the opacity modify the alpha property of a `Color`. The following example shows how to set the `PageOverlayColor` to orange with an alpha of 0.5.
 
@@ -52,7 +54,7 @@ await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 });
 ```
 
-![Popup page transparent overlay](../../images/views/popup/popup-page-overlay-translucent.png "Popup rendering with a translucent orange background")
+![The SimplePopup over a translucent orange overlay, through which the page is visible, on iOS.](../../images/views/popup/popup-page-overlay-translucent.png "Popup rendering with a translucent orange background")
 
 ## Customize the Popup Border
 
@@ -70,22 +72,24 @@ await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 });
 ```
 
-![Popup blue border stroke](../../images/views/popup/popup-blue-border.png "Popup rendering with a blue border")
+![The SimplePopup with a blue border and slightly rounded corners, on iOS.](../../images/views/popup/popup-blue-border.png "Popup rendering with a blue border")
 
 For more details on how to customize the `Shape` property see [.NET MAUI Shapes](/dotnet/maui/user-interface/controls/shapes/).
 
 ### Disable the Popup Border
 
-In order to disable the border on a Popup, simply set the `Shape` property to `null`. The following example shows how to achieve this
+In order to disable the border on a Popup, set the `Shape` property to a shape with a `StrokeThickness` of 0. The following example shows how to achieve this
 
 ```csharp
 await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 {
-    Shape = null
+    Shape = new Rectangle { StrokeThickness = 0 }
 });
 ```
 
-![Popup no border](../../images/views/popup/popup-no-border.png "Popup rendering with no border")
+![The SimplePopup without a border and with square corners, on iOS.](../../images/views/popup/popup-no-border.png "Popup rendering with no border")
+
+Setting `Shape` to `null` also removes the border, but on iOS and Mac Catalyst the `Popup` then has no background either.
 
 ## Customize the Popup Shadow
 
@@ -102,7 +106,7 @@ await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 });
 ```
 
-![Popup green shadow](../../images/views/popup/popup-green-shadow.png "Popup rendering with a green shadow")
+![The SimplePopup with a green shadow around it, on iOS.](../../images/views/popup/popup-green-shadow.png "Popup rendering with a green shadow")
 
 For more details on how to customize the `Shadow` property see [.NET MAUI Shadow](/dotnet/maui/user-interface/shadow).
 
@@ -117,21 +121,21 @@ await this.ShowPopupAsync(new SimplePopup(), new PopupOptions
 });
 ```
 
-![Popup no shadow](../../images/views/popup/popup-no-shadow.png "Popup rendering with no shadow")
+![The SimplePopup without a shadow, on iOS.](../../images/views/popup/popup-no-shadow.png "Popup rendering with no shadow")
 
 ## Properties
 
-|Property  |Type  |Description  |
-|---------|---------|---------|
-| `CanBeDismissedByTappingOutsideOfPopup` | `bool` | Gets or sets a value indicating whether the popup can be dismissed by tapping outside of the Popup. On Android - when false the hardware back button is disabled. The popup is dismissed only while this property and the `CanBeDismissedByTappingOutsideOfPopup` property of the `Popup` are both `true`. |
-| `OnTappingOutsideOfPopup` | `Action` | Gets or sets the `Action` to be executed when the user taps outside the `Popup`. |
-| `PageOverlayColor` | `Color` | Gets or sets the `Color` of the overlay behind the `Popup`. |
-| `Shape` | `Shape` | Gets or sets the border shape for the `Popup`. Set this to `null` to remove any border styling. |
-| `Shadow` | `Shadow` | Gets or sets the `Shadow` of the `Popup`. Set this to `null` to remove any shadow. |
+|Property  |Type  |Description  |Default value  |
+|---------|---------|---------|---------|
+| `CanBeDismissedByTappingOutsideOfPopup` | `bool` | Gets or sets a value indicating whether the popup can be dismissed by tapping outside of the Popup. On Android - when false the hardware back button is disabled. The popup is dismissed only while this property and the `CanBeDismissedByTappingOutsideOfPopup` property of the `Popup` are both `true`. | `true` |
+| `OnTappingOutsideOfPopup` | `Action` | Gets or sets the `Action` to be executed when the user taps outside the `Popup`. It runs right before the popup is dismissed, also for the hardware back button on Android. It doesn't run while `CanBeDismissedByTappingOutsideOfPopup` of the `PopupOptions` or the `Popup` is `false`. | `null` |
+| `PageOverlayColor` | `Color` | Gets or sets the `Color` of the overlay behind the `Popup`. | `Colors.Black.WithAlpha(0.3f)` |
+| `Shape` | `Shape` | Gets or sets the border shape for the `Popup`. Set this to `null` to remove any border styling. | A `RoundRectangle` with a `CornerRadius` of 20 and a `LightGray` stroke of thickness 2 |
+| `Shadow` | `Shadow` | Gets or sets the `Shadow` of the `Popup`. Set this to `null` to remove any shadow. | A black `Shadow` with an `Offset` of (20, 20), a `Radius` of 40 and an `Opacity` of 0.8 |
 
 ## Examples
 
-You can find an example of this feature in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Views/Popups/ReturnResultPopup.xaml).
+You can find an example of this feature in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Views/Popup/PopupsPage.xaml.cs).
 
 ## API
 

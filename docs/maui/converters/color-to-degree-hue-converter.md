@@ -2,12 +2,12 @@
 title: ColorToDegreeHueConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToDegreeHueConverter is a one way converter that allows users to convert an incoming Color to the hue component as a value between 0 and 360."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToDegreeHueConverter
 
-The `ColorToDegreeHueConverter` is a one way converter that allows users to convert an incoming `Color` to the **hue** component as a value between 0 and 360. Hue is a degree on the color wheel from 0 to 360. 0 is red, 120 is green, 240 is blue.
+The `ColorToDegreeHueConverter` is a one way converter that allows users to convert an incoming `Color` to the **hue** component as a value between 0 and 360. Hue is a degree on the color wheel from 0 to 360. Red is returned as 360 (the same angle as 0), 120 is green, 240 is blue. Black, white and gray return 0.
 
 The `Convert` method returns the **hue** component as a value between 0 and 360 from the supplied `value`.
 
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToDegreeHueConverter` to d
 
 #### Using the ColorToDegreeHueConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToDegreeHueConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToDegreeHueConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToDegreeHueConverter` can be used as follows in XAML:
 The `ColorToDegreeHueConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToDegreeHueConverterPage : ContentPage
 {
     public ColorToDegreeHueConverterPage()
@@ -63,9 +69,8 @@ class ColorToDegreeHueConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToDegreeHueConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToDegreeHueConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToDegreeHueConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToDegreeHueConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToDegreeHueConverterPage : ContentPage
                 new Label()
                     .Text("The hue component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToDegreeHueConverter())

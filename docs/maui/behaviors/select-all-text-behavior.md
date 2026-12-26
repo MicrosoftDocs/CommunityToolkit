@@ -2,7 +2,7 @@
 title: SelectAllTextBehavior - .NET MAUI Community Toolkit
 author: vhugogarcia
 description: "The SelectAllTextBehavior is a Behavior that will select all text in an Entry, Editor or SearchBar when it becomes focused."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # SelectAllTextBehavior
@@ -45,6 +45,8 @@ The `SelectAllTextBehavior` can be used as follows in XAML:
 The `SelectAllTextBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class SelectAllTextBehaviorPage : ContentPage
 {
     public SelectAllTextBehaviorPage()
@@ -65,6 +67,7 @@ class SelectAllTextBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class SelectAllTextBehaviorPage : ContentPage
@@ -100,7 +103,10 @@ The `SelectAllTextBehavior` also works on a `SearchBar`:
 - **Android:** the platform view is now an `Android.Views.View` (v17.0.0: `EditText`). Override `OnAttachedTo(InputView, Android.Views.View)` and `OnDetachedFrom(InputView, Android.Views.View)` instead of the `EditText` overloads. To get the text field:
 
     ```csharp
-    // using Android.Widget; using Google.Android.Material.TextField; using Microsoft.Maui.Platform;
+    using Android.Widget;
+    using Google.Android.Material.TextField;
+    using Microsoft.Maui.Platform;
+
     var editText = platformView as EditText ?? (platformView as TextInputLayout)?.EditText ?? (platformView as Android.Views.ViewGroup)?.GetFirstChildOfType<EditText>();
     ```
 

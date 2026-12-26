@@ -2,7 +2,7 @@
 title: StateToBooleanConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The StateToBooleanConverter is a one way converter that returns a boolean result based on whether the supplied value is of a specific LayoutState."
-ms.date: 05/17/2022
+ms.date: 12/25/2026
 ---
 
 # StateToBooleanConverter
@@ -40,12 +40,16 @@ The following example shows how to use the converter to change the visibility of
 
 #### Using the StateToBooleanConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `LayoutState` property named `LayoutState` and a command named `ChangeLayoutCommand`.
+
 The `StateToBooleanConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.StateToBooleanConverterPage">
 
     <ContentPage.Resources>
@@ -54,7 +58,7 @@ The `StateToBooleanConverter` can be used as follows in XAML:
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <VerticalStackLayout VerticalOptions="Center">
+    <VerticalStackLayout Padding="20" VerticalOptions="Center">
         <Label
             HorizontalOptions="Center"
             IsVisible="{Binding LayoutState, Converter={StaticResource StateToBooleanConverter}}"
@@ -66,11 +70,15 @@ The `StateToBooleanConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![The text 'The state is Success!' appears above the button after a tap on it.](../images/converters/state-to-bool-converter-success.gif)
+
 ### C#
 
 The `StateToBooleanConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class StateToBooleanConverterPage : ContentPage
 {
     public StateToBooleanConverterPage()
@@ -84,9 +92,8 @@ class StateToBooleanConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(
-                static (ViewModel vm) => vm.LayoutState,
-                converter: new StateToBooleanConverter { StateToCompare = LayoutState.Success }));
+            static (ViewModel vm) => vm.LayoutState,
+            converter: new StateToBooleanConverter { StateToCompare = LayoutState.Success });
 
         var button = new Button
         {
@@ -95,10 +102,11 @@ class StateToBooleanConverterPage : ContentPage
     
         button.SetBinding(
             Button.CommandProperty,
-            nameof(ViewModel.ChangeLayoutCommand));
+            static (ViewModel vm) => vm.ChangeLayoutCommand);
 
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children = 
             {
                 label,
@@ -114,6 +122,7 @@ class StateToBooleanConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class StateToBooleanConverterPage : ContentPage
@@ -122,13 +131,14 @@ class StateToBooleanConverterPage : ContentPage
     {
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children = 
             {
                 new Label()
                     .Text("The state is Success!")
                     .CenterHorizontal()
                     .CenterVertical()
-                    .Bind(
+                    .Bind<Label, ViewModel, LayoutState, bool>(
                         Label.IsVisibleProperty,
                         static (ViewModel vm) => vm.LayoutState,
                         converter: new StateToBooleanConverter { StateToCompare = LayoutState.Success }),

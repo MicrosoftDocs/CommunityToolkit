@@ -2,7 +2,7 @@
 title: Dialog Fragment Service - .NET MAUI Community Toolkit
 author: pictos
 description: The DialogFragmentService provides an easy way to control the behavior of Modal pages in Android.
-ms.date: 10/23/2026
+ms.date: 12/25/2026
 ---
 
 # Dialog Fragment Service
@@ -16,12 +16,15 @@ ms.date: 10/23/2026
 By default the .NET MAUI Community Toolkit doesn't register the `DialogFragmentService`. To let the status bar color and style of the activity apply to modal pages, enable it as follows
 
 ```csharp
+using CommunityToolkit.Maui;
+
 public static class MauiProgram
 {
 
  public static MauiApp CreateMauiApp()
  {
   var builder = MauiApp.CreateBuilder()
+        .UseMauiApp<App>()
         .UseMauiCommunityToolkit(static options =>
         {
             options.SetShouldUseStatusBarBehaviorOnAndroidModalPage(true);
@@ -58,6 +61,10 @@ The following example shows how to present the modals in immersive mode. In orde
 For that, first we will need to create a class that implements the `IDialogFragmentService` interface and customize the method that we need. And make sure this class will only compile for android, otherwise it will fail to build other targets.
 
 ```csharp
+using Android.Views;
+using AndroidX.Fragment.App;
+using CommunityToolkit.Maui.Core;
+
 sealed class MyDialogFragmentService : IDialogFragmentService
 {
     // Omitting other methods
@@ -85,10 +92,11 @@ sealed class MyDialogFragmentService : IDialogFragmentService
         }
         else
         {
-           SystemUiFlags systemUiVisibility = (SystemUiFlags)window.DecorView.SystemUiVisibility;
+           SystemUiFlags systemUiVisibility = window.DecorView.SystemUiFlags;
+           systemUiVisibility |= SystemUiFlags.Fullscreen;
            systemUiVisibility |= SystemUiFlags.HideNavigation;
            systemUiVisibility |= SystemUiFlags.Immersive;
-           window.DecorView.SystemUiVisibility = (StatusBarVisibility)systemUiVisibility;
+           window.DecorView.SystemUiFlags = systemUiVisibility;
         }
     }
 }
@@ -97,12 +105,20 @@ sealed class MyDialogFragmentService : IDialogFragmentService
 After implementing what is needed it's time to register it into the fragment lifecycle callback, the place to do it is inside the `MauiApp` builder. Here's the code snippet:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Core.Services;
+using Microsoft.Maui.LifecycleEvents;
+using Microsoft.Maui.Platform;
+
 public static class MauiProgram
 {
 
  public static MauiApp CreateMauiApp()
  {
-    var builder = MauiApp.CreateBuilder();
+    var builder = MauiApp.CreateBuilder()
+        .UseMauiApp<App>()
+        .UseMauiCommunityToolkit();
+#if ANDROID
     builder.ConfigureLifecycleEvents(static lifecycleBuilder =>
     {
         lifecycleBuilder.AddAndroid(static androidBuilder =>
@@ -123,6 +139,7 @@ public static class MauiProgram
             });
         });
     });
+#endif
         return builder.Build();
     }
 }

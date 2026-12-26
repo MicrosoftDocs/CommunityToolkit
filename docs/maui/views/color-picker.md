@@ -2,7 +2,7 @@
 title: ColorPicker - .NET MAUI Community Toolkit
 author: StephaneDelcroix
 description: "The ColorPicker shows the selected color and lets the user pick another one with the color picker of the platform."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # .NET MAUI ColorPicker
@@ -31,7 +31,7 @@ The `ColorPicker` adds no dependency to your app.
 
 #### Using the ColorPicker
 
-The following example shows how to add a `ColorPicker` that binds its selected color to a view model, and shows that color in a `BoxView`.
+The following example shows how to add a `ColorPicker` that binds its selected color to a view model, and shows that color in a `BoxView`. The view model has a `Color` property `AccentColor`, which raises `PropertyChanged` so that the `BoxView` follows it, and an `ICommand` property `AccentColorChangedCommand`.
 
 ```xml
 <VerticalStackLayout Spacing="12">
@@ -39,13 +39,14 @@ The following example shows how to add a `ColorPicker` that binds its selected c
         SelectedColor="{Binding AccentColor}"
         SupportsAlpha="False"
         Title="Accent color"
-        SelectedColorChangedCommand="{Binding AccentColorChangedCommand}" />
+        SelectedColorChangedCommand="{Binding AccentColorChangedCommand}"
+        HorizontalOptions="Start" />
 
     <BoxView HeightRequest="40" Color="{Binding AccentColor}" />
 </VerticalStackLayout>
 ```
 
-`SelectedColor` binds `TwoWay` by default, so the color the user picks updates `AccentColor`.
+`SelectedColor` binds `TwoWay` by default, so the color the user picks updates `AccentColor`. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ### C#
 
@@ -60,7 +61,8 @@ var colorPicker = new ColorPicker
 {
     SelectedColor = Colors.CornflowerBlue,
     SupportsAlpha = true,
-    Title = "Choose a background color"
+    Title = "Choose a background color",
+    HorizontalOptions = LayoutOptions.Start
 };
 
 colorPicker.SelectedColorChanged += (sender, e) => preview.Color = e.NewColor;

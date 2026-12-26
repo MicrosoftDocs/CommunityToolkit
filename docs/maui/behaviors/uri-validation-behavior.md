@@ -2,7 +2,7 @@
 title: UriValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The UriValidationBehavior is a Behavior that allows users to determine whether or not text input is a valid URI."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # UriValidationBehavior
@@ -58,6 +58,8 @@ The `UriValidationBehavior` can be used as follows in XAML:
 The `UriValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class UriValidationBehaviorPage : ContentPage
 {
     public UriValidationBehaviorPage()
@@ -98,6 +100,7 @@ class UriValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class UriValidationBehaviorPage : ContentPage
@@ -128,7 +131,9 @@ The following screenshot shows the resulting UriValidationBehavior on Android:
 | `MinimumLength` | `int` | The minimum length of the value that will be allowed. |
 | `RegexOptions` | `RegexOptions` | Provides enumerated values to use to set regular expression options. |
 | `RegexPattern` | `string` | The regular expression pattern which the value will have to match before it will be allowed. |
-| `UriKind` | `UriKind` | Determines the type of URI to accept as valid. |
+| `UriKind` | `UriKind` | Determines the type of URI to accept as valid. The default is `RelativeOrAbsolute`, which also accepts relative URIs. |
+
+[!INCLUDE [text decoration flags](../includes/text-decoration-flags.md)]
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]
 

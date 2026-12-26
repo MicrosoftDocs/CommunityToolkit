@@ -2,7 +2,7 @@
 title: WobbleAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The WobbleAnimation sways a VisualElement from side to side with a matching tilt, each sway smaller than the last.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # WobbleAnimation
@@ -28,7 +28,7 @@ For use within XAML the `WobbleAnimation` must be used in conjunction with the [
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `WobbleAnimation` must be used in conjunction with the [
 </ContentPage>
 ```
 
+![The label "Tap this Label" sways to the left and right and tilts, less each time, until it is back in its place.](../images/animations/wobble-animation.gif)
+
 ### C#
 
 The `WobbleAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

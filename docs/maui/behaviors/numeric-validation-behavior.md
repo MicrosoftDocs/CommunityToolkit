@@ -2,7 +2,7 @@
 title: NumericValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The NumericValidationBehavior is a Behavior that allows the user to determine if text input is a valid numeric value."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # NumericValidationBehavior
@@ -29,7 +29,8 @@ The `NumericValidationBehavior` can be used as follows in XAML:
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             x:Class="CommunityToolkit.Maui.Sample.Pages.Behaviors.NumericValidationBehaviorPage">
+             x:Class="CommunityToolkit.Maui.Sample.Pages.Behaviors.NumericValidationBehaviorPage"
+             Padding="20">
 
     <ContentPage.Resources>
         <Style x:Key="InvalidEntryStyle" TargetType="Entry">
@@ -40,7 +41,7 @@ The `NumericValidationBehavior` can be used as follows in XAML:
         </Style>
     </ContentPage.Resources>
 
-    <Entry Keyboard="Numeric">
+    <Entry Keyboard="Numeric" VerticalOptions="Center">
         <Entry.Behaviors>
             <toolkit:NumericValidationBehavior 
                 InvalidStyle="{StaticResource InvalidEntryStyle}"
@@ -55,18 +56,23 @@ The `NumericValidationBehavior` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![An entry on iOS while the user types: 1, 10 and 100 are green, 1000 is red.](../images/behaviors/numeric-validation-behavior-typing.gif)
+
 ### C#
 
 The `NumericValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class NumericValidationBehaviorPage : ContentPage
 {
     public NumericValidationBehaviorPage()
     {
         var entry = new Entry
         {
-            Keyboard = Keyboard.Numeric
+            Keyboard = Keyboard.Numeric,
+            VerticalOptions = LayoutOptions.Center
         };
 
         var validStyle = new Style(typeof(Entry));
@@ -95,6 +101,7 @@ class NumericValidationBehaviorPage : ContentPage
 
         entry.Behaviors.Add(numericValidationBehavior);
 
+        Padding = 20;
         Content = entry;
     }
 }
@@ -105,15 +112,18 @@ class NumericValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class NumericValidationBehaviorPage : ContentPage
 {
     public NumericValidationBehaviorPage()
     {
+        Padding = 20;
         Content = new Entry
         {
-            Keyboard = Keyboard.Numeric
+            Keyboard = Keyboard.Numeric,
+            VerticalOptions = LayoutOptions.Center
         }.Behaviors(new NumericValidationBehavior
         {
             InvalidStyle = new Style<Entry>(Entry.TextColorProperty, Colors.Red),
@@ -131,10 +141,11 @@ class NumericValidationBehaviorPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| `MaximumDecimalPlaces` | `double` | The maximum number of decimal places that will be allowed. |
-| `MinimumDecimalPlaces` | `double` | The minimum number of decimal places that will be allowed. |
+| `MaximumDecimalPlaces` | `int` | The maximum number of decimal places that will be allowed. |
+| `MinimumDecimalPlaces` | `int` | The minimum number of decimal places that will be allowed. |
 | `MaximumValue` | `double` | The maximum numeric value that will be allowed. |
 | `MinimumValue` | `double` | The minimum numeric value that will be allowed. |
+| `Interval` | `double?` | Only multiples of this number are valid, counted from 0. For example, `0.25` allows 1.5 and 1.75 but not 1.6. The default, `null`, sets no interval. |
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]
 

@@ -2,7 +2,7 @@
 title: CompareConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The CompareConverter is a one way converter that takes an incoming value implementing IComparable, compares to a specified value, and returns the comparison result."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # CompareConverter
@@ -30,35 +30,44 @@ The converter compares `string` values with the collation of the binding's cultu
 
 #### Using the CompareConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `double` property named `MyValue`.
+
 The `CompareConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.CompareConverterPage">
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <x:Int32 x:Key="Threshold">50</x:Int32>
-            <Color x:Key="EqualOrGreaterThanThresholdColor">LightGreen</Color>
-            <Color x:Key="SmallerThanThresholdColor">PaleVioletRed</Color>
+            <x:Double x:Key="Threshold">50</x:Double>
+            <Color x:Key="SmallerThanThresholdColor">LightGreen</Color>
+            <Color x:Key="EqualOrGreaterThanThresholdColor">PaleVioletRed</Color>
 
             <toolkit:CompareConverter
                 x:Key="CompareConverter"
                 ComparisonOperator="Smaller"
                 ComparingValue="{StaticResource Threshold}"
-                TrueObject="{StaticResource EqualOrGreaterThanThresholdColor}"
-                FalseObject="{StaticResource SmallerThanThresholdColor}" />
+                TrueObject="{StaticResource SmallerThanThresholdColor}"
+                FalseObject="{StaticResource EqualOrGreaterThanThresholdColor}" />
         </ResourceDictionary>
     </ContentPage.Resources>
 
     <Label
         Text="The background of this label will be green if the value entered is less than 50, and red otherwise." 
+        TextColor="Black"
+        Padding="20"
+        VerticalOptions="Center"
         BackgroundColor="{Binding MyValue, Converter={StaticResource CompareConverter}}" />
 
 </ContentPage>
 ```
+
+![A label with a light green background, because MyValue is 20.](../images/converters/compare-converter-smaller.png)
 
 > [!NOTE]
 > In order to provide more concise XAML when using the converter it is recommended to create a sub-class of the `CompareConverter`. The following example shows how this can be achieved based on the original example.
@@ -68,6 +77,8 @@ The `CompareConverter` can be used as follows in XAML:
 The following example shows how to create your own `CompareConverter` implementation that will compare `double` values and return a `Color` based on the result of the comparison.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 namespace CommunityToolkit.Maui.Sample.Converters;
 
 public sealed class CompareDoubleToColorConverter : CompareConverter<double, Color>
@@ -81,11 +92,13 @@ It is then possible to use that converter in XAML as follows:
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:converters="clr-namespace:CommunityToolkit.Maui.Sample.Converters"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.CompareConverterPage">
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <toolkit:CompareConverter
+            <converters:CompareDoubleToColorConverter
                 x:Key="CompareConverter"
                 ComparisonOperator="Smaller"
                 ComparingValue="50"
@@ -96,6 +109,9 @@ It is then possible to use that converter in XAML as follows:
 
     <Label
         Text="The background of this label will be green if the value entered is less than 50, and red otherwise." 
+        TextColor="Black"
+        Padding="20"
+        VerticalOptions="Center"
         BackgroundColor="{Binding MyValue, Converter={StaticResource CompareConverter}}" />
 
 </ContentPage>
@@ -106,6 +122,7 @@ It is then possible to use that converter in XAML as follows:
 The `CompareConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class CompareConverterPage : ContentPage
 {
@@ -113,20 +130,22 @@ class CompareConverterPage : ContentPage
     {
         var label = new Label
         {
-            Text = "The background of this label will be green if the value entered is less than 50, and red otherwise."
+            Text = "The background of this label will be green if the value entered is less than 50, and red otherwise.",
+            TextColor = Colors.Black,
+            Padding = 20,
+            VerticalOptions = LayoutOptions.Center
         };
 
         label.SetBinding(
             Label.BackgroundColorProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyValue,
-                converter: new CompareConverter
-                {
-                    ComparisonOperator = OperatorType.Smaller,
-                    ComparingValue = 50,
-                    TrueObject = Colors.LightGreen,
-                    FalseObject = Colors.PaleVioletRed
-                }));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new CompareConverter
+            {
+                ComparisonOperator = CompareConverter.OperatorType.Smaller,
+                ComparingValue = 50.0,
+                TrueObject = Colors.LightGreen,
+                FalseObject = Colors.PaleVioletRed
+            });
 
         Content = label;
     }
@@ -138,6 +157,7 @@ class CompareConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class CompareConverterPage : ContentPage
@@ -146,13 +166,16 @@ class CompareConverterPage : ContentPage
     {
         Content = new Label()
             .Text("The background of this label will be green if the value entered is less than 50, and red otherwise.")
-            .Bind(
+            .TextColor(Colors.Black)
+            .Padding(20)
+            .CenterVertical()
+            .Bind<Label, ViewModel, double, Color>(
                 Label.BackgroundColorProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new CompareConverter
                 {
-                    ComparisonOperator = OperatorType.Smaller,
-                    ComparingValue = 50,
+                    ComparisonOperator = CompareConverter.OperatorType.Smaller,
+                    ComparingValue = 50.0,
                     TrueObject = Colors.LightGreen,
                     FalseObject = Colors.PaleVioletRed
                 });
@@ -164,7 +187,7 @@ class CompareConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| ComparisonOperator | `OperatorType` | The type of casing to apply to the `string` value. |
+| ComparisonOperator | `OperatorType` | The comparison to make between the value and `ComparingValue`. The default is `NotEqual`. |
 | ComparingValue | `IComparable` | The value to compare against. |
 | FalseObject | `object` | The result to return if the comparison results in a `false` comparison. |
 | TrueObject | `object` | The result to return if the comparison results in a `true` comparison. |

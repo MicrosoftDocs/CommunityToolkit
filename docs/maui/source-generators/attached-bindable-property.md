@@ -2,7 +2,7 @@
 title: AttachedBindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [AttachedBindableProperty<T>] attribute generates an attached BindableProperty with its Get and Set methods."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # AttachedBindableProperty attribute
@@ -29,6 +29,8 @@ Rules:
 ## Syntax
 
 ### C#
+
+The examples on this page need `using CommunityToolkit.Maui;`.
 
 This example is from the Sample app. It declares two attached properties on a `static` class. The Sample also declares the two property fields and the getters, so its own XAML can use them (see [XAML source generation](xaml-source-generation.md)). A class that only C# code or another project uses needs neither.
 
@@ -74,6 +76,8 @@ public partial class GlobalConstructorHost : View
 ```
 
 ### XAML
+
+`views` is the XML namespace of the class, for example `xmlns:views="clr-namespace:MyLittleApp.Views"`. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xaml
 <Label Text="Emphasis 3" views:BindablePropertyDemoEmphasis.Emphasis="3" />

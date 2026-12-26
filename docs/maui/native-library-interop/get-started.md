@@ -2,7 +2,7 @@
 title: Getting Started with Native Library Interop
 author: rachelkang
 description: Getting Started with Native Library Interop using the starter template and build tasks from Maui.NativeLibraryInterop.
-ms.date: 06/18/2024
+ms.date: 12/25/2026
 ---
 
 # Getting started with Native Library Interop
@@ -15,8 +15,8 @@ These instructions outline the basic steps, key decision points, and guiding exa
 
 Install prerequisites:
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
-- [.NET MAUI workload](https://github.com/dotnet/core/blob/main/release-notes/6.0/install-maui.md#cli-installation) (via Visual Studio or CLI ```dotnet workload install maui```)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- [.NET MAUI workload](/dotnet/maui/get-started/installation) (via Visual Studio or CLI ```dotnet workload install maui```)
 - [Android SDK](https://developer.android.com/tools)
 - [Android Studio](https://developer.android.com/studio)
 - [Objective Sharpie](/dotnet/maui/ios/objective-sharpie/get-started) (used to manually generate the C# APIs on macOS with Apple Silicon; install with `dotnet tool install -g Sharpie.Bind.Tool`)
@@ -27,7 +27,7 @@ Install prerequisites:
 
 > [!NOTE]
 >
-> It's possible to install the [Android SDK](https://developer.android.com/tools) and/or the [Xcode Command Line Tools](https://developer.apple.com/download/all/?q=command%20line%20tools) in a standalone manner. However, installation of the [Xcode Command Line Tools](https://developer.apple.com/download/all/?q=command%20line%20tools) is typically handled via [Xcode](https://developer.apple.com/xcode/). Likewise, [Android SDK](https://developer.android.com/tools) installation is also typically handled via [Android Studio](https://developer.android.com/studio) and/or the [.NET MAUI VS Code Extension](https://aka.ms/mauidevkit-marketplace) as-per the [.NET MAUI Getting Started](/dotnet/maui/get-started/installation?view=net-maui-8.0&tabs=visual-studio-code#install-visual-studio-code-and-the-net-maui-extension&preserve-view=true) documentation.
+> It's possible to install the [Android SDK](https://developer.android.com/tools) and/or the [Xcode Command Line Tools](https://developer.apple.com/download/all/?q=command%20line%20tools) in a standalone manner. However, installation of the [Xcode Command Line Tools](https://developer.apple.com/download/all/?q=command%20line%20tools) is typically handled via [Xcode](https://developer.apple.com/xcode/). Likewise, [Android SDK](https://developer.android.com/tools) installation is also typically handled via [Android Studio](https://developer.android.com/studio) and/or the [.NET MAUI VS Code Extension](https://aka.ms/mauidevkit-marketplace) as-per the [.NET MAUI Getting Started](/dotnet/maui/get-started/installation?tabs=visual-studio-code#install-visual-studio-code) documentation.
 
 ## Create a new binding
 
@@ -39,11 +39,13 @@ The **template** includes starter .NET for Android and .NET for iOS binding libr
 
 Update the binding libraries to reflect the target platforms and .NET version as needed in your .NET app.
 
+The template targets .NET 9. In the two binding projects, change `TargetFramework` (Android) and `TargetFrameworks` (iOS and Mac Catalyst) to your .NET version, for example `net11.0-android` and `net11.0-ios;net11.0-maccatalyst`. In the Android binding project, also set `SupportedOSPlatformVersion` to `24.0`. Delete _template/NuGet.Config_: its package source refuses access, and `dotnet build` can stop with the error `NU1301`. The binding projects need only nuget.org.
+
 > [!NOTE]
 >
-> For example: If you aim to create only an iOS binding using .NET 9, you can:
+> For example: If you aim to create only an iOS binding using .NET 11, you can:
 > 1. Delete the Android binding library at _template/android/NewBinding.Android.Binding_, and
-> 1. Update the target framework in _template/macios/NewBinding.MaciOS.Binding/NewBinding.MaciOS.Binding.csproj_ to be set to `net9.0-ios`.
+> 1. Update the target framework in _template/macios/NewBinding.MaciOS.Binding/NewBinding.MaciOS.Binding.csproj_ to be set to `net11.0-ios`.
 
 ### Set up the native wrapper projects and libraries
 
@@ -69,12 +71,12 @@ The Android Studio project is located at _template/android/native_.
 
 Update the Android Studio project to reflect the target versions supported in your .NET app.
 
-1. Navigate to the _build.gradle.kts (:app)_ file
+1. Navigate to the _build.gradle.kts (:newbinding)_ file
 1. Update the `compileSdk` version as needed
 
 Bring in the Android native library through gradle
 
-1. Add the package dependency in the dependencies block of the _build.gradle.kts (:app)_ file.
+1. Add the package dependency in the dependencies block of the _build.gradle.kts (:newbinding)_ file.
 1. Add the repository to the `dependencyResolutionManagement` `repositories` block in the _settings.gradle.kts_ file.
 1. Sync project with gradle files (via the button in the upper right corner of Android Studio).
 
@@ -94,13 +96,13 @@ Back on the .NET side, we are now ready to interop with the native library:
 
 1. Run `dotnet build` from _template/macios/NewBinding.MaciOS.Binding_ to test everything is plugged in correctly and good to go.
 1. Use Objective Sharpie to generate the C# bindings for your Swift API updates:
-    1. Navigate to _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net9.0-ios/NewBinding.MaciOS.Binding.resources/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework_ in your MaciOS binding projects output folder.
+    1. Go to _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios_, the output folder of your MaciOS binding project, and unpack the native framework with `unzip -o NewBinding.MaciOS.Binding.resources.zip -d unzipped`. Then go to _unzipped/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework_.
     1. Run `xcodebuild -showsdks` to get a list of installed SDKs. Select the SDK that aligns with the platform you are targeting, for example `iphoneos` for an iOS device.
     1. Run `sharpie bind` against the Swift-generated Objective-C header in the xcframework created by the binding project. Use `--header` with an absolute path so Objective Sharpie parses the header as Objective-C and includes its declarations when applying `--scope`:
         ```bash
         sharpie bind --output=sharpie-out --namespace=NewBindingMaciOS --sdk=iphoneos --scope=Headers --header="$PWD/Headers/NewBinding-Swift.h"
         ```
-    1. Update the contents of _template/macios/NewBinding.MaciOS.Binding/ApiDefinition.cs_ by replacing it with the contents of _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net9.0-ios/NewBinding.MaciOS.Binding.resources/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework/sharpie-out/ApiDefinition.cs_ and tweaking as desired (e.g. naming).
+    1. Update the contents of _template/macios/NewBinding.MaciOS.Binding/ApiDefinition.cs_ by replacing it with the contents of _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios/unzipped/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework/sharpie-out/ApiDefinition.cs_ and tweaking as desired (e.g. naming).
     1. Run `dotnet build` from _template/macios/NewBinding.MaciOS.Binding_ again.
 
 See also the [Objective Sharpie documentation](/dotnet/maui/ios/objective-sharpie/get-started) to learn more about this tool.
@@ -115,7 +117,7 @@ On the native side, make updates in _template/android/native/newbinding/src/main
 
 Back on the .NET side, we are now ready to interop with the native library:
 1. Run `dotnet build` from _template/android/NewBinding.Android.Binding_ to test everything is plugged in correctly and good to go. (Note: This step will require that you have JDK 17 installed)
-1. Reference any Android binding dependencies by adding an `@(AndroidMavenLibrary)` item to _template/sample/MauiSample.csproj_ for each maven dependency being bound in your native Android project. This will enable Java dependency verification for your project and cause subsequent builds to produce build warnings or errors for missing dependencies. You can address these warnings/errors by adding `@(AndroidMavenLibrary)` or `@(PackageReference)` elements as suggested to satisfy the java dependency chain for the native library you are binding. (Note: The gradle/maven dependencies often need to be explicitly referenced, as they are not automatically bundled into your library.)
+1. Reference any Android binding dependencies by adding an `@(AndroidMavenLibrary)` item to the project file of your app for each maven dependency being bound in your native Android project. This will enable Java dependency verification for your project and cause subsequent builds to produce build warnings or errors for missing dependencies. You can address these warnings/errors by adding `@(AndroidMavenLibrary)` or `@(PackageReference)` elements as suggested to satisfy the java dependency chain for the native library you are binding. (Note: The gradle/maven dependencies often need to be explicitly referenced, as they are not automatically bundled into your library.)
 
 ```xml
 <ItemGroup Condition="$(TargetFramework.Contains('android'))">
@@ -130,9 +132,9 @@ See also the [AndroidMavenLibrary reference](/dotnet/android/binding-libs/advanc
 
 ### Consume the APIs in your .NET app
 
-The **template** includes a .NET MAUI sample app at _template/sample/MauiSample_, which references the .NET binding projects and makes the native libraries immediately ready to use!
+The **template** includes a .NET MAUI sample app at _template/sample_, which references the .NET binding projects. The sample app targets .NET 9 and doesn't build with the .NET 11 SDK yet.
 
-If you are interested in using your own .NET MAUI, .NET for Android, .NET for iOS, and/or .NET for Mac Catalyst apps, however, you may do so by modifying your .NET app project files to reference the binding libraries:
+Use your own .NET 11 app instead: .NET MAUI, .NET for Android, .NET for iOS, or .NET for Mac Catalyst. Modify your .NET app project files to reference the binding libraries, and adjust the paths to the location of your app:
 
 ```xml
 <!-- Reference to MaciOS Binding project -->
@@ -171,13 +173,14 @@ public class MauiFIRMessaging : NSObject {
 ```
 
 > [!NOTE]
-> Native wrapper API types which will be used by the .NET Binding must be declared as `public` and need to be annoted with `@objc(NameOfType)` and methods also need to be `public`, and can also benefit from similar annotations `@objc(methodName:parameter1:)` where the name and parameters are specified which help influence the binding which objective sharpie will generate.
+> Native wrapper API types which will be used by the .NET Binding must be declared as `public` and need to be annotated with `@objc(NameOfType)` and methods also need to be `public`, and can also benefit from similar annotations `@objc(methodName:parameter1:)` where the name and parameters are specified which help influence the binding which objective sharpie will generate.
 
 You can see in this method that the public API surface only uses types which .NET for iOS is already aware of: `NSData`, `String`, `NSError` and a callback.
 
 In the `Firebase.MaciOS.Binding` project, the _ApiDefinitions.cs_ file contains the binding definition for this native wrapper API:
 
 ```csharp
+#nullable enable
 using System;
 using Foundation;
 
@@ -193,6 +196,7 @@ namespace Firebase
         void Register (NSData apnsToken, Action<string?, NSError?> completion);
         // ...
     }
+}
 ```
 
 Let's say you want to add a method for unregistering.  The Swift code would look something like this:
@@ -218,7 +222,7 @@ In this case, the changes to _ApiDefinitions.cs_ would be:
 [Static]
 [Export("unregister:")]
 [Async]
-void UnRegister(Action completion);
+void Unregister(Action<NSError?> completion);
 ```
 
 Once you've made these changes, you can rebuild the Binding project, and the new API will be ready to use from your .NET MAUI project.
@@ -228,7 +232,7 @@ Once you've made these changes, you can rebuild the Binding project, and the new
 
 ### Android
 
-Inside the Android Studio project you will find a module directory which contains a java file definining the public API surface for the binding.  For example, the `initialize` method for Facebook is defined as below:
+Inside the Android Studio project you will find a module directory which contains a java file defining the public API surface for the binding.  For example, the `initialize` method for Facebook is defined as below:
 
 ```java
 package com.microsoft.mauifacebook;

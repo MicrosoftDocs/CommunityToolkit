@@ -5,6 +5,8 @@ items:
   items:
     - name: Get started
       href: get-started.md
+    - name: Options
+      href: options.md
     - name: Trimming and Native AOT
       href: trimming-and-native-aot.md
 - name: "Alerts"
@@ -59,6 +61,8 @@ items:
       href: behaviors/icon-tint-color-behavior.md
     - name: "ImageTouchBehavior"
       href: behaviors/image-touch-behavior.md
+    - name: ImpliedOrderGridBehavior
+      href: behaviors/implied-order-grid-behavior.md
     - name: MaskedBehavior
       href: behaviors/masked-behavior.md
     - name: "MaxLengthReachedBehavior"
@@ -113,6 +117,8 @@ items:
       href: converters/color-to-degree-hue-converter.md
     - name: "ColorToGrayScaleColorConverter"
       href: converters/color-to-gray-scale-color-converter.md
+    - name: "ColorToHexArgbStringConverter"
+      href: converters/color-to-hex-argb-string-converter.md
     - name: "ColorToHexRgbStringConverter"
       href: converters/color-to-hex-rgb-string-converter.md
     - name: "ColorToHexRgbaStringConverter"
@@ -187,12 +193,14 @@ items:
       href: converters/multi-math-expression-converter.md
     - name: "SelectedItemEventArgsConverter"
       href: converters/selected-item-eventargs-converter.md
-    - name: "StateToBoolConverter"
+    - name: "StateToBooleanConverter"
       href: converters/state-to-bool-converter.md
     - name: "StringToListConverter"
       href: converters/string-to-list-converter.md
     - name: "TextCaseConverter"
       href: converters/text-case-converter.md
+    - name: "TimeSpanToSecondsConverter"
+      href: converters/time-span-to-seconds-converter.md
     - name: "VariableMultiValueConverter"
       href: converters/variable-multi-value-converter.md
 - name: "Essentials"
@@ -229,6 +237,8 @@ items:
       href: imagesources/GravatarImageSource.md
 - name: "Layouts"
   items:
+    - name: Overview
+      href: layouts/index.md
     - name: "DockLayout"
       href: layouts/DockLayout.md
     - name: "StateContainer"

@@ -2,7 +2,7 @@
 title: Views - .NET MAUI Community Toolkit
 author: jfversluis
 description: The .NET MAUI Community Toolkit extends .NET MAUI controls.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Views
@@ -28,6 +28,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable vie
 | [`Map (Removed)`](Map.md) | The Windows `Map` implementation was removed in the .NET 11 release. Use the `Map` control from .NET MAUI instead. |
 | [`MediaElement`](MediaElement.md) | The `MediaElement` is a view for playing multimedia such as audio and video. |
 | [`Popup`](Popup.md) | The `Popup` view allows developers to build their own custom UI and present it to their users. |
-| [`RatingView`](RatingView.md) | The `RatingView` is an ItemTemplate designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms. |
+| [`PopupService`](popup-service.md) | The `PopupService` shows and closes popups from a view model. |
+| [`RatingView`](RatingView.md) | The `RatingView` is a control designed to provide developers with a flexible and customizable rating mechanism, similar to those used on popular review and feedback platforms. |
 | [`SegmentedControl`](segmented-control.md) | The `SegmentedControl` shows a horizontal row of mutually exclusive text segments, of which at most one is selected. |
 | [`SemanticOrderView`](semantic-order-view.md) | The `SemanticOrderView` provides the ability to control the order of VisualElements for screen readers and improve the Accessibility of an application. |

@@ -2,20 +2,22 @@
 title: EnumToBoolConverter - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The EnumToBoolConverter is a one way converter that allows you to convert an Enum to a corresponding bool based on whether it is equal to a set of supplied enum values."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # EnumToBoolConverter
 
 The `EnumToBoolConverter` is a one way converter that allows you to convert an `Enum` to a corresponding `bool` based on whether it is equal to a set of supplied enum values. It is useful when binding a collection of values representing an enumeration type to a boolean control property like the `IsVisible` property.
 
-The `Convert` method returns the supplied `value` converted to an `bool` based on whether the `value` is equal to any of the defined `TrueValues` or the supplied `CommandParameter`.
+The `Convert` method returns the supplied `value` converted to an `bool` based on whether the `value` is equal to any of the defined `TrueValues` or the supplied `ConverterParameter`.
 
 The `ConvertBack` method is not supported.
 
+For a `[Flags]` enum the result is `true` when the `ConverterParameter`, or one of the `TrueValues`, contains all flags of the bound value.
+
 > [!NOTE]
 > Note that the 'true' value to compare to can be supplied in the following ways:
-> 1. as the `TrueValue` property on the converter.
+> 1. as the `TrueValues` property on the converter.
 > 1. as the `ConverterParameter` in the converter binding,
 > 
 > Note that the `TrueValues` property will take precedence over the `ConverterParameter` option.
@@ -46,6 +48,8 @@ public enum MyDevicePlatform
 
 #### Using the EnumToBoolConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a list of `MyDevicePlatform` values named `Platforms` and a `MyDevicePlatform` property named `SelectedPlatform`.
+
 The `EnumToBoolConverter` can be used as follows in XAML:
 
 ```xaml
@@ -53,6 +57,7 @@ The `EnumToBoolConverter` can be used as follows in XAML:
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:mylittleapp="clr-namespace:MyLittleApp"
+             x:DataType="mylittleapp:ViewModel"
              x:Class="MyLittleApp.MainPage">
     <ContentPage.Resources>
          <ResourceDictionary>
@@ -65,7 +70,7 @@ The `EnumToBoolConverter` can be used as follows in XAML:
          </ResourceDictionary>
     </ContentPage.Resources>
 
-    <VerticalStackLayout>
+    <VerticalStackLayout Padding="20">
         <Picker ItemsSource="{Binding Platforms}"
                 SelectedItem="{Binding SelectedPlatform}" />
         <Label IsVisible="{Binding SelectedPlatform, Converter={StaticResource MobileConverter}}"
@@ -74,12 +79,16 @@ The `EnumToBoolConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![The label below the picker appears when the picker value changes from Windows to Android.](../images/converters/enum-to-bool-converter-picker.gif)
+
 It is also possible to pass the converter parameter:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:mylittleapp="clr-namespace:MyLittleApp"
+             x:DataType="mylittleapp:ViewModel"
              x:Class="MyLittleApp.MainPage">
     <ContentPage.Resources>
          <ResourceDictionary>
@@ -87,10 +96,10 @@ It is also possible to pass the converter parameter:
          </ResourceDictionary>
     </ContentPage.Resources>
 
-    <VerticalStackLayout>
+    <VerticalStackLayout Padding="20">
         <Picker ItemsSource="{Binding Platforms}"
                 SelectedItem="{Binding SelectedPlatform}" />
-        <Label IsVisible="{Binding SelectedPlatform, Converter={StaticResource PlatformConverter}, ConverterParameter={x:Static vm:MyDevicePlatform.Windows}}"
+        <Label IsVisible="{Binding SelectedPlatform, Converter={StaticResource PlatformConverter}, ConverterParameter={x:Static mylittleapp:MyDevicePlatform.Windows}}"
                Text="I am visible when the Picker value is Windows."/>
     </VerticalStackLayout>
 </ContentPage>
@@ -101,6 +110,8 @@ It is also possible to pass the converter parameter:
 The `EnumToBoolConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class EnumToBoolConverterPage : ContentPage
 {
     public EnumToBoolConverterPage()
@@ -116,13 +127,13 @@ class EnumToBoolConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(
-                static (ViewModel vm) => vm.SelectedPlatform,
-                converter: new EnumToBoolConverter(),
-                converterParameter: MyDevicePlatform.Windows));
+            static (ViewModel vm) => vm.SelectedPlatform,
+            converter: new EnumToBoolConverter(),
+            converterParameter: MyDevicePlatform.Windows);
 
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children = { picker, label }
         };
     }
@@ -134,6 +145,7 @@ class EnumToBoolConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class EnumToBoolConverterPage : ContentPage
@@ -142,6 +154,7 @@ class EnumToBoolConverterPage : ContentPage
     {
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children = 
             {
                 new Picker()
@@ -150,15 +163,17 @@ class EnumToBoolConverterPage : ContentPage
                         static (ViewModel vm) => vm.Platforms)
                     .Bind(
                         Picker.SelectedItemProperty,
-                        static (ViewModel vm) => vm.SelectedPlatform),
+                        static (ViewModel vm) => vm.SelectedPlatform,
+                        static (ViewModel vm, MyDevicePlatform platform) => vm.SelectedPlatform = platform),
 
                 new Label()
                     .Text("I am visible when the Picker value is Windows.")
                     .Bind(
                         Label.IsVisibleProperty,
-                        static (ViewModel vm) => vm.SelectedPlatform,
-                        converter: new EnumToBoolConverter(),
-                        converterParameter: MyDevicePlatform.Windows)
+                        BindingBase.Create(
+                            static (ViewModel vm) => vm.SelectedPlatform,
+                            converter: new EnumToBoolConverter(),
+                            converterParameter: MyDevicePlatform.Windows))
             }
         };
     }

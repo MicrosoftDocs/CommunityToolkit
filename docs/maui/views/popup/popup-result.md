@@ -2,7 +2,7 @@
 title: Popup<T> - .NET MAUI Community Toolkit
 author: bijington
 description: Popup<T> enables developers to return a value from a popup when it is dismissed.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Returning a value from a Popup
@@ -52,6 +52,10 @@ The use of `x:TypeArguments` in XAML makes it possible to supply the type parame
 ##### XAML Code-Behind File
 
 ```csharp
+using CommunityToolkit.Maui.Views;
+
+namespace MyProject;
+
 public partial class ReturnResultPopup : Popup<bool>
 {
     public ReturnResultPopup()
@@ -74,7 +78,7 @@ public partial class ReturnResultPopup : Popup<bool>
 The use of `Popup<bool>` must match the definition in the XAML through the use of `x:TypeArguments`.
 
 > [!IMPORTANT]
-> If the code behind file is not created along with the call to `InitializeComponent`, then an exception will be thrown when trying to display your `Popup`.
+> If the constructor in the code-behind file doesn't call `InitializeComponent`, the `Popup` is displayed without its content.
 
 ### Building a Popup in C#
 
@@ -126,7 +130,11 @@ The `CloseAsync` method allows for a value to be supplied, this will be the resu
 In order to await the result, the `ShowPopupAsync` method must be used as follows:
 
 ```csharp
-using CommunityToolkit.Maui.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Extensions;
+
+namespace MyProject;
 
 public class MyPage : ContentPage
 {

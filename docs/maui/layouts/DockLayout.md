@@ -2,14 +2,14 @@
 title: DockLayout - .NET MAUI Community Toolkit
 author: profix898
 description: The DockLayout is a layout where views can be docked to the sides (top, left, right, bottom) of the layout container.
-ms.date: 11/04/2022
+ms.date: 12/25/2026
 ---
 
 # DockLayout
 
 `DockLayout` is a layout where views can be docked to the sides of the layout container.
 
-The image below shows how a `DockLayout` is conceptually structured. Child views are docked at one of 4 possible docking positions: *Top*, *Bottom*, *Left* or *Right* (equivalent to `DockPosition.Top`, `DockPosition.Bottom`, `DockPosition.Left`, and `DockPosition.Right`). Views that are not explicitly docked (or with `DockPosition.None`) are displayed at the center (or between *Top* / *Bottom* and *Left* / *Right* positions).
+The image below shows how a `DockLayout` is conceptually structured. Child views are docked at one of 4 possible docking positions: *Top*, *Bottom*, *Left* or *Right* (equivalent to `DockPosition.Top`, `DockPosition.Bottom`, `DockPosition.Left`, and `DockPosition.Right`). Views that are not explicitly docked (or with `DockPosition.None`) are displayed at the center (or between *Top* / *Bottom* and *Left* / *Right* positions). Views are placed in the order in which they are added, so add the view for the center last. An undocked view that isn't last is placed like *Top*, and the last view fills the remaining space whatever its `DockPosition`, unless `ShouldExpandLastChild` is `false`.
 
 ![DockLayout concept](../images/layouts/DockLayout.svg)
 
@@ -36,13 +36,15 @@ A basic `DockLayout` can be created in XAML as shown here:
     <toolkit:DockLayout>
         <Button toolkit:DockLayout.DockPosition="Top" Text="Top" HeightRequest="50" />
         <Button toolkit:DockLayout.DockPosition="Bottom" Text="Bottom" HeightRequest="70" />
-        <Button toolkit:DockLayout.DockPosition="Left" Text="Left" WidthRequest="80" />
-        <Button toolkit:DockLayout.DockPosition="Right" Text="Right" WidthRequest="90" />
-        <Button Text="Center" />
+        <Button toolkit:DockLayout.DockPosition="Left" Text="Left" WidthRequest="80" BackgroundColor="Teal" />
+        <Button toolkit:DockLayout.DockPosition="Right" Text="Right" WidthRequest="90" BackgroundColor="Teal" />
+        <Button Text="Center" BackgroundColor="Gray" />
     </toolkit:DockLayout>
     
 </ContentPage>
 ```
+
+![Five buttons fill the page on iOS: Top and Bottom over the whole width, and Left, Center and Right side by side between them.](../images/layouts/docklayout-buttons.png)
 
 For *Left* / *Right* docking, a `WidthRequest` should be specified. For *Top* / *Bottom* docking, a `HeightRequest` defines the size of the child view along the docking direction. The orthogonal directions are always calculated implicitly by the `DockLayout` manager.
 
@@ -51,6 +53,7 @@ For *Left* / *Right* docking, a `WidthRequest` should be specified. For *Top* / 
 A `DockLayout` can be constructed conveniently in C# as shown here:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Layouts;
 
 var page = new ContentPage
@@ -59,9 +62,9 @@ var page = new ContentPage
     {
         { new Button { Text = "Top", HeightRequest = 50 }, DockPosition.Top },
         { new Button { Text = "Bottom", HeightRequest = 70 }, DockPosition.Bottom },
-        { new Button { Text = "Left", WidthRequest = 80 }, DockPosition.Left },
-        { new Button { Text = "Right", WidthRequest = 90 }, DockPosition.Right },
-        { new Button { Text = "Center" } },
+        { new Button { Text = "Left", WidthRequest = 80, BackgroundColor = Colors.Teal }, DockPosition.Left },
+        { new Button { Text = "Right", WidthRequest = 90, BackgroundColor = Colors.Teal }, DockPosition.Right },
+        { new Button { Text = "Center", BackgroundColor = Colors.Gray } },
     }
 };
 ```
@@ -70,7 +73,7 @@ Note: `DockPosition.None` is the default and can be omitted.
 
 ## Setting the dock position
 
-To set the docking position from C#, use `DockLayout.SetDockPosition(IView, DockPosition)` to apply the attached `DockPosition` property.
+To set the docking position from C#, use `DockLayout.SetDockPosition(BindableObject, DockPosition)` to apply the attached `DockPosition` property.
 
 ```csharp
 var button = new Button { Text = "Top", HeightRequest = 50 };

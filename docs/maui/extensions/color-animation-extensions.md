@@ -2,7 +2,7 @@
 title: ColorAnimationExtensions - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorAnimationExtensions provide a series of extension methods that support animating the Color related properties of a VisualElement."
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # ColorAnimationExtensions
@@ -51,6 +51,7 @@ using CommunityToolkit.Maui.Extensions;
 
 var label = new Label
 {
+    Text = "Hello",
     TextColor = Colors.Green
 };
 

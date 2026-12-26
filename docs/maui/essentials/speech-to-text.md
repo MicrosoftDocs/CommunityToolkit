@@ -2,7 +2,7 @@
 title: SpeechToText - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The SpeechToText provides the ability to convert speech to text.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # SpeechToText
@@ -14,10 +14,16 @@ The `SpeechToText` API provides the ability to convert speech to text using onli
 The following preconditions required for the `SpeechToText`:
 # [Android](#tab/android)
 
-Add permissions to `AndroidManifest.xml`:
+Add permissions to `AndroidManifest.xml`. Android 11 (API 30) and later also need the `<queries>` entry for the speech recognition service:
 
 ```xml
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+<queries>
+    <intent>
+        <action android:name="android.speech.RecognitionService" />
+    </intent>
+</queries>
 ```
 
 For `OfflineSpeechToText`, Android 14 (API 34) or higher is required.
@@ -35,6 +41,13 @@ Add permissions to `Info.plist`
 <string>SpeechToText requires microphone usage</string> 
 ```
 
+New .NET MAUI apps use the App Sandbox on Mac Catalyst, which blocks the microphone. Also add the following entry inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*:
+
+```xml
+<key>com.apple.security.device.audio-input</key>
+<true/>
+```
+
 # [Windows](#tab/windows)
 
 Add permissions to `Package.appxmanifest`
@@ -44,6 +57,8 @@ Add permissions to `Package.appxmanifest`
     <DeviceCapability Name="microphone" />
 </Capabilities>
 ```
+
+To listen with `SpeechToText`, the user must also turn on **Settings** > **Privacy & security** > **Speech** > **Online speech recognition** in Windows. When it's off, `StartListenAsync` throws a `PermissionException`. `OfflineSpeechToText` doesn't need this setting.
 
 > [!NOTE]
 > `OfflineSpeechToText`, and `RecognizeAsync` of both `SpeechToText` and `OfflineSpeechToText`, need `<BuiltInComInteropSupport>true</BuiltInComInteropSupport>` in the project file of a trimmed app (partial or full trimming), and they aren't available with Native AOT. See [Trimming and Native AOT](../trimming-and-native-aot.md#windows-offline-speech-to-text).
@@ -62,6 +77,10 @@ The `SpeechToText` can be added to a .NET MAUI application in the following way.
 Developers must manually request Permissions.Microphone and also call ISpeechToText.RequestPermissions():
     
 ```csharp
+using System.Globalization;
+using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Media;
+
 static async Task<bool> ArePermissionsGranted(ISpeechToText speechToText)
 {
     var microphonePermissionStatus = await Permissions.RequestAsync<Permissions.Microphone>();
@@ -74,16 +93,23 @@ static async Task<bool> ArePermissionsGranted(ISpeechToText speechToText)
 
 ### Speech To Text
 
+In this example, `speechToText` is an `ISpeechToText` (see [Dependency Registration](#dependency-registration)) and `RecognitionText` is a `string` property that your page shows.
+
 ```csharp
 async Task StartListening(CancellationToken cancellationToken)
 {
-    var isGranted = await speechToText.RequestPermissions(cancellationToken);
+    var isGranted = await ArePermissionsGranted(speechToText);
     if (!isGranted)
     {
         await Toast.Make("Permission not granted").Show(CancellationToken.None);
         return;
     }
 
+    RecognitionText = string.Empty;
+
+    // Remove the handlers of an earlier start first, so that each result is handled only once
+    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
+    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
     speechToText.RecognitionResultUpdated += OnRecognitionTextUpdated;
     speechToText.RecognitionResultCompleted += OnRecognitionTextCompleted;
     await speechToText.StartListenAsync(new SpeechToTextOptions	{ Culture = CultureInfo.CurrentCulture, ShouldReportPartialResults = true }, CancellationToken.None);
@@ -92,20 +118,26 @@ async Task StartListening(CancellationToken cancellationToken)
 async Task StopListening(CancellationToken cancellationToken)
 {
     await speechToText.StopListenAsync(CancellationToken.None);
-    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
-    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
 }
 
 void OnRecognitionTextUpdated(object? sender, SpeechToTextRecognitionResultUpdatedEventArgs args)
 {
-    RecognitionText += args.RecognitionResult;
+    // Windows reports only the new words. The other platforms report the whole text so far.
+    RecognitionText = OperatingSystem.IsWindows() ? $"{RecognitionText} {args.RecognitionResult}" : args.RecognitionResult;
 }
 
 void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCompletedEventArgs args)
 {
-    RecognitionText = args.RecognitionResult;
+    // The final text arrives after StopListenAsync, so the handlers are removed here
+    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
+    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
+
+    RecognitionText = args.RecognitionResult.IsSuccessful ? args.RecognitionResult.Text : args.RecognitionResult.Exception.Message;
 }
 ```
+
+> [!NOTE]
+> On Windows, `OfflineSpeechToText` currently doesn't raise `RecognitionResultCompleted` after `StopListenAsync`, and words spoken right before the stop are lost ([CommunityToolkit/Maui#3623](https://github.com/CommunityToolkit/Maui/issues/3623)). Use the text from `RecognitionResultUpdated`, and stop only after a short pause in the speech. Or set `AutoStopSilenceTimeout`: a session that ends by itself raises the event.
 
 ## Recognize speech from an audio file or stream
 
@@ -304,14 +336,14 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|
 | RequestPermissions | Asks for permission. |
 | StartListenAsync | Starts the SpeechToText service. Throws `InvalidOperationException` while a stream is being recognized. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
-| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via  RecognitionResultCompleted) |
+| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted. `OfflineSpeechToText` on Windows currently doesn't raise it after a stop, see the note in [Speech To Text](#speech-to-text).) |
 | RecognizeAsync | Recognizes the speech in an audio file or stream and returns a `SpeechToTextResult`. (Partial results are surfaced via RecognitionResultUpdated. RecognitionResultCompleted is not raised.) |
 
 ## Properties
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| CurrentState | `SpeechToTextState` | Gets a current listening state. |
+| CurrentState | `SpeechToTextState` | The current [listening state](#speechtotextstate). |
 
 ## Events
 
@@ -319,8 +351,16 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|---------|
 | RecognitionResultUpdated | `SpeechToTextRecognitionResultUpdatedEventArgs` | Triggers when SpeechToText has real time updates, also while `RecognizeAsync` recognizes a stream. |
 | RecognitionResultCompleted | `SpeechToTextRecognitionResultCompletedEventArgs` | Triggers when SpeechToText has completed. Not raised by `RecognizeAsync`. |
-| StateChanged | `SpeechToTextStateChangedEventArgs` | Triggers when `CurrentState` has changed. |
+| StateChanged | `SpeechToTextStateChangedEventArgs` | Triggers when `CurrentState` has changed. Its `State` is the new state. |
 
+
+### SpeechToTextState
+
+|Value  |Description  |
+|---------|---------|
+| `Stopped` | Listening is stopped. `CurrentState` also stays `Stopped` for a while after `StartListenAsync`, on Android until the user begins to speak. |
+| `Listening` | Listening is active. |
+| `Silence` | Listening is active, but no sound is detected. iOS and Mac Catalyst never report this value. |
 
 ### SpeechToTextOptions
 
@@ -332,7 +372,7 @@ The `SpeechToTextOptions` class provides the ability to configure the speech rec
 |---------|---------|---------|
 | Culture | `CultureInfo` | The spoken language to use for speech recognition. |
 | ShouldReportPartialResults | `bool` | Gets or sets if include partial results. `True` by default. |
-| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. `TimeSpan.MaxValue` by default indicates that auto-stop based on silence is disabled. Not used by `RecognizeAsync`. |
+| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. With the default, `TimeSpan.MaxValue`, the toolkit sets no limit. On Android, the speech recognition service then uses its own limit, and it can ignore the value that you set. Not used by `RecognizeAsync`. |
 
 
 ### SpeechToTextResult
@@ -363,6 +403,9 @@ In case you want to inject service, you first need to register it.
 Update `MauiProgram.cs` with the next changes:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Media;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -396,12 +439,13 @@ public partial class MainPage : ContentPage
         this.speechToText = speechToText;
 	}
 	
-	public async void Listen(object sender, EventArgs args)
+	public async void Listen(object? sender, EventArgs args)
 	{
 		cancellationTokenSource?.Cancel();
 		cancellationTokenSource = new CancellationTokenSource();
 
-		var isGranted = await speechToText.RequestPermissions(cancellationTokenSource.Token);
+		var isGranted = await Permissions.RequestAsync<Permissions.Microphone>() is PermissionStatus.Granted
+			&& await speechToText.RequestPermissions(cancellationTokenSource.Token);
         if (!isGranted)
         {
             await Toast.Make("Permission not granted").Show(CancellationToken.None);

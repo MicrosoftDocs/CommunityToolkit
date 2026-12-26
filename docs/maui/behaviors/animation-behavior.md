@@ -2,7 +2,7 @@
 title: AnimationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The AnimationBehavior is a Behavior that provides the ability to animate any VisualElement it is attached to.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # AnimationBehavior
@@ -42,7 +42,7 @@ The following examples show how to add the `AnimationBehavior` to a `Label` and 
     x:Class="CommunityToolkit.Maui.Sample.Pages.Behaviors.AnimationBehaviorPage"
     x:Name="Page">
 
-    <Label Text="Click this Label">
+    <Label Text="Click this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -60,13 +60,18 @@ The following examples show how to add the `AnimationBehavior` to a `Label` and 
 The `AnimationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Animations;
+using CommunityToolkit.Maui.Behaviors;
+
 class AnimationBehaviorPage : ContentPage
 {
     public AnimationBehaviorPage()
     {
         var label = new Label
         {
-            Text = "Click this Label"
+            Text = "Click this Label",
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center
         };
 
         var animationBehavior = new AnimationBehavior
@@ -90,6 +95,8 @@ class AnimationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Animations;
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class AnimationBehaviorPage : ContentPage
@@ -98,6 +105,7 @@ class AnimationBehaviorPage : ContentPage
     {
         Content = new Label()
             .Text("Click this label")
+            .Center()
             .Behaviors(new AnimationBehavior
             {
                 AnimateOnTap = true,
@@ -117,16 +125,19 @@ The following screenshot shows the resulting AnimationBehavior on Android:
 
 ### Handling the user interaction
 
-The `AnimationBehavior` responds to taps and clicks by the user, it is possible to handle this interaction through the `Command` property on the behavior.
+When `AnimateOnTap` is `true`, the `AnimationBehavior` responds to taps and clicks by the user, it is possible to handle this interaction through the `Command` property on the behavior. The command runs when the animation has ended.
 
 The following example shows how to attach the `AnimationBehavior` to an `Image` and bind the `Command` property to a property on a view model.
 
 #### View
 
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
 ```xaml
-<Image Source="thumbs-up.png" x:Name="ThumbsUpImage">
+<Image Source="thumbs_up.png" x:Name="ThumbsUpImage">
     <Image.Behaviors>
         <toolkit:AnimationBehavior 
+            AnimateOnTap="True"
             Command="{Binding ThumbsUpCommand}"
             BindingContext="{Binding Path=BindingContext, Source={x:Reference ThumbsUpImage}, x:DataType=Image}">
             <toolkit:AnimationBehavior.AnimationType>
@@ -140,6 +151,7 @@ The following example shows how to attach the `AnimationBehavior` to an `Image` 
 #### View model
 
 ```csharp
+using System.Windows.Input;
 
 public ICommand ThumbsUpCommand { get; }
 
@@ -162,6 +174,8 @@ The following example shows how to add the `AnimationBehavior` to an `Entry`, bi
 
 #### View
 
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
 ```xaml
 <Entry Placeholder="First name (Required)"
        Text="{Binding FirstName}"
@@ -180,7 +194,11 @@ The following example shows how to add the `AnimationBehavior` to an `Entry`, bi
 
 #### View model
 
+The view model derives from `ObservableObject` of the [MVVM Toolkit](/dotnet/communitytoolkit/mvvm/).
+
 ```csharp
+using System.Windows.Input;
+
 private string firstName;
 
 public string FirstName
@@ -215,6 +233,8 @@ The `AnimationBehavior` provides the same underlying features as the [`EventToCo
 Using the following example animation implementation:
 
 ```csharp
+using CommunityToolkit.Maui.Animations;
+
 partial class SampleScaleToAnimation : BaseAnimation
 {
     public double Scale { get; set; }
@@ -224,6 +244,8 @@ partial class SampleScaleToAnimation : BaseAnimation
 ```
 
 The following example shows how we can assign two `AnimationBehavior` instances to an `Entry`; one to trigger an animation when the **Focused** event is raised, and another to trigger a different animation when the **Unfocused** event is raised.
+
+Add the namespace of `SampleScaleToAnimation` to the page, for example `xmlns:behaviorPages="clr-namespace:MyApp"`.
 
 ```xaml
 <Entry Placeholder="Animate on Focused and Unfocused">

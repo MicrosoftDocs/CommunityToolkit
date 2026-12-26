@@ -2,12 +2,14 @@
 title: IndexToArrayItemConverter - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The IndexToArrayItemConverter is a converter that allows users to convert a int value binding to an item in an array. The int value being data bound represents the indexer used to access the array. The array is passed in through the ConverterParameter."
-ms.date: 04/14/2022
+ms.date: 12/25/2026
 ---
 
 # IndexToArrayItemConverter
 
 The `IndexToArrayItemConverter` is a converter that allows users to convert an `int` value binding to an item in an array. The `int` value being data bound represents the indexer used to access the array. The array is passed in through the `ConverterParameter`.
+
+An index outside of the array throws an `ArgumentOutOfRangeException`. This includes `-1`, the `SelectedIndex` of a `Picker` without a selection. The `ConvertBack` method returns the index of the value, and throws an `ArgumentException` when the array doesn't contain the value.
 
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
@@ -21,12 +23,16 @@ The `IndexToArrayItemConverter` is a converter that allows users to convert an `
 
 #### Using the IndexToArrayItemConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `int` property named `MyIntegerValue`.
+
 The `IndexToArrayItemConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="MyLittleApp.MainPage">
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -54,9 +60,11 @@ The `IndexToArrayItemConverter` can be used as follows in XAML:
 The `IndexToArrayItemConverter` can be used as follows in C#:
 
 ```csharp
-class IndexToArrayItemConverter : ContentPage
+using CommunityToolkit.Maui.Converters;
+
+class IndexToArrayItemConverterPage : ContentPage
 {
-    public IndexToArrayItemConverter()
+    public IndexToArrayItemConverterPage()
     {
         var array = new string[] { "Value 1", "Value 2", "Value 3", "Value 4", "Value 5" };
 
@@ -64,10 +72,9 @@ class IndexToArrayItemConverter : ContentPage
 
         label.SetBinding(
             Label.TextProperty, 
-            new Binding(
-                static (ViewModel vm) => vm.MyIntegerValue, 
-                converter: new IndexToArrayItemConverter(), 
-                converterParameter: array)); 
+            static (ViewModel vm) => vm.MyIntegerValue,
+            converter: new IndexToArrayItemConverter(),
+            converterParameter: array);
 
         Content = label;        
     }
@@ -79,16 +86,17 @@ class IndexToArrayItemConverter : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
-class IndexToArrayItemConverter : ContentPage
+class IndexToArrayItemConverterPage : ContentPage
 {
-    public IndexToArrayItemConverter()
+    public IndexToArrayItemConverterPage()
     {
          var array = new string[] { "Value 1", "Value 2", "Value 3", "Value 4", "Value 5" };
 
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, int, object, string>(
                 Label.TextProperty, 
                 static (ViewModel vm) => vm.MyIntegerValue,
                 converter: new IndexToArrayItemConverter(),

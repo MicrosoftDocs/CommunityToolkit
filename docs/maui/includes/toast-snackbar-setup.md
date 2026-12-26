@@ -13,25 +13,30 @@ No setup is required.
 
 ### [Windows](#tab/windows)
 
-When using `Snackbar` it is essential to perform the following two steps:
+When using `Snackbar` or `Toast` it is essential to perform the first of the following two steps, and in a packaged app also the second:
 
 #### 1. Enable the snackbar usage with the MauiAppBuilder
 
 When using the `UseMauiCommunityToolkit` make use of the `options` parameter to enable the snackbar usage on Windows as follows:
 
 ```csharp
+using CommunityToolkit.Maui;
+
 var builder = MauiApp.CreateBuilder()
   .UseMauiCommunityToolkit(options =>
   {
     options.SetShouldEnableSnackbarOnWindows(true);
-  })
+  });
 ```
 
 The above will automatically register the required handlers by configuring lifecycle events (`OnLaunched` and `OnClosed`).
 
+> [!NOTE]
+> In an unpackaged app that bundles the Windows App SDK (`WindowsAppSDKSelfContained` is `true`), `Snackbar` and `Toast` appear, but the action of a `Snackbar` doesn't run when the user selects its button. The Windows App SDK version that .NET MAUI 11.0.20 uses lacks a file that this needs ([microsoft/WindowsAppSDK#6071](https://github.com/microsoft/WindowsAppSDK/issues/6071)).
+
 #### 2. Include ToastNotification registrations in your Package.appxmanifest file
 
-To handle the snackbar actions you will need to modify the `Platform\Windows\Package.appxmanifest` file as follows:
+Only packaged apps need this step. A new .NET MAUI project is unpackaged: its project file sets `WindowsPackageType` to `None`. To handle the snackbar actions you will need to modify the `Platforms\Windows\Package.appxmanifest` file as follows:
 
 1. In **Package.appxmanifest**, in the opening `<Package>` tag, add the following XML Namespaces:
 
@@ -73,7 +78,7 @@ Here is an example of a completed opening `<Package>` tag that has added support
    <!-- Register COM CLSID -->
    <com:Extension Category="windows.comServer">
        <com:ComServer>
-           <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+           <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
            </com:ExeServer>
        </com:ComServer>
@@ -83,7 +88,9 @@ Here is an example of a completed opening `<Package>` tag that has added support
 ```
 
 > [!IMPORTANT]
-> Replace `YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe` with the path to your project's executable. The format is `{.csproj file name without extension}\{.csproj file name without extension}.exe`. For example, if your project file is `MyMauiApp.csproj`, the value would be `MyMauiApp\MyMauiApp.exe`.
+> Replace `YOUR-PROJECT-NAME` in `Executable` and `DisplayName` with the `AssemblyName` of your project. By default, that is the name of the .csproj file. For example, if your project file is `MyMauiApp.csproj`, the value of `Executable` is `MyMauiApp.exe`. When it isn't the name of your app's executable, the app throws an exception at startup.
+>
+> The GUID `6e919706-2634-4d97-a93c-2213b2acc334` is an example. Generate your own GUID and use it in both places: Windows uses it to identify your app, so each app needs its own.
 
 ##### Example: Completed `<Applications>` tag
 
@@ -109,7 +116,7 @@ Here is an example of a completed `<Applications>` tag that now has added suppor
 
          <com:Extension Category="windows.comServer">
              <com:ComServer>
-                 <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+                 <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                      <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
                   </com:ExeServer>
               </com:ComServer>
@@ -170,7 +177,7 @@ Below is an example `Package.appxmanifest` file that has been updated to support
 
                <com:Extension Category="windows.comServer">
                    <com:ComServer>
-                       <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+                       <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                            <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
                         </com:ExeServer>
                     </com:ComServer>

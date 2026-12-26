@@ -2,7 +2,7 @@
 title: Map (Removed) - .NET MAUI Community Toolkit
 author: jfversluis
 description: "CommunityToolkit.Maui.Maps was removed in the .NET 11 release. Use the Map control from Microsoft.Maui.Controls.Maps instead."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # Map (Removed)
@@ -39,5 +39,7 @@ On Windows, the .NET MAUI `Map` doesn't support:
 - Polygons, polylines and circles in `MapElements`
 - Pin labels and info windows
 - The `MapClicked` event
+- Pin clustering (`IsClusteringEnabled`)
+- `MapStyle`
 
 It supports `MoveToRegion`, the `Street`, `Satellite` and `Hybrid` map types, traffic, scrolling, zooming and pins.

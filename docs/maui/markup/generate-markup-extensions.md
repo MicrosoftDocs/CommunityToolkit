@@ -121,7 +121,9 @@ Use `Set`, `Invoke` or the braces for these.
 
 ### Names that C# Markup already has
 
-C# Markup's methods `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `SafeAreaEdges`, `Source`, `Aspect` and `IsOpaque` work on a control that you opt in, when the control has the matching public `BindableProperty` field, such as `TextProperty`. `TextColor` and `PlaceholderColor` then also take a `light` and a `dark` value. Without the attribute, they throw a `NotSupportedException` on a control that doesn't derive from the .NET MAUI class whose property they set. The build doesn't warn about a missing attribute, but the message of the exception names it.
+C# Markup's methods `Text`, `TextColor`, `FontSize`, `Font`, `Bold`, `Italic`, `Padding`, `Paddings`, `Placeholder`, `PlaceholderColor`, `SafeAreaEdges`, `Source`, `Aspect` and `IsOpaque` work on a control that you opt in, when the control has the matching public `BindableProperty` field, such as `TextProperty`. Without the attribute, they throw a `NotSupportedException` on a control that doesn't derive from the .NET MAUI class whose property they set. The build doesn't warn about a missing attribute, but the message of the exception names it.
+
+With the attribute, `TextColor` and `PlaceholderColor` also take a `light` and a `dark` value. Without it, a call with two values doesn't compile on such a control.
 
 Other names set something else on your control, and the build warns with [MCTM004](diagnostics.md#mctm004). For example:
 

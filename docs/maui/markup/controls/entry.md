@@ -107,7 +107,7 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Entry { IsPassword = true }` | Hides the characters |
-| `new Entry { MaxLength = 20 }` | Limits the number of characters |
+| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and the second lambda of `Bind` writes the cut text to the view model. |
 | `new Entry { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Entry { ReturnType = ReturnType.Next }` | Changes the return key to **Next**, which moves to the next field |
 | `new Entry { ReturnType = ReturnType.Done }` | Changes the return key to **Done**. Other values are `Go`, `Search` and `Send`. |

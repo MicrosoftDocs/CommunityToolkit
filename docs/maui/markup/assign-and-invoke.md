@@ -120,7 +120,12 @@ class DigitsOnlyBehavior : Behavior<Entry>
     {
         if (sender is Entry entry)
         {
-            entry.Text = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+            string digits = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+
+            if (entry.Text != digits)
+            {
+                entry.Text = digits;
+            }
         }
     }
 }
@@ -163,7 +168,8 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 | Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
 | Bind the property to your view model | `Bind(Label.MaxLinesProperty, ...)` |
 | Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.TextDecorationsProperty, TextDecorations.None, TextDecorations.Underline)` |
-| Use a value from the resources | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Use a value from the resources, and follow its changes | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Read a value from the resources once | `StaticResource(Label.MaxLinesProperty, "PreviewLines")` |
 
 The braces come right after `new Label`, before the first method:
 

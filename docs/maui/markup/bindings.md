@@ -190,7 +190,7 @@ For text that the user types, raise `PropertyChanged` only when the value change
 
 #### A value outside the limits of the control
 
-`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set or bind `Minimum` and `Maximum` before you bind the value:
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can currently become 1 when you bind `Value` first ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). Set or bind `Minimum` and `Maximum` before you bind the value:
 
 ```csharp
 new Slider { Maximum = 100 }
@@ -512,7 +512,7 @@ Each name is one property, such as `City`, not a path such as `BillingAddress.Ci
 
 ### Default property
 
-In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label`.
+In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label` or `Command` for a `Button`. The full list is in [DefaultBindableProperties.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
 
 Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe. With a lambda, always name the property of the control.
 

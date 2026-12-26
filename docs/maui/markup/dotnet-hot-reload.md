@@ -44,7 +44,7 @@ This handler replaces the page on the screen when a Hot Reload changes the class
 
 #### MauiProgram.cs
 
-In **MauiProgram.cs**, add your implementation of `ICommunityToolkitHotReloadHandler` to .NET MAUI's Dependency Injection container. The handler below also asks the container for a new copy of the changed page, so register your pages and your `Shell` as transient:
+In **MauiProgram.cs**, add your implementation of `ICommunityToolkitHotReloadHandler` to .NET MAUI's Dependency Injection container. The handler below also asks the container for a new copy of the changed page, so register your pages and your `Shell` as transient. Also register the view models that the constructors of your pages need. Without them, the handler throws an `InvalidOperationException`:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
@@ -59,6 +59,7 @@ public static class MauiProgram
 
         builder.Services.AddTransient<AppShell>();
         builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<HomeViewModel>();
 
         // Register C# Hot Reload Handler
         builder.Services.AddSingleton<ICommunityToolkitHotReloadHandler, HotReloadHandler>();

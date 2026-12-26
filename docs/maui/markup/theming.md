@@ -40,7 +40,7 @@ class WelcomePage : ContentPage
 
 When you set a text color, set the background color too. Then the text shows in both themes.
 
-When the theme changes while a page is open, Android keeps the old default color of a page and of a label, so text can become invisible. This also happens with XAML. The app template's *Styles.xaml* sets both colors for each theme. If your app doesn't have these styles, set the background color of the page and the text color of all its text together, on the controls or in the [styles of your app](styles.md#applytoderivedtypes).
+When the theme changes while a page is open, Android currently keeps the old default color of a page and of a label ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so text can become invisible. This also happens with XAML. The app template's *Styles.xaml* sets both colors for each theme. If your app doesn't have these styles, set the background color of the page and the text color of all its text together, on the controls or in the [styles of your app](styles.md#applytoderivedtypes).
 
 There are two ways to set values for each theme: on a control, or in a style.
 
@@ -73,7 +73,7 @@ new Entry()
 
 Your own controls get these methods for their `Color` and `Brush` properties with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md).
 
-A `SearchHandler` has no methods with two colors, because .NET MAUI doesn't update its colors when the theme changes. Set them again when [the theme changes](#choose-or-read-the-theme).
+A `SearchHandler` has no methods with two colors, because .NET MAUI currently doesn't update its colors when the theme changes ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again when [the theme changes](#choose-or-read-the-theme).
 
 ### Any other value
 
@@ -93,6 +93,8 @@ new Image()
 ```
 
 Give both values the type of the property.
+
+The `Color` of a `FontImageSource` that is the icon of a page or a `ShellContent` currently doesn't change with the theme, even with `AppThemeBinding` ([dotnet/maui#42429](https://github.com/dotnet/maui/issues/42429)). Pass two icons instead, such as `.AppThemeBinding(BaseShellItem.IconProperty, lightIcon, darkIcon)`.
 
 ### Colors from the resources
 

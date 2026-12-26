@@ -164,6 +164,8 @@ new Border
 .Padding(24, 16);
 ```
 
+Give at least two numbers. With one number, the line is currently solid on Android ([dotnet/maui#42459](https://github.com/dotnet/maui/issues/42459)).
+
 ## Shadow
 
 There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:

@@ -198,6 +198,8 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new FlexLayout()
+    .Children(
+        new Label().Text("Premium", Colors.White))
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
         new Point(0, 0),
@@ -310,7 +312,7 @@ For more, see [Accessibility](../accessibility.md).
 | `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `JustifyContent` | `FlexJustify` | `JustifyContent(Microsoft.Maui.Layouts.FlexJustify.Center)` |
 | `Padding` | `Thickness` | `Padding(12)`, `Paddings(left: 12)` |
-| `Position` | `FlexPosition` | No method. .NET MAUI ignores a value that you set before the layout has a parent. |
+| `Position` | `FlexPosition` | No method. .NET MAUI currently ignores a value that you set before the layout has a parent ([dotnet/maui#42256](https://github.com/dotnet/maui/issues/42256)). |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 | `Wrap` | `FlexWrap` | `Wrap(Microsoft.Maui.Layouts.FlexWrap.Wrap)` |
 

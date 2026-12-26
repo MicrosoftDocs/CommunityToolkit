@@ -204,7 +204,8 @@ For more, see [Events](../events.md).
 
 ```csharp
 new ContentPage()
-    .BackgroundColor(Colors.WhiteSmoke);
+    .BackgroundColor(Colors.WhiteSmoke)
+    .Content(new Label().Text("Welcome", Colors.Black));
 ```
 
 `Background` takes a brush, for example a gradient. `BackgroundImageSource` shows an image behind the content:
@@ -232,10 +233,14 @@ new ContentPage()
 
 ```csharp
 new ContentPage()
-    .BackgroundColor(light: Colors.White, dark: Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black)
+    .Content(
+        new Label()
+            .Text("Welcome")
+            .TextColor(light: Colors.Black, dark: Colors.White));
 ```
 
-Set the colors of the page and of its text together. When the theme changes while a page is open, Android keeps the old default color of a page and of a label, so text can become invisible. Give the page a `BackgroundColor` and all its text a `TextColor`, each with a `light` and a `dark` value, or set both in the [styles of your app](../styles.md#applytoderivedtypes). The app template's *Styles.xaml* sets both already.
+Set the colors of the page and of its text together. When the theme changes while a page is open, Android currently keeps the old default color of a page and of a label ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so text can become invisible. Give the page a `BackgroundColor` and all its text a `TextColor`, each with a `light` and a `dark` value, or set both in the [styles of your app](../styles.md#applytoderivedtypes). The app template's *Styles.xaml* sets both already.
 
 For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 

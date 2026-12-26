@@ -122,6 +122,11 @@ new Picker { ItemDisplayBinding = BindingBase.Create(static (Language l) => l.Na
 
 Without the second lambda, the user's choice doesn't reach the view model. The picker can have no selection, so the lambda takes a value that can be `null`. To run code when the choice changes, put it in the setter of your view model property.
 
+When the list loads after the page opens, or when you replace it, set the selected item in the view model after the new list is there. The picker changes it before that:
+
+- While the list is empty, the picker clears the selection, and the second lambda gets `null`.
+- When you replace the list, the picker selects the item at the same position, and the second lambda writes it to the view model.
+
 To bind the position instead of the item, bind `SelectedIndex`:
 
 ```csharp
@@ -235,7 +240,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A picker without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
+A picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new Picker { Title = "Size", Items = { "Small", "Large" } }

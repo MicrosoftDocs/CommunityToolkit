@@ -52,7 +52,7 @@ class PhotoViewModel
 
 ![Three square buttons with rounded corners that show a heart, a share and a delete icon](../../images/markup/imagebutton-actions.png)
 
-Each method returns the [`ImageButton`](xref:Microsoft.Maui.Controls.ImageButton), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ImageButton`. [Properties](#properties) lists the button's own properties.
+Each method returns the [`ImageButton`](xref:Microsoft.Maui.Controls.ImageButton), so you can chain them. Properties without a method go in the braces after `new ImageButton`. [Properties](#properties) lists the button's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

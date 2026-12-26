@@ -39,7 +39,7 @@ class SaveViewModel
 
 ![A dark green button with rounded corners and the bold white text Save](../../images/markup/button-save.png)
 
-Each method returns the [`Button`](xref:Microsoft.Maui.Controls.Button), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Button`. [Properties](#properties) lists the button's own properties.
+Each method returns the [`Button`](xref:Microsoft.Maui.Controls.Button), so you can chain them. Properties without a method go in the braces after `new Button`. [Properties](#properties) lists the button's own properties.
 
 [!INCLUDE [How to add C# Markup to your app](../../includes/markup-setup.md)]
 

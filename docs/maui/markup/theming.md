@@ -67,7 +67,7 @@ When you set the same property twice, the last call wins. For example, `TextColo
 Some colors currently don't change with the theme, even with `AppThemeBinding`:
 
 - The `Color` of a `FontImageSource` that is the icon of a page or a `ShellContent` ([dotnet/maui#42429](https://github.com/dotnet/maui/issues/42429)). Pass two icons instead, such as `.AppThemeBinding(BaseShellItem.IconProperty, lightIcon, darkIcon)`.
-- The colors of a `SearchHandler` ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again in a method of your page that handles [`Application.Current.RequestedThemeChanged`](#choose-or-read-the-theme).
+- The colors of a `SearchHandler` ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again in a method of your page, and pass the method to [`OnRequestedThemeChanged`](#choose-or-read-the-theme).
 
 ## 2. On a `Style`
 

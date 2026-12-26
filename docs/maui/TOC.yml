@@ -59,6 +59,8 @@ items:
       href: behaviors/icon-tint-color-behavior.md
     - name: "ImageTouchBehavior"
       href: behaviors/image-touch-behavior.md
+    - name: ImpliedOrderGridBehavior
+      href: behaviors/implied-order-grid-behavior.md
     - name: MaskedBehavior
       href: behaviors/masked-behavior.md
     - name: "MaxLengthReachedBehavior"

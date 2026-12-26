@@ -2,7 +2,7 @@
 title: Behaviors - .NET MAUI Community Toolkit
 author: bijington
 description: The .NET MAUI Community Toolkit provides a collection of pre-built, reusable behaviors to make developers lives easier.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # .NET MAUI Behaviors
@@ -24,6 +24,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable beh
 | [`ExpanderAnimationBehavior`](../views/Expander.md#animate-expanding-and-collapsing) | The `ExpanderAnimationBehavior` is a `Behavior` that makes an `Expander` open and close smoothly instead of at once. |
 | [`IconTintColorBehavior`](icon-tint-color-behavior.md) | The `IconTintColorBehavior` is a `behavior` that allows you to tint an image. |
 | [`ImageTouchBehavior`](image-touch-behavior.md) | The `ImageTouchBehavior` extends the `TouchBehavior` by providing the ability to customize `Image` elements based on touch, mouse click and hover events. |
+| [`ImpliedOrderGridBehavior`](implied-order-grid-behavior.md) | The `ImpliedOrderGridBehavior` is a `Behavior` that gives each child of a `Grid` its row and column from the order in which the children are added. |
 | [`MaskedBehavior`](masked-behavior.md) | The `MaskedBehavior` is a `Behavior` that allows the user to define an input mask for data entry. |
 | [`MaxLengthReachedBehavior`](maximum-length-reached-behavior.md) | The `MaxLengthReachedBehavior` is a behavior that allows the user to trigger an action when a user has reached the maximum length allowed on an `InputView`. |
 | [`MultiValidationBehavior`](multi-validation-behavior.md) | The `MultiValidationBehavior` is a `Behavior` that allows the user to combine multiple validators to validate text input depending on specified parameters. |
@@ -45,14 +46,23 @@ The .NET MAUI Community Toolkit provides the `BaseBehavior<T>` class that perfor
 The following example shows the `NumericValidationBehavior` class, which highlights the value entered by the user into an `Entry` control in red if it's not a `double`:
 
 ```csharp
-public class NumericValidationBehavior : Behavior<Entry>
+using System.ComponentModel;
+using CommunityToolkit.Maui.Behaviors;
+
+public class NumericValidationBehavior : BaseBehavior<Entry>
 {
-    void OnViewPropertyChanged(Entry sender, PropertyChangedEventArgs e)
+    protected override void OnViewPropertyChanged(Entry sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(Entry.Text))
         {
-            bool isValid = double.TryParse(sender.Text, out double _);
-            sender.TextColor = isValid ? Colors.Black : Colors.Red;
+            if (double.TryParse(sender.Text, out double _))
+            {
+                sender.ClearValue(Entry.TextColorProperty);
+            }
+            else
+            {
+                sender.TextColor = Colors.Red;
+            }
         }
     }
 }

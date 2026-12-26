@@ -272,7 +272,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ```csharp
 new SwipeItem()
-    .Text("Delete")
+    .Text("Delete", Colors.White)
     .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
 ```
 

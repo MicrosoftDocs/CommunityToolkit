@@ -63,7 +63,7 @@ Hot Reload works only in the `Debug` configuration.
 dotnet watch -f net11.0-android
 ```
 
-Then save your edits. This works on the iOS simulator, the Android emulator and Windows. On Mac Catalyst, `dotnet watch` currently stops with an error before the app starts ([dotnet/macios#26804](https://github.com/dotnet/macios/issues/26804)). On a Mac, use the iOS simulator or the Android emulator. If `dotnet watch` rejects your edits on Android with `CS0518` errors, leave only the Android framework in `TargetFrameworks` while you use it.
+Then save your edits. This works on the iOS simulator, the Android emulator and Windows. On Mac Catalyst, `dotnet watch` currently stops with an error before the app starts. The cause is a default build setting, which changes in .NET 12 ([dotnet/macios#26804](https://github.com/dotnet/macios/issues/26804)). On a Mac, use the iOS simulator or the Android emulator. If `dotnet watch` rejects your edits on Android with `CS0518` errors, leave only the Android framework in `TargetFrameworks` while you use it.
 
 **In Visual Studio**, start your app with the debugger (**F5**), change the code, and select the **Hot Reload** button (the 🔥 button) in the toolbar, or press **Alt+F10**.
 

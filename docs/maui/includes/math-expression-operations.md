@@ -66,8 +66,8 @@ Examples, with `x` as the value of the binding (in a `MultiBinding`, `x` is the 
 | `round(x / 3, 2)` | 10 | 3.33 |
 | `if(x >= 5, "Pass", "Fail")` | 7 | `pass` |
 
-The converter changes the whole expression to lower case, including text in quotes.
+The converter currently changes the whole expression to lower case, including text in quotes ([CommunityToolkit/Maui#3619](https://github.com/CommunityToolkit/Maui/issues/3619)).
 
-A number in the expression is a `double`, and `==` and `!=` don't convert types. With an `int` value, `x == 5` is always `false`. Write `double(x) == 5` instead.
+A number in the expression is a `double`, and `==` and `!=` currently don't convert types ([CommunityToolkit/Maui#3618](https://github.com/CommunityToolkit/Maui/issues/3618)). With an `int` value, `x == 5` is always `false`. Write `double(x) == 5` instead.
 
 In XAML, write `&quot;` for each double quote: `ConverterParameter='if(x &gt;= 5, &quot;Pass&quot;, &quot;Fail&quot;)'`.

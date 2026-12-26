@@ -64,7 +64,7 @@ class SignInViewModel
 - [`Bind`](bindings.md) connects a control to your view model. The first lambda reads the value, and the second one writes what the user types.
 - [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
 
-C# Markup works on every platform that .NET MAUI supports. You can write some pages with C# Markup and others in XAML. With [.NET Hot Reload](dotnet-hot-reload.md), you can change a page while the app runs. To see the change, open the page again, or add a hot reload handler that does it for you.
+C# Markup works on every platform that .NET MAUI supports. You can write some pages with C# Markup and others in XAML. With [.NET Hot Reload](dotnet-hot-reload.md), you can change a page while the app runs. To see the change on an open page, [implement `IRebuildOnHotReload`](dotnet-hot-reload.md#basic-usage) on it.
 
 ## NuGet package
 

@@ -153,7 +153,7 @@ new Label().Text("Total").Paddings(bottom: 20);
 
 | `Padding` and `Paddings` work on |
 | -------------------------------- |
-| `Border`, `Button`, `ContentView`, `ImageButton`, `Label`, `ScrollView` |
+| `Border`, `Button`, `ContentPresenter`, `ContentView`, `ImageButton`, `Label`, `ScrollView` |
 | Layouts: `AbsoluteLayout`, `FlexLayout`, `Grid`, `HorizontalStackLayout`, `StackLayout`, `VerticalStackLayout` |
 | `RadioButton`, `RefreshView`, `SwipeItemView`, `SwipeView`, `TemplatedView` |
 | Pages, such as `ContentPage` |

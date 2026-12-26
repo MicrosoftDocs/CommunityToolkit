@@ -198,6 +198,8 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new FlexLayout()
+    .Children(
+        new Label().Text("Premium", Colors.White))
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
         new Point(0, 0),

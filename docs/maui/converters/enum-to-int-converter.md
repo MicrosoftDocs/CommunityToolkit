@@ -2,7 +2,7 @@
 title: EnumToIntConverter - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The EnumToIntConverter is a converter that allows you to convert a standard Enum (extending int) to its underlying primitive int type."
-ms.date: 04/12/2022
+ms.date: 12/25/2026
 ---
 
 # EnumToIntConverter
@@ -100,18 +100,23 @@ class EnumToIntConverterPage : ContentPage
         Content = new StackLayout {
           new Picker()
             .Bind(
-                Picker.ItemSourceProperty,
+                Picker.ItemsSourceProperty,
                 static (ViewModel vm) => vm.AllStates)
             .Bind(
                 Picker.SelectedIndexProperty,
-                static (ViewModel vm) => vm.SelectedState),
+                BindingBase.Create(
+                    static (ViewModel vm) => vm.SelectedState,
+                    BindingMode.TwoWay,
+                    converter: new EnumToIntConverter(),
+                    converterParameter: typeof(IssueState))),
 
           new Label()
             .Bind(
                 Label.TextProperty,
-                static (ViewModel vm) => vm.SelectedState,
-                converter: new EnumToIntConverter()),
-        }
+                BindingBase.Create(
+                    static (ViewModel vm) => vm.SelectedState,
+                    converter: new EnumToIntConverter())),
+        };
     }
 }
 ```

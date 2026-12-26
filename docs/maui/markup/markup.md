@@ -1,130 +1,279 @@
 ---
-title: .NET MAUI Community Toolkit - Markup
-author: bijington
-description: C# Markup is a set of fluent helper methods and classes designed to simplify the process of building declarative .NET Multi-platform App UI (.NET MAUI) user interfaces in code.
-ms.date: 02/13/2022
+title: C# Markup - .NET MAUI Community Toolkit
+author: TheCodeTraveler
+description: Build .NET MAUI pages in C#, without XAML. See a finished page, find the C# Markup method for a property, and find the page about each control, layout and topic.
+ms.date: 12/25/2026
 ---
 
 # C# Markup
 
-## Overview
+<a id="overview"></a>
 
-C# Markup is a set of fluent helper methods and classes designed to simplify the process of building declarative .NET Multi-platform App UI (.NET MAUI) user interfaces in code. The fluent API provided by C# Markup is available in the `CommunityToolkit.Maui.Markup` namespace.
+With C# Markup, you build the pages of your .NET MAUI app in C#, without XAML. You create a control and call one method after the other to set its text, look, position and bindings. The following page is a sign-in form:
 
-Just as with XAML, C# Markup enables a clean separation between UI (View) and Business Logic (View Model).
+```csharp
+using System.Windows.Input;
+using CommunityToolkit.Maui.Markup;
 
-C# Markup is available on all platforms supported by .NET MAUI, and supports [.NET Hot Reload](dotnet-hot-reload.md).
+class SignInPage : ContentPage
+{
+    public SignInPage(SignInViewModel viewModel)
+    {
+        BindingContext = viewModel;
+
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .CenterVertical()
+            .Children(
+                new Image()
+                    .Source("dotnet_bot.png")
+                    .Height(140),
+
+                new Label()
+                    .Text("Welcome back")
+                    .Font(size: 28, bold: true)
+                    .CenterHorizontal(),
+
+                new Entry { Keyboard = Keyboard.Email }
+                    .Placeholder("Email address")
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
+
+                new Button()
+                    .Text("Sign in", Colors.White)
+                    .BackgroundColor(Colors.DarkGreen)
+                    .BindCommand(static (SignInViewModel vm) => vm.SignInCommand));
+    }
+}
+
+class SignInViewModel
+{
+    public string Email { get; set; } = "";
+    public ICommand SignInCommand { get; } = new Command(
+        static () => Console.WriteLine("Signing in"));
+}
+```
+
+![A sign-in form with the .NET robot, the bold heading Welcome back, a field for the email address and a dark green Sign in button](../images/markup/overview-sign-in.png)
+
+- Each method, such as `Text` or `Height`, sets something and returns the control, so you can chain the methods.
+- Properties without a method, such as `Keyboard`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
+- [`BindTwoWay`](bindings.md#two-way-binding) connects a control to your view model. It shows the value, and writes back what the user types. For a value that the user doesn't change, such as the text of a label, use [`Bind`](bindings.md).
+- [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
+
+C# Markup works on every platform that .NET MAUI supports. You can write some pages with C# Markup and others in XAML. With [.NET Hot Reload](dotnet-hot-reload.md), you can change a page while the app runs. To see the change, open the page again, or add a hot reload handler that does it for you.
 
 ## NuGet package
 
-The C# Markup package can be included in your project(s) as described in our [Getting started](../get-started.md) guide.
-
-## Examples
-
-Here are some brief examples showing how common tasks can be achieved through the use of the Markup package.
-
-### Bindings
-
-C# Markup allows us to define the binding fluently and therefore chain multiple methods together to reduce the verbosity of our code:
-
-```csharp
-new Entry().Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string text) => vm.RegistrationCode = text)
-```
-
-For further details on the possible options for the `Bind` method refer to the [`BindableObject` extensions documentation](extensions/bindable-object-extensions.md).
-
-### Sizing
-
-C# Markup allows us to define the sizing fluently and therefore chain multiple methods together to reduce the verbosity of our code:
-
-```csharp
-new Entry().Size(200, 40);
-```
-
-For further details on the possible options for the `Size` method refer to the [`VisualElement` extensions documentation](extensions/visual-element-extensions.md).
-
-### In-depth example
-
-This example creates a [`Grid`](xref:Microsoft.Maui.Controls.Grid) object, with child [`Label`](xref:Microsoft.Maui.Controls.Label) and [`Entry`](xref:Microsoft.Maui.Controls.Entry) objects. The `Label` displays text, and the `Entry` data binds to the `RegistrationCode` property of the viewmodel. Each child view is set to appear in a specific row in the `Grid`, and the `Entry` spans all the columns in the `Grid`. In addition, the height of the `Entry` is set, along with its keyboard, colors, the font size of its text, and its `Margin`. 
-
-C# Markup extensions also allow developers to define names for Columns and Rows (e.g. `Column.Input`) using an `enum`.
-
-C# Markup enables this to be defined using its fluent API:
+C# Markup is in the `CommunityToolkit.Maui.Markup` NuGet package. Add it to your project, and call `UseMauiCommunityToolkitMarkup` in *MauiProgram.cs*:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
 
-using static CommunityToolkit.Maui.Markup.GridRowsColumns;
-
-class SampleContentPage : ContentPage
+public static class MauiProgram
 {
-    public SampleContentPage()
+    public static MauiApp CreateMauiApp()
     {
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(
-                (Row.TextEntry, 36)),
+        MauiAppBuilder builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .UseMauiCommunityToolkitMarkup();
 
-            ColumnDefinitions = Columns.Define(
-                (Column.Description, Star),
-                (Column.Input, Stars(2))),
-
-            Children =
-            {
-                new Label()
-                    .Text("Code:")
-                    .Row(Row.TextEntry).Column(Column.Description),
-
-                new Entry
-                {
-                    Keyboard = Keyboard.Numeric,
-                }.Row(Row.TextEntry).Column(Column.Input)
-                 .BackgroundColor(Colors.AliceBlue)
-                 .FontSize(15)
-                 .Placeholder("Enter number")
-                 .TextColor(Colors.Black)
-                 .Height(44)
-                 .Margin(5, 5)
-                 .Bind(Entry.TextProperty, static (ViewModel vm) => vm.RegistrationCode, static (ViewModel vm, string text) => vm.RegistrationCode = text)
-            }
-        };
+        return builder.Build();
     }
-
-    enum Row { TextEntry }
-    enum Column { Description, Input }
 }
 ```
 
+Every file that uses the methods needs `using CommunityToolkit.Maui.Markup;` at the top. For the whole project, write `global using CommunityToolkit.Maui.Markup;` in one file. When the compiler doesn't find a method such as `Center`, check this line first.
+
+For more, see [Get started](../get-started.md?tabs=CommunityToolkitMauiMarkup).
+
+## Show your page
+
+To show the page when the app starts, create it in `CreateWindow` of your `App` class:
+
+```csharp
+public partial class App : Application
+{
+    // Keep the constructor of your App class.
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(new SignInPage(new SignInViewModel()));
+    }
+}
+```
+
+When your app uses *AppShell.xaml*, name the page there instead: `ContentTemplate="{DataTemplate local:SignInPage}"`. Then register the view model in *MauiProgram.cs* with `builder.Services.AddTransient<SignInViewModel>()`, so that the page gets it.
+
+## Controls, layouts and pages
+
+Each page starts with a finished sample, and lists all properties of the control and how to set them in C# Markup.
+
+| For | Pages |
+| --- | ----- |
+| Text | [Label](controls/label.md) |
+| Text that the user types | [Entry](controls/entry.md), [Editor](controls/editor.md), [SearchBar](controls/searchbar.md) |
+| Buttons | [Button](controls/button.md), [ImageButton](controls/imagebutton.md) |
+| Choosing a value | [Switch](controls/switch.md), [CheckBox](controls/checkbox.md), [RadioButton](controls/radiobutton.md), [Slider](controls/slider.md), [Stepper](controls/stepper.md), [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
+| Lists | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [IndicatorView](controls/indicatorview.md), [BindableLayout](layouts/bindablelayout.md) |
+| Pull to refresh and swipe | [RefreshView](controls/refreshview.md), [SwipeView](controls/swipeview.md) |
+| Images and drawings | [Image](controls/image.md), [Shapes](controls/shapes.md), [BoxView](controls/boxview.md), [GraphicsView](controls/graphicsview.md) |
+| Progress | [ActivityIndicator](controls/activityindicator.md), [ProgressBar](controls/progressbar.md) |
+| Web content | [WebView](controls/webview.md), [HybridWebView](controls/hybridwebview.md) |
+| A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
+| Layouts | [Grid](layouts/grid.md), [VerticalStackLayout](layouts/verticalstacklayout.md), [HorizontalStackLayout](layouts/horizontalstacklayout.md), [StackLayout](layouts/stacklayout.md), [FlexLayout](layouts/flexlayout.md), [AbsoluteLayout](layouts/absolutelayout.md) |
+| Pages | [ContentPage](pages/contentpage.md) |
+| Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md), [Generate methods for any control](generate-markup-extensions.md) |
+
+<a id="extensions"></a>
+
+## Find a method
+
+These tables show what you can set with C# Markup, and which method does it. Some methods have a shorter name than the .NET MAUI property: `WidthRequest` is `Width`, and `HorizontalOptions` is `Start`, `CenterHorizontal`, `End` or `FillHorizontal`.
+
+A few methods need one more line at the top of the file:
+
+- `Left`, `Right`, `TextLeft` and `TextRight`: `using CommunityToolkit.Maui.Markup.LeftToRight;`, or [`RightToLeft`](size-and-position.md#righttoleft) for a language that reads from right to left
+- `Auto`, `Star`, `Stars`, `Repeat`, `All`, `Last`, `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
+
+A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
+
+### Content of layouts, pages and other views
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Views of a layout | `Children` | `Children` | [VerticalStackLayout](layouts/verticalstacklayout.md) and the other layouts |
+| The one view of a page or container | `Content` | `Content` | [ContentPage](pages/contentpage.md), [ContentView](controls/contentview.md), [Border](controls/border.md), [ScrollView](controls/scrollview.md) |
+| Space between the views of a stack layout | `Spacing` | `Spacing` | [Size, margin and position](size-and-position.md#spacing) |
+| Direction of a `StackLayout` | `Orientation` | `Orientation` | [StackLayout](layouts/stacklayout.md) |
+| Arrangement of a `FlexLayout` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | `Direction`, `Wrap`, `JustifyContent`, `AlignItems`, `AlignContent` | [FlexLayout](layouts/flexlayout.md) |
+| Scroll direction of a `ScrollView` | `Orientation` | `Orientation` | [ScrollView](controls/scrollview.md) |
+| Scroll bars of a `ScrollView` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [ScrollView](controls/scrollview.md) |
+| Stay clear of the notch, system bars and keyboard | `SafeAreaEdges` | `SafeAreaEdges` | [Size, margin and position](size-and-position.md#safe-area) |
+| Cut off what's outside a layout | `IsClippedToBounds` | `IsClippedToBounds` | [Colors, visibility and transforms](appearance.md#isclippedtobounds) |
+
+### Size and position
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Width and height | `WidthRequest`, `HeightRequest` | `Width`, `Height`, `Size` | [Size, margin and position](size-and-position.md) |
+| Smallest width and height | `MinimumWidthRequest`, `MinimumHeightRequest` | `MinWidth`, `MinHeight`, `MinSize` | [Size, margin and position](size-and-position.md) |
+| Space around a view | `Margin` | `Margin`, `Margins` | [Size, margin and position](size-and-position.md) |
+| Space inside a view | `Padding` | `Padding`, `Paddings` | [Size, margin and position](size-and-position.md) |
+| Horizontal position | `HorizontalOptions` | `Start`, `CenterHorizontal`, `End`, `FillHorizontal` | [Size, margin and position](size-and-position.md) |
+| Vertical position | `VerticalOptions` | `Top`, `CenterVertical`, `Bottom`, `FillVertical` | [Size, margin and position](size-and-position.md) |
+| Both positions | `HorizontalOptions`, `VerticalOptions` | `Center`, `Fill` | [Size, margin and position](size-and-position.md) |
+| Left or right side | `HorizontalOptions` | `Left`, `Right` | [Size, margin and position](size-and-position.md) |
+| Right-to-left layout | `FlowDirection` | `FlowDirection` | [Size, margin and position](size-and-position.md) |
+| Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `RowDefinitions`, `ColumnDefinitions`, `Repeat` | [Grid](layouts/grid.md) |
+| Space between rows and columns of a `Grid` | `RowSpacing`, `ColumnSpacing` | `RowSpacing`, `ColumnSpacing`, `Spacing` | [Grid](layouts/grid.md) |
+| Cell of a `Grid` | `Grid.Row`, `Grid.Column` | `Row`, `Column` | [Grid](layouts/grid.md) |
+| Several cells of a `Grid` | `Grid.RowSpan`, `Grid.ColumnSpan` | `RowSpan`, `ColumnSpan` | [Grid](layouts/grid.md) |
+| Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |
+| Place in an `AbsoluteLayout` | `AbsoluteLayout.LayoutBounds`, `AbsoluteLayout.LayoutFlags` | `LayoutBounds`, `LayoutFlags`, `ClearLayoutFlags` | [AbsoluteLayout](layouts/absolutelayout.md) |
+
+### Text
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Text | `Text` | `Text` | [Text and fonts](text-and-fonts.md) |
+| Text color | `TextColor` | `TextColor`, or a second value in `Text` | [Text and fonts](text-and-fonts.md) |
+| Font size | `FontSize` | `FontSize`, `Font` | [Text and fonts](text-and-fonts.md) |
+| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font` | [Text and fonts](text-and-fonts.md) |
+| Font | `FontFamily` | `Font` | [Text and fonts](text-and-fonts.md) |
+| Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight` | [Text and fonts](text-and-fonts.md) |
+| Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom` | [Text and fonts](text-and-fonts.md) |
+| Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
+| Text with several styles | `FormattedText` | `FormattedText` | [Label](controls/label.md) |
+| Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md) |
+
+### Colors and look
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Background | `BackgroundColor`, `Background` | `BackgroundColor`, `Background` | [Colors, visibility and transforms](appearance.md) |
+| Hide or disable a view | `IsVisible`, `IsEnabled` | `IsVisible`, `IsEnabled` | [Colors, visibility and transforms](appearance.md) |
+| Transparency | `Opacity` | `Opacity` | [Colors, visibility and transforms](appearance.md) |
+| Let taps through | `InputTransparent`, `CascadeInputTransparent` of a layout or `ScrollView` | `InputTransparent`, `CascadeInputTransparent` | [Colors, visibility and transforms](appearance.md) |
+| Show only a part of a view, such as a circle | `Clip` | `Clip` | [Colors, visibility and transforms](appearance.md) |
+| Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
+| Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |
+| Scale | `Scale`, `ScaleX`, `ScaleY` | `Scale`, `ScaleX`, `ScaleY` | [Colors, visibility and transforms](appearance.md) |
+| Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY` | [Colors, visibility and transforms](appearance.md) |
+| Center of a rotation or scale | `AnchorX`, `AnchorY` | `AnchorX`, `AnchorY`, `Anchor` | [Colors, visibility and transforms](appearance.md) |
+| Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
+| Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
+| Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+
+### Images and lists
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Image | `Source`, `Aspect`, `IsOpaque` | `Source`, `Aspect`, `IsOpaque` | [Image](controls/image.md) |
+| Items of a list and their look | `ItemsSource`, `ItemTemplate` | `ItemsSource`, `ItemTemplate` | [CollectionView](controls/collectionview.md) |
+| What an empty list shows | `EmptyView`, `EmptyViewTemplate` | `EmptyView`, `EmptyViewTemplate` | [CollectionView](controls/collectionview.md) |
+| Load more items while scrolling | `RemainingItemsThreshold` | `RemainingItemsThreshold`, `RemainingItemsThresholdReachedCommand`, `RemainingItemsThresholdReachedCommandParameter` | [CollectionView](controls/collectionview.md) |
+| Scroll position after new items | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode` | [CollectionView](controls/collectionview.md) |
+| Scroll bars of a list | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [CollectionView](controls/collectionview.md) |
+| Items of a layout | `BindableLayout.ItemsSource` and others | `ItemsSource`, `ItemTemplate`, `ItemTemplateSelector`, `EmptyView`, `EmptyViewTemplate` | [BindableLayout](layouts/bindablelayout.md) |
+
+### Bindings, commands and events
+
+| You want to | In C# Markup | Page |
+| ----------- | ------------ | ---- |
+| Show a value of a view model or of another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Show a value and save the user's change | `BindTwoWay` | [Bindings](bindings.md#two-way-binding) |
+| Run a command when the user clicks a button | `BindCommand` | [Commands](commands.md) |
+| Use `BindCommand` on your own control | `DefaultBindableProperties.RegisterForCommand` | [Your own and third-party controls](custom-controls.md#use-bindcommand-on-your-control) |
+| Give your own control a default property | `DefaultBindableProperties.Register` | [Default bindings](default-bindings.md#register-a-default-property) |
+| Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
+| React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
+| Move or zoom with the fingers | `PanGesture`, `PinchGesture` | [Gestures](gestures.md) |
+| Set any bindable property, also an attached one | `Set` | [Generate methods for any control](generate-markup-extensions.md#set-any-bindable-property) |
+| Keep a control in a variable | `Assign` | [Assign, Invoke and Behaviors](assign-and-invoke.md) |
+| Add a behavior or an effect | `Behaviors`, `Effects` | [Assign, Invoke and Behaviors](assign-and-invoke.md) |
+
+### Accessibility and UI tests
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Text for screen readers | `SemanticProperties.Description`, `SemanticProperties.Hint` | `SemanticDescription`, `SemanticHint` | [Accessibility](accessibility.md) |
+| Heading for screen readers | `SemanticProperties.HeadingLevel` | `SemanticHeadingLevel` | [Accessibility](accessibility.md) |
+| Hide from screen readers | `AutomationProperties.IsInAccessibleTree`, `AutomationProperties.ExcludedWithChildren` | `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | [Accessibility](accessibility.md) |
+| Name for UI tests | `AutomationId` | `AutomationId` | [Accessibility](accessibility.md) |
+
 ## Converters
 
-The C# Markup package provides the ability to define [`IValueConverter`](xref:Microsoft.Maui.Controls.IValueConverter) and [`IMultiValueConverter`](xref:Microsoft.Maui.Controls.IMultiValueConverter) implementations inline when building your applications UI.
+These converters change a value on its way from the view model to the control. You write them as a lambda.
 
-| Converter | Description |
-| --------- | ----------- |
-| [`FuncConverter`](converters/func-converter.md) | The `FuncConverter` provides the ability to define an [`IValueConverter`](xref:Microsoft.Maui.Controls.IValueConverter) implementation inline when build your UI. |
-| [`FuncMultiConverter`](converters/func-multi-converter.md) | The `FuncMultiConverter` provides the ability to define an [`IMultiValueConverter`](xref:Microsoft.Maui.Controls.IMultiValueConverter) implementation inline when build your UI. |
+| Converter | Use it to |
+| --------- | --------- |
+| [`FuncConverter`](converters/func-converter.md) | Convert the value of one binding |
+| [`FuncMultiConverter`](converters/func-multi-converter.md) | Make one value from several bindings |
 
-## Extensions
+For a single binding, you often don't need them: [`Bind`](bindings.md#inline-conversion) takes the lambda directly.
 
-> [!NOTE]
-> C# Markup includes extension methods that set specific view properties. They are designed to improve code readability, and can be used in combination with property setters. It's recommended to always use an extension method when one exists for a property, but you can choose your preferred balance.
+## Reference
 
-| Extension | Description |
-| --------- | ----------- |
-| [`AbsoluteLayout`](extensions/absolute-layout-extensions.md) | The AbsoluteLayout extensions provide a series of extension methods that support positioning [`View`](xref:Microsoft.Maui.Controls.View)s in [`AbsoluteLayout`](xref:Microsoft.Maui.Controls.AbsoluteLayout)s. |
-| [`AutomationProperties`](extensions/automation-properties.md) | The `AutomationProperties` extensions provide a series of extension methods that support the configuring of accessibility related settings. |
-| [`BindableLayout`](extensions/bindable-layout-extensions.md) | The `BindableLayout` extensions provide a series of extension methods that support configuring its `EmptyView`, `ItemSource` and `ItemTemplate`. |
-| [`BindableObject`](extensions/bindable-object-extensions.md) | The [`BindableObject`](xref:Microsoft.Maui.Controls.BindableObject) extensions provide a series of extension methods that support configuring [`Binding`](xref:Microsoft.Maui.Controls.Binding)s on a [`BindableObject`](xref:Microsoft.Maui.Controls.BindableObject). |
-| [`DynamicResourceHandler`](extensions/dynamic-resource-handler-extensions.md) | The `DynamicResourceHandler` extensions provide a series of extension methods that support configuring dynamic resources on an [`Element`](xref:Microsoft.Maui.Controls.Element) which can be used to theme an App. |
-| [`Element`](extensions/element-extensions.md) | The [`Element`](xref:Microsoft.Maui.Controls.Element) extensions provide a series of extension methods that support configuring the padding, effects, font attributes, dynamic resources, text, and text color of an [`Element`](xref:Microsoft.Maui.Controls.Element). |
-| [`FlexLayout`](extensions/flex-layout-extensions.md) | The FlexLayout extensions provide a series of extension methods that support positioning a [`View`](xref:Microsoft.Maui.Controls.View) in a [`FlexLayout`](xref:Microsoft.Maui.Controls.FlexLayout). |
-| [`Grid`](extensions/grid-extensions.md) | The Grid extensions provide a series of extension methods that support configuring a Grid. |
-| [`Image`](extensions/image-extensions.md) | The [`Image`](xref:Microsoft.Maui.Controls.Image) extensions provide a series of extension methods that support configuring [`Image`](xref:Microsoft.Maui.Controls.Image) and [`ImageButton`](xref:Microsoft.Maui.Controls.ImageButton) controls. |
-| [`ItemsView`](extensions/itemsview-extensions.md) | The [`ItemsView`](xref:Microsoft.Maui.Controls.ItemsView) extensions provide a series of extension methods that support configuring [`ItemsView`](xref:Microsoft.Maui.Controls.ItemsView) controls such as [`CarouselView`](xref:Microsoft.Maui.Controls.CarouselView) and [`CollectionView`](xref:Microsoft.Maui.Controls.CollectionView). |
-| [`Label`](extensions/label-extensions.md) | The [`Label`](xref:Microsoft.Maui.Controls.Label) extensions provide a series of extension methods that support configuring [`Label`](xref:Microsoft.Maui.Controls.Label) controls. |
-| [`Placeholder`](extensions/placeholder-extensions.md) | The `Placeholder` extensions provide a series of extension methods that support configuring [`InputView`](xref:Microsoft.Maui.Controls.InputView) and [`SearchHandler`](xref:Microsoft.Maui.Controls.SearchHandler) controls. |
-| [`SemanticProperties`](extensions/semantic-properties.md) | The `SemanticProperties` extensions provide a series of extension methods that support the configuring of accessibility related settings. |
-| [`Style`](extensions/style.md) | `Style<T>` provides a series of fluent extension methods that support configuring [`Microsoft.Maui.Controls.Style`](xref:Microsoft.Maui.Controls.Style). |
-| [`TextAlignment`](extensions/text-alignment-extensions.md) | The `TextAlignment` extensions provide a series of extension methods that support configuring the `HorizontalTextAlignment` and `VeticalTextAlignment` properties on controls implementing [`ITextAlignment`](xref:Microsoft.Maui.ITextAlignment). |
-| [`View`](extensions/view-extensions.md) | The [`View`](xref:Microsoft.Maui.Controls.View) extensions provide a series of extension methods that support configuring the alignment of controls inheriting from [`View`](xref:Microsoft.Maui.Controls.View). |
-| [`VisualElement`](extensions/visual-element-extensions.md) | The [`VisualElement`](xref:Microsoft.Maui.Controls.VisualElement) extensions provide a series of extension methods that support configuring the sizing, styling and behaviors of a [`VisualElement`](xref:Microsoft.Maui.Controls.VisualElement). |
+- [Diagnostics](diagnostics.md): the messages that C# Markup reports when you build, and how to fix them
+- [Obsolete APIs](obsoletions.md): what to use instead of them
+
+## Examples
+
+The [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample) is a complete news app that is built with C# Markup.
+
+## API
+
+You can find the source code for C# Markup over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup).
+
+## See also
+
+- [Controls in .NET MAUI](/dotnet/maui/user-interface/controls/)
+- [Data binding in .NET MAUI](/dotnet/maui/fundamentals/data-binding/)
+
+## Moved from this page
+
+- <a id="bindings"></a>Bindings: see [Bindings](bindings.md)
+- <a id="sizing"></a>Sizing: see [Size, margin and position](size-and-position.md)
+- <a id="in-depth-example"></a>In-depth example with a `Grid`: see [Grid](layouts/grid.md)

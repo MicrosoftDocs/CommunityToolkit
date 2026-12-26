@@ -459,7 +459,7 @@ The names are the levels of one path: together, this sample binds to `BillingAdd
 
 ### Default property
 
-In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label`.
+In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label` or `Command` for a `Button`. The full list is in [DefaultBindableProperties.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
 
 Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe. With a lambda, always name the property of the control.
 
@@ -468,6 +468,8 @@ Don't use them in new code. The compiler doesn't check the name, and the overloa
 A second `Bind` for the same property replaces the first one.
 
 A value that you set after `Bind` removes a one-way binding. For example, `.Bind(Label.TextProperty, ...).Text("Loading")` always shows **Loading**. To show a text until the value is there, use [`fallbackValue`](#null-and-missing-values).
+
+When your code sets a property of the control to the value that it already has, a binding with two lambdas currently stops following the view model until the user or your code changes the value. Compare the values first: `if (entry.Text != text) { entry.Text = text; }`.
 
 ### RemoveTypedBinding
 

@@ -139,7 +139,12 @@ class QuantityView : ContentView
                     .Text("-")
                     .SemanticDescription("One less")
                     .Invoke(button => button.Clicked += (_, _) =>
-                        Quantity = Math.Max(1, Quantity - 1)),
+                    {
+                        if (Quantity > 1)
+                        {
+                            Quantity--;
+                        }
+                    }),
 
                 new Label()
                     .CenterVertical()
@@ -337,7 +342,7 @@ To write less, add [your own extension methods](#write-your-own-extension-method
 
 ## Bind without naming the property
 
-`DefaultBindableProperties.Register` sets the default property of a control. Only older code uses it: the `Bind` calls that name the property of the view model as text and don't name the property of the control, such as `.Bind("Rating")`. The bindings on this page use lambdas and don't need it. For more, see [Default property](bindings.md#default-property).
+`DefaultBindableProperties.Register` sets the default property of a control. Only older code uses it, in `Bind` calls that don't name the property of the control. The bindings on this page name it, so they don't need `Register`. For more, see [Default property](bindings.md#default-property).
 
 ## API
 

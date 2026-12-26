@@ -60,7 +60,7 @@ Each method returns the control, so you can chain them.
 
 On a `MenuItem`, `ToolbarItem` or `SwipeItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`.
 
-On Mac Catalyst, `DatePicker` and `TimePicker` ignore the text color and the font.
+On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
 
 ## Text
 

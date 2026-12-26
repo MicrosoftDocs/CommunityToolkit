@@ -101,7 +101,7 @@ In this sample and the next ones, `PlayerViewModel` stands for your own view mod
 
 The lambda must name a public property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
-`Maximum` can come from the view model too, such as the length of a song. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the slider shows a wrong value when `Maximum` changes:
+`Maximum` can come from the view model too, such as the length of a song. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the slider currently shows a wrong value when `Maximum` changes ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)):
 
 ```csharp
 new Slider()
@@ -243,7 +243,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the slider shows a wrong value. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
+If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the slider currently shows a wrong value ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 

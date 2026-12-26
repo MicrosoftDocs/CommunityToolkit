@@ -33,7 +33,6 @@ class BookingPage : ContentPage
 
                 new Stepper { Maximum = 12, Minimum = 1 }
                     .Row(0).Column(1)
-                    .SemanticDescription("Number of guests")
                     .Bind(
                         Stepper.ValueProperty,
                         static (BookingViewModel vm) => vm.Guests,
@@ -110,7 +109,7 @@ In this sample and the next ones, `CartViewModel` stands for your own view model
 
 The lambda must name a public property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
-`Maximum` can come from the view model too. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the stepper has a wrong value when `Maximum` changes:
+`Maximum` can come from the view model too. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the stepper currently has a wrong value when `Maximum` changes ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)):
 
 ```csharp
 new Stepper()
@@ -228,7 +227,7 @@ new Stepper()
 
 Give each value the type of its property. List `Maximum` before `Minimum`, as in the braces.
 
-If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the stepper has a wrong value. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the stepper.
+If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the stepper currently has a wrong value ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the stepper.
 
 To use the style for every stepper of the app, add it in the constructor of your `App` class, after `InitializeComponent()`:
 
@@ -264,16 +263,16 @@ A disabled stepper that sets its own colors can look like an enabled one. To giv
 
 ## Accessibility and UI tests
 
-A stepper has no text, so tell screen readers what it changes:
+A stepper has no text, so say what it changes in a label next to it, as in the first sample. Don't set `SemanticDescription` or `SemanticHint` on the stepper: on iOS, a screen reader currently can't reach its two buttons then ([dotnet/maui#11762](https://github.com/dotnet/maui/issues/11762)).
+
+`AutomationId` is the name that UI tests use to find the stepper:
 
 ```csharp
 new Stepper()
-    .SemanticDescription("Quantity")
-    .SemanticHint("Changes how many you order")
     .AutomationId("QuantityStepper");
 ```
 
-`AutomationId` is the name that UI tests use to find the stepper. For more, see [Accessibility](../accessibility.md).
+For more, see [Accessibility](../accessibility.md).
 
 ## Properties
 

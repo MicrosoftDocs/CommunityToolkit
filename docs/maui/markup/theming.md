@@ -49,7 +49,7 @@ There are two ways to set values for each theme: on a control, or in a style.
 
 ## 1. On a specific `BindableObject`
 
-`AppThemeBinding` works on every `BindableObject`: every control, layout and page. It works with every bindable property, not only colors:
+`AppThemeBinding` works on every control, layout and page. It works with every bindable property, not only colors:
 
 ```csharp
 new Label()
@@ -67,6 +67,11 @@ new Image()
 Give both values the type of the property. For a property of type `Brush`, such as a gradient background, pass two brushes.
 
 When you set the same property twice, the last call wins. For example, `TextColor(Colors.Red)` after `AppThemeBinding` for the text color keeps the text red in both themes.
+
+Some colors currently don't change with the theme, even with `AppThemeBinding`:
+
+- The `Color` of a `FontImageSource` that is the icon of a page or a `ShellContent` ([dotnet/maui#42429](https://github.com/dotnet/maui/issues/42429)). Pass two icons instead, such as `.AppThemeBinding(BaseShellItem.IconProperty, lightIcon, darkIcon)`.
+- The colors of a `SearchHandler` ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again in a method of your page that handles [`Application.Current.RequestedThemeChanged`](#choose-or-read-the-theme).
 
 ## 2. On a `Style`
 

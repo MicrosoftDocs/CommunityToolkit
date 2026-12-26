@@ -190,11 +190,14 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new FlexLayout()
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+new FlexLayout
+{
+    Children = { new Label().Text("Premium", Colors.White) }
+}
+.Background(new LinearGradientBrush(
+    [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
+    new Point(0, 0),
+    new Point(1, 0)));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).

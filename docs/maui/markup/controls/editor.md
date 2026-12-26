@@ -83,7 +83,7 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Editor { Keyboard = Keyboard.Chat }` | Chooses the on-screen keyboard |
-| `new Editor { MaxLength = 500 }` | Limits the number of characters |
+| `new Editor { MaxLength = 500 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
 | `new Editor { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Editor { IsSpellCheckEnabled = false }` | Turns off spell check |
 | `new Editor { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
@@ -116,13 +116,15 @@ new Editor()
     .Bind(Editor.ReturnCommandProperty, static (NoteViewModel vm) => vm.SaveCommand);
 ```
 
+On iOS, a tap on the **Done** button above the keyboard currently runs the command twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). Write the command so that a second run does no harm.
+
 Don't use `BindCommand` on an `Editor`: it compiles, but throws an `ArgumentException`.
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. `OnTextChanged` and `OnCompleted` add a handler and return the editor:
+`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. On iOS, the **Done** button above the keyboard currently raises it twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). `OnTextChanged` and `OnCompleted` add a handler and return the editor:
 
 ```csharp
 class NotePage : ContentPage
@@ -339,7 +341,7 @@ For more, see [Accessibility](../accessibility.md).
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
 
 ## API
 

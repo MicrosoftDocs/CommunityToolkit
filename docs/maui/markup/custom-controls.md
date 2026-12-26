@@ -68,8 +68,9 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 
 | Your control derives from | Methods |
 | ------------------------- | ------- |
-| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind` and `BindTwoWay`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [accessibility](accessibility.md) |
-| `ContentView`, `Border`, or a layout such as `Grid` | Also `Padding`, `Paddings` |
+| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind` and `BindTwoWay`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [events](events.md), [accessibility](accessibility.md) |
+| `ContentView`, `Border` | Also `Content`, `Padding`, `Paddings` |
+| A layout, such as `Grid` | Also `Children`, `Padding`, `Paddings`, and the methods of that layout, such as `RowDefinitions` |
 | `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
 | `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
@@ -306,7 +307,7 @@ class PriceTag : ContentView, ITextAlignment
 
 - Your class gets the methods for each alignment property that has a `set` that your app's code can use. `TextCenter` sets both properties, so it needs both.
 - A class gets no methods when it's `private`, `protected` or `file`, or is inside such a class or a generic class.
-- A generic control works too, and you don't pass type arguments. On a class that derives from it, the methods return the generic type. To get your class back, pass the type arguments, such as `.TextCenter<IntBox, int>()`.
+- A generic control works too, and you don't pass type arguments. On a class that derives from it, the methods return the generic type. To get your class back, pass the type arguments. For a class `IntBox` that derives from `Box<int>`, write `.TextCenter<IntBox, int>()`.
 - Call the methods on the control, as in `.TextCenter()`, not through the generated class. The name of that class can change.
 - In a UI library, give each control that gets these methods its own class name, also `internal` ones. When you add a second control with the same class name, apps that were built against the older version throw a `TypeLoadException` until they're built again.
 

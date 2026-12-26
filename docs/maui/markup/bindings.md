@@ -214,7 +214,7 @@ For text that the user types, raise `PropertyChanged` only when the value change
 
 #### A value outside the limits of the control
 
-`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can become 1 when you bind `Value` first. Set or bind `Minimum` and `Maximum` before you bind the value:
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can currently become 1 when you bind `Value` first ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). Set or bind `Minimum` and `Maximum` before you bind the value:
 
 ```csharp
 new Slider { Maximum = 100 }
@@ -478,7 +478,7 @@ new Entry()
         BindingBase.Create(static (OrderViewModel vm) => vm.CustomerName, BindingMode.TwoWay));
 ```
 
-It differs from a binding with lambdas in these points:
+It differs from `Bind` with lambdas in these points:
 
 - With `BindingMode.TwoWay`, it writes back without a second lambda.
 - The lambda must be `static`. It can use `?.` and an index such as `vm.Products[0]`.

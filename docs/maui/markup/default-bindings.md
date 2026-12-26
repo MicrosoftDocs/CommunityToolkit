@@ -82,7 +82,7 @@ A class that isn't in the table has the default property of the class that it de
 
 Layouts such as `Grid` and `VerticalStackLayout`, and a `ScrollView`, have no default property. A default binding on them throws an `ArgumentException`. So does a default binding of a value that isn't a command on a control whose default property takes one, such as a text on a `SearchBar`.
 
-The compiler reports both as [`MCTM008`](diagnostics.md#mctm008), before the app runs. [`MCTM010`](diagnostics.md#mctm010) reports a `BindTwoWay` whose default property is one that the user can't change, such as `ItemsSource`.
+The compiler reports both as [`MCTM008`](diagnostics.md#mctm008), before the app runs. [`MCTM013`](diagnostics.md#mctm013) reports a `BindTwoWay` whose default property is one that the user can't change, such as `ItemsSource`.
 
 ## Register a default property
 
@@ -97,7 +97,7 @@ DefaultBindableProperties.Register(StarRating.RatingProperty);
 - A second call for the same control replaces the first one. You can replace the default property of a .NET MAUI control too.
 - When another type declares the property, such as a base class of the control, name the control. For example, `Register<SearchBar>(SearchBar.TextProperty)` makes `Text` the default property of a `SearchBar`. Without `<SearchBar>`, the call changes its base class `InputView` instead.
 
-`BindCommand` has a list of its own, and its name says what it binds. For the controls that it knows, and to add yours, see [Use BindCommand on your control](custom-controls.md#use-bindcommand-on-your-control).
+`BindCommand` has a list of its own. For the controls that it knows, see [Which controls](commands.md#which-controls). To add your control, see [Use BindCommand on your control](custom-controls.md#use-bindcommand-on-your-control).
 
 ## API
 

@@ -94,7 +94,9 @@ In this sample and the next ones, `PlayerViewModel` stands for your own view mod
 
 The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
 
-To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
+To do more with the user's choice than save it, use `Bind` with [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
+Use `BindTwoWay` also for a slider that only shows a value, such as the position of a song. With `Bind` and `mode: BindingMode.OneWay`, the slider currently stops following the view model when `Minimum` or `Maximum` is bound, or after the user drags the slider ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 `Maximum` can come from the view model too, such as the length of a song. Bind it before `Value`:
 
@@ -233,7 +235,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can come too late: the slider has then already moved the value into its old range and written it to the view model. A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the slider.
+If you also bind `Value`, call `Style` before `BindTwoWay` or `Bind`. A style that sets `Maximum` or `Minimum` after `BindTwoWay` can currently come too late: the slider has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `BindTwoWay`. With such a style, set the range in the braces of the slider.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 

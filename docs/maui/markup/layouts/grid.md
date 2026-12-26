@@ -90,6 +90,8 @@ using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 | `Stars(n)` | Takes `n` shares of it. With 2, it's twice as large as `Star`. |
 | `60` | Has a fixed size of 60 |
 
+In XAML, `Star` is `*`, and `Stars(2)` is `2*`.
+
 ### Example
 
 The following `Grid` has two rows and three columns:

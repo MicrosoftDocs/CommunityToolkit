@@ -515,7 +515,7 @@ Each name is one property, such as `City`, not a path such as `BillingAddress.Ci
 
 ### Default property
 
-In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label`.
+In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label` or `Command` for a `Button`. The full list is in [DefaultBindableProperties.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
 
 Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe. With a lambda, always name the property of the control.
 

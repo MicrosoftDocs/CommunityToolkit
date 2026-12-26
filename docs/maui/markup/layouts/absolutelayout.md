@@ -153,11 +153,14 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new AbsoluteLayout()
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(0, 1)));
+new AbsoluteLayout
+{
+    Children = { new Label().Text("Premium", Colors.White).LayoutBounds(16, 16) }
+}
+.Background(new LinearGradientBrush(
+    [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
+    new Point(0, 0),
+    new Point(0, 1)));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).

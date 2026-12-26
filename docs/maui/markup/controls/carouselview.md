@@ -79,7 +79,7 @@ new CarouselView()
     .Height(200);
 ```
 
-Give a `CarouselView` a height, or a `*` row of a `Grid`. In a `VerticalStackLayout` it has no fixed height of its own.
+Give a `CarouselView` a height, or a `Star` row of a [`Grid`](../layouts/grid.md). In a `VerticalStackLayout` it has no fixed height of its own.
 
 ## Empty view
 
@@ -94,12 +94,17 @@ new CarouselView()
 
 ## Layout
 
-A `CarouselView` moves sideways. To move up and down, set `ItemsLayout` in the braces:
+A `CarouselView` moves sideways. To move up and down, set `ItemsLayout` in the braces. With a new `LinearItemsLayout`, a swipe can end between two items. The two `SnapPoints` properties make it stop at an item:
 
 ```csharp
 new CarouselView
 {
-    ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical) { ItemSpacing = 8 }
+    ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical)
+    {
+        ItemSpacing = 8,
+        SnapPointsType = SnapPointsType.MandatorySingle,
+        SnapPointsAlignment = SnapPointsAlignment.Center
+    }
 }
 .Height(300);
 ```
@@ -161,7 +166,7 @@ new CarouselView { Loop = false }
         static (TravelViewModel vm) => vm.LoadMoreCommand);
 ```
 
-Set `Loop` to `false`, because the command might not run on Android in a carousel that goes around.
+On iOS and Mac Catalyst, the command currently doesn't run when the user swipes sideways, so no more items are loaded there. Keep `Loop` set to `false`: with `true`, the default, the command still doesn't run on a swipe, and on iOS it currently runs while the page opens, which can crash the app ([dotnet/maui#41536](https://github.com/dotnet/maui/issues/41536)).
 
 `RemainingItemsThresholdReachedCommand(command)` sets a command that you already have, and `RemainingItemsThresholdReachedCommandParameter` sets its parameter.
 

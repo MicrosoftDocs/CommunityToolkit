@@ -77,6 +77,7 @@ Some controls don't work well with a description:
 - Don't set one on a `Label`. The screen reader then doesn't read the text of the label.
 - Don't set one on an `Entry` or `Editor`. On Android, it stops TalkBack from using the field. Use `Placeholder` or `SemanticHint`.
 - On iOS, don't set one on a layout or another control with children. The screen reader then can't reach the children.
+- Don't set a description or a hint on a `Stepper`. With one of them, the screen reader currently can't reach its two buttons on iOS ([dotnet/maui#11762](https://github.com/dotnet/maui/issues/11762)). Use a label next to it.
 
 ## SemanticHint
 

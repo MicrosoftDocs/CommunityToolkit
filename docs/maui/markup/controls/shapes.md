@@ -237,11 +237,15 @@ new Path()
     .Fill(Colors.Orange);
 ```
 
+For a slice that is larger than half the circle, also pass `isLargeArc: true` to `PathSegments.Arc`.
+
 `Geometries.Path` makes a geometry from path text. You can use a geometry to [clip](../appearance.md#clip) a view too.
 
 ### Transforms
 
-`RenderTransform` turns, scales, moves or skews what a `Path` draws. A `CompositeTransform` does several of these at once. Its methods are `Rotation`, `ScaleX`, `ScaleY`, `SkewX`, `SkewY`, `TranslateX`, `TranslateY`, `CenterX` and `CenterY`:
+`RenderTransform` turns, scales, moves or skews what a `Path` draws. It doesn't change the size of the view, and what the path draws outside the view is cut off. So give the path a size that the result fits in.
+
+A `CompositeTransform` does several of these at once. Its methods are `Rotation`, `ScaleX`, `ScaleY`, `SkewX`, `SkewY`, `TranslateX`, `TranslateY`, `CenterX` and `CenterY`:
 
 ```csharp
 using Microsoft.Maui.Controls.Shapes;
@@ -250,6 +254,7 @@ using Path = Microsoft.Maui.Controls.Shapes.Path;
 new Path()
     .Data("M0,0 L40,0 L40,20 Z")
     .Fill(Colors.Tomato)
+    .Size(100, 90)
     .RenderTransform(new CompositeTransform().ScaleX(2).ScaleY(2).Rotation(45).TranslateX(30));
 ```
 
@@ -262,6 +267,7 @@ using Path = Microsoft.Maui.Controls.Shapes.Path;
 new Path()
     .Data("M0,0 L40,0 L40,20 Z")
     .Fill(Colors.Tomato)
+    .Size(90, 40)
     .RenderTransform(Transforms.Group(
         new ScaleTransform(2, 2),
         Transforms.Matrix(1, 0, 0, 1, 10, 0)));
@@ -333,7 +339,7 @@ new Rectangle()
     .Size(160, 80);
 ```
 
-An odd number of lengths is used twice: `StrokeDashArray(4)` means a dash of 4 and a gap of 4. To pass a list, write `StrokeDashArray([.. lengths])`. A `DoubleCollection` isn't changed, so give it an even number of lengths: with only one, the app crashes on Android.
+An odd number of lengths is used twice: `StrokeDashArray(4)` means a dash of 4 and a gap of 4. To pass a list, write `StrokeDashArray([.. lengths])`. A `DoubleCollection` isn't changed, so give it an even number of lengths: with only one, the app currently crashes on Android ([dotnet/maui#42459](https://github.com/dotnet/maui/issues/42459)).
 
 `StrokeDashOffset` moves the start of the dashes.
 
@@ -366,7 +372,7 @@ On Windows, `Stroke` shows only the first color of a gradient. For other gradien
 
 Set the color of a shape with `Fill`, not with `BackgroundColor`. When a shape has a `Fill`, `BackgroundColor` paints the rectangle behind it. A `Line` has no inside, so it shows only its `Stroke`. `Opacity(0.5)` makes the shape half transparent. For more, see [Colors, visibility and transforms](../appearance.md).
 
-`Stroke(null)` draws no outline, and `Fill(null)` paints no inside. While `Fill` is `null`, the `BackgroundColor` paints the shape, if it has one. For no fill there, pass `Colors.Transparent`.
+`Stroke(null)` draws no outline, and `Fill(null)` paints no inside. While `Fill` is `null`, the `BackgroundColor` paints the shape, if it has one. For a shape without a fill, don't set a `BackgroundColor`.
 
 To paint only under a condition, choose between a brush and `null`:
 

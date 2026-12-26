@@ -165,6 +165,8 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new AbsoluteLayout()
+    .Children(
+        new Label().Text("Premium", Colors.White).LayoutBounds(16, 16))
     .Background(Gradients.Vertical(Colors.Purple, Colors.DarkBlue));
 ```
 

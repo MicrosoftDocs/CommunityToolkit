@@ -140,7 +140,7 @@ new ScrollView()
         .Children(new Label().Text("Terms of use"), new Button().Text("I agree")));
 ```
 
-Don't put a `CollectionView` or a `ScrollView` in a `VerticalStackLayout`, because it then has no fixed height to scroll in. Put it in a `*` row of a [`Grid`](grid.md).
+Don't put a `CollectionView` or a `ScrollView` in a `VerticalStackLayout`, because it then has no fixed height to scroll in. Put it in a `Star` row of a [`Grid`](grid.md).
 
 ## Bindings
 

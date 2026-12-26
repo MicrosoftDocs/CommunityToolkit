@@ -112,7 +112,7 @@ new Border()
     .StrokeThickness(4);
 ```
 
-For no line, use `StrokeThickness(0)`. It isn't enough to leave out `Stroke`, because the *Styles.xaml* of the .NET MAUI app template gives every border a gray line. When the line depends on a condition, choose between a brush and `null`, such as `isLate ? Brush.Red : null`. With a `Color` that is `null`, the app crashes on Windows.
+For no line, use `StrokeThickness(0)`. It isn't enough to leave out `Stroke`, because the *Styles.xaml* of the .NET MAUI app template gives every border a gray line. When the line depends on a condition, choose between a brush and `null`, such as `isLate ? Brush.Red : null`. With a `Color` that is `null`, the app currently crashes on Windows ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)).
 
 `RoundRectangle` rounds the corners. One number rounds all four:
 
@@ -154,7 +154,7 @@ new Border()
     .Content(new Label().Text("Drop a file here"));
 ```
 
-An odd number of lengths is used twice: `StrokeDashArray(4)` means a dash of 4 and a gap of 4. To pass a list, write `StrokeDashArray([.. lengths])`.
+An odd number of lengths is used twice: `StrokeDashArray(4)` means a dash of 4 and a gap of 4. To pass a list, write `StrokeDashArray([.. lengths])`. A `DoubleCollection` isn't changed, so give it an even number of lengths: with only one, the line is currently solid on Android ([dotnet/maui#42459](https://github.com/dotnet/maui/issues/42459)).
 
 `StrokeDashOffset` moves the start of the dashes. `StrokeLineCap` sets the look of the ends of each dash, and `StrokeLineJoin` and `StrokeMiterLimit` the look of the corners:
 

@@ -81,8 +81,8 @@ Don't use a color there. The result of `isSelected ? Colors.Red : null` is a `Co
 
 | Method | With a `Color` that is `null` |
 | ------ | ----------------------------- |
-| `Stroke` of a `Border` | The app crashes on Windows. |
-| `Brush` of a shadow | The app crashes on Android. |
+| `Stroke` of a `Border` | The app currently crashes on Windows ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)). |
+| `Brush` of a shadow | The app currently crashes on Android ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)). |
 | `Fill` of a shape or a `BoxView` | The inside is white. |
 | `Stroke` of a shape | The outline is black. |
 
@@ -183,7 +183,7 @@ new BoxView()
     .Size(120);
 ```
 
-Add at least two stops. With only one, the app crashes on Android when the brush paints a background or a `Border`. `Gradients` adds a second stop for you when you pass one color. A `null` color throws an `ArgumentNullException`.
+Add at least two stops. With only one, the app currently crashes on Android when the brush paints a background or a `Border` ([dotnet/maui#42460](https://github.com/dotnet/maui/issues/42460)). `Gradients` adds a second stop for you when you pass one color. A `null` color throws an `ArgumentNullException`.
 
 ## Light and dark theme
 

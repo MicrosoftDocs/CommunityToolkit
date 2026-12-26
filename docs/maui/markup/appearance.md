@@ -102,7 +102,7 @@ new Button
 | `Radius` | How far the edge of the shadow is blurred | 10 |
 | `Opacity` | How opaque the shadow is, from 0 to 1 | 1 |
 
-For no shadow, pass `Colors.Transparent` to `Brush`. When the color depends on a condition, choose between two colors, or between a brush and `null`, such as `isRaised ? Brush.Gray : null`. With a `Color` that is `null`, the app crashes on Android.
+For no shadow, pass `Colors.Transparent` to `Brush`. When the color depends on a condition, choose between two colors, or between a brush and `null`, such as `isRaised ? Brush.Gray : null`. With a `Color` that is `null`, the app currently crashes on Android ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)).
 
 ## Visibility and input
 

@@ -183,10 +183,12 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Text | `Text` | `Text` | [Text and fonts](text-and-fonts.md) |
 | Text color | `TextColor` | `TextColor`, or a second value in `Text` | [Text and fonts](text-and-fonts.md) |
 | Font size | `FontSize` | `FontSize`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font` | [Text and fonts](text-and-fonts.md) |
-| Font | `FontFamily` | `Font` | [Text and fonts](text-and-fonts.md) |
-| Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight` | [Text and fonts](text-and-fonts.md) |
-| Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom` | [Text and fonts](text-and-fonts.md) |
+| Bold or italic text | `FontAttributes` | `Bold`, `Italic`, `Font`, and `FontAttributes` of a `Picker`, `DatePicker` or `TimePicker` | [Text and fonts](text-and-fonts.md) |
+| Font | `FontFamily` | `Font`, and `FontFamily` of a `Picker`, `DatePicker` or `TimePicker` | [Text and fonts](text-and-fonts.md) |
+| Space between the characters of a picker | `CharacterSpacing` | `CharacterSpacing` | [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
+| Font size of a picker follows the device settings | `FontAutoScalingEnabled` | `FontAutoScalingEnabled` | [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
+| Horizontal text alignment | `HorizontalTextAlignment` | `TextStart`, `TextCenterHorizontal`, `TextEnd`, `TextJustify`, `TextLeft`, `TextRight`, and `HorizontalTextAlignment` of a `Picker` | [Text and fonts](text-and-fonts.md) |
+| Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom`, and `VerticalTextAlignment` of a `Picker` | [Text and fonts](text-and-fonts.md) |
 | Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
 | Text with several styles | `FormattedText` | `FormattedText` | [Label](controls/label.md) |
 | Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md) |
@@ -220,6 +222,20 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Scroll position after new items | `ItemsUpdatingScrollMode` | `ItemsUpdatingScrollMode` | [CollectionView](controls/collectionview.md) |
 | Scroll bars of a list | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility`, `ScrollBarVisibility` | [CollectionView](controls/collectionview.md) |
 | Items of a layout | `BindableLayout.ItemsSource` and others | `ItemsSource`, `ItemTemplate`, `ItemTemplateSelector`, `EmptyView`, `EmptyViewTemplate` | [BindableLayout](layouts/bindablelayout.md) |
+
+### Pickers, dates and times
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Title of a picker and its color | `Title`, `TitleColor` | `Title`, `TitleColor` | [Picker](controls/picker.md) |
+| Items of a picker | `Items`, `ItemsSource` | `Items`, `ItemsSource` | [Picker](controls/picker.md) |
+| Text of each item | `ItemDisplayBinding` | `ItemDisplayBinding` | [Picker](controls/picker.md) |
+| Selected item | `SelectedIndex`, `SelectedItem` | `SelectedIndex`, `SelectedItem` | [Picker](controls/picker.md) |
+| Date | `Date` | `Date` | [DatePicker](controls/datepicker.md) |
+| Earliest and latest date | `MinimumDate`, `MaximumDate` | `MinimumDate`, `MaximumDate`, `Range` | [DatePicker](controls/datepicker.md) |
+| Time | `Time` | `Time` | [TimePicker](controls/timepicker.md) |
+| How a date or time is shown | `Format` | `Format` | [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
+| Open the list, calendar or clock | `IsOpen` | `IsOpen` | [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
 
 ### Bindings, commands and events
 

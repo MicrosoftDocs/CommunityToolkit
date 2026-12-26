@@ -52,11 +52,13 @@ Each method returns the control, so you can chain them.
 | `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
 | `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
+| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing` | `DatePicker`, `Picker`, `TimePicker` |
+| `HorizontalTextAlignment`, `VerticalTextAlignment` | `Picker` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
 On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the font methods throw it.
 
-On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
+On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font and `CharacterSpacing`, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
 
 ## Text
 
@@ -150,7 +152,7 @@ builder.ConfigureFonts(fonts =>
 });
 ```
 
-C# Markup has no method for underline or letter spacing. Set those properties in the braces, for example `new Label { TextDecorations = TextDecorations.Underline }` or `new Label { CharacterSpacing = 2 }`. For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
+C# Markup has no method for underline, and only `Picker`, `DatePicker` and `TimePicker` have one for letter spacing, `CharacterSpacing`. For other controls, set these properties in the braces, for example `new Label { TextDecorations = TextDecorations.Underline }` or `new Label { CharacterSpacing = 2 }`. For more about fonts, see [Fonts in .NET MAUI](/dotnet/maui/user-interface/fonts).
 
 ## Text alignment
 

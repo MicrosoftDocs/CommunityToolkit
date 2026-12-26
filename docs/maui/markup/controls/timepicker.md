@@ -48,25 +48,54 @@ class ReminderViewModel
 
 ![The bold label Remind me every day at above a time picker that shows 8:30 AM, and a dark green Save button](../../images/markup/timepicker-reminder.png)
 
-Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method, such as `Format`, go in the braces after `new TimePicker`. [Properties](#properties) lists both kinds.
+Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new TimePicker`. [Properties](#properties) lists the time picker's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Time format
 
-`Format` is a [.NET time format string](/dotnet/standard/base-types/standard-date-and-time-format-strings). The default, `t`, shows the short time of the user's region, except on Windows. `HH:mm` shows 24 hours:
+`Format` is a [.NET date and time format string](/dotnet/standard/base-types/standard-date-and-time-format-strings), not a `TimeSpan` format. The default, `t`, shows the short time of the user's region, except on Windows. `HH:mm` shows 24 hours:
 
 ```csharp
-new TimePicker { Format = "HH:mm" };
+new TimePicker().Format("HH:mm");
 ```
 
-On Windows, a format with `H` shows 24 hours. Every other format, also the default, shows 12 hours with AM and PM. On Mac Catalyst, `Format` has no effect.
+On Windows, a format with `H` shows 24 hours. Every other format, also the default, shows 12 hours with AM and PM. On Android, write exactly `HH:mm` to also get 24 hours in the clock dialog. On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
-`Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. `null` means that no time is chosen, also when it comes from the view model.
+`Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. Set it with hours and minutes, a `TimeOnly` or a `TimeSpan`:
 
-To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently has no effect ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+```csharp
+new TimePicker().Time(7, 30);
+
+new TimePicker().Time(new TimeOnly(7, 30));
+
+new TimePicker().Time(new TimeSpan(7, 30, 0));
+```
+
+`Time(hours, minutes)` throws an `ArgumentOutOfRangeException` for hours outside 0 to 23 or minutes outside 0 to 59. .NET MAUI ignores a `TimeSpan` outside one day. `null` means that no time is chosen, also when it comes from the view model. Mac Catalyst then shows midnight.
+
+To open the clock from code, keep the time picker in a variable with [`Assign`](../assign-and-invoke.md#assign) and call `IsOpen`:
+
+```csharp
+class WakeUpPage : ContentPage
+{
+    public WakeUpPage()
+    {
+        Content = new VerticalStackLayout().Children(
+            new TimePicker().Assign(out TimePicker wakeUpTimePicker),
+
+            new Button()
+                .Text("Choose a time")
+                .OnClicked(() => wakeUpTimePicker.IsOpen(true)));
+    }
+}
+```
+
+`IsOpen(true)` in the chain of the time picker opens the clock when the page appears.
+
+On Windows, `IsOpen` currently stays `true` after the user closes the clock, and `Closed` isn't raised. To open the clock again, call `IsOpen(false)` and then `IsOpen(true)`. On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
 
 ## Bindings
 
@@ -131,7 +160,10 @@ new TimePicker()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new TimePicker { CharacterSpacing = 1 }` | Adds space between the characters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device |
+| `CharacterSpacing(1)` | Adds space between the characters |
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -266,19 +298,19 @@ new TimePicker()
 
 | `TimePicker` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
-| `CharacterSpacing` | `double` | `new TimePicker { CharacterSpacing = 1 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new TimePicker { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `FontAttributes` | `FontAttributes` | `FontAttributes(...)`, `Bold()`, `Italic()`, `Font(...)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `Format` | `string` | `new TimePicker { Format = "HH:mm" }` |
-| `IsOpen` | `bool` | `new TimePicker { IsOpen = true }` |
+| `Format` | `string` | `Format("HH:mm")` |
+| `IsOpen` | `bool` | `IsOpen(true)`, see [Selection](#selection) |
 | `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `Time` | `TimeSpan?` | `Bind(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
+| `Time` | `TimeSpan?` | `Time(8, 30)`, or `Bind(...)` |
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `TimePicker` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/PickersPage.cs).
 
 ## API
 

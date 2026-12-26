@@ -25,7 +25,9 @@ class BirthdayPage : ContentPage
             .Children(
                 new Label().Text("Date of birth").Bold(),
 
-                new DatePicker { Format = "dd MMM yyyy", MaximumDate = DateTime.Today }
+                new DatePicker()
+                    .Format("dd MMM yyyy")
+                    .MaximumDate(DateTime.Today)
                     .Bind(
                         DatePicker.DateProperty,
                         static (BirthdayViewModel vm) => vm.Birthday,
@@ -47,35 +49,78 @@ class BirthdayViewModel
 
 ![The bold label Date of birth above a date picker that shows 15 Jun 1990, and a dark green Save button](../../images/markup/datepicker-birthday.png)
 
-Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker), so you can chain them. Properties without a method, such as `Format`, go in the braces after `new DatePicker`. [Properties](#properties) lists both kinds.
+Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new DatePicker`. [Properties](#properties) lists the date picker's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Date range
 
-`MinimumDate` and `MaximumDate` limit what the user can choose. This picker accepts dates in the next 30 days:
+`MinimumDate` and `MaximumDate` limit what the user can choose. `Range` sets both. This picker accepts dates in the next 30 days:
 
 ```csharp
-new DatePicker { MinimumDate = DateTime.Today, MaximumDate = DateTime.Today.AddDays(30) };
+new DatePicker().Range(DateTime.Today, DateTime.Today.AddDays(30));
 ```
 
-The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit, and a two-way binding writes the new date to the view model. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
+For one limit, use `MinimumDate` or `MaximumDate`, or pass `null` for the other end of `Range`:
+
+```csharp
+new DatePicker().MaximumDate(DateTime.Today);
+```
+
+The defaults are January 1, 1900, and December 31, 2100. `null` means no limit, but Windows then allows 100 years before or after today. A `Date` outside the range moves to the nearest limit, and a two-way binding can write that date to the view model.
+
+On Windows, a date before January 1 of the year 100 years ago, such as a date of birth in 1920, currently changes to that January 1 when the page opens, also with an earlier `MinimumDate`. A two-way binding writes it to the view model.
+
+To set both limits, prefer `Range`. .NET MAUI ignores a `MinimumDate` later than the current `MaximumDate`, and a `MaximumDate` earlier than the current `MinimumDate`, so two separate calls can lose a limit. `Range` sets them in an order that works. When its first day is after its last day, it throws an `ArgumentOutOfRangeException`.
+
+Set the limits before you bind `Date`. When a limit that you set later moves the date, a two-way binding writes the new date to the view model, and a one-way binding stops updating the date picker.
+
+`Range`, `MinimumDate` and `MaximumDate` also take `DateOnly` values:
+
+```csharp
+new DatePicker().Range(new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31));
+```
 
 ## Date format
 
 `Format` is a [standard](/dotnet/standard/base-types/standard-date-and-time-format-strings) or [custom](/dotnet/standard/base-types/custom-date-and-time-format-strings) .NET date format string. The default, `d`, shows the short date of the user's region. This format shows a date such as 12 Mar 2027:
 
 ```csharp
-new DatePicker { Format = "dd MMM yyyy" };
+new DatePicker().Format("dd MMM yyyy");
 ```
 
-`D` shows the long date on Android and iOS, but only the day of the week on Windows. On Mac Catalyst, `Format` has no effect.
+`D` shows the long date on Android and iOS, but only the day of the week on Windows, where a comma in the format also disappears. On Mac Catalyst, `Format` has no effect. For the default, pass `"d"`, not `null`: with `null`, Android also shows the time.
 
 ## Selection
 
-`Date` is today until you set it. `null` means that no date is chosen, also when it comes from the view model.
+`Date` is today until you set it. The `Date` method takes a `DateTime` or a `DateOnly`, and drops the time of day:
 
-To open or close the calendar from code, keep the date picker in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+```csharp
+new DatePicker().Date(DateTime.Today.AddDays(7));
+
+new DatePicker().Date(new DateOnly(2027, 3, 12));
+```
+
+`null` means that no date is chosen, also when it comes from the view model. Mac Catalyst then shows today.
+
+To open the calendar from code, keep the date picker in a variable with [`Assign`](../assign-and-invoke.md#assign) and call `IsOpen`:
+
+```csharp
+class ArrivalPage : ContentPage
+{
+    public ArrivalPage()
+    {
+        Content = new VerticalStackLayout().Children(
+            new DatePicker().Assign(out DatePicker arrivalDatePicker),
+
+            new Button()
+                .Text("Choose a date")
+                .OnClicked(() => arrivalDatePicker.IsOpen(true)));
+    }
+}
+```
+
+`IsOpen(true)` in the chain of the date picker opens the calendar when the page appears. On Mac Catalyst, `IsOpen` currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
 
 ## Bindings
 
@@ -140,7 +185,10 @@ new DatePicker()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new DatePicker { CharacterSpacing = 1 }` | Adds space between the characters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device |
+| `CharacterSpacing(1)` | Adds space between the characters |
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -275,21 +323,21 @@ new DatePicker()
 
 | `DatePicker` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
-| `CharacterSpacing` | `double` | `new DatePicker { CharacterSpacing = 1 }` |
-| `Date` | `DateTime?` | `Bind(...)`, or `new DatePicker { Date = new DateTime(2027, 3, 12) }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new DatePicker { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `Date` | `DateTime?` | `Date(new DateTime(2027, 3, 12))`, or `Bind(...)` |
+| `FontAttributes` | `FontAttributes` | `FontAttributes(...)`, `Bold()`, `Italic()`, `Font(...)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `Format` | `string` | `new DatePicker { Format = "dd MMM yyyy" }` |
-| `IsOpen` | `bool` | `new DatePicker { IsOpen = true }` |
-| `MaximumDate` | `DateTime?` | `new DatePicker { MaximumDate = DateTime.Today }` |
-| `MinimumDate` | `DateTime?` | `new DatePicker { MinimumDate = DateTime.Today }` |
+| `Format` | `string` | `Format("dd MMM yyyy")` |
+| `IsOpen` | `bool` | `IsOpen(true)`, see [Selection](#selection) |
+| `MaximumDate` | `DateTime?` | `MaximumDate(DateTime.Today)`, or `Range(...)`, see [Date range](#date-range) |
+| `MinimumDate` | `DateTime?` | `MinimumDate(DateTime.Today)`, or `Range(...)`, see [Date range](#date-range) |
 | `TextColor` | `Color` | `TextColor(Colors.Black)` |
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `DatePicker` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/PickersPage.cs).
 
 ## API
 

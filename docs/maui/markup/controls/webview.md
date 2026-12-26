@@ -175,7 +175,7 @@ In .NET MAUI 11, cookies behave differently on each platform:
 | The app adds a cookie after the page has loaded, then the user follows a link | It isn't sent, and it's removed from the container | It's sent | It isn't sent, and it's removed from the container |
 | The app adds a cookie after the page has loaded, then changes `Source` | It's sent | It's sent | It's sent |
 
-- Add your cookies before the page loads.
+- Add your cookies before the page loads. When the app adds one later and the user follows a link, iOS, Mac Catalyst and Windows currently drop it ([dotnet/maui#42499](https://github.com/dotnet/maui/issues/42499)). To send it anyway, call `Source` with the current address again, which loads the page again.
 - Don't keep `Cookies` set on a web view in which the user signs in on a website. Android and Windows currently delete the website's session cookie, even when the container is empty, so the sign-in doesn't last ([dotnet/maui#42495](https://github.com/dotnet/maui/issues/42495)). They also delete the cookies that JavaScript sets. If the web view needs cookies from your app, call `Cookies(null)` in `OnNavigated`, when the first page has loaded. The web view then keeps the cookies that it has.
 - On Windows, the first request currently doesn't have the app's cookies ([dotnet/maui#42497](https://github.com/dotnet/maui/issues/42497)). The issue shows a workaround.
 
@@ -198,7 +198,7 @@ new WebView()
         .Bind(HtmlWebViewSource.HtmlProperty, static (ArticleViewModel vm) => vm.Html));
 ```
 
-To clear the page, set `Html` in the view model to an empty string. With `null`, iOS and Mac Catalyst keep the old page.
+To clear the page, set `Html` in the view model to an empty string. With `null`, iOS and Mac Catalyst currently keep the old page ([dotnet/maui#42500](https://github.com/dotnet/maui/issues/42500)).
 
 For more, see [Bindings](../bindings.md).
 

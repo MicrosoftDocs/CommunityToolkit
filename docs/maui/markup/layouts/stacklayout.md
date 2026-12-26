@@ -149,7 +149,7 @@ new ScrollView
 };
 ```
 
-Don't put a `CollectionView` or a `ScrollView` in a vertical `StackLayout`, because it then has no fixed height to scroll in. Put it in a `*` row of a [`Grid`](grid.md).
+Don't put a `CollectionView` or a `ScrollView` in a vertical `StackLayout`, because it then has no fixed height to scroll in. Put it in a `Star` row of a [`Grid`](grid.md).
 
 ## Bindings
 

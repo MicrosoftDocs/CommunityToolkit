@@ -194,7 +194,7 @@ class NewsPage : ContentPage
 }
 ```
 
-`ContentPage` has the events `Appearing`, `Disappearing`, `NavigatedTo`, `NavigatingFrom`, `NavigatedFrom` and `LayoutChanged`, and the events that every view has, such as `Loaded` and `SizeChanged`. To subscribe to an event of a page that you create with `new`, use `Invoke`:
+`ContentPage` has the events `Appearing`, `Disappearing`, `NavigatedTo`, `NavigatingFrom` and `NavigatedFrom`, and the events that every view has, such as `Loaded` and `SizeChanged`. To subscribe to an event of a page that you create with `new`, use `Invoke`:
 
 ```csharp
 new ContentPage()
@@ -206,7 +206,7 @@ For more, see [Events](../events.md).
 ## Colors
 
 ```csharp
-new ContentPage()
+new ContentPage { Content = new Label().Text("Welcome", Colors.Black) }
     .BackgroundColor(Colors.WhiteSmoke);
 ```
 
@@ -234,9 +234,16 @@ new ContentPage()
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. The page changes when the theme changes:
 
 ```csharp
-new ContentPage()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
+new ContentPage
+{
+    Content = new Label()
+        .Text("Welcome")
+        .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White)
+}
+.AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
 ```
+
+Set the text colors for both themes too, as here. When the theme changes while the page is open, a label without a text color currently keeps its old color on Android ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so its text can become invisible. The app template's *Styles.xaml* already sets the colors of pages and labels.
 
 For more, see [Light and dark theme](../theming.md).
 

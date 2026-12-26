@@ -247,7 +247,11 @@ For more, see [Events](../events.md).
 ```csharp
 new SwipeView
 {
-    RightItems = [new SwipeItem { BackgroundColor = Colors.Firebrick }.Text("Delete")],
+    RightItems =
+    [
+        new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
+            .Text("Delete")
+    ],
     Content = new Label().Text("Buy milk").Padding(16, 20)
 }
 .BackgroundColor(Colors.Transparent);
@@ -290,7 +294,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 `AppThemeBinding` sets one value for the light theme and one for the dark theme. It also works on a swipe item:
 
 ```csharp
-new SwipeItem()
+new SwipeItem { TextColor = Colors.White }
     .Text("Delete")
     .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
 ```

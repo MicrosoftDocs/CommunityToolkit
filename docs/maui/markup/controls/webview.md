@@ -176,8 +176,8 @@ In .NET MAUI 11, cookies behave differently on each platform:
 | The app adds a cookie after the page has loaded, then changes `Source` | It's sent | It's sent | It's sent |
 
 - Add your cookies before the page loads.
-- Don't set `Cookies` on a web view in which the user signs in on a website. Android and Windows delete the website's session cookie, even when the container is empty, so the sign-in doesn't last. They also delete the cookies that JavaScript sets.
-- On Windows, don't rely on an app cookie in the first request.
+- Don't keep `Cookies` set on a web view in which the user signs in on a website. Android and Windows currently delete the website's session cookie, even when the container is empty, so the sign-in doesn't last ([dotnet/maui#42495](https://github.com/dotnet/maui/issues/42495)). They also delete the cookies that JavaScript sets. If the web view needs cookies from your app, call `Cookies(null)` in `OnNavigated`, when the first page has loaded. The web view then keeps the cookies that it has.
+- On Windows, the first request currently doesn't have the app's cookies ([dotnet/maui#42497](https://github.com/dotnet/maui/issues/42497)). The issue shows a workaround.
 
 ## Bindings
 

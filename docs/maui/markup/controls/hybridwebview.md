@@ -96,7 +96,7 @@ new HybridWebView()
     .DefaultFile("start.html");
 ```
 
-Call both before the view is shown. A later change does nothing until the page loads again. With `null`, both methods throw an `ArgumentNullException`, because the app would crash when the page loads. For a value that may be missing, write the default yourself, such as `.DefaultFile(startPage ?? "index.html")`.
+Call both before the view is shown. A later change does nothing until the page loads again. With `null`, both methods throw an `ArgumentNullException`, because the app would currently crash when the page loads ([dotnet/maui#42496](https://github.com/dotnet/maui/issues/42496)). For a value that may be missing, write the default yourself, such as `.DefaultFile(startPage ?? "index.html")`.
 
 To inspect your web page with the developer tools of a browser, call `builder.Services.AddHybridWebViewDeveloperTools()` in *MauiProgram.cs* for debug builds.
 
@@ -191,7 +191,7 @@ new HybridWebView()
     .Bind(HybridWebView.HybridRootProperty, static (HelpViewModel vm) => vm.ContentFolder);
 ```
 
-In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app crashes when the page loads.
+In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app currently crashes when the page loads.
 
 For more, see [Bindings](../bindings.md).
 

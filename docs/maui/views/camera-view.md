@@ -2,14 +2,14 @@
 title: CameraView - .NET MAUI Community Toolkit
 author: bijington
 description: "The CameraView provides the ability to connect to a camera, display a preview from the camera, take photos, and record videos."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # CameraView
 
 The `CameraView` provides the ability to connect to a camera, display a preview from the camera, take photos, and record videos. The `CameraView` also offers features to support controlling the flash and torch, adjusting zoom, saving captured media to a file, and offering different hooks for events.
 
-The following sections will incrementally build on how to use the `CameraView` in a .NET MAUI application. They rely on the use of a [`CameraViewModel`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Views/CameraView/CameraViewViewModel.cs) that will be set as the `BindingContext` of the example [`CameraViewPage`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Views/CameraView/CameraViewPage.xaml).
+The following sections will incrementally build on how to use the `CameraView` in a .NET MAUI application. They rely on the use of a [`CameraViewViewModel`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/ViewModels/Views/CameraView/CameraViewViewModel.cs) that will be set as the `BindingContext` of the example [`CameraViewPage`](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Views/CameraView/CameraViewPage.xaml).
 
 ## Platform specific initialization
 
@@ -164,7 +164,7 @@ More details can be found here: https://developer.apple.com/documentation/avfoun
 
 ### [Windows](#tab/windows)
 
-No setup is required.
+No setup is required for the preview and photos. To record videos with sound, package the app and add `<DeviceCapability Name="microphone" />` to `<Capabilities>` in *Platforms/Windows/Package.appxmanifest*. In an unpackaged app, the default of the .NET MAUI template, videos have no sound.
 
 -----
 <!-- markdownlint-enable MD051 -->
@@ -219,16 +219,18 @@ The `SelectedCamera` property provides the ability to access the currently selec
 
 Changing `SelectedCamera` while the preview runs restarts the preview with the new camera. If the new camera can't be started, for example because another app is using it, the failure is reported through the `ErrorOccurred` event, and selecting another camera starts the preview with that camera. On Android, selecting another camera while a video recording runs doesn't end the recording: the change is applied when the recording is stopped or replaced. `StopCameraPreview` cancels a camera switch that is still waiting for the platform, see [Cancel pending starts](#cancel-pending-starts).
 
-The following example shows how to bind the `SelectedCamera` property from the `CameraView` to a property on the `CameraViewModel` with the same name (`SelectedCamera`).
+The following example shows how to bind the `SelectedCamera` property from the `CameraView` to a property on the `CameraViewViewModel` with the same name (`SelectedCamera`).
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView 
             Grid.ColumnSpan="3" 
             Grid.Row="0" 
@@ -237,6 +239,20 @@ The following example shows how to bind the `SelectedCamera` property from the `
 
 </ContentPage>
 ```
+
+To list the cameras of the device, call `GetAvailableCameras`. This example switches to the front camera, if there is one:
+
+```csharp
+using CommunityToolkit.Maui.Core;
+
+var cameras = await Camera.GetAvailableCameras(CancellationToken.None);
+if (cameras.FirstOrDefault(static camera => camera.Position is CameraPosition.Front) is CameraInfo frontCamera)
+{
+    Camera.SelectedCamera = frontCamera;
+}
+```
+
+`Camera` is the name of the `CameraView` (`x:Name="Camera"`). In a view model, inject `ICameraProvider` from `CommunityToolkit.Maui.Core`: call `RefreshAvailableCameras`, then read `AvailableCameras`.
 
 ## Control Zoom
 
@@ -252,18 +268,20 @@ The following example shows how to add a `Slider` into the application and setup
 
 - Bind the `Maximum` property of the `Slider` to the `MaximumZoomFactor` of the `SelectedCamera` property.
 - Bind the `Minimum` property of the `Slider` to the `MinimumZoomFactor` of the `SelectedCamera` property.
-- Bind the `Value` property of the `Slider` to the `CurrentZoom` property on the `CameraViewModel` class.
+- Bind the `Value` property of the `Slider` to the `CurrentZoom` property on the `CameraViewViewModel` class.
 
-The final change involves binding the `ZoomFactor` property of the `CameraView` to the `CurrentZoom` property on the `CameraViewModel` class.
+The final change involves binding the `ZoomFactor` property of the `CameraView` to the `CurrentZoom` property on the `CameraViewViewModel` class.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView 
             Grid.ColumnSpan="3" 
             Grid.Row="0"
@@ -294,19 +312,21 @@ The `SelectedCamera` property also provides the `IsFlashSupported` which makes i
 The following example shows how to add a `Picker` into the application and setup the following bindings:
 
 - Bind the `IsVisible` property of the `Picker` to the `IsFlashSupported` of the `SelectedCamera` property.
-- Bind the `ItemsSource` property of the `Picker` to the `FlashModes` property on the `CameraViewModel` class - a simple list of the possible values of the `CameraFlashMode` enum.
-- Bind the `SelectedItem` property of the `Picker` to the `FlashMode` property on the `CameraViewModel` class.
+- Bind the `ItemsSource` property of the `Picker` to the `FlashModes` property on the `CameraViewViewModel` class - a simple list of the possible values of the `CameraFlashMode` enum.
+- Bind the `SelectedItem` property of the `Picker` to the `FlashMode` property on the `CameraViewViewModel` class.
 
-The final change involves binding the `CameraFlashMode` property of the `CameraView` to the `FlashMode` property on the `CameraViewModel` class.
+The final change involves binding the `CameraFlashMode` property of the `CameraView` to the `FlashMode` property on the `CameraViewViewModel` class.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView 
             Grid.ColumnSpan="3" 
             Grid.Row="0"
@@ -338,25 +358,27 @@ The final change involves binding the `CameraFlashMode` property of the `CameraV
 The `CameraView` provides the ability to programmatically change resolution for images captured from the current camera.
 
 > [!NOTE]
-> This will not change the resolution displayed in the preview from the camera.
+> The resolution can also change the preview. On Android, the preview uses a size that fits within it. On iOS and Mac Catalyst, the camera uses one format for the preview and photos.
 
 The `SelectedCamera` property also provides the `SupportedResolutions` which makes it possible to determine which resolutions the current camera supports.
 
 The following example shows how to add a `Picker` into the application and setup the following bindings:
 
 - Bind the `ItemsSource` property of the `Picker` to the `SupportedResolutions` of the `SelectedCamera` property.
-- Bind the `SelectedItem` property of the `Picker` to the `SelectedResolution` property on the `CameraViewModel` class.
+- Bind the `SelectedItem` property of the `Picker` to the `SelectedResolution` property on the `CameraViewViewModel` class.
 
-The final change involves binding the `ImageCaptureResolution` property of the `CameraView` to the `SelectedResolution` property on the `CameraViewModel` class.
+The final change involves binding the `ImageCaptureResolution` property of the `CameraView` to the `SelectedResolution` property on the `CameraViewViewModel` class.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView 
             Grid.ColumnSpan="3" 
             Grid.Row="0"
@@ -398,22 +420,27 @@ The `CameraView` provides the ability to programmatically trigger an image captu
 The following example shows how to add a `Button` into the application and setup the following bindings:
 
 - Bind the `Command` property of the `Button` to the `CaptureImageCommand` property on the `CameraView`.
+- Set the `CommandParameter` to a `CancellationToken`. Without it, the command does nothing.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:threading="clr-namespace:System.Threading;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView
             x:Name="Camera" 
             Grid.ColumnSpan="3" 
             Grid.Row="0"
             SelectedCamera="{Binding SelectedCamera}"
             ZoomFactor="{Binding CurrentZoom}"
-            CameraFlashMode="{Binding FlashMode}" />
+            CameraFlashMode="{Binding FlashMode}"
+            ImageCaptureResolution="{Binding SelectedResolution}" />
 
         <Slider 
             Grid.Column="0"
@@ -440,7 +467,8 @@ The following example shows how to add a `Button` into the application and setup
         <Button
             Grid.Column="0"
             Grid.Row="2"
-            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}}"
+            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+            CommandParameter="{x:Static threading:CancellationToken.None}"
             Text="Capture Image" />
     </Grid>
 
@@ -488,6 +516,8 @@ The following example demonstrates how to use the `CaptureImage` method:
 > The C# code below uses the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
 
 ```cs
+using System.Diagnostics;
+
 async void HandleCaptureButtonTapped(object? sender, EventArgs e)
 {
     try
@@ -512,22 +542,29 @@ The `CameraView` provides the ability to record videos. This is possible through
 The following example shows how to add a `Button` into the application and setup the following bindings:
 
 - Bind the `Command` property of the `Button` to the `StartVideoRecordingCommand` property on the `CameraView`.
+- Set its `CommandParameter` to the `Stream` that receives the video.
+- Bind a second `Button` to the `StopVideoRecordingCommand` property. Set its `CommandParameter` to a `CancellationToken`. Without it, the command does nothing.
+- Handle the `Clicked` event of another `Button` with the `StartCameraRecording` method, which is shown below.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:threading="clr-namespace:System.Threading;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView
             x:Name="Camera" 
             Grid.ColumnSpan="3" 
             Grid.Row="0"
             SelectedCamera="{Binding SelectedCamera}"
             ZoomFactor="{Binding CurrentZoom}"
-            CameraFlashMode="{Binding FlashMode}" />
+            CameraFlashMode="{Binding FlashMode}"
+            ImageCaptureResolution="{Binding SelectedResolution}" />
 
         <Slider 
             Grid.Column="0"
@@ -551,23 +588,41 @@ The following example shows how to add a `Button` into the application and setup
             ItemsSource="{Binding SelectedCamera.SupportedResolutions}"
             SelectedItem="{Binding SelectedResolution}" />
 
-        <Button Clicked="StartCameraRecording"
-                Text="StartVideoRecording" />
+        <Button Grid.Column="0"
+                Grid.Row="2"
+                Clicked="StartCameraRecording"
+                Text="Record 3 Seconds" />
 
-        <Button Command="{Binding StartVideoRecordingCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
-                CommandParameter="{Binding Stream}"
-                Text="StartVideoRecording" />
+        <Button Grid.Column="1"
+                Grid.Row="2"
+                Command="{Binding StartVideoRecordingCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+                CommandParameter="{Binding RecordingStream}"
+                Text="Start Recording" />
 
-        <Button Command="{Binding StopVideoRecordingCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
-                CommandParameter="{Binding Token}"
-                Text="StopVideoRecording" />
+        <Button Grid.Column="2"
+                Grid.Row="2"
+                Command="{Binding StopVideoRecordingCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+                CommandParameter="{x:Static threading:CancellationToken.None}"
+                Text="Stop Recording" />
     </Grid>
 
 </ContentPage>
 ```
 
+The `CameraViewViewModel` needs a `RecordingStream` property. This example uses the `CommunityToolkit.Mvvm` package. If you use the linked view model, add only the property to it:
+
+```csharp
+using CommunityToolkit.Mvvm.ComponentModel;
+
+public partial class CameraViewViewModel : ObservableObject
+{
+    [ObservableProperty]
+    public partial Stream RecordingStream { get; set; } = new MemoryStream();
+}
+```
+
 > [!NOTE]
-> You must provide a clean stream in order to record the video.
+> You must provide a clean stream in order to record the video. Set `RecordingStream` to a new stream before each recording.
 
 > [!NOTE]
 > `StartVideoRecording` throws a `CameraException` when the recording can't start, for example on iOS and Mac Catalyst when the camera permission isn't granted, or on Windows when the camera can't be opened. It throws an `OperationCanceledException` when its token is cancelled, or `StopCameraPreview` is called, before the recording started. See [Cancel pending starts](#cancel-pending-starts).
@@ -589,17 +644,21 @@ The following example demonstrates how to use the `StartVideoRecording` method:
 > The C# code below uses the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
 
 ```cs
+using System.Diagnostics;
+using CommunityToolkit.Maui.Storage;
+
 async void StartCameraRecordingWithCustomStream(object? sender, EventArgs e)
 {
     try
     {
-        using var threeSecondVideoRecordingStream = new FileStream("recording.mp4", FileMode.Create);
+        using var threeSecondVideoRecordingStream = new FileStream(Path.Combine(FileSystem.CacheDirectory, "recording.mp4"), FileMode.Create);
         await Camera.StartVideoRecording(threeSecondVideoRecordingStream, CancellationToken.None);
 
         await Task.Delay(TimeSpan.FromSeconds(3));
 
         await Camera.StopVideoRecording(CancellationToken.None);
-        await FileSaver.SaveAsync("recording.mp4", threeSecondVideoRecordingStream);
+        var result = await FileSaver.SaveAsync("recording.mp4", threeSecondVideoRecordingStream);
+        result.EnsureSuccess();
     }
     catch(OperationCanceledException)
     {
@@ -613,9 +672,14 @@ async void StartCameraRecordingWithCustomStream(object? sender, EventArgs e)
 }
 ```
 
+To save the video, this example and the next one use [`FileSaver`](../essentials/file-saver.md).
+
 In case you want to record a short video and record video in `MemoryStream` you can use the next overload of VideoRecording:
 
 ```cs
+using System.Diagnostics;
+using CommunityToolkit.Maui.Storage;
+
 async void StartCameraRecording(object? sender, EventArgs e)
 {
     try
@@ -625,7 +689,8 @@ async void StartCameraRecording(object? sender, EventArgs e)
         await Task.Delay(TimeSpan.FromSeconds(3));
 
         var threeSecondVideoRecordingStream = await Camera.StopVideoRecording(CancellationToken.None);
-        await FileSaver.SaveAsync("recording.mp4", threeSecondVideoRecordingStream);
+        var result = await FileSaver.SaveAsync("recording.mp4", threeSecondVideoRecordingStream);
+        result.EnsureSuccess();
     }
     catch(OperationCanceledException)
     {
@@ -649,22 +714,27 @@ The `CameraView` provides the ability to programmatically start the preview from
 The following example shows how to add a `Button` into the application and setup the following bindings:
 
 - Bind the `Command` property of the `Button` to the `StartCameraPreviewCommand` property on the `CameraView`.
+- Set the `CommandParameter` to a `CancellationToken`. Without it, the command does nothing.
 
 ```xaml
 <ContentPage
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:threading="clr-namespace:System.Threading;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView
             x:Name="Camera"  
             Grid.ColumnSpan="3" 
             Grid.Row="0"
             SelectedCamera="{Binding SelectedCamera}"
             ZoomFactor="{Binding CurrentZoom}"
-            CameraFlashMode="{Binding FlashMode}" />
+            CameraFlashMode="{Binding FlashMode}"
+            ImageCaptureResolution="{Binding SelectedResolution}" />
 
         <Slider 
             Grid.Column="0"
@@ -691,13 +761,15 @@ The following example shows how to add a `Button` into the application and setup
         <Button
             Grid.Column="0"
             Grid.Row="2"
-            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}}"
+            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+            CommandParameter="{x:Static threading:CancellationToken.None}"
             Text="Capture Image" />
 
         <Button
             Grid.Column="1"
             Grid.Row="2"
-            Command="{Binding StartCameraPreviewCommand, Source={x:Reference Camera}}"
+            Command="{Binding StartCameraPreviewCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+            CommandParameter="{x:Static threading:CancellationToken.None}"
             Text="Start Preview" />
     </Grid>
 
@@ -710,6 +782,8 @@ The following example demonstrates how to use the `StartCameraPreview` method:
 > The C# code below uses the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
 
 ```cs
+using System.Diagnostics;
+
 async void HandleStartCameraPreviewButtonTapped(object? sender, EventArgs e)
 {
 
@@ -737,6 +811,8 @@ On Android, a `StartCameraPreview` that you call while the `CameraView` is still
 A preview that can't start doesn't throw an exception. `StartCameraPreview` and `StartCameraPreviewCommand` report it through the `ErrorOccurred` event on every platform. This includes a device without a camera, a camera permission that isn't granted, and a selected camera that can't be opened, for example because another app is using it. `StartCameraPreview` throws only an `OperationCanceledException` when the start is cancelled, an `InvalidOperationException` when the `CameraView` has no handler, for example before it is shown or after its handler was disconnected, and, on Android, the exception of a start that waited for a camera connection that failed and then failed as well (see below).
 
 ```cs
+using System.Diagnostics;
+
 Camera.ErrorOccurred += (sender, e) => Trace.WriteLine(e.Exception);
 ```
 
@@ -762,16 +838,20 @@ The following example shows how to add a `Button` into the application and setup
     x:Class="CommunityToolkit.Maui.Sample.Pages.CameraViewPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:threading="clr-namespace:System.Threading;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:CommunityToolkit.Maui.Sample.ViewModels.Views"
+    x:DataType="vm:CameraViewViewModel">
     
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,30,30">
+    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,Auto,Auto">
         <toolkit:CameraView
             x:Name="Camera"  
             Grid.ColumnSpan="3" 
             Grid.Row="0"
             SelectedCamera="{Binding SelectedCamera}"
             ZoomFactor="{Binding CurrentZoom}"
-            CameraFlashMode="{Binding FlashMode}" />
+            CameraFlashMode="{Binding FlashMode}"
+            ImageCaptureResolution="{Binding SelectedResolution}" />
 
         <Slider 
             Grid.Column="0"
@@ -798,19 +878,21 @@ The following example shows how to add a `Button` into the application and setup
         <Button
             Grid.Column="0"
             Grid.Row="2"
-            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}}"
+            Command="{Binding CaptureImageCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+            CommandParameter="{x:Static threading:CancellationToken.None}"
             Text="Capture Image" />
 
         <Button
             Grid.Column="1"
             Grid.Row="2"
-            Command="{Binding StartCameraPreviewCommand, Source={x:Reference Camera}}"
+            Command="{Binding StartCameraPreviewCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
+            CommandParameter="{x:Static threading:CancellationToken.None}"
             Text="Start Preview" />
 
         <Button
             Grid.Column="2"
             Grid.Row="2"
-            Command="{Binding StopCameraPreviewCommand, Source={x:Reference Camera}}"
+            Command="{Binding StopCameraPreviewCommand, Source={x:Reference Camera}, x:DataType=toolkit:CameraView}"
             Text="Stop Preview" />
     </Grid>
 
@@ -823,6 +905,8 @@ The following example demonstrates how to use the `StopCameraPreview` method:
 > The C# code below uses the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
 
 ```cs
+using System.Diagnostics;
+
 void HandleStopCameraPreviewButtonTapped(object? sender, EventArgs e)
 {
 
@@ -874,15 +958,15 @@ Use `CameraView.Scenario` to add shared frame analysis or native camera processi
 | Property | Type | Description | Default Value |
 |---------|---------|---------|---------|
 | `CameraFlashMode` | `CameraFlashMode` | Gets or sets the flash mode for the camera. This is a bindable property. | `CameraFlashMode.Off` |
-| `ImageCaptureResolution` | `Size` | Gets or sets the resolution for image capture. Does not affect the preview resolution. This is a bindable property. | `Size.Zero` |
+| `ImageCaptureResolution` | `Size` | Gets or sets the resolution for image capture. It can also change the preview, see [ImageCaptureResolution](#imagecaptureresolution). This is a bindable property with two-way binding. | `Size.Zero` |
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
-| `IsBusy` | `bool` | Gets whether the camera is currently busy (e.g. capturing an image or recording). This is a read-only bindable property. | `false` |
+| `IsBusy` | `bool` | This is a read-only bindable property. The camera view doesn't set this value yet: it is always `false` ([CommunityToolkit/Maui#3614](https://github.com/CommunityToolkit/Maui/issues/3614)). Use a property of your view model to show that a capture is running. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
 | `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
 | `PreviewEffect` | `CameraPreviewEffect?` | Gets or sets the [preview effect](../scenarios/preview-effects.md) that changes what the live preview shows. A change applies at once, except that turning it on during a recording on iOS or Mac Catalyst can wait until the recording ends. Not supported on Windows. This is a bindable property. | `null` |
 | `Scenario` | `CameraScenario?` | Gets or sets the [camera scenario](../scenarios/index.md) that processes the live preview. A change applies the next time a preview session starts. This is a bindable property. | `null` |
 | `SelectedCamera` | `CameraInfo?` | Gets or sets the currently selected camera device. This is a bindable property with two-way binding. | `null` |
-| `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property. | `1f` |
+| `ZoomFactor` | `float` | Gets or sets the camera zoom factor. The value is automatically clamped to the selected camera's `MinimumZoomFactor` and `MaximumZoomFactor`. This is a bindable property with two-way binding. | `1f` |
 
 ## Commands
 
@@ -893,6 +977,8 @@ Use `CameraView.Scenario` to add shared frame analysis or native camera processi
 | `StartVideoRecordingCommand` | `Stream` | Starts video recording into the `Stream`. A recording that can't start is reported through the `MediaCaptureFailed` event. |
 | `StopCameraPreviewCommand` | — | Stops the camera preview display, and cancels a start that is still in progress. A failure is reported through the `ErrorOccurred` event. |
 | `StopVideoRecordingCommand` | `CancellationToken` | Stops video recording. The video is written to the `Stream` that was passed to `StartVideoRecordingCommand`. A failure is reported through the `MediaCaptureFailed` event. |
+
+Without a `CancellationToken` as `CommandParameter`, `CaptureImageCommand`, `StartCameraPreviewCommand` and `StopVideoRecordingCommand` do nothing.
 
 The commands let no exception escape. `ICommand.Execute` can't return the task of the work that a command starts, so an exception would reach no caller and end the app. Each failure is reported once, through the event in the table above. A command whose token is cancelled ends without an event, and so does a start that `StopCameraPreview` cancels.
 
@@ -915,6 +1001,16 @@ The commands let no exception escape. `ICommand.Execute` can't return the task o
 | `StartVideoRecording(Stream, CancellationToken)` | `Task` | Starts recording video to the provided `Stream`. Throws a `CameraException` when the recording can't start, and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |
 | `StopCameraPreview()` | `void` | Stops displaying the camera preview, and cancels a start of the preview or of a recording that is still in progress. |
 | `StopVideoRecording(CancellationToken)` | `Task<Stream>` | Stops video recording and returns the `Stream` that received the video, or `Stream.Null` when no recording runs. A cancelled token stops the recording that runs, then throws an `OperationCanceledException`; the next `StopVideoRecording` returns the video. Two exceptions: a token cancelled while a start, or an earlier stop, still waits stops nothing; and on Android, iOS and Mac Catalyst, a token cancelled while the video is copied into your stream leaves only part of it there, and the next `StopVideoRecording` returns `Stream.Null`. On Android, iOS and Mac Catalyst, throws a `CameraException` when the recording failed without a usable video. A recording that the platform ended early returns the video recorded until then. See [Video Recording](#video-recording). |
+| `StopVideoRecording<TStream>(CancellationToken)` | `Task<TStream>` | Like `StopVideoRecording`, and casts the stream to `TStream`, the type that you passed to `StartVideoRecording`. Throws an `InvalidCastException` when the result has another type, such as `Stream.Null` when no recording runs. |
+| `SetExtensionMode(int, CancellationToken)` | `Task` | Android only. Sets the CameraX extension mode, for example `ExtensionMode.Night`. |
+
+On Android, `SetExtensionMode` turns on a camera extension, such as Night or HDR. A camera that doesn't offer the extension works without it. `Camera` is the name of the `CameraView`:
+
+```csharp
+#if ANDROID
+await Camera.SetExtensionMode(AndroidX.Camera.Extensions.ExtensionMode.Night);
+#endif
+```
 
 ## CameraInfo
 

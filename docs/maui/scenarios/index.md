@@ -2,7 +2,7 @@
 title: Camera scenarios
 author: bijington
 description: Extend CameraView with shared frame analysis, native camera processing, or effects for captured photos and the live preview.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Camera scenarios
@@ -169,11 +169,15 @@ public partial class MainPage : ContentPage
             if (camera is null)
             {
                 camera = new CameraView { Scenario = CreateScenario() };
+                camera.ErrorOccurred += (_, error) => Status.Text = error.Exception.Message;
                 CameraHost.Content = camera;
             }
 
+            Status.Text = string.Empty;
             await camera.StartCameraPreview(CancellationToken.None);
-            if (isPageVisible)
+
+            // A camera or scenario that can't start is reported through ErrorOccurred, not through an exception.
+            if (isPageVisible && string.IsNullOrEmpty(Status.Text))
             {
                 Status.Text = "Camera ready.";
             }

@@ -343,7 +343,7 @@ For more, see [Accessibility](../accessibility.md).
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
 
 ## API
 

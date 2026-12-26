@@ -312,7 +312,7 @@ For more, see [Accessibility](../accessibility.md).
 | `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `JustifyContent` | `FlexJustify` | `JustifyContent(Microsoft.Maui.Layouts.FlexJustify.Center)` |
 | `Padding` | `Thickness` | `Padding(12)`, `Paddings(left: 12)` |
-| `Position` | `FlexPosition` | No method. .NET MAUI ignores a value that you set before the layout has a parent. |
+| `Position` | `FlexPosition` | No method. .NET MAUI currently ignores a value that you set before the layout has a parent ([dotnet/maui#42256](https://github.com/dotnet/maui/issues/42256)). |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 | `Wrap` | `FlexWrap` | `Wrap(Microsoft.Maui.Layouts.FlexWrap.Wrap)` |
 

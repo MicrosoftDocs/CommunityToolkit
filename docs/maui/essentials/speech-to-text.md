@@ -136,6 +136,9 @@ void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCom
 }
 ```
 
+> [!NOTE]
+> On Windows, `OfflineSpeechToText` currently doesn't raise `RecognitionResultCompleted` after `StopListenAsync`, and words spoken right before the stop are lost ([CommunityToolkit/Maui#3623](https://github.com/CommunityToolkit/Maui/issues/3623)). Use the text from `RecognitionResultUpdated`, and stop only after a short pause in the speech. Or set `AutoStopSilenceTimeout`: a session that ends by itself raises the event.
+
 ## Recognize speech from an audio file or stream
 
 `RecognizeAsync` recognizes the speech in an audio file or stream and returns the recognized text. It uses each platform's own speech recognition on Android, iOS, Mac Catalyst and Windows.
@@ -333,7 +336,7 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|
 | RequestPermissions | Asks for permission. |
 | StartListenAsync | Starts the SpeechToText service. Throws `InvalidOperationException` while a stream is being recognized. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
-| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted. `OfflineSpeechToText` on Windows currently doesn't raise it after a stop: use the text from RecognitionResultUpdated there.) |
+| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted. `OfflineSpeechToText` on Windows currently doesn't raise it after a stop, see the note in [Speech To Text](#speech-to-text).) |
 | RecognizeAsync | Recognizes the speech in an audio file or stream and returns a `SpeechToTextResult`. (Partial results are surfaced via RecognitionResultUpdated. RecognitionResultCompleted is not raised.) |
 
 ## Properties

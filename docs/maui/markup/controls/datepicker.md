@@ -68,7 +68,7 @@ On Windows, the date picker currently changes some dates when the page opens. A 
 
 Don't use `DateTime.MinValue` as `MinimumDate`: on Windows, it currently crashes the app in time zones ahead of UTC ([dotnet/maui#42468](https://github.com/dotnet/maui/issues/42468)).
 
-If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before you set the next item.
+If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before the switch, and set it again afterwards.
 
 ## Date format
 
@@ -81,7 +81,7 @@ new DatePicker { Format = "dd MMM yyyy" };
 Some formats currently look wrong:
 
 - On Windows, `D` shows only the day of the week, commas disappear, and a format such as `ddd dd/MM/yyyy` shows a wrong date ([dotnet/maui#30154](https://github.com/dotnet/maui/issues/30154)). Formats such as `yyyy-MM-dd` and `dd.MM.yyyy` are right.
-- On iOS, a format with `/` shows the names of days and months in English in every language ([dotnet/maui#42475](https://github.com/dotnet/maui/issues/42475)). Use another separator, such as `-`.
+- On iOS, a format with `/` shows the names of days and months in English in every language ([dotnet/maui#42475](https://github.com/dotnet/maui/issues/42475)). Use spaces instead, such as `ddd d MMM yyyy`, which is also right on Windows.
 
 On Mac Catalyst, `Format` has no effect.
 

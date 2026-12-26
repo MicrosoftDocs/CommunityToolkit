@@ -48,7 +48,7 @@ class ReminderViewModel
 
 ![The bold label Remind me every day at above a time picker that shows 8:30 AM, and a dark green Save button](../../images/markup/timepicker-reminder.png)
 
-Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new TimePicker`. [Properties](#properties) lists the time picker's own properties.
+Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method go in the braces after `new TimePicker`. [Properties](#properties) lists the time picker's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -60,7 +60,20 @@ Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker),
 new TimePicker().Format("HH:mm");
 ```
 
-On Windows, a format with `H` shows 24 hours. Every other format, also the default, shows 12 hours with AM and PM. On Android, write exactly `HH:mm` to also get 24 hours in the clock dialog. On Mac Catalyst, `Format` has no effect.
+On Windows, a format with `H` shows 24 hours. Every other format, also the default, currently shows 12 hours. In languages without AM and PM, such as German, 19:05 then shows as `7 05 .` and 7:05 as `7 05` ([dotnet/maui#42474](https://github.com/dotnet/maui/issues/42474)). To show the short time of the user's region there too, set its format on Windows only:
+
+```csharp
+using System.Globalization;
+
+var reminderTimePicker = new TimePicker();
+
+if (OperatingSystem.IsWindows())
+{
+    reminderTimePicker.Format(CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern);
+}
+```
+
+On Android, write exactly `HH:mm` for 24 hours. With `H:mm`, the time picker shows 24 hours, but the clock that it opens currently has AM and PM ([dotnet/maui#42477](https://github.com/dotnet/maui/issues/42477)). On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
@@ -95,7 +108,13 @@ class WakeUpPage : ContentPage
 
 `IsOpen(true)` in the chain of the time picker opens the clock when the page appears.
 
-On Windows, `IsOpen` currently stays `true` after the user closes the clock, and `Closed` isn't raised. To open the clock again, call `IsOpen(false)` and then `IsOpen(true)`. On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](https://github.com/dotnet/maui/issues/42478)). The issue links to a handler that corrects this, which you can copy into your app. Without it:
+
+- `IsOpen` stays `true` after the user closes the clock. To open the clock again, call `IsOpen(false)` and then `IsOpen(true)`.
+- `IsOpen(false)` raises `Closed`, but doesn't close an open clock.
+- `Opened` and `Closed` aren't raised when the user opens or closes the clock.
+
+On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
 
 ## Bindings
 

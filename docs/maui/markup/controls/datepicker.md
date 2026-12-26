@@ -49,7 +49,7 @@ class BirthdayViewModel
 
 ![The bold label Date of birth above a date picker that shows 15 Jun 1990, and a dark green Save button](../../images/markup/datepicker-birthday.png)
 
-Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new DatePicker`. [Properties](#properties) lists the date picker's own properties.
+Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker), so you can chain them. Properties without a method go in the braces after `new DatePicker`. [Properties](#properties) lists the date picker's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -69,8 +69,6 @@ new DatePicker().MaximumDate(DateTime.Today);
 
 The defaults are January 1, 1900, and December 31, 2100. `null` means no limit, but Windows then allows 100 years before or after today. A `Date` outside the range moves to the nearest limit, and a two-way binding can write that date to the view model.
 
-On Windows, a date before January 1 of the year 100 years ago, such as a date of birth in 1920, currently changes to that January 1 when the page opens, also with an earlier `MinimumDate`. A two-way binding writes it to the view model.
-
 To set both limits, prefer `Range`. .NET MAUI ignores a `MinimumDate` later than the current `MaximumDate`, and a `MaximumDate` earlier than the current `MinimumDate`, so two separate calls can lose a limit. `Range` sets them in an order that works. When its first day is after its last day, it throws an `ArgumentOutOfRangeException`.
 
 Set the limits before you bind `Date`. When a limit that you set later moves the date, a two-way binding writes the new date to the view model, and a one-way binding stops updating the date picker.
@@ -81,6 +79,15 @@ Set the limits before you bind `Date`. When a limit that you set later moves the
 new DatePicker().Range(new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31));
 ```
 
+On Windows, the date picker currently changes some dates when the page opens. A two-way binding writes the new date to the view model:
+
+- A date before January 1 of the year 100 years ago, such as a date of birth in 1920, becomes that January 1, also with an earlier `MinimumDate` ([dotnet/maui#42469](https://github.com/dotnet/maui/issues/42469)). The issue shows a workaround.
+- A date with the `Kind` `Utc` moves one day back in time zones behind UTC ([dotnet/maui#42470](https://github.com/dotnet/maui/issues/42470)). Use a date with the `Kind` `Unspecified`.
+
+Don't use `DateTime.MinValue` as `MinimumDate`: on Windows, it currently crashes the app in time zones ahead of UTC ([dotnet/maui#42468](https://github.com/dotnet/maui/issues/42468)).
+
+If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before the switch, and set it again afterwards.
+
 ## Date format
 
 `Format` is a [standard](/dotnet/standard/base-types/standard-date-and-time-format-strings) or [custom](/dotnet/standard/base-types/custom-date-and-time-format-strings) .NET date format string. The default, `d`, shows the short date of the user's region. This format shows a date such as 12 Mar 2027:
@@ -89,7 +96,12 @@ new DatePicker().Range(new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 31));
 new DatePicker().Format("dd MMM yyyy");
 ```
 
-`D` shows the long date on Android and iOS, but only the day of the week on Windows, where a comma in the format also disappears. On Mac Catalyst, `Format` has no effect. For the default, pass `"d"`, not `null`: with `null`, Android also shows the time.
+Some formats currently look wrong:
+
+- On Windows, `D` shows only the day of the week, commas disappear, and a format such as `ddd dd/MM/yyyy` shows a wrong date ([dotnet/maui#30154](https://github.com/dotnet/maui/issues/30154)). Formats such as `yyyy-MM-dd` and `dd.MM.yyyy` are right.
+- On iOS, a format with `/` shows the names of days and months in English in every language ([dotnet/maui#42475](https://github.com/dotnet/maui/issues/42475)). Use spaces instead, such as `ddd d MMM yyyy`, which is also right on Windows.
+
+On Mac Catalyst, `Format` has no effect. For the default, pass `"d"`, not `null`: with `null`, Android also shows the time.
 
 ## Selection
 
@@ -205,6 +217,8 @@ new DatePicker()
 ```
 
 On Mac Catalyst, .NET MAUI currently ignores the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)). Set no background color there, or the date can be hard to read in the dark theme.
+
+On Android and iOS, `TextColor(null)` currently keeps the color that was set before ([dotnet/maui#42476](https://github.com/dotnet/maui/issues/42476)). To go back to the normal color, set the normal color in a [style](../styles.md) and call `ClearValue(DatePicker.TextColorProperty)`.
 
 For more, see [Colors, visibility and transforms](../appearance.md).
 

@@ -2,16 +2,16 @@
 title: MathExpressionConverter - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The MathExpressionConverter is a converter that allows users to perform various math operations."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # MathExpressionConverter
 
 The `MathExpressionConverter` is a converter that allows users to perform various math operations. This works with a single `Binding` value, if you require multiple values through a `MultiBinding` then see [`MultiMathExpressionConverter`](multi-math-expression-converter.md)
 
-The `Convert` calculates the expression string defined in the `ConverterParameter` with one variable and returns a `double` result.
+The `Convert` calculates the expression string defined in the `ConverterParameter` with one variable and returns the result: a `double` for arithmetic, a `bool` for comparisons, or the type that the expression gives (for example a `string` from `if(x>1,"big","small")`).
 
-The value that is passed in to the converter will be named `x`. In order to refer to this value inside the expression you must use `x` (e.g. `x / 2` will divide the incoming value by 2). Any other variable names in the expression will be ignored.
+The value that is passed in to the converter will be named `x`. In order to refer to this value inside the expression you must use `x` (e.g. `x / 2` will divide the incoming value by 2). Any other variable name makes the expression invalid, and the converter throws an `ArgumentException`.
 
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
@@ -35,12 +35,16 @@ The following examples show how to add a `Label` that will show the result of `x
 
 #### Using the MathExpressionConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `double` property named `MyValue`.
+
 The `MathExpressionConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.MathExpressionConverterPage">
 
     <ContentPage.Resources>
@@ -59,6 +63,8 @@ The `MathExpressionConverter` can be used as follows in XAML:
 The `MathExpressionConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class MathExpressionConverterPage : ContentPage
 {
     public MathExpressionConverterPage()
@@ -67,10 +73,9 @@ class MathExpressionConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new MathExpressionConverter(),
-                converterParameter: "x/2"));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new MathExpressionConverter(),
+            converterParameter: "x/2");
 
         Content = label;
     }
@@ -82,6 +87,7 @@ class MathExpressionConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class MathExpressionConverterPage : ContentPage
@@ -89,7 +95,7 @@ class MathExpressionConverterPage : ContentPage
     public MathExpressionConverterPage()
     {
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, double, object, string>(
                 Label.TextProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new MathExpressionConverter(),

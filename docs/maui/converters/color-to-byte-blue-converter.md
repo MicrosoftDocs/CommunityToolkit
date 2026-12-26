@@ -2,7 +2,7 @@
 title: ColorToByteBlueConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToByteBlueConverter is a one way converter that allows users to convert an incoming Color to the blue component as a value between 0 and 255."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToByteBlueConverter
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToByteBlueConverter` to di
 
 #### Using the ColorToByteBlueConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToByteBlueConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToByteBlueConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToByteBlueConverter` can be used as follows in XAML:
 The `ColorToByteBlueConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToByteBlueConverterPage : ContentPage
 {
     public ColorToByteBlueConverterPage()
@@ -63,9 +69,8 @@ class ColorToByteBlueConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToByteBlueConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToByteBlueConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToByteBlueConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToByteBlueConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToByteBlueConverterPage : ContentPage
                 new Label()
                     .Text("The blue component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToByteBlueConverter())

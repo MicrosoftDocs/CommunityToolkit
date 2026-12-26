@@ -2,7 +2,7 @@
 title: IsStringNotNullOrWhiteSpaceConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The IsStringNotNullOrWhiteSpaceConverter is a one way converter that returns a bool indicating whether the binding value is not null, not an string.Empty and does not contain whitespace characters only."
-ms.date: 03/30/2022
+ms.date: 12/25/2026
 ---
 
 # IsStringNotNullOrWhiteSpaceConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 #### Using the IsStringNotNullOrWhitespaceConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
+
 The `IsStringNotNullOrWhiteSpaceConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IsStringNotNullOrWhiteSpaceConverterPage">
 
     <ContentPage.Resources>
@@ -50,6 +54,8 @@ The `IsStringNotNullOrWhiteSpaceConverter` can be used as follows in XAML:
 The `IsStringNotNullOrWhiteSpaceConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class IsStringNotNullOrWhiteSpaceConverterPage : ContentPage
 {
     public IsStringNotNullOrWhiteSpaceConverterPage()
@@ -58,9 +64,8 @@ class IsStringNotNullOrWhiteSpaceConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new IsStringNotNullOrWhiteSpaceConverter()));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new IsStringNotNullOrWhiteSpaceConverter());
 
         Content = label;
     }
@@ -72,6 +77,7 @@ class IsStringNotNullOrWhiteSpaceConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class IsStringNotNullOrWhiteSpaceConverterPage : ContentPage
@@ -79,7 +85,7 @@ class IsStringNotNullOrWhiteSpaceConverterPage : ContentPage
     public IsStringNotNullOrWhiteSpaceConverterPage()
     {
         Content = new Label { Text = "A value has been entered" }
-            .Bind(
+            .Bind<Label, ViewModel, string, bool>(
                 Label.IsVisibleProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new IsStringNotNullOrWhiteSpaceConverter());

@@ -2,7 +2,7 @@
 title: StringToListConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The StringToListConverter is a one way converter that returns a set of substrings by splitting the input string based on one or more separators."
-ms.date: 03/30/2022
+ms.date: 12/25/2026
 ---
 
 # StringToListConverter
@@ -31,12 +31,16 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`L
 
 #### Using the StringToListConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
+
 The `StringToListConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.StringToListConverterPage">
 
     <ContentPage.Resources>
@@ -51,14 +55,14 @@ The `StringToListConverter` can be used as follows in XAML:
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <VerticalStackLayout>
+    <VerticalStackLayout Padding="20">
         <Entry
             Placeholder="Enter some text separated by ',' or '.' or ';'"
             Text="{Binding MyValue}" />
 
         <CollectionView ItemsSource="{Binding MyValue, Converter={StaticResource StringToListConverter}}">
             <CollectionView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="x:String">
                     <Label Text="{Binding .}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -68,17 +72,21 @@ The `StringToListConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![While 'red,green;blue' is typed into the entry, the list below it shows red, green and blue as separate items.](../images/converters/string-to-list-converter-typing.gif)
+
 ### C#
 
 The `StringToListConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class StringToListConverterPage : ContentPage
 {
     public StringToListConverterPage()
     {
         var entry = new Entry { Placeholder = "Enter some text separated by ',' or '.' or ';'" };
-        entry.SetBinding(Entry.TextProperty, new Binding(static (ViewModel vm) => vm.MyValue));
+        entry.SetBinding(Entry.TextProperty, static (ViewModel vm) => vm.MyValue);
 
         var stringToListConverter = new StringToListConverter
         {
@@ -91,19 +99,19 @@ class StringToListConverterPage : ContentPage
             ItemTemplate = new DataTemplate(() =>
             {
                 var itemLabel = new Label();
-                itemLabel.SetBinding(Label.TextProperty, path: ".");
+                itemLabel.SetBinding(Label.TextProperty, static (string item) => item);
                 return itemLabel;
             })
         };
 
         collectionView.SetBinding(
             CollectionView.ItemsSourceProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyValue,
-                converter: stringToListConverter));
+            static (ViewModel vm) => vm.MyValue,
+            converter: stringToListConverter);
 
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children =    
             {
                 entry,
@@ -119,6 +127,7 @@ class StringToListConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class StringToListConverterPage : ContentPage
@@ -127,24 +136,27 @@ class StringToListConverterPage : ContentPage
     {
         Content = new VerticalStackLayout
         {
+            Padding = 20,
             Children =    
             {
                 new Entry { Placeholder = "Enter some text separated by ',' or '.' or ';'" }
                     .Bind(
                         Entry.TextProperty, 
-                        static (ViewModel vm) => vm.MyValue),
+                        static (ViewModel vm) => vm.MyValue,
+                        static (ViewModel vm, string? text) => vm.MyValue = text ?? string.Empty),
 
                 new CollectionView
                 {
                     ItemTemplate = new DataTemplate(() => new Label().Bind(Label.TextProperty, path: Binding.SelfPath))
                 }.Bind(
                     CollectionView.ItemsSourceProperty,
-                    static (ViewModel vm) => vm.MyValue,
-                    converter: new StringToListConverter
-                    {
-                        SplitOptions = System.StringSplitOptions.RemoveEmptyEntries,
-                        Separators = new [] { ",", ".", ";" }
-                    })
+                    BindingBase.Create(
+                        static (ViewModel vm) => vm.MyValue,
+                        converter: new StringToListConverter
+                        {
+                            SplitOptions = System.StringSplitOptions.RemoveEmptyEntries,
+                            Separators = new [] { ",", ".", ";" }
+                        }))
             }
         };
     }

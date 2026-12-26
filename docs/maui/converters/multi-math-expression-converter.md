@@ -2,16 +2,16 @@
 title: MultiMathExpressionConverter - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The MultiMathExpressionConverter is a converter for multiple math expressions."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # MultiMathExpressionConverter
 
 The `MultiMathExpressionConverter` is a converter that allows users to perform various math operations with multiple values through using a `MultiBinding`.
 
-The `Convert` calculates the expression string defined in the `ConverterParameter` with multiple variables and returns a `double` result.
+The `Convert` calculates the expression string defined in the `ConverterParameter` with multiple variables and returns the result: a `double` for arithmetic, a `bool` for comparisons, or the type that the expression gives (for example a `string` from `if(x0>1,"big","small")`).
 
-The values that are passed in to the converter will be named `x?` where ? is the order in which it is defined in the `MultiBinding`, any other variable names in the expression will be ignored. For example to express the calculation of `P = V * I` (power = volts * amps) the following can be written:
+The values that are passed in to the converter will be named `x?` where ? is the order in which it is defined in the `MultiBinding`. Any other variable name makes the expression invalid, and the converter throws an `ArgumentException`. For example to express the calculation of `P = V * I` (power = volts * amps) the following can be written:
 
 ```xaml
 <Label.Text>
@@ -21,6 +21,8 @@ The values that are passed in to the converter will be named `x?` where ? is the
     </MultiBinding>
 </Label.Text>
 ```
+
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ## Culture
 
@@ -42,12 +44,16 @@ The following examples show how to add a `Label` that will show the result of `x
 
 #### Using the MultiMathExpressionConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with three `double` properties named `X0`, `X1` and `X2`.
+
 The `MultiMathExpressionConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.MultiMathExpressionConverterPage">
 
     <ContentPage.Resources>
@@ -74,6 +80,8 @@ The `MultiMathExpressionConverter` can be used as follows in XAML:
 The `MultiMathExpressionConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class MultiMathExpressionConverterPage : ContentPage
 {
     public MultiMathExpressionConverterPage()
@@ -91,9 +99,9 @@ class MultiMathExpressionConverterPage : ContentPage
                 ConverterParameter = "x0 + x1 + x2",
                 Bindings = new List<BindingBase>
                 {
-                    new Binding(static (ViewModel vm) => vm.X0),
-                    new Binding(static (ViewModel vm) => vm.X1),
-                    new Binding(static (ViewModel vm) => vm.X2)
+                    BindingBase.Create(static (ViewModel vm) => vm.X0),
+                    BindingBase.Create(static (ViewModel vm) => vm.X1),
+                    BindingBase.Create(static (ViewModel vm) => vm.X2)
                 }
             });
 
@@ -107,6 +115,9 @@ class MultiMathExpressionConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+using CommunityToolkit.Maui.Markup;
+
 class MultiMathExpressionConverterPage : ContentPage
 {
     public MultiMathExpressionConverterPage()
@@ -117,9 +128,9 @@ class MultiMathExpressionConverterPage : ContentPage
                 Label.TextProperty,
                 new List<BindingBase>
                 {
-                    new Binding(static (ViewModel vm) => vmX0),
-                    new Binding(static (ViewModel vm) => vmX1),
-                    new Binding(static (ViewModel vm) => vmX2)
+                    BindingBase.Create(static (ViewModel vm) => vm.X0),
+                    BindingBase.Create(static (ViewModel vm) => vm.X1),
+                    BindingBase.Create(static (ViewModel vm) => vm.X2)
                 },
                 converter: new MultiMathExpressionConverter(),
                 converterParameter: "x0 + x1 + x2");
@@ -135,4 +146,4 @@ You can find an example of this converter in action in the [.NET MAUI Community 
 
 ## API
 
-You can find the source code for `MultiMathExpressionConverter` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Converters/MultiMathExpressionConverter/MultiMathExpressionConverter.shared.cs).
+You can find the source code for `MultiMathExpressionConverter` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Converters/MathExpressionConverter/MultiMathExpressionConverter.shared.cs).

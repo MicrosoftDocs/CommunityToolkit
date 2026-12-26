@@ -2,7 +2,7 @@
 title: TextCaseConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The TextCaseConverter is a one way converter that allows users to convert the casing of an incoming string type binding."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # TextCaseConverter
@@ -29,7 +29,9 @@ To keep ASCII casing, set `ConverterCulture` to `CultureInfo.InvariantCulture`:
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:glob="clr-namespace:System.Globalization;assembly=System.Runtime"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel">
 
     <ContentPage.Resources>
         <toolkit:TextCaseConverter x:Key="TextCaseConverter" Type="Upper" />
@@ -45,6 +47,9 @@ To keep ASCII casing, set `ConverterCulture` to `CultureInfo.InvariantCulture`:
 The same in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+using System.Globalization;
+
 label.SetBinding(
     Label.TextProperty,
     new Binding(nameof(ViewModel.MyValue), converter: new TextCaseConverter { Type = TextCaseType.Upper })
@@ -65,12 +70,16 @@ When code calls the converter directly without a culture (`null`), the invariant
 
 #### Using the TextCaseConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
+
 The `TextCaseConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.TextCaseConverterPage">
 
     <ContentPage.Resources>
@@ -79,28 +88,31 @@ The `TextCaseConverter` can be used as follows in XAML:
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Label Text="{Binding MyValue, Converter={StaticResource TextCaseConverter}}" />
+    <Label Text="{Binding MyValue, Converter={StaticResource TextCaseConverter}}"
+           Padding="20" />
 
 </ContentPage>
 ```
+
+![The text WELCOME TO .NET MAUI in capital letters, because MyValue is 'Welcome to .NET MAUI'.](../images/converters/text-case-converter-upper.png)
 
 ### C#
 
 The `TextCaseConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class TextCaseConverterPage : ContentPage
 {
     public TextCaseConverterPage()
     {
-        var label = new Label();
+        var label = new Label { Padding = 20 };
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new TextCaseConverter { Type = TextCaseType.Upper }));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new TextCaseConverter { Type = TextCaseType.Upper });
 
         Content = label;
     }
@@ -112,6 +124,7 @@ class TextCaseConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class TextCaseConverterPage : ContentPage
@@ -119,10 +132,11 @@ class TextCaseConverterPage : ContentPage
     public TextCaseConverterPage()
     {
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, string, string>(
                 Label.TextProperty,
                 static (ViewModel vm) => vm.MyValue,
-                converter: new TextCaseConverter { Type = TextCaseType.Upper });
+                converter: new TextCaseConverter { Type = TextCaseType.Upper })
+            .Padding(20);
     }
 }
 ```

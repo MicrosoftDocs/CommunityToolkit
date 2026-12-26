@@ -2,7 +2,7 @@
 title: ListToStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ListToStringConverter is a one way converter that returns a concatenation of the members of a collection, using the specified separator between each member."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # ListToStringConverter
@@ -36,12 +36,16 @@ The converter formats the items that implement `IFormattable`, such as numbers a
 
 #### Using the ListToStringConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `IList<string>` property named `MyListValue`.
+
 The `ListToStringConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ListToStringConverterPage">
 
     <ContentPage.Resources>
@@ -60,6 +64,8 @@ The `ListToStringConverter` can be used as follows in XAML:
 The `ListToStringConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ListToStringConverterPage : ContentPage
 {
     public ListToStringConverterPage()
@@ -68,9 +74,8 @@ class ListToStringConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyListValue,
-                converter: new ListToStringConverter() { Separator = "," }));
+            static (ViewModel vm) => vm.MyListValue,
+            converter: new ListToStringConverter() { Separator = "," });
 
         Content = label;
     }
@@ -82,6 +87,7 @@ class ListToStringConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ListToStringConverterPage : ContentPage
@@ -89,7 +95,7 @@ class ListToStringConverterPage : ContentPage
     public ListToStringConverterPage()
     {
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, IList<string>, object, string>(
                 Label.TextProperty,
                 static (ViewModel vm) => vm.MyListValue,
                 converter: new ListToStringConverter(),

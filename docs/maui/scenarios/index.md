@@ -99,7 +99,12 @@ Complete this setup once, then follow one of the example guides. The guides use 
    <string>The app uses the camera to run camera scenario examples.</string>
    ```
 
-   If your Mac Catalyst app uses App Sandbox, also add `com.apple.security.device.camera` with a value of `true` to its entitlements file.
+   A new .NET MAUI app uses the App Sandbox on Mac Catalyst, which blocks the camera. Also add the following entry inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*:
+
+   ```xml
+   <key>com.apple.security.device.camera</key>
+   <true/>
+   ```
 
    For Windows, enable camera access in Windows privacy settings. See the [CameraView platform setup](../views/camera-view.md#platform-specific-initialization) for additional platform details.
 

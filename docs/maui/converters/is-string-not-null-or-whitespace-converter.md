@@ -11,7 +11,7 @@ The `IsStringNotNullOrWhiteSpaceConverter` is a one way converter that returns a
 
 The `Convert` method returns `true` when the binding `value` is **not** `null`, **not** an `string.Empty` and **does not** contain whitespace characters only.
 
-The `ConvertBack` method is not supported. For the opposite behavior see the [`IsStringNullOrWhitespaceConverter`](is-string-null-or-whitespace-converter.md).
+The `ConvertBack` method is not supported. For the opposite behavior see the [`IsStringNullOrWhiteSpaceConverter`](is-string-null-or-whitespace-converter.md).
 
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
@@ -23,7 +23,7 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 [!INCLUDE [XAML usage guidance](../includes/xaml-usage.md)]
 
-#### Using the IsStringNotNullOrWhitespaceConverter
+#### Using the IsStringNotNullOrWhiteSpaceConverter
 
 In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
 

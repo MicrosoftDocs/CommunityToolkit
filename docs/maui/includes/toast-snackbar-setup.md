@@ -78,7 +78,7 @@ Here is an example of a completed opening `<Package>` tag that has added support
    <!-- Register COM CLSID -->
    <com:Extension Category="windows.comServer">
        <com:ComServer>
-           <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+           <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
            </com:ExeServer>
        </com:ComServer>
@@ -88,7 +88,7 @@ Here is an example of a completed opening `<Package>` tag that has added support
 ```
 
 > [!IMPORTANT]
-> Replace `YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe` with the path to your project's executable. The format is `{.csproj file name without extension}\{.csproj file name without extension}.exe`. For example, if your project file is `MyMauiApp.csproj`, the value would be `MyMauiApp\MyMauiApp.exe`.
+> Replace `YOUR-PROJECT-NAME` in `Executable` and `DisplayName` with the `AssemblyName` of your project. By default, that is the name of the .csproj file. For example, if your project file is `MyMauiApp.csproj`, the value of `Executable` is `MyMauiApp.exe`. When it isn't the name of your app's executable, the app throws an exception at startup.
 >
 > The GUID `6e919706-2634-4d97-a93c-2213b2acc334` is an example. Generate your own GUID and use it in both places: Windows uses it to identify your app, so each app needs its own.
 
@@ -116,7 +116,7 @@ Here is an example of a completed `<Applications>` tag that now has added suppor
 
          <com:Extension Category="windows.comServer">
              <com:ComServer>
-                 <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+                 <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                      <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
                   </com:ExeServer>
               </com:ComServer>
@@ -177,7 +177,7 @@ Below is an example `Package.appxmanifest` file that has been updated to support
 
                <com:Extension Category="windows.comServer">
                    <com:ComServer>
-                       <com:ExeServer Executable="YOUR-PROJECT-NAME\YOUR-PROJECT-NAME.exe" DisplayName="$targetnametoken$" Arguments="----AppNotificationActivated:">
+                       <com:ExeServer Executable="YOUR-PROJECT-NAME.exe" DisplayName="YOUR-PROJECT-NAME" Arguments="----AppNotificationActivated:">
                            <com:Class Id="6e919706-2634-4d97-a93c-2213b2acc334" />
                         </com:ExeServer>
                     </com:ComServer>

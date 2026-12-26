@@ -201,8 +201,8 @@ The StateContainer properties can be used on any `Layout` inheriting element.
 | Property | Type | Description |
 |--------------------------|-------------|--------------------------------------------------------------------------------------|
 | StateViews | `IList<View>` | The available `View` elements to be used as state templates. |
-| CurrentState | `string` | Determines which `View` element with the corresponding `StateKey` should be displayed. <br/><br/> **Warning**: `CurrentState` cannot be changed while a state change is in progress |
-| CanStateChange | `bool` | When `true`, the `CurrentState` property can be changed. When `false`, cannot be changed because it is currently changing. <br/><br/> **Warning**: If `CurrentState` is changed when `CanStateChange` is `false`, a `StateContainerException` is thrown. |
+| CurrentState | `string?` | Determines which `View` element with the corresponding `StateKey` should be displayed. The default is `null`. With `null` or an empty string, the main content is displayed. Any other value that no `StateKey` has, or that more than one has, throws a `StateContainerException`. <br/><br/> **Warning**: `CurrentState` cannot be changed while a state change is in progress |
+| CanStateChange | `bool` | `true` when the `CurrentState` property can be changed, and `false` while a state change is in progress. The toolkit sets it, and it binds `OneWayToSource` by default. The default is `true`. <br/><br/> **Warning**: If `CurrentState` is changed when `CanStateChange` is `false`, a `StateContainerException` is thrown. |
 
 ### StateView
 

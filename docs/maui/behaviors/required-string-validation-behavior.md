@@ -126,7 +126,7 @@ The following screenshot shows the resulting RequiredStringValidationBehavior on
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| `ExactMatch` | `bool` | Determines whether the entered text must match the whole contents of the `RequiredString` property or simply contain the `RequiredString` property value.
+| `ExactMatch` | `bool` | Determines whether the entered text must match the whole contents of the `RequiredString` property or simply contain the `RequiredString` property value. The default is `true`: the whole text must match. |
 | `RequiredString` | `string` | The string that will be compared to the value provided by the user. |
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]

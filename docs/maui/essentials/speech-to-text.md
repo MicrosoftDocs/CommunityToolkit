@@ -41,6 +41,13 @@ Add permissions to `Info.plist`
 <string>SpeechToText requires microphone usage</string> 
 ```
 
+New .NET MAUI apps use the App Sandbox on Mac Catalyst, which blocks the microphone. Also add the following entry inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*:
+
+```xml
+<key>com.apple.security.device.audio-input</key>
+<true/>
+```
+
 # [Windows](#tab/windows)
 
 Add permissions to `Package.appxmanifest`
@@ -50,6 +57,8 @@ Add permissions to `Package.appxmanifest`
     <DeviceCapability Name="microphone" />
 </Capabilities>
 ```
+
+To listen with `SpeechToText`, the user must also turn on **Settings** > **Privacy & security** > **Speech** > **Online speech recognition** in Windows. When it's off, `StartListenAsync` throws a `PermissionException`. `OfflineSpeechToText` doesn't need this setting.
 
 > [!NOTE]
 > `OfflineSpeechToText`, and `RecognizeAsync` of both `SpeechToText` and `OfflineSpeechToText`, need `<BuiltInComInteropSupport>true</BuiltInComInteropSupport>` in the project file of a trimmed app (partial or full trimming), and they aren't available with Native AOT. See [Trimming and Native AOT](../trimming-and-native-aot.md#windows-offline-speech-to-text).
@@ -89,7 +98,7 @@ In this example, `speechToText` is an `ISpeechToText` (see [Dependency Registrat
 ```csharp
 async Task StartListening(CancellationToken cancellationToken)
 {
-    var isGranted = await speechToText.RequestPermissions(cancellationToken);
+    var isGranted = await ArePermissionsGranted(speechToText);
     if (!isGranted)
     {
         await Toast.Make("Permission not granted").Show(CancellationToken.None);
@@ -97,6 +106,10 @@ async Task StartListening(CancellationToken cancellationToken)
     }
 
     RecognitionText = string.Empty;
+
+    // Remove the handlers of an earlier start first, so that each result is handled only once
+    speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
+    speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
     speechToText.RecognitionResultUpdated += OnRecognitionTextUpdated;
     speechToText.RecognitionResultCompleted += OnRecognitionTextCompleted;
     await speechToText.StartListenAsync(new SpeechToTextOptions	{ Culture = CultureInfo.CurrentCulture, ShouldReportPartialResults = true }, CancellationToken.None);
@@ -320,14 +333,14 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|
 | RequestPermissions | Asks for permission. |
 | StartListenAsync | Starts the SpeechToText service. Throws `InvalidOperationException` while a stream is being recognized. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
-| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via  RecognitionResultCompleted) |
+| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted. `OfflineSpeechToText` on Windows currently doesn't raise it after a stop: use the text from RecognitionResultUpdated there.) |
 | RecognizeAsync | Recognizes the speech in an audio file or stream and returns a `SpeechToTextResult`. (Partial results are surfaced via RecognitionResultUpdated. RecognitionResultCompleted is not raised.) |
 
 ## Properties
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| CurrentState | `SpeechToTextState` | Gets a current listening state. |
+| CurrentState | `SpeechToTextState` | The current [listening state](#speechtotextstate). |
 
 ## Events
 
@@ -335,8 +348,16 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|---------|
 | RecognitionResultUpdated | `SpeechToTextRecognitionResultUpdatedEventArgs` | Triggers when SpeechToText has real time updates, also while `RecognizeAsync` recognizes a stream. |
 | RecognitionResultCompleted | `SpeechToTextRecognitionResultCompletedEventArgs` | Triggers when SpeechToText has completed. Not raised by `RecognizeAsync`. |
-| StateChanged | `SpeechToTextStateChangedEventArgs` | Triggers when `CurrentState` has changed. |
+| StateChanged | `SpeechToTextStateChangedEventArgs` | Triggers when `CurrentState` has changed. Its `State` is the new state. |
 
+
+### SpeechToTextState
+
+|Value  |Description  |
+|---------|---------|
+| `Stopped` | Listening is stopped. `CurrentState` also stays `Stopped` for a while after `StartListenAsync`, on Android until the user begins to speak. |
+| `Listening` | Listening is active. |
+| `Silence` | Listening is active, but no sound is detected. iOS and Mac Catalyst never report this value. |
 
 ### SpeechToTextOptions
 
@@ -348,7 +369,7 @@ The `SpeechToTextOptions` class provides the ability to configure the speech rec
 |---------|---------|---------|
 | Culture | `CultureInfo` | The spoken language to use for speech recognition. |
 | ShouldReportPartialResults | `bool` | Gets or sets if include partial results. `True` by default. |
-| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. `TimeSpan.MaxValue` by default indicates that auto-stop based on silence is disabled. Not used by `RecognizeAsync`. |
+| AutoStopSilenceTimeout | `TimeSpan` | The duration of continuous silence after which speech recognition will automatically stop. With the default, `TimeSpan.MaxValue`, the toolkit sets no limit. On Android, the speech recognition service then uses its own limit, and it can ignore the value that you set. Not used by `RecognizeAsync`. |
 
 
 ### SpeechToTextResult
@@ -420,7 +441,8 @@ public partial class MainPage : ContentPage
 		cancellationTokenSource?.Cancel();
 		cancellationTokenSource = new CancellationTokenSource();
 
-		var isGranted = await speechToText.RequestPermissions(cancellationTokenSource.Token);
+		var isGranted = await Permissions.RequestAsync<Permissions.Microphone>() is PermissionStatus.Granted
+			&& await speechToText.RequestPermissions(cancellationTokenSource.Token);
         if (!isGranted)
         {
             await Toast.Make("Permission not granted").Show(CancellationToken.None);

@@ -23,7 +23,7 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 [!INCLUDE [XAML usage guidance](../includes/xaml-usage.md)]
 
-#### Using the IsStringNullOrWhitespaceConverter
+#### Using the IsStringNullOrWhiteSpaceConverter
 
 In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
 

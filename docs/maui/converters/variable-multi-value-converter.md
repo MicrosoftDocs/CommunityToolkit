@@ -132,7 +132,7 @@ class VariableMultiValueConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| ConditionType | `MultiBindingCondition` | Indicates how many values should be `true` out of the provided boolean values in the `MultiBinding`. |
+| ConditionType | `MultiBindingCondition` | Indicates how many values should be `true` out of the provided boolean values in the `MultiBinding`. The default is `None`. |
 | Count | `int` | The number of values that should be true when using `ConditionType` of `GreaterThan`, `LessThan` or `Exact`. |
 
 ### MultiBindingCondition

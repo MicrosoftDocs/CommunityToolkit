@@ -192,8 +192,6 @@ drawingView.DrawingLineCompleted += async (s, e) =>
 
 When using the `DrawingView` inside a `ScrollView` the touch interaction with the `ScrollView` can sometimes be intercepted on iOS. This can be prevented by setting the `ShouldDelayContentTouches` property to `false` on iOS as per the following example:
 
-I solved this problem, by adding the ios:ScrollView.ShouldDelayContentTouches="false" to the ScrollView that contains the DrawingView:
-
 ```xaml
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"

@@ -109,8 +109,8 @@ class ProgressBarAnimationBehaviorPage : ContentPage
 |Property  |Type  |Description  |
 |---------|---------|---------|
 | Progress | Double  | New Progress value to animate to as a percentage with 1 being 100% so 0.75 is 75%. Must be from 0 to 1; another value throws an `ArgumentOutOfRangeException`. |
-| Length | uint | Duration in milliseconds |
-| Easing | `Easing` | The easing function of the animation. See [Easing](/dotnet/maui/user-interface/animation/easing). |
+| Length | uint | Duration in milliseconds. The default is `500`. |
+| Easing | `Easing` | The easing function of the animation. The default is `Easing.Linear`. See [Easing](/dotnet/maui/user-interface/animation/easing). |
 
 ## Events
 

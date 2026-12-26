@@ -167,7 +167,7 @@ class StringToListConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| Separator | `string` | The string that delimits the substrings in the incoming string. This value is superseded by both `ConverterParameter` and `Separators`. If `ConverterParameter` is `null` and `Separators` is empty, this value will be used.  |
+| Separator | `string` | The string that delimits the substrings in the incoming string. The default is a space. This value is superseded by both `ConverterParameter` and `Separators`. If `ConverterParameter` is `null` and `Separators` is empty, this value will be used. |
 | Separators | `IList<string>` | The strings that delimits the substrings in the incoming string. This value is superseded by `ConverterParameter`. If `ConverterParameter` is `null` this value will be used. |
 | SplitOptions | `StringSplitOptions` | A bitwise combination of the enumeration values that specifies whether to trim substrings and include empty substrings. |
 

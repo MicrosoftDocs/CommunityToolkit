@@ -108,7 +108,7 @@ class ListToStringConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| Separator | `string` | The value that separates each item in the collection. This value is superseded by the ConverterParameter, if provided. If ConverterParameter is null, this Separator property will be used. |
+| Separator | `string` | The value that separates each item in the collection. The default is an empty string. This value is superseded by the ConverterParameter, if provided. If ConverterParameter is null, this Separator property will be used. Items that are `null`, empty or only white space are left out. |
 
 ## Examples
 

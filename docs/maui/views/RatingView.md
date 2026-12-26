@@ -102,7 +102,7 @@ partial class MyPage : ContentPage
 The `CustomShapePath` property is a `string` that allows for the defining of custom SVG paths. This feature enables developers to implement unique SVG shapes, such as distinctive symbols, as rating items.
 
 > [!IMPORTANT]
-> `CustomShapePath` is only used when the `Shape` property is set to `Shape.Custom`. Setting `Shape.Custom` when `CustomShapePath` is null will throw an `InvalidOperationException`: Unable to draw RatingViewShape.Custom because CustomShapePath is null. Please provide an SVG Path to CustomShapePath.
+> `CustomShapePath` is only used when the `Shape` property is set to `RatingViewShape.Custom`. Setting `RatingViewShape.Custom` when `CustomShapePath` is null will throw an `InvalidOperationException`: Unable to draw RatingViewShape.Custom because CustomShapePath is null. Please provide an SVG Path to CustomShapePath.
 
 The following example sets the custom and shape properties:
 

@@ -91,4 +91,4 @@ You can find the source code for `Toast` over on the [.NET MAUI Community Toolki
 ## Details of implementation and limitation for different platforms
 
 1. The API allows override existing methods with your own implementation or creating your own Toast, by implementing `IToast` interface.
-2. Toast is implemented on Android, created by Google. Other platforms use a custom-implemented container (`UIView` for iOS and MacCatalyst, `ToastNotification` on Windows).
+2. Toast is implemented on Android, created by Google. Other platforms use a custom-implemented container (`UIView` for iOS and Mac Catalyst, `AppNotification` of the Windows App SDK on Windows).

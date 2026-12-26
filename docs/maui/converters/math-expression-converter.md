@@ -11,6 +11,8 @@ The `MathExpressionConverter` is a converter that allows users to perform variou
 
 The `Convert` calculates the expression string defined in the `ConverterParameter` with one variable and returns the result: a `double` for arithmetic, a `bool` for comparisons, or the type that the expression gives (for example a `string` from `if(x>1,"big","small")`).
 
+The `ConvertBack` method is not supported.
+
 The value that is passed in to the converter will be named `x`. In order to refer to this value inside the expression you must use `x` (e.g. `x / 2` will divide the incoming value by 2). Any other variable name makes the expression invalid, and the converter throws an `ArgumentException`.
 
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]

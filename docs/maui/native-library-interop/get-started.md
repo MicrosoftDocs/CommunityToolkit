@@ -96,13 +96,13 @@ Back on the .NET side, we are now ready to interop with the native library:
 
 1. Run `dotnet build` from _template/macios/NewBinding.MaciOS.Binding_ to test everything is plugged in correctly and good to go.
 1. Use Objective Sharpie to generate the C# bindings for your Swift API updates:
-    1. Navigate to _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios/NewBinding.MaciOS.Binding.resources/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework_ in your MaciOS binding projects output folder.
+    1. Go to _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios_, the output folder of your MaciOS binding project, and unpack the native framework with `unzip -o NewBinding.MaciOS.Binding.resources.zip -d unzipped`. Then go to _unzipped/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework_.
     1. Run `xcodebuild -showsdks` to get a list of installed SDKs. Select the SDK that aligns with the platform you are targeting, for example `iphoneos` for an iOS device.
     1. Run `sharpie bind` against the Swift-generated Objective-C header in the xcframework created by the binding project. Use `--header` with an absolute path so Objective Sharpie parses the header as Objective-C and includes its declarations when applying `--scope`:
         ```bash
         sharpie bind --output=sharpie-out --namespace=NewBindingMaciOS --sdk=iphoneos --scope=Headers --header="$PWD/Headers/NewBinding-Swift.h"
         ```
-    1. Update the contents of _template/macios/NewBinding.MaciOS.Binding/ApiDefinition.cs_ by replacing it with the contents of _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios/NewBinding.MaciOS.Binding.resources/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework/sharpie-out/ApiDefinition.cs_ and tweaking as desired (e.g. naming).
+    1. Update the contents of _template/macios/NewBinding.MaciOS.Binding/ApiDefinition.cs_ by replacing it with the contents of _template/macios/NewBinding.MaciOS.Binding/bin/Debug/net11.0-ios/unzipped/NewBindingiOS.xcframework/ios-arm64/NewBinding.framework/sharpie-out/ApiDefinition.cs_ and tweaking as desired (e.g. naming).
     1. Run `dotnet build` from _template/macios/NewBinding.MaciOS.Binding_ again.
 
 See also the [Objective Sharpie documentation](/dotnet/maui/ios/objective-sharpie/get-started) to learn more about this tool.

@@ -318,7 +318,7 @@ After. `local` is the XML namespace of your `Item` class, for example `xmlns:loc
                 <Grid.Behaviors>
                     <toolkit:TouchBehavior PressedBackgroundColor="LightGray" />
                 </Grid.Behaviors>
-                <Label Text="{Binding Name}" />
+                <Label Text="{Binding Name}" TextColor="Black" />
             </Grid>
         </DataTemplate>
     </CollectionView.ItemTemplate>
@@ -362,11 +362,11 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 |---------|---------|---------|
 | Command | `ICommand` | Gets or sets the `ICommand` to invoke when the user has completed a touch gesture. |
 | CommandParameter | `object` | Gets or sets the parameter to pass to the `Command` property. |
-| CurrentHoverState | `HoverState` | Gets or sets the current `HoverState` of the behavior. |
-| CurrentHoverStatus | `HoverStatus` | Gets or sets the current `HoverStatus` of the behavior. |
-| CurrentInteractionStatus | `TouchInteractionStatus` | Gets or sets the current `TouchInteractionStatus` of the behavior. |
-| CurrentTouchState | `TouchState` | Gets or sets the current `TouchState` of the behavior. |
-| CurrentTouchStatus | `TouchStatus` | Gets or sets the current `TouchStatus` of the behavior. |
+| CurrentHoverState | `HoverState` | The current hover state: `Default` or `Hovered`. The behavior sets it. Binds `OneWayToSource` by default. |
+| CurrentHoverStatus | `HoverStatus` | The current [`HoverStatus`](#status-values). The behavior sets it. The default is `Exited`. Binds `OneWayToSource` by default. |
+| CurrentInteractionStatus | `TouchInteractionStatus` | The current [`TouchInteractionStatus`](#status-values). The behavior sets it. The default is `Completed`. Binds `OneWayToSource` by default. |
+| CurrentTouchState | `TouchState` | The current touch state: `Default` or `Pressed`. The behavior sets it. Binds `OneWayToSource` by default. |
+| CurrentTouchStatus | `TouchStatus` | The current [`TouchStatus`](#status-values). The behavior sets it. The default is `Completed`. Binds `OneWayToSource` by default. |
 | DefaultAnimationDuration | `int` | Gets or sets the duration of the animation when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentTouchState` property is `TouchState.Default`, and when hovered without a `HoveredBackgroundColor`. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
@@ -377,7 +377,7 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | DefaultScale | `double` | Gets or sets the scale of the element when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultTranslationX | `double` | Gets or sets the X translation of the element when the `CurrentTouchState` property is `TouchState.Default`. |
 | DefaultTranslationY | `double` | Gets or sets the Y translation of the element when the `CurrentTouchState` property is `TouchState.Default`. |
-| DisallowTouchThreshold | `int` | Gets or sets the threshold for disallowing touch. |
+| DisallowTouchThreshold | `int` | The distance, in device-independent units, that the pointer can move before the touch is canceled. The default is `0`: there is no limit while the pointer stays over the element. On Android, a value above `0` also keeps a parent, such as a `ScrollView`, from taking over the touch until the touch ends or is canceled. Windows doesn't use this property. |
 | HoveredAnimationDuration | `int` | Gets or sets the duration of the animation when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentHoverState` property is `HoverState.Hovered`. |
 | HoveredBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentHoverState` property is `HoverState.Hovered`. `null` uses `DefaultBackgroundColor`. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
@@ -391,7 +391,7 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | IsEnabled | `bool` | Gets or sets a value indicating whether the behavior is enabled. |
 | LongPressCommand | `ICommand` | Gets or sets the `ICommand` to invoke when the user has completed a long press. |
 | LongPressCommandParameter | `object` | Gets or sets the parameter to pass to the `LongPressCommand` property. |
-| LongPressDuration | `int` | Gets or sets the duration in milliseconds required to trigger the long press gesture. |
+| LongPressDuration | `int` | Gets or sets the duration in milliseconds required to trigger the long press gesture. The default is `500`. `-1` turns the long press off. |
 | PressedAnimationDuration | `int` | Gets or sets the duration of the animation when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedAnimationEasing | `Easing` | Gets or sets the easing of the animation when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedBackgroundColor | `Color` | Gets or sets the background color of the element when the `CurrentTouchState` property is `TouchState.Pressed`. `null` shows the element's own `BackgroundColor` while pressed; `DefaultBackgroundColor` isn't used. Painted as the element's `Background`; `BackgroundColor` keeps its value. See [Background colors](#background-colors). |
@@ -403,6 +403,18 @@ The same two fixes apply to a `Button` style's `Disabled` state: use `Background
 | PressedTranslationX | `double` | Gets or sets the X translation of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | PressedTranslationY | `double` | Gets or sets the Y translation of the element when the `CurrentTouchState` property is `TouchState.Pressed`. |
 | ShouldMakeChildrenInputTransparent | `bool` | Gets or sets a value indicating whether the children of the element should be made input transparent. The default is `true`: the children then receive no input of their own. Set it to `false` to keep child controls such as buttons usable. A change applies while the behavior is attached: `false` gives each child back the `InputTransparent` value it had. |
+
+### Status values
+
+|Value  |Description  |
+|---------|---------|
+| `TouchStatus.Started` | The element is pressed. |
+| `TouchStatus.Completed` | The user lifted the pointer over the element. |
+| `TouchStatus.Canceled` | The touch was canceled, for example because the pointer left the element or the system took over the gesture. |
+| `HoverStatus.Entered` | The pointer is over the element. |
+| `HoverStatus.Exited` | The pointer isn't over the element. |
+| `TouchInteractionStatus.Started` | The user pressed the element. |
+| `TouchInteractionStatus.Completed` | The interaction ended, for example because the user lifted the pointer (also outside of the element), the pointer moved farther than `DisallowTouchThreshold`, the system took over the gesture, or a long press gesture has completed. |
 
 ## Events
 

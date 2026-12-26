@@ -9,6 +9,8 @@ ms.date: 12/25/2026
 
 The `MultiConverter` converts an incoming value using all of the incoming converters in sequence. The order in which the converters are used is based on the order they are defined.
 
+The `ConvertBack` method is not supported.
+
 ## Syntax
 
 This sample demonstrates how to use the `MultiConverter` with the [`IsEqualConverter`](is-equal-converter.md) and the [`TextCaseConverter`](text-case-converter.md). It converts the entered text to **upper case** and then checks that it is **equal** to the string 'MAUI', this will result in a `boolean` value and is bound to the `IsVisible` property on a `Label` control. In Turkish and Azerbaijani the upper case of `maui` is `MAUİ`, so the label stays hidden there. See [Culture](text-case-converter.md#culture).

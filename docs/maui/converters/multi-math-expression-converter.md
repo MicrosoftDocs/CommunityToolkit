@@ -11,6 +11,8 @@ The `MultiMathExpressionConverter` is a converter that allows users to perform v
 
 The `Convert` calculates the expression string defined in the `ConverterParameter` with multiple variables and returns the result: a `double` for arithmetic, a `bool` for comparisons, or the type that the expression gives (for example a `string` from `if(x0>1,"big","small")`).
 
+The `ConvertBack` method is not supported.
+
 The values that are passed in to the converter will be named `x?` where ? is the order in which it is defined in the `MultiBinding`. Any other variable name makes the expression invalid, and the converter throws an `ArgumentException`. For example to express the calculation of `P = V * I` (power = volts * amps) the following can be written:
 
 ```xaml

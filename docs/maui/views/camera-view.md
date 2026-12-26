@@ -160,6 +160,15 @@ This should be added inside the `<dict>` element. Below shows a more complete ex
 </plist>
 ```
 
+New .NET MAUI apps use the App Sandbox on Mac Catalyst, which blocks the camera and the microphone. Also add the following entries inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*. The second one is only needed when your app records videos:
+
+```xml
+<key>com.apple.security.device.camera</key>
+<true/>
+<key>com.apple.security.device.audio-input</key>
+<true/>
+```
+
 More details can be found here: https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media
 
 ### [Windows](#tab/windows)
@@ -510,7 +519,7 @@ The following example shows how to add a `Button` into the application and setup
 >
 > If your code caught that exception around `CaptureImage`, handle `ErrorOccurred` instead, or catch the exception in your handler.
 
-The following example demonstrates how to use the `CaptureImage` method:
+The following example demonstrates how to use the `CaptureImage` method. It shows the photo in an `Image` of the page, `<Image x:Name="CapturedPhoto" />`:
 
 > [!NOTE]
 > The C# code below uses the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
@@ -524,7 +533,13 @@ async void HandleCaptureButtonTapped(object? sender, EventArgs e)
     {
         // Use the Camera field defined above in XAML (`<toolkit:CameraView x:Name="Camera" />`)
         var captureImageCTS = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-        Stream stream = await Camera.CaptureImage(captureImageCTS.Token);
+        using Stream stream = await Camera.CaptureImage(captureImageCTS.Token);
+
+        // The Image can load its source more than once, so give it a new stream each time
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        var photo = buffer.ToArray();
+        CapturedPhoto.Source = ImageSource.FromStream(() => new MemoryStream(photo));
     }
     catch(Exception ex)
     {
@@ -625,7 +640,7 @@ public partial class CameraViewViewModel : ObservableObject
 > You must provide a clean stream in order to record the video. Set `RecordingStream` to a new stream before each recording.
 
 > [!NOTE]
-> `StartVideoRecording` throws a `CameraException` when the recording can't start, for example on iOS and Mac Catalyst when the camera permission isn't granted, or on Windows when the camera can't be opened. It throws an `OperationCanceledException` when its token is cancelled, or `StopCameraPreview` is called, before the recording started. See [Cancel pending starts](#cancel-pending-starts).
+> `StartVideoRecording` throws a `CameraException` when the recording can't start, for example on iOS and Mac Catalyst when the camera permission isn't granted, or on Windows when the camera can't be opened. It throws an `OperationCanceledException` when its token is cancelled, or `StopCameraPreview` is called, before the recording started. See [Cancel pending starts](#cancel-pending-starts). On Android, a recording also needs the microphone permission: without it, `StartVideoRecording` throws a `Java.Lang.SecurityException`.
 
 A recording starts and ends as follows:
 
@@ -672,7 +687,7 @@ async void StartCameraRecordingWithCustomStream(object? sender, EventArgs e)
 }
 ```
 
-To save the video, this example and the next one use [`FileSaver`](../essentials/file-saver.md).
+To save the video, this example and the next one use [`FileSaver`](../essentials/file-saver.md). The video is an MP4 file on Android and Windows, and a QuickTime movie on iOS and Mac Catalyst: use a file name that ends in `.mov` there.
 
 In case you want to record a short video and record video in `MemoryStream` you can use the next overload of VideoRecording:
 
@@ -997,8 +1012,8 @@ The commands let no exception escape. `ICommand.Execute` can't return the task o
 | `CaptureImage(CancellationToken)` | `Task<Stream>` | Captures a single image from the camera and returns it. The image is also delivered via the `MediaCaptured` event. Throws a `CameraException` when the capture fails, for example when the preview hasn't started, when a `PhotoEffect` throws (its exception is the `InnerException`) or when a `MediaCaptured` handler disposes the image, and raises the `MediaCaptureFailed` event with the same reason. A `MediaCaptured` handler that throws doesn't make it throw: it returns the image. A `MediaCaptureFailed` handler that throws doesn't change the result. Throws an `OperationCanceledException` when the token is cancelled, or the handler of the `CameraView` disconnects (for example because the page closed), before the image is delivered. A photo that arrives after that raises neither `MediaCaptured` nor `MediaCaptureFailed`. |
 | `GetAvailableCameras(CancellationToken)` | `ValueTask<IReadOnlyList<CameraInfo>>` | Retrieves a list of available camera devices on the device. |
 | `StartCameraPreview(CancellationToken)` | `Task` | Starts displaying the camera preview. A preview that can't start is reported through the `ErrorOccurred` event. Throws an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the preview started. |
-| `StartVideoRecording(CancellationToken)` | `Task` | Starts recording video to an internal `MemoryStream`. Throws a `CameraException` when the recording can't start, and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |
-| `StartVideoRecording(Stream, CancellationToken)` | `Task` | Starts recording video to the provided `Stream`. Throws a `CameraException` when the recording can't start, and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |
+| `StartVideoRecording(CancellationToken)` | `Task` | Starts recording video to an internal `MemoryStream`. Throws a `CameraException` when the recording can't start (on Android without the microphone permission, a `Java.Lang.SecurityException`), and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |
+| `StartVideoRecording(Stream, CancellationToken)` | `Task` | Starts recording video to the provided `Stream`. Throws a `CameraException` when the recording can't start (on Android without the microphone permission, a `Java.Lang.SecurityException`), and an `OperationCanceledException` when the token is cancelled, or `StopCameraPreview` is called, before the recording started. When it has to turn the camera on and can't, it throws the platform's failure instead, such as an `UnauthorizedAccessException` on Windows when the privacy settings block the camera; on Android, a start without a camera returns without recording. See [Video Recording](#video-recording). |
 | `StopCameraPreview()` | `void` | Stops displaying the camera preview, and cancels a start of the preview or of a recording that is still in progress. |
 | `StopVideoRecording(CancellationToken)` | `Task<Stream>` | Stops video recording and returns the `Stream` that received the video, or `Stream.Null` when no recording runs. A cancelled token stops the recording that runs, then throws an `OperationCanceledException`; the next `StopVideoRecording` returns the video. Two exceptions: a token cancelled while a start, or an earlier stop, still waits stops nothing; and on Android, iOS and Mac Catalyst, a token cancelled while the video is copied into your stream leaves only part of it there, and the next `StopVideoRecording` returns `Stream.Null`. On Android, iOS and Mac Catalyst, throws a `CameraException` when the recording failed without a usable video. A recording that the platform ended early returns the video recorded until then. See [Video Recording](#video-recording). |
 | `StopVideoRecording<TStream>(CancellationToken)` | `Task<TStream>` | Like `StopVideoRecording`, and casts the stream to `TStream`, the type that you passed to `StartVideoRecording`. Throws an `InvalidCastException` when the result has another type, such as `Stream.Null` when no recording runs. |

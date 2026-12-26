@@ -78,3 +78,7 @@ An iOS binding library project must include an explicitly defined API. To help w
 ![Conceptual overview: NativeLibraryInterop for iOS](../images/native-library-interop/nativelibraryinterop-conceptual-overview-ios.png "Conceptual overview of NativeLibraryInterop for iOS")
 
 The requisite native dependencies are embedded into the binding assembly. When a .NET project adds a reference to the binding project, the native dependencies are included in the app automatically.
+
+## Next step
+
+To create your first binding, see [Getting started with Native Library Interop](get-started.md).

@@ -131,7 +131,7 @@ The style belongs to a window: `StatusBarBehavior` sets the `Window.StatusBarThe
 |Property  |Type  |Description  |
 |---------|---------|---------|
 | ApplyOn | StatusBarApplyOn | When to apply the status bar color and style. |
-| StatusBarColor | Color | The `Color` name from the Microsoft.Maui.Graphics namespace. |
+| StatusBarColor | Color | The color of the status bar. The default is `Colors.Transparent`. |
 | StatusBarStyle | StatusBarStyle | The style used by statusbar, can be LightContent, DarkContent or Default. |
 
 ## Frequently asked questions

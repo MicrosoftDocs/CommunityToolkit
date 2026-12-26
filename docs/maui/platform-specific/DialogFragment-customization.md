@@ -93,6 +93,7 @@ sealed class MyDialogFragmentService : IDialogFragmentService
         else
         {
            SystemUiFlags systemUiVisibility = window.DecorView.SystemUiFlags;
+           systemUiVisibility |= SystemUiFlags.Fullscreen;
            systemUiVisibility |= SystemUiFlags.HideNavigation;
            systemUiVisibility |= SystemUiFlags.Immersive;
            window.DecorView.SystemUiFlags = systemUiVisibility;

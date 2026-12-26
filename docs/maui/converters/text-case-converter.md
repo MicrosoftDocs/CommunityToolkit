@@ -145,7 +145,7 @@ class TextCaseConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| Type | `TextCaseType` | The type of casing to apply to the `string` value. |
+| Type | `TextCaseType` | The type of casing to apply to the `string` value. The default is `None`. |
 
 ### TextCaseType
 

@@ -131,7 +131,7 @@ The following screenshot shows the resulting UriValidationBehavior on Android:
 | `MinimumLength` | `int` | The minimum length of the value that will be allowed. |
 | `RegexOptions` | `RegexOptions` | Provides enumerated values to use to set regular expression options. |
 | `RegexPattern` | `string` | The regular expression pattern which the value will have to match before it will be allowed. |
-| `UriKind` | `UriKind` | Determines the type of URI to accept as valid. |
+| `UriKind` | `UriKind` | Determines the type of URI to accept as valid. The default is `RelativeOrAbsolute`, which also accepts relative URIs. |
 
 [!INCLUDE [text decoration flags](../includes/text-decoration-flags.md)]
 

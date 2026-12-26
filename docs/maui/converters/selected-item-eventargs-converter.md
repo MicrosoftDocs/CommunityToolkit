@@ -12,6 +12,8 @@ ms.date: 12/25/2026
 
 The `SelectedItemEventArgsConverter` is a converter that allows users to extract the SelectedItem value from an `SelectedItemChangedEventArgs` object. It can subsequently be used in combination with [EventToCommandBehavior](../behaviors/event-to-command-behavior.md).
 
+The `ConvertBack` method is not supported.
+
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
 ## Syntax

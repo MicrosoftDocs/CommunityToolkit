@@ -187,7 +187,7 @@ class CompareConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| ComparisonOperator | `OperatorType` | The comparison to make between the value and `ComparingValue`. |
+| ComparisonOperator | `OperatorType` | The comparison to make between the value and `ComparingValue`. The default is `NotEqual`. |
 | ComparingValue | `IComparable` | The value to compare against. |
 | FalseObject | `object` | The result to return if the comparison results in a `false` comparison. |
 | TrueObject | `object` | The result to return if the comparison results in a `true` comparison. |

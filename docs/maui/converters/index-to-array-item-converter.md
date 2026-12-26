@@ -9,6 +9,8 @@ ms.date: 12/25/2026
 
 The `IndexToArrayItemConverter` is a converter that allows users to convert an `int` value binding to an item in an array. The `int` value being data bound represents the indexer used to access the array. The array is passed in through the `ConverterParameter`.
 
+An index outside of the array throws an `ArgumentOutOfRangeException`. This includes `-1`, the `SelectedIndex` of a `Picker` without a selection. The `ConvertBack` method returns the index of the value, and throws an `ArgumentException` when the array doesn't contain the value.
+
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
 ## Syntax

@@ -24,7 +24,7 @@ Nothing is needed.
 
 # [MacCatalyst](#tab/macos)
 
-When using [App Sandbox](https://developer.apple.com/documentation/security/app_sandbox), which is required if you wish to distribute your macOS application via the Apple App Store, you will also need to enable [Accessing files from the macOS App Sandbox](https://developer.apple.com/documentation/security/app_sandbox/accessing_files_from_the_macos_app_sandbox).
+New .NET MAUI apps use the [App Sandbox](https://developer.apple.com/documentation/security/app_sandbox) on Mac Catalyst. The Mac App Store requires it. A sandboxed app needs an entitlement to access the folder that the user picks. Add it inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*. See [Accessing files from the macOS App Sandbox](https://developer.apple.com/documentation/security/app_sandbox/accessing_files_from_the_macos_app_sandbox).
 
 There are two key options when enabling access to files from the macOS App Sandbox:
 

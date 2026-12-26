@@ -57,7 +57,7 @@ public partial class NamePopup : ContentView
 }
 ```
 
-The backing view model for the `Popup` can be defined as:
+The backing view model for the `Popup` can be defined as follows. It needs the `CommunityToolkit.Mvvm` NuGet package, the [MVVM Toolkit](/dotnet/communitytoolkit/mvvm/):
 
 ```csharp
 using CommunityToolkit.Maui;

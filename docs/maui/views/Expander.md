@@ -30,7 +30,7 @@ This is the main content that will show when the `Header` property is interacted
 
 ## Basic usage
 
-The following examples show how to use the `Expander` view by setting the `Header` property to be a `Label` control and the `Content` to be a `HorizontalStackLayout` with an `Image` and a `Label` inside.
+The following examples show how to use the `Expander` view by setting the `Header` property to be a `Label` control and the `Content` to be a `HorizontalStackLayout` with an `Image` and a `Label` inside. Add a picture named `baboon.jpg` to the *Resources/Images* folder of your app.
 
 ### XAML
 
@@ -50,7 +50,7 @@ The following example shows how to add an `Expander` view in XAML.
                FontSize="18" />
     </toolkit:Expander.Header>
     <HorizontalStackLayout Padding="10">
-        <Image Source="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg"
+        <Image Source="baboon.jpg"
                Aspect="AspectFill"
                HeightRequest="120"
                WidthRequest="120" />
@@ -86,7 +86,7 @@ expander.Content = new HorizontalStackLayout
     {
         new Image
         {
-            Source = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg",
+            Source = "baboon.jpg",
             Aspect = Aspect.AspectFill,
             HeightRequest = 120,
             WidthRequest = 120
@@ -119,7 +119,7 @@ Content = new Expander
     Content = new HorizontalStackLayout
     {
         new Image()
-            .Source("https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Papio_anubis_%28Serengeti%2C_2009%29.jpg/250px-Papio_anubis_%28Serengeti%2C_2009%29.jpg")
+            .Source("baboon.jpg")
             .Size(120)
             .Aspect(Aspect.AspectFill),
 
@@ -276,7 +276,7 @@ The accessibility support changes what UI automation finds:
 |---------|---------|---------|
 `Command` | `ICommand` | Executes when `IsExpanded` changes, for example when the `Expander` header is tapped.
 `CommandParameter` | `object` | The parameter that's passed to `Command`.
-`Direction` | `ExpandDirection` | Defines the expander direction.
+`Direction` | `ExpandDirection` | Defines the expander direction. The default is `Down`.
 `Content` | `IView?` | Defines the content to be displayed when the `Expander` expands.
 `ExpansionController` | `IExpansionController?` | Animates the `Content` when `IsExpanded` changes. The default is `null`: the `Content` appears and disappears at once. `ExpanderAnimationBehavior` sets it. See [Animate expanding and collapsing](#animate-expanding-and-collapsing).
 `Header` | `IView?` | Defines the header content.

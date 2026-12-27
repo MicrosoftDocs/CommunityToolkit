@@ -74,16 +74,20 @@ For the changes that Hot Reload supports, see [Hot Reload in Visual Studio](/vis
 
 C# Markup runs only the code that builds the UI:
 
-| Code in the constructor | After an edit |
-| ----------------------- | ------------- |
+| Code | After an edit |
+| ---- | ------------- |
 | `Content`, with the bindings, commands and event handlers of its views | Runs again. |
-| Locals and fields that the UI needs, such as a field that `.Assign(out field)` sets | Runs again, also for a `readonly` field. |
-| `BindingContext`, `Title` and `ToolbarItems` of the page | Doesn't run again. |
-| Other work, such as loading data, timers, or event handlers on a service | Doesn't run again. |
+| Locals that the UI needs, and fields with a view, such as a field that `.Assign(out field)` sets | Runs again, also for a `readonly` field. |
+| A field that is declared with a color, a number or a text, such as `readonly Color accent = Colors.Teal;` | Runs again. |
+| A field with a view model, a command or a list, such as `readonly List<string> sizes = ["S", "M"];` | Doesn't run again. |
+| The page's own properties, such as `BindingContext`, `Title`, `BackgroundColor` and `ToolbarItems` | Doesn't run again. |
+| Other work in the constructor, such as loading data, timers, or event handlers on a service | Doesn't run again. |
 
 An edit of code that doesn't run again shows when your app creates the page again. If your app creates the page each time you open it, open it again. If your app keeps the page object, restart the app. An app keeps its first page, the page in a tab of a `Shell`, and a page that is registered with `AddSingleton`.
 
-You can also set `Content` in a `void` method without parameters that the constructor calls. Then everything in that method runs again. Keep what must happen only once in the constructor.
+You can also set `Content` in a `void` method without parameters that the constructor calls. Then everything in that method runs again, so an edit of `BackgroundColor` in it shows at once. Keep what must happen only once in the constructor.
+
+Some libraries add bindings to the finished UI, such as ReactiveUI with `this.Bind(ViewModel, ...)`. In the constructor, they aren't created again. Put them in the method that sets `Content`.
 
 ## What stays and what starts over
 
@@ -97,14 +101,17 @@ A rebuild replaces the views in `Content`. The page itself and its view model st
 
 **Starts over:**
 
-- The scroll position, the selected tab, and text in an `Entry` without a binding.
+- The scroll position, the position of a `CarouselView`, and what the user entered in a view without a binding, such as the text of an `Entry` or the value of a `Slider`. A label that shows such a value starts over too.
+- A list that the constructor loads in the background and gives to a view. Bind the view to the view model, or load the list in `OnAppearing`.
 - What another class sets directly on a view of the page, such as `popup.MessageLabel.Text = "Saved"`. Give the popup a property that sets the text instead, such as `popup.Message = "Saved"`.
+- Children that other code adds to a layout that already has children in `Content`. Give them an empty layout of their own.
 - Bindings and event handlers that other code adds to a view. Add them where you create the view.
+- A handler that a page adds to a view inside another view with the attribute, such as `card.SaveButton.Clicked`. Add the attribute to the page too.
 - What other code changes in an object that isn't a view, such as the text of a `Span` or the height of a `RowDefinition`.
 
 ## OnAppearing and OnDisappearing
 
-Many pages use their views in `OnAppearing`. When such a page is on the screen, C# Markup calls `OnDisappearing` before the rebuild and `OnAppearing` after it. In this sample, the new `Entry` gets the focus again:
+Many pages use their views in `OnAppearing`. When such a page is on the screen, C# Markup calls `OnDisappearing` before the rebuild and `OnAppearing` after it. In this sample, `OnAppearing` sets the focus on the new `Entry`:
 
 ```csharp
 [RebuildOnHotReload]
@@ -149,12 +156,16 @@ partial class NewsPage : ContentPage
 }
 ```
 
-The new views then keep the values that `OnAppearing` set, but children that it added are missing until the page opens again.
+The new views then keep the values that `OnAppearing` set, until you edit `OnAppearing` itself. Those values, and the children that it added, come back when the page opens again.
 
-C# Markup also calls neither method in these two cases, because they can't run again safely:
+Turn off only one of them when it works without the other. Without `OnAppearing`, what `OnDisappearing` stops stays stopped until the page opens again. Without `OnDisappearing`, `OnAppearing` starts everything once more after each edit.
 
-- `OnAppearing` adds an event handler that `OnDisappearing` doesn't remove.
+C# Markup also calls neither method in these two cases, because they can't run again safely. The new views then keep the values and the children that `OnAppearing` gave them, and an edit of `OnAppearing` shows when the page opens again:
+
+- `OnAppearing` adds an event handler to an object that isn't a view in `Content`, such as a view model or a service, and neither method removes it.
 - `OnDisappearing` cancels a `CancellationTokenSource` that the page never replaces with a new one.
+
+`OnSizeAllocated` runs again too, when it uses one of the views. The same goes for `OnHandlerChanging`, when it builds the UI for `args.NewHandler` and cleans up for `args.OldHandler`.
 
 ## Views in a list
 
@@ -223,8 +234,10 @@ A page that was closed during an edit is rebuilt when your app opens the same pa
 - **Some pages can't be rebuilt.** The build warning [MCTM024](diagnostics.md#mctm024) says why, and often has a code fix.
 - **Some edits need a restart.** `dotnet watch` or Visual Studio tells you when. On Windows, a new page that you add while the app runs can need one too.
 - **An edit in other code shows when that code runs again**, for example in a click handler, or in the method that fills a popup.
-- **Children that are added only once are missing**, for example by a `Loaded` or `SizeChanged` handler that runs only the first time. They come back when your app creates the page again.
-- **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it.
+- **Children that are added only the first time are missing**, for example when `OnAppearing` checks a field such as `isLoaded` and then adds nothing. The same goes for such a check in the `Loaded` handler of a view. They come back when your app creates the page again.
+- **A page that replaces its `Content` later shows the first one again.** For example, when the constructor sets a loading view and another method sets the real UI, the loading view stays until that method runs again.
+- **A view that isn't created together with `Content` keeps its old look**, such as one that a property creates on first use, or that only a click shows. Open the page again to see an edit of it.
+- **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it. New fields for views, numbers and text work at once.
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
 
 If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.

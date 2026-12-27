@@ -1,32 +1,28 @@
 ---
 title: Hot Reload in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: See your edits in a running .NET MAUI app that builds its UI in C#. Implement IRebuildOnHotReload, and C# Markup rebuilds your pages after each .NET Hot Reload.
-ms.date: 12/25/2026
+description: See your edits in a running .NET MAUI app that builds its UI in C#. Add [RebuildOnHotReload] to a page, and C# Markup rebuilds it after each .NET Hot Reload.
+ms.date: 12/27/2026
 ---
 
 # C# Markup Hot Reload
 
-With .NET Hot Reload, you change the C# code of your app while it runs. .NET MAUI doesn't run the constructor of an open page again, so your edit doesn't show on it. Implement `IRebuildOnHotReload`, and C# Markup rebuilds the page after each edit.
+With .NET Hot Reload, you change the C# code of your app while it runs. .NET MAUI doesn't run the constructor of an open page again, so your edit doesn't show on it. Add `[RebuildOnHotReload]` to the page, and C# Markup builds its UI again after each edit.
 
 ## Basic Usage
 
-Create the UI in a `Build()` method, and call it as the last line of the constructor:
+Add the attribute to your page, and make the class `partial`. The constructor stays as it is:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
 
-class SettingsPage : ContentPage, IRebuildOnHotReload
+[RebuildOnHotReload]
+partial class SettingsPage : ContentPage
 {
     public SettingsPage(SettingsViewModel viewModel)
     {
         BindingContext = viewModel;
 
-        Build();
-    }
-
-    public void Build()
-    {
         Title = "Settings";
 
         Content = new VerticalStackLayout()
@@ -49,7 +45,12 @@ class SettingsViewModel
 }
 ```
 
-C# Markup calls `Build()` again after each edit. There's nothing to register: you only need `UseMauiCommunityToolkitMarkup()` in *MauiProgram.cs*, as described in [NuGet package](markup.md#nuget-package). A view, such as a `ContentView`, can implement the interface too.
+- Add the attribute before you start the app, because Hot Reload can't add it to a class that is already running.
+- Every page needs its own attribute, also a page that derives from one that has it.
+- A view with `Content`, such as a `ContentView`, can have the attribute too.
+- A `Release` build ignores the attribute.
+
+There's nothing to register: you only need `UseMauiCommunityToolkitMarkup()` in *MauiProgram.cs*, as described in [NuGet package](markup.md#nuget-package).
 
 If your app already has a hot reload handler that opens the page again, see [Replace a handler that reloads pages](#replace-a-handler-that-reloads-pages).
 
@@ -69,38 +70,49 @@ Then save your edits. This works on the iOS simulator, the Android emulator and 
 
 For the changes that Hot Reload supports, see [Hot Reload in Visual Studio](/visualstudio/debugger/hot-reload).
 
-## What goes in Build()
+## What runs again
 
-In `Build()`, only create UI and assign it. Anything else in it also runs again after each edit.
+C# Markup runs only the code that builds the UI:
 
-| Code | Where | Why |
-| ---- | ----- | --- |
-| `Content`, with the bindings, commands and events of its views | `Build()` | The old views go away, with everything on them. |
-| `Title`, `BackgroundColor` and other properties of the page | `Build()` | In the constructor, an edit of them doesn't show. |
-| `BindingContext = viewModel` | Constructor | The page keeps its view model. |
-| Adding toolbar items or menus to the page, such as `ToolbarItems.Add(...)` | Constructor | Each edit would add them again. |
-| Gestures of the view itself, such as `this.TapGesture(...)` | Constructor | Each edit would add the gesture again. |
-| Event handlers on a view model or a service | Constructor | Each edit would add the handler again. |
-| `Resources.Add(...)` | Constructor | The second call throws an `ArgumentException`. |
-| Loading data, timers, navigation | Constructor, or where you have them now | Each edit would start them again. |
+| Code in the constructor | After an edit |
+| ----------------------- | ------------- |
+| `Content`, with the bindings, commands and event handlers of its views | Runs again. |
+| Locals and fields that the UI needs, such as a field that `.Assign(out field)` sets | Runs again, also for a `readonly` field. |
+| `BindingContext`, `Title` and `ToolbarItems` of the page | Doesn't run again. |
+| Other work, such as loading data, timers, or event handlers on a service | Doesn't run again. |
 
-An edit of a line in the constructor doesn't show on a page that already exists. If your app creates the page each time you open it, open it again. If your app keeps the page object, restart the app. An app keeps its first page, the page in a tab of a `Shell`, and a page that is registered with `AddSingleton`.
+An edit of code that doesn't run again shows when your app creates the page again. If your app creates the page each time you open it, open it again. If your app keeps the page object, restart the app. An app keeps its first page, the page in a tab of a `Shell`, and a page that is registered with `AddSingleton`.
 
-A view that adds children to itself, such as your own `HorizontalStackLayout`, calls `Clear()` first in `Build()`. Without it, each edit adds the children again.
+You can also set `Content` in a `void` method without parameters that the constructor calls. Then everything in that method runs again. Keep what must happen only once in the constructor.
 
-A field that keeps a view can't be `readonly`, because `Build()` assigns it. `[MemberNotNull]` tells the compiler that `Build()` sets the field:
+## What stays and what starts over
+
+A rebuild replaces the views in `Content`. The page itself and its view model stay.
+
+**Stays:**
+
+- Everything that is bound to the view model, also the text of an `Entry`.
+- What other code of the page gave a view, such as a text that a click handler, `ApplyQueryAttributes` or a property of the page sets. When you edit the code that sets the first value, the page shows your edit instead.
+- Children that other code of the page added to a layout that is empty in `Content`.
+
+**Starts over:**
+
+- The scroll position, the selected tab, and text in an `Entry` without a binding.
+- What another class sets directly on a view of the page, such as `popup.MessageLabel.Text = "Saved"`. Give the popup a property that sets the text instead, such as `popup.Message = "Saved"`.
+- Bindings and event handlers that other code adds to a view. Add them where you create the view.
+- What other code changes in an object that isn't a view, such as the text of a `Span` or the height of a `RowDefinition`.
+
+## OnAppearing and OnDisappearing
+
+Many pages use their views in `OnAppearing`. When such a page is on the screen, C# Markup calls `OnDisappearing` before the rebuild and `OnAppearing` after it. In this sample, the new `Entry` gets the focus again:
 
 ```csharp
-using System.Diagnostics.CodeAnalysis;
-
-class SearchPage : ContentPage, IRebuildOnHotReload
+[RebuildOnHotReload]
+partial class SearchPage : ContentPage
 {
-    Entry searchEntry;
+    readonly Entry searchEntry;
 
-    public SearchPage() => Build();
-
-    [MemberNotNull(nameof(searchEntry))]
-    public void Build()
+    public SearchPage()
     {
         Content = new Entry()
             .Placeholder("Search")
@@ -115,16 +127,44 @@ class SearchPage : ContentPage, IRebuildOnHotReload
 }
 ```
 
-## Views in a list
-
-An item template can create a view that implements the interface:
+Turn both off when they do something that you don't want after each edit, such as loading data from a server or opening another page:
 
 ```csharp
-class StoryView : ContentView, IRebuildOnHotReload
+[RebuildOnHotReload(shouldRunOnDisappearing: false, shouldRunOnAppearing: false)]
+partial class NewsPage : ContentPage
 {
-    public StoryView() => Build();
+    readonly Label statusLabel;
 
-    public void Build()
+    public NewsPage()
+    {
+        Content = new Label()
+            .Assign(out statusLabel);
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        statusLabel.Text = $"Opened at {DateTime.Now:t}";
+    }
+}
+```
+
+The new views then keep the values that `OnAppearing` set, but children that it added are missing until the page opens again.
+
+C# Markup also calls neither method in these two cases, because they can't run again safely:
+
+- `OnAppearing` adds an event handler that `OnDisappearing` doesn't remove.
+- `OnDisappearing` cancels a `CancellationTokenSource` that the page never replaces with a new one.
+
+## Views in a list
+
+An item template can create a view that has the attribute:
+
+```csharp
+[RebuildOnHotReload]
+partial class StoryView : ContentView
+{
+    public StoryView()
     {
         Content = new Label()
             .Padding(16)
@@ -147,59 +187,47 @@ class StoriesPage : ContentPage
 }
 ```
 
-`StoriesPage` doesn't implement the interface here, so after an edit only the items are rebuilt, and the list stays. `Story` and `StoriesViewModel` stand for your own types.
+`StoriesPage` doesn't have the attribute here, so after an edit only the items are rebuilt, and the list stays. `Story` and `StoriesViewModel` stand for your own types.
 
 ## A base page
 
-When your base page implements the interface, every page that derives from it is rebuilt. Declare the method in the base page as `public abstract void Build();`. If it already has a `protected` `Build()` method, keep that one, and implement the interface like this:
+Add the attribute to the pages that set `Content`. A base page that only sets the `BindingContext` or the `Title` doesn't need it:
 
 ```csharp
-abstract class BasePage<TViewModel> : ContentPage, IRebuildOnHotReload where TViewModel : class
+abstract class BasePage<TViewModel> : ContentPage where TViewModel : class
 {
     protected BasePage(TViewModel viewModel) => BindingContext = viewModel;
-
-    protected abstract void Build();
-
-    void IRebuildOnHotReload.Build() => Build();
 }
 
-class ProfilePage : BasePage<ProfileViewModel>
+[RebuildOnHotReload]
+partial class ProfilePage : BasePage<ProfileViewModel>
 {
-    readonly Color accentColor;
-
     public ProfilePage(ProfileViewModel viewModel) : base(viewModel)
     {
-        accentColor = Colors.DarkOrange;
-
-        Build();
-    }
-
-    protected override void Build()
-    {
         Content = new Label()
-            .TextColor(accentColor)
             .Bind(Label.TextProperty, static (ProfileViewModel vm) => vm.DisplayName);
     }
 }
 ```
 
-Call `Build()` in the constructor of each page, not of the base page. The base constructor runs first, when `accentColor` has no value yet. `ProfileViewModel` stands for your own view model.
+When the base page sets `Content`, add the attribute to the base page and to each page that derives from it. `ProfileViewModel` stands for your own view model.
 
 ## When pages are rebuilt
 
-After each edit, C# Markup calls `Build()` on the main thread for every page and view in an open window that implements the interface, whichever class you edited. That includes modal pages and the pages under the current page.
+After each edit, C# Markup rebuilds every page and view with the attribute in an open window, whichever class you edited. That includes modal pages and the pages under the current page. The code runs on the main thread.
 
 A page that was closed during an edit is rebuilt when your app opens the same page object again, for example a page registered with `AddSingleton`. A page object that was created before an edit, but is shown for the first time after it, keeps its old UI until the next edit.
 
 ## Limits
 
-- **A rebuild replaces the views.** The scroll position, the focus and text that isn't bound are lost. Bound text stays, because your view model keeps it.
-- **`OnAppearing` doesn't run again.** What it did with a view, such as setting the focus, is lost until the page opens again.
-- **Some edits need a restart.** `dotnet watch` or Visual Studio tells you when.
+- **Some pages can't be rebuilt.** The build warning [MCTM024](diagnostics.md#mctm024) says why, and often has a code fix.
+- **Some edits need a restart.** `dotnet watch` or Visual Studio tells you when. On Windows, a new page that you add while the app runs can need one too.
+- **An edit in other code shows when that code runs again**, for example in a click handler, or in the method that fills a popup.
+- **Children that are added only once are missing**, for example by a `Loaded` or `SizeChanged` handler that runs only the first time. They come back when your app creates the page again.
+- **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it.
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
-- **Hot Reload is off in a `Release` app.** There, `Build()` runs only when your code calls it.
 
-If `Build()` throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.
+If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.
 
 ## Advanced Usage
 
@@ -231,7 +259,7 @@ public static class MauiProgram
 }
 ```
 
-- `OnHotReload` runs on the main thread, after the pages and views are rebuilt, also with `dotnet watch`. So a `Build()` that reads the cache runs before the cache is cleared.
+- `OnHotReload` runs on the main thread, after the pages and views are rebuilt, also with `dotnet watch`. So a page that reads the cache while it builds its UI does so before the cache is cleared.
 - `types` holds the types whose code changed. The list is empty when .NET doesn't name them.
 - Don't block in `OnHotReload`, for example with `.Wait()` on work for the main thread, because the app could freeze. To wait for work, make the method `async void` and use `await`.
 - An exception in `OnHotReload` is logged, and the app keeps running. In an `async void` method, catch your exceptions yourself.
@@ -240,25 +268,26 @@ Through version 9.0.0, C# Markup called the handler only when the app was starte
 
 ## Replace a handler that reloads pages
 
-If your app has its own code that shows edits, [implement `IRebuildOnHotReload`](#basic-usage) on your pages, and then delete:
+If your app has its own code that shows edits, [add `[RebuildOnHotReload]`](#basic-usage) to your pages, and then delete:
 
 - A `HotReloadHandler` that opens the visible page again, and its `AddSingleton<ICommunityToolkitHotReloadHandler, HotReloadHandler>()` line in *MauiProgram.cs*.
 - A class with `[assembly: MetadataUpdateHandler(...)]` that only raises an event to rebuild pages.
 - The code in a base page that subscribes to that event and unsubscribes from it.
 
-If you keep this code, a page is rebuilt and then opened again, or built twice. `IRebuildOnHotReload` works with pages that are registered as transient and with pages that are registered as singletons.
+If you keep this code, a page is rebuilt and then opened again, or built twice. The attribute works with pages that are registered as transient and with pages that are registered as singletons.
 
-While some pages don't implement the interface yet, keep your handler, and let it do nothing for the pages that do: `if (visiblePage is IRebuildOnHotReload) { return; }`. Also keep a handler that does other work, such as clearing a cache.
+While some pages don't have the attribute yet, keep your handler, and let it do nothing for the pages that have it: `if (visiblePage.GetType().IsDefined(typeof(RebuildOnHotReloadAttribute), false)) { return; }`. Also keep a handler that does other work, such as clearing a cache.
 
 ## Examples
 
-The pages of the sample app implement `IRebuildOnHotReload`, such as [SettingsPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SettingsPage.cs).
+The pages of the sample app have the attribute, such as [SettingsPage.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SettingsPage.cs).
 
 ## API
 
-You can find the source code for [`IRebuildOnHotReload`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/IRebuildOnHotReload.cs) and [`ICommunityToolkitHotReloadHandler`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ICommunityToolkitHotReloadHandler.cs) over on the .NET MAUI Community Toolkit GitHub repository.
+You can find the source code for [`RebuildOnHotReloadAttribute`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/RebuildOnHotReloadAttribute.cs) and [`ICommunityToolkitHotReloadHandler`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ICommunityToolkitHotReloadHandler.cs) over on the .NET MAUI Community Toolkit GitHub repository.
 
 ## See also
 
 - [C# Markup](markup.md)
+- [C# Markup diagnostics](diagnostics.md)
 - [Hot Reload in Visual Studio](/visualstudio/debugger/hot-reload)

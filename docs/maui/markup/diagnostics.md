@@ -22,6 +22,7 @@ On this page, a *typed binding* is a `Bind`, `BindCommand`, `BindTapGesture` or 
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
 | [`MCTM007`](#mctm007) | Info | An object initializer sets properties that C# Markup methods can set. | Run the code fix. | Yes |
 | [`MCTM011`](#mctm011) | Error | An async handler for an event that .NET MAUI doesn't wait for. | Set the value in a handler that isn't async. | Yes, when the code sets nothing below the first `await` |
+| [`MCTM024`](#mctm024) | Warning | A page or view with `[RebuildOnHotReload]` can't be rebuilt after a Hot Reload. | Depends on the reason in the message. | Yes, for most reasons |
 
 ## MCTM001
 
@@ -747,6 +748,73 @@ Neither fix is offered when the handler has `#if` code for another platform, bec
 ```ini
 [*.cs]
 dotnet_diagnostic.MCTM011.severity = warning
+```
+
+## MCTM024
+
+**Page or view with `[RebuildOnHotReload]` isn't rebuilt** (Warning, category `Usage`)
+
+Message: `'{0}' isn't rebuilt after a Hot Reload, because ...`
+
+- `{0}`: the class with the attribute, such as `MuseumPage`. The rest of the message is one of the reasons in the table below.
+
+It reports a class with [`[RebuildOnHotReload]`](dotnet-hot-reload.md) that C# Markup can't rebuild. The app works as before, but the page keeps its old UI after an edit.
+
+Example that triggers it:
+
+```csharp
+[RebuildOnHotReload]
+partial class MuseumPage : ContentPage
+{
+    public MuseumPage(MuseumService museumService)
+    {
+        Content = new Button()
+            .Text("Open the map")
+            .OnClicked(() => museumService.OpenMap());
+    }
+}
+```
+
+After an edit, C# Markup creates the button again. But `museumService` is a parameter, so it exists only while the constructor runs.
+
+How to fix it: keep it in a field.
+
+```csharp
+[RebuildOnHotReload]
+partial class MuseumPage : ContentPage
+{
+    readonly MuseumService museumService;
+
+    public MuseumPage(MuseumService museumService)
+    {
+        this.museumService = museumService;
+
+        Content = new Button()
+            .Text("Open the map")
+            .OnClicked(() => this.museumService.OpenMap());
+    }
+}
+```
+
+| Reason in the message | What to do | Code fix |
+| --------------------- | ---------- | -------- |
+| `'{1}' isn't partial` | Make the class partial, and also each class around it. | `Make the class partial` |
+| `its UI uses '{1}', which exists only in the constructor` | Keep the parameter or local in a field, as in the example. | `Keep what the UI needs in readonly fields` |
+| `a lambda that isn't part of the UI uses the local '{1}', so it would keep the old view` | Keep the view in a field. | `Keep the view in a readonly field` |
+| `its UI calls .NET MAUI's SetBinding or Binding.Create with a lambda, which would throw when it runs again` | Use `Bind`, or move the UI into a method. | `Move the UI into a method` |
+| `its base class '{1}' sets the Content and doesn't have [RebuildOnHotReload]` | Add the attribute to the base class. | `Add [RebuildOnHotReload] to the base class` |
+| `it is a file-local class or is inside one`, or `its UI uses the file-local type '{1}'` | Remove `file` from the class. | `Remove 'file'` |
+| `'{1}' would happen twice` | Move that code out of the code that builds the UI. | No |
+| `its constructors build different UI` | Call one constructor from the other. | No |
+| `neither a constructor nor exactly one void method without parameters sets its Content` | Set `Content` in one of them. For a class without `Content`, such as a `Grid` or a `Shell`, add the attribute to the pages or views inside it instead. | No |
+
+### Change the severity of MCTM024
+
+`MCTM024` is a warning by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM024.severity = error
 ```
 
 ## See also

@@ -27,20 +27,14 @@ class SignInPage : ContentPage
                 new Label().Text("Welcome back").FontSize(28).Bold(),
                 new Entry()
                     .Placeholder("Email")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Email,
-                        static (SignInViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
                 new Entry { IsPassword = true }
                     .Placeholder("Password")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Password,
-                        static (SignInViewModel vm, string? password) =>
-                            vm.Password = password ?? ""),
-                new Button { CornerRadius = 8 }
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Password),
+                new Button()
                     .Text("Sign in", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
+                    .CornerRadius(8)
                     .BindCommand(static (SignInViewModel vm) => vm.SignInCommand));
     }
 }
@@ -56,7 +50,7 @@ class SignInViewModel
 
 ![A sign-in form: the title Welcome back, an email box, a password box and a green Sign in button, one below the other](../../images/markup/verticalstacklayout-signin.png)
 
-Each method returns the [`VerticalStackLayout`](xref:Microsoft.Maui.Controls.VerticalStackLayout), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new VerticalStackLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`VerticalStackLayout`](xref:Microsoft.Maui.Controls.VerticalStackLayout), so you can chain them. Properties without a method, such as `IsPassword` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -195,10 +189,7 @@ For more, see [Events](../events.md).
 new VerticalStackLayout()
     .Children(new Label().Text("Premium", Colors.White))
     .Padding(16)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners, put the layout in a [`Border`](../controls/border.md).
@@ -250,14 +241,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

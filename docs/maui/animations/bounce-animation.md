@@ -2,7 +2,7 @@
 title: BounceAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The BounceAnimation hops a VisualElement up and down, with two smaller hops after the first.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # BounceAnimation
@@ -28,7 +28,7 @@ For use within XAML the `BounceAnimation` must be used in conjunction with the [
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `BounceAnimation` must be used in conjunction with the [
 </ContentPage>
 ```
 
+![The label "Tap this Label" hops up, falls back and makes two smaller hops.](../images/animations/bounce-animation.gif)
+
 ### C#
 
 The `BounceAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

@@ -106,7 +106,8 @@ A `FuncConverter` converts one value. To make one value from several, use a [`Fu
 The first lambda, `convert`, makes the value for the control. For a control that the user changes, add the second lambda, `convertBack`. It makes the value for the view model:
 
 ```csharp
-new Slider { Maximum = 120 }
+new Slider()
+    .Range(0, 120)
     .Bind(
         Slider.ValueProperty,
         BindingBase.Create(

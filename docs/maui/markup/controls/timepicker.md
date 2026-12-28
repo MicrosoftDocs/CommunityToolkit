@@ -27,10 +27,9 @@ class ReminderPage : ContentPage
 
                 new TimePicker()
                     .FontSize(18)
-                    .Bind(
+                    .BindTwoWay(
                         TimePicker.TimeProperty,
-                        static (ReminderViewModel vm) => vm.ReminderTime,
-                        static (ReminderViewModel vm, TimeSpan? time) => vm.ReminderTime = time),
+                        static (ReminderViewModel vm) => vm.ReminderTime),
 
                 new Button()
                     .Text("Save", Colors.White)
@@ -118,34 +117,32 @@ On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://g
 
 ## Bindings
 
-A time picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Time` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new TimePicker()
-    .Bind(
-        TimePicker.TimeProperty,
-        static (AlarmViewModel vm) => vm.Alarm,
-        static (AlarmViewModel vm, TimeSpan? time) => vm.Alarm = time);
+    .BindTwoWay(TimePicker.TimeProperty, static (AlarmViewModel vm) => vm.Alarm);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
 `Time` is a `TimeSpan?`, so give the view model property the same type.
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()
-    .Bind(
+    .BindTwoWay(
         TimePicker.TimeProperty,
         static (AlarmViewModel vm) => vm.WakeUp,
-        static (AlarmViewModel vm, TimeOnly? time) => vm.WakeUp = time,
         convert: static (TimeOnly? time) => time?.ToTimeSpan(),
         convertBack: static (TimeSpan? time) =>
             time is TimeSpan value ? TimeOnly.FromTimeSpan(value) : null);
 ```
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `TimePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
@@ -237,15 +234,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A time picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A time picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new TimePicker()
-    .AppThemeBinding(TimePicker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(TimePicker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -324,8 +321,8 @@ new TimePicker()
 | `FontSize` | `double` | `FontSize(18)` |
 | `Format` | `string` | `Format("HH:mm")` |
 | `IsOpen` | `bool` | `IsOpen(true)`, see [Selection](#selection) |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `Time` | `TimeSpan?` | `Time(8, 30)`, or `Bind(...)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
+| `Time` | `TimeSpan?` | `Time(8, 30)`, or `BindTwoWay(...)` |
 
 ## Examples
 

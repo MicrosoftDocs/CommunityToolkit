@@ -128,7 +128,7 @@ Without the second lambda, the user's choice doesn't reach the view model. The p
 
 When the list loads after the page opens, or when you replace it, set the selected item in the view model after the new list is there. The picker changes it before that:
 
-- While the list is empty, the picker clears the selection, and the second lambda gets `null`.
+- While the list is empty, the picker currently clears the selection, and the second lambda gets `null` ([dotnet/maui#42472](https://github.com/dotnet/maui/issues/42472)).
 - When you replace the list, the picker selects the item at the same position, and the second lambda writes it to the view model.
 
 To bind the position instead of the item, bind `SelectedIndex`:

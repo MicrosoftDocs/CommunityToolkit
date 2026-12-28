@@ -22,21 +22,21 @@ class TodoPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Items)
-            .ItemTemplate(new DataTemplate(() => new SwipeView
+            .ItemTemplate(() => new SwipeView
             {
                 RightItems = new SwipeItems
                 {
-                    new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-                        .Text("Delete")
+                    new SwipeItem { BackgroundColor = Colors.Firebrick }
+                        .Text("Delete", Colors.White)
                         .BindCommand(
                             static (TodoViewModel vm) => vm.DeleteCommand,
                             source: viewModel,
                             parameterGetter: static (TodoItem item) => item.Name)
-                },
-                Content = new Label()
-                    .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
-                    .Padding(16, 20)
-            }));
+                }
+            }
+            .Content(new Label()
+                .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
+                .Padding(16, 20)));
     }
 }
 
@@ -55,7 +55,7 @@ class TodoViewModel
 
 ![A page with the title Tasks, where the first row is moved to the left and shows a red Delete button at its right end, above the row Call Sam](../../images/markup/swipeview-tasks.png)
 
-Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), so you can chain them. Properties without a method, such as `Content` and `RightItems`, go in the braces after `new SwipeView`. [Properties](#properties) lists both kinds.
+Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), so you can chain them. Properties without a method, such as `RightItems`, go in the braces after `new SwipeView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -64,7 +64,7 @@ Each method returns the [`SwipeView`](xref:Microsoft.Maui.Controls.SwipeView), s
 
 ## Swipe items
 
-`Content` is the view that the user swipes. The items that appear go in one of four collections, named after the side where they appear:
+The `Content` method sets the view that the user swipes. The items that appear go in one of four collections, named after the side where they appear:
 
 | In C# Markup | The user swipes |
 | ------------ | --------------- |
@@ -80,13 +80,12 @@ new SwipeItem
 {
     IconImageSource = "delete.png",
     IconColor = Colors.White,
-    BackgroundColor = Colors.Firebrick,
-    TextColor = Colors.White
+    BackgroundColor = Colors.Firebrick
 }
-.Text("Delete");
+.Text("Delete", Colors.White);
 ```
 
-Of the text and image methods, only `Text("Delete")` works on a `SwipeItem`. `TextColor`, `Text` with a color, `FontSize`, `Font`, `Bold`, `Italic` and `Source` compile, but throw a `NotSupportedException`. Set `TextColor` and `IconImageSource` in the braces. Set `BackgroundColor` and `TextColor` on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
+Of the text and image methods, only `Text` and `TextColor` work on a `SwipeItem`. `FontSize`, `Font`, `Bold`, `Italic` and `Source` compile, but throw a `NotSupportedException`. Set `IconImageSource` in the braces. Set `BackgroundColor` and the text color on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
 
 ### Swipe mode
 
@@ -98,8 +97,8 @@ new SwipeView
     Threshold = 100,
     RightItems = new SwipeItems(
     [
-        new SwipeItem { BackgroundColor = Colors.SteelBlue, TextColor = Colors.White }
-            .Text("Archive")
+        new SwipeItem { BackgroundColor = Colors.SteelBlue }
+            .Text("Archive", Colors.White)
     ])
     {
         Mode = SwipeMode.Execute
@@ -122,14 +121,12 @@ new SwipeView
 {
     RightItems =
     [
-        new SwipeItemView
-        {
-            Content = new Label()
+        new SwipeItemView()
+            .Content(new Label()
                 .Text("Archive", Colors.White)
-                .Center()
-        }
-        .BackgroundColor(Colors.SteelBlue)
-        .Width(96)
+                .Center())
+            .BackgroundColor(Colors.SteelBlue)
+            .Width(96)
     ]
 };
 ```
@@ -145,28 +142,22 @@ class TaskPage : ContentPage
 
     public TaskPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new SwipeView
-            {
-                RightItems =
-                [
-                    new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-                        .Text("Delete")
-                ],
-                Content = new Label().Text("Buy milk and bread for the weekend").Padding(16, 20)
-            }
-            .Assign(out taskRow),
+        Content = new VerticalStackLayout()
+            .Children(
+                new SwipeView
+                {
+                    RightItems =
+                    [
+                        new SwipeItem { BackgroundColor = Colors.Firebrick }
+                            .Text("Delete", Colors.White)
+                    ]
+                }
+                .Content(new Label().Text("Buy milk and bread for the weekend").Padding(16, 20))
+                .Assign(out taskRow),
 
-            new Button()
-                .Text("Show actions")
-                .Invoke(button => button.Clicked += HandleShowActionsClicked)
-        };
-    }
-
-    void HandleShowActionsClicked(object? sender, EventArgs e)
-    {
-        taskRow.Open(OpenSwipeItem.RightItems);
+                new Button()
+                    .Text("Show actions")
+                    .OnClicked(() => taskRow.Open(OpenSwipeItem.RightItems)));
     }
 }
 ```
@@ -185,7 +176,7 @@ new SwipeItem()
 
 In this sample and the next ones, `TodoViewModel` stands for your own view model. It must be the binding context: set it as the `BindingContext` of the page. In a row of a list, the binding context is the item of the row.
 
-The lambda must name a public property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -199,13 +190,13 @@ new SwipeItem()
     .BindCommand(static (TodoViewModel vm) => vm.ArchiveCommand);
 ```
 
-In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. `parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException`. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`SwipeView` has the events `SwipeStarted`, `SwipeChanging` and `SwipeEnded`. A `SwipeItem` has the event `Invoked`. `Invoke` gives you the object, so you can subscribe in the same chain:
+`SwipeView` has the events `SwipeStarted`, `SwipeChanging` and `SwipeEnded`. A `SwipeItem` has the event `Invoked`. `OnSwipeStarted`, `OnSwipeChanging`, `OnSwipeEnded` and `OnInvoked` add a handler and return the object:
 
 ```csharp
 class MailPage : ContentPage
@@ -216,24 +207,14 @@ class MailPage : ContentPage
         {
             RightItems =
             [
-                new SwipeItem { BackgroundColor = Colors.SteelBlue, TextColor = Colors.White }
-                    .Text("Archive")
-                    .Invoke(item => item.Invoked += HandleArchiveInvoked)
-            ],
-            Content = new Label().Text("Lunch on Friday?").Padding(16, 20)
+                new SwipeItem { BackgroundColor = Colors.SteelBlue }
+                    .Text("Archive", Colors.White)
+                    .OnInvoked(() => Title = "Archived")
+            ]
         }
+        .Content(new Label().Text("Lunch on Friday?").Padding(16, 20))
         .CenterVertical()
-        .Invoke(row => row.SwipeEnded += HandleSwipeEnded);
-    }
-
-    void HandleArchiveInvoked(object? sender, EventArgs e)
-    {
-        Title = "Archived";
-    }
-
-    void HandleSwipeEnded(object? sender, SwipeEndedEventArgs e)
-    {
-        Title = e.IsOpen ? "Open" : "Closed";
+        .OnSwipeEnded(e => Title = e.IsOpen ? "Open" : "Closed");
     }
 }
 ```
@@ -242,18 +223,14 @@ For more, see [Events](../events.md).
 
 ## Colors
 
-`BackgroundColor` of the swipe view colors the area behind its content. Each swipe item has its own `BackgroundColor`, `TextColor` and `IconColor`, which you set in its braces:
+`BackgroundColor` of the swipe view colors the area behind its content. Each swipe item has its own colors. Set its text color with `Text` or `TextColor`, and `BackgroundColor` and `IconColor` in its braces:
 
 ```csharp
 new SwipeView
 {
-    RightItems =
-    [
-        new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-            .Text("Delete")
-    ],
-    Content = new Label().Text("Buy milk").Padding(16, 20)
+    RightItems = [new SwipeItem { BackgroundColor = Colors.Firebrick }.Text("Delete", Colors.White)]
 }
+.Content(new Label().Text("Buy milk").Padding(16, 20))
 .BackgroundColor(Colors.Transparent);
 ```
 
@@ -291,12 +268,13 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. It also works on a swipe item:
+`BackgroundColor` of the swipe view and `TextColor` of a swipe item take a `light` and a `dark` value. A swipe item has no `BackgroundColor` method, so use `AppThemeBinding` for it:
 
 ```csharp
-new SwipeItem { TextColor = Colors.White }
+new SwipeItem()
     .Text("Delete")
-    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.LightPink, Colors.DarkRed);
 ```
 
 For more, see [Light and dark theme](../theming.md).
@@ -348,11 +326,9 @@ A swipe item with a command is disabled when the `CanExecute` of the command ret
 Swipe items are hidden until the user swipes, so offer another way to reach each action, such as a button on a details page.
 
 ```csharp
-new SwipeView
-{
-    Content = new Label().Text("Buy milk")
-}
-.AutomationId("TaskRow");
+new SwipeView()
+    .Content(new Label().Text("Buy milk"))
+    .AutomationId("TaskRow");
 ```
 
 `AutomationId` is the name that UI tests use to find the swipe view. For more, see [Accessibility](../accessibility.md).
@@ -364,14 +340,14 @@ new SwipeView
 | `SwipeView` property | Type | In C# Markup |
 | -------------------- | ---- | ------------ |
 | `BottomItems` | `SwipeItems` | `new SwipeView { BottomItems = [new SwipeItem().Text("Share")] }` |
-| `CascadeInputTransparent` | `bool` | `new SwipeView { CascadeInputTransparent = false }` |
-| `Content` | `View` | `new SwipeView { Content = new Label() }` |
-| `ControlTemplate` | `ControlTemplate` | `new SwipeView { ControlTemplate = ... }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
+| `Content` | `View` | `Content(new Label())` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new SwipeView { IsClippedToBounds = true }` |
 | `LeftItems` | `SwipeItems` | `new SwipeView { LeftItems = [new SwipeItem().Text("Done")] }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `RightItems` | `SwipeItems` | `new SwipeView { RightItems = [new SwipeItem().Text("Delete")] }` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new SwipeView { SafeAreaEdges = SafeAreaEdges.None }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |
 | `Threshold` | `double` | `new SwipeView { Threshold = 100 }` |
 | `TopItems` | `SwipeItems` | `new SwipeView { TopItems = [new SwipeItem().Text("Pin")] }` |
 

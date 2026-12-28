@@ -20,30 +20,28 @@ class QuantityPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
-                new Button { CornerRadius = 8 }
+        Content = new HorizontalStackLayout()
+            .Spacing(16)
+            .Center()
+            .Children(
+                new Button()
                     .Text("-", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
+                    .CornerRadius(8)
                     .BindCommand(static (QuantityViewModel vm) => vm.RemoveCommand),
                 new Label()
                     .FontSize(20)
                     .CenterVertical()
                     .Bind(Label.TextProperty, static (QuantityViewModel vm) => vm.Quantity),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("+", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
-                    .BindCommand(static (QuantityViewModel vm) => vm.AddCommand)
-            }
-        }
-        .Center();
+                    .CornerRadius(8)
+                    .BindCommand(static (QuantityViewModel vm) => vm.AddCommand));
     }
 }
 
@@ -73,25 +71,23 @@ class QuantityViewModel : INotifyPropertyChanged
 
 ![A dark green minus button, the number 2 and a dark green plus button side by side](../../images/markup/horizontalstacklayout-quantity.png)
 
-Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `Spacing` and `Children`, go in the braces after `new HorizontalStackLayout`. [Properties](#properties) lists both kinds.
+Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `CornerRadius` on a `Button`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Child views
 
-List the views in `Children`. The layout shows them side by side, in the order you write them. `Spacing` is the space between two views, and it's 0 when you don't set it:
+`Children` adds views to the layout. The layout shows them side by side, in the order you write them. `Spacing` is the space between two views, and it's 0 when you don't set it:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Spacing = 8,
-    Children =
-    {
+new HorizontalStackLayout()
+    .Spacing(8)
+    .Children(
         new Image().Source("heart.png").Size(24),
-        new Label().Text("128 likes").CenterVertical()
-    }
-};
+        new Label().Text("128 likes").CenterVertical());
 ```
+
+`Children` skips `null`, so you can write a condition such as `isNew ? newLabel : null` in the call. To add the views of an array or a list, spread it into the call: `Children([.. views])`.
 
 The layout has no text or font properties. Set them on each view, or use a [style](../styles.md).
 
@@ -104,11 +100,12 @@ The text of a long label doesn't wrap either, because the layout gives each view
 To create one view for each item of a list, give the layout an `ItemsSource` and an `ItemTemplate`. In the template, a binding uses the item:
 
 ```csharp
-new HorizontalStackLayout { Spacing = 8 }
+new HorizontalStackLayout()
+    .Spacing(8)
     .Bind(BindableLayout.ItemsSourceProperty, static (RecipeViewModel vm) => vm.Tags)
     .ItemTemplate(() => new Label()
         .Padding(12, 4)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.LightGray, Colors.DimGray)
+        .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray)
         .Bind(Label.TextProperty, static (Tag tag) => tag.Name))
     .EmptyView("No tags");
 ```
@@ -134,15 +131,11 @@ For more, see [BindableLayout](bindablelayout.md).
 A `HorizontalStackLayout` doesn't scroll. When its views can be wider than the screen, put it in a [`ScrollView`](../controls/scrollview.md) that scrolls sideways:
 
 ```csharp
-new ScrollView
-{
-    Orientation = ScrollOrientation.Horizontal,
-    Content = new HorizontalStackLayout
-    {
-        Spacing = 8,
-        Children = { new Button().Text("Today"), new Button().Text("This week") }
-    }
-};
+new ScrollView()
+    .Orientation(ScrollOrientation.Horizontal)
+    .Content(new HorizontalStackLayout()
+        .Spacing(8)
+        .Children(new Button().Text("Today"), new Button().Text("This week")));
 ```
 
 ## Bindings
@@ -150,11 +143,9 @@ new ScrollView
 `Bind` connects a property of the layout to a property of the view model. This layout is visible only when the order can be changed:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Children = { new Button().Text("Edit order") }
-}
-.Bind(VisualElement.IsVisibleProperty, static (OrderViewModel vm) => vm.CanEdit);
+new HorizontalStackLayout()
+    .Children(new Button().Text("Edit order"))
+    .Bind(VisualElement.IsVisibleProperty, static (OrderViewModel vm) => vm.CanEdit);
 ```
 
 `OrderViewModel` stands for your own view model. The views in a layout have the same binding context as the layout, unless you set another one.
@@ -166,23 +157,19 @@ For more, see [Bindings](../bindings.md).
 A layout has no `Command` property. To run a command when the user taps anywhere in the layout, use `BindTapGesture`:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Spacing = 8,
-    Children =
-    {
+new HorizontalStackLayout()
+    .Spacing(8)
+    .Children(
         new Image().Source("share.png").Size(24),
-        new Label().Text("Share").CenterVertical()
-    }
-}
-.BindTapGesture(static (PhotoViewModel vm) => vm.ShareCommand);
+        new Label().Text("Share").CenterVertical())
+    .BindTapGesture(static (PhotoViewModel vm) => vm.ShareCommand);
 ```
 
 For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ## Events
 
-`HorizontalStackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `Invoke` gives you the layout, so you can subscribe in the same chain:
+`HorizontalStackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `OnLoaded`, `OnSizeChanged` and the other `On` methods add a handler and return the layout:
 
 ```csharp
 class ToolbarPage : ContentPage
@@ -190,15 +177,7 @@ class ToolbarPage : ContentPage
     public ToolbarPage()
     {
         Content = new HorizontalStackLayout()
-            .Invoke(layout => layout.SizeChanged += HandleSizeChanged);
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e)
-    {
-        if (sender is HorizontalStackLayout layout)
-        {
-            Title = $"Width: {layout.Width:F0}";
-        }
+            .OnSizeChanged((layout, _) => Title = $"Width: {layout.Width:F0}");
     }
 }
 ```
@@ -210,15 +189,10 @@ For more, see [Events](../events.md).
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Children = { new Label().Text("Premium", Colors.White) }
-}
-.Padding(16)
-.Background(new LinearGradientBrush(
-    [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-    new Point(0, 0),
-    new Point(1, 0)));
+new HorizontalStackLayout()
+    .Children(new Label().Text("Premium", Colors.White))
+    .Padding(16)
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners, put the layout in a [`Border`](../controls/border.md).
@@ -241,12 +215,10 @@ new HorizontalStackLayout()
 This layout is as wide as its views need and sits at the bottom right of a left-to-right screen:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Children = { new Button().Text("Cancel"), new Button().Text("Save") }
-}
-.End()
-.Bottom();
+new HorizontalStackLayout()
+    .Children(new Button().Text("Cancel"), new Button().Text("Save"))
+    .End()
+    .Bottom();
 ```
 
 [!INCLUDE [Position](../../includes/markup-position.md)]
@@ -265,14 +237,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new HorizontalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -301,11 +273,9 @@ To use the style for every `HorizontalStackLayout` of the app, call `Resources.A
 `IsEnabled(false)` disables the layout and every view in it:
 
 ```csharp
-new HorizontalStackLayout
-{
-    Children = { new Button().Text("Cancel"), new Button().Text("Save") }
-}
-.IsEnabled(false);
+new HorizontalStackLayout()
+    .Children(new Button().Text("Cancel"), new Button().Text("Save"))
+    .IsEnabled(false);
 ```
 
 `IsVisible(false)` hides the layout with its views. A hidden layout takes no space in a stack layout.
@@ -327,11 +297,11 @@ Don't set `SemanticDescription` on a layout that has views in it. On iOS, the sc
 
 | `HorizontalStackLayout` property | Type | In C# Markup |
 | -------------------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new HorizontalStackLayout { CascadeInputTransparent = false }` |
-| `IsClippedToBounds` | `bool` | `new HorizontalStackLayout { IsClippedToBounds = true }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
+| `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new HorizontalStackLayout { SafeAreaEdges = SafeAreaEdges.All }` |
-| `Spacing` | `double` | `new HorizontalStackLayout { Spacing = 12 }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
+| `Spacing` | `double` | `Spacing(12)` |
 
 ## Examples
 

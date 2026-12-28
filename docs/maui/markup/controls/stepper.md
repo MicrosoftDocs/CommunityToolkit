@@ -20,25 +20,23 @@ class BookingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            ColumnDefinitions = Columns.Define(Star, Auto),
-            Children =
-            {
+        Content = new Grid()
+            .ColumnDefinitions(Star, Auto)
+            .Padding(24)
+            .Top()
+            .Children(
                 new Label().FontSize(18).Row(0).Column(0).CenterVertical()
                     .Bind(
                         Label.TextProperty,
                         static (BookingViewModel vm) => vm.Guests,
                         stringFormat: "Guests: {0}"),
 
-                new Stepper { Maximum = 12, Minimum = 1 }
+                new Stepper()
+                    .Range(1, 12)
                     .Row(0).Column(1)
-                    .Bind(
+                    .BindTwoWay(
                         Stepper.ValueProperty,
-                        static (BookingViewModel vm) => vm.Guests,
-                        static (BookingViewModel vm, int guests) => vm.Guests = guests)
-            }
-        }.Padding(24).Top();
+                        static (BookingViewModel vm) => vm.Guests));
     }
 }
 
@@ -56,74 +54,100 @@ class BookingViewModel : INotifyPropertyChanged
 
 ![A row with the text Guests: 4 on the left and a stepper with a minus and a plus button on the right](../../images/markup/stepper-guests.png)
 
-Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method, such as `Maximum`, go in the braces after `new Stepper`. [Properties](#properties) lists both kinds.
+Each method returns the [`Stepper`](xref:Microsoft.Maui.Controls.Stepper), so you can chain them. Properties without a method go in the braces after `new Stepper`. [Properties](#properties) lists the stepper's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Range and step
 
-A stepper goes from `Minimum` to `Maximum`, by default from 0 to 100. Each tap changes `Value` by `Increment`, by default 1:
+A stepper goes from `Minimum` to `Maximum`, by default from 0 to 100. Each tap changes `Value` by `Increment`, by default 1. `Range` sets both ends:
 
 ```csharp
-new Stepper { Maximum = 500, Minimum = 150, Increment = 50 };
+new Stepper()
+    .Range(150, 500)
+    .Increment(50);
 ```
 
-The order matters. `Minimum` can't be above `Maximum` at any moment, and a value that breaks this rule is ignored without an error. Set `Maximum` first. When `Maximum` is below 0, set `Minimum` first.
+Use `Range` when you set both ends. `Minimum` can't be above `Maximum` at any moment, and .NET MAUI ignores a value that breaks this rule, without an error. So `new Stepper().Minimum(200).Maximum(300)` ends at 0 to 300. `Range` sets the two in an order that works. It throws an `ArgumentOutOfRangeException` when the minimum is above the maximum, and the stepper doesn't change.
 
 `Value` always stays in the range. A value outside it moves to the nearest end.
+
+Call `Range`, `Minimum` and `Maximum` before you bind `Value`. When one of them comes after the binding:
+
+- A binding without a second lambda currently stops. The stepper no longer follows the view model, and there's no error ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+- A binding with a second lambda that already has its view model currently moves the value into the old range first, and writes it to the view model. A quantity of 250 becomes 100 ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)).
+
+When you learn the range only later, call `Range` and then bind `Value` again.
+
+In a class that derives from `Stepper`, write `this.Range(1, 10)` and `this.Value(3)`. Without `this.`, the code doesn't compile.
 
 ## Current value
 
 A `Stepper` shows only its two buttons, so show the value in a label. To do that without a view model, bind the label to the stepper itself. `Assign` keeps the stepper in a variable, and `source` makes it the source of the binding:
 
 ```csharp
-new HorizontalStackLayout
-{
-    new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
+new HorizontalStackLayout()
+    .Children(
+        new Stepper().Maximum(10).CenterVertical().Assign(out Stepper stepper),
 
-    new Label().CenterVertical().Bind(
-        Label.TextProperty,
-        static (Stepper control) => control.Value,
-        source: stepper,
-        stringFormat: "{0} items")
-};
+        new Label().CenterVertical().Bind(
+            Label.TextProperty,
+            static (Stepper control) => control.Value,
+            source: stepper,
+            stringFormat: "{0} items"));
 ```
 
 ## Bindings
 
-`Bind` connects `Value` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `Value` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Stepper()
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
+```
+
+The stepper's value changes when the view model raises `PropertyChanged`.
+
+`Value` is a `double`. The property of the view model can be a `double` or an `int`.
+
+In this sample and the next ones, `CartViewModel` stands for your own view model. It must be the stepper's binding context: set it as the `BindingContext` of the page, as in the first sample.
+
+The lambda must name a property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To do more with the user's choice than save it, use `Bind` with [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
+Don't use `Bind` with `mode: BindingMode.OneWay` for `Value`: the stepper currently stops following the view model when `Minimum` or `Maximum` is bound, or after the user taps one of its buttons ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+
+Set a fixed range with `Range` before you bind `Value`:
+
+```csharp
+new Stepper()
+    .Range(1, 10)
     .Bind(
         Stepper.ValueProperty,
         static (CartViewModel vm) => vm.Quantity,
         static (CartViewModel vm, int quantity) => vm.Quantity = quantity);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The stepper's value changes when the view model raises `PropertyChanged`.
-
-`Value` is a `double`. The property of the view model can be a `double` or an `int`.
-
-In this sample and the next ones, `CartViewModel` stands for your own view model. It must be the stepper's binding context: set it as the `BindingContext` of the page, as in the first sample.
-
-The lambda must name a public property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
-
-`Maximum` can come from the view model too. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the stepper currently has a wrong value when `Maximum` changes ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)):
+`Maximum` can come from the view model too. Bind it before `Value`:
 
 ```csharp
 new Stepper()
     .Bind(Stepper.MaximumProperty, static (CartViewModel vm) => vm.Stock)
-    .Invoke(static stepper => stepper.SetBinding(
-        Stepper.ValueProperty,
-        static (CartViewModel vm) => vm.Quantity));
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
 ```
+
+The stepper lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, change `Stock` first.
+
+Keep the second lambda for `Value`. Without it, the stepper currently doesn't follow the view model when `Maximum` is bound, or after the user taps one of its buttons ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+
+When your view model limits the number, set `Maximum` too. For the reason, see [When the view model changes the value](../bindings.md#when-the-view-model-changes-the-value).
 
 For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `Invoke` gives you the stepper, so you can subscribe in the same chain:
+A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `OnValueChanged` adds a handler and returns the stepper:
 
 ```csharp
 class FontSizePage : ContentPage
@@ -132,17 +156,14 @@ class FontSizePage : ContentPage
 
     public FontSizePage()
     {
-        Content = new VerticalStackLayout
-        {
-            preview,
-            new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
-                .Invoke(stepper => stepper.ValueChanged += HandleFontSizeChanged)
-        }.Padding(24);
-    }
-
-    void HandleFontSizeChanged(object? sender, ValueChangedEventArgs e)
-    {
-        preview.FontSize = e.NewValue;
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                preview,
+                new Stepper()
+                    .Range(10, 40)
+                    .Value(16)
+                    .OnValueChanged(e => preview.FontSize = e.NewValue));
     }
 }
 ```
@@ -197,14 +218,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The stepper changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The stepper changes when the theme changes:
 
 ```csharp
 new Stepper()
-    .AppThemeBinding(Stepper.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -225,9 +246,9 @@ new Stepper()
     .Style(StepperStyles.Quantity);
 ```
 
-Give each value the type of its property. List `Maximum` before `Minimum`, as in the braces.
+Give each value the type of its property. `Range` isn't available in a style, so list `Maximum` before `Minimum`. When the maximum is below 0, list `Minimum` first.
 
-If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the stepper currently has a wrong value ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the stepper.
+If you also bind `Value`, call `Style` before `BindTwoWay` or `Bind`. A style that sets `Maximum` or `Minimum` after `BindTwoWay` can currently come too late: the stepper has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `BindTwoWay`. With such a style, set the range on the stepper itself, with `Range` before `BindTwoWay` or `Bind`.
 
 To use the style for every stepper of the app, add it in the constructor of your `App` class, after `InitializeComponent()`:
 
@@ -280,14 +301,14 @@ For more, see [Accessibility](../accessibility.md).
 
 | `Stepper` property | Type | In C# Markup |
 | ------------------ | ---- | ------------ |
-| `Increment` | `double` | `new Stepper { Increment = 5 }` |
-| `Maximum` | `double` | `new Stepper { Maximum = 20 }` |
-| `Minimum` | `double` | `new Stepper { Minimum = 1 }` |
-| `Value` | `double` | `Bind(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
+| `Increment` | `double` | `Increment(5)` |
+| `Maximum` | `double` | `Range(1, 20)`, or `Maximum(20)` |
+| `Minimum` | `double` | `Range(1, 20)`, or `Minimum(1)` |
+| `Value` | `double` | `BindTwoWay(Stepper.ValueProperty, ...)`, or `Value(2)` |
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `Stepper` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

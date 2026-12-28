@@ -18,21 +18,17 @@ class DestinationPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(16)
+            .Children(
                 new Image()
                     .Aspect(Aspect.AspectFill)
                     .Height(220)
                     .SemanticDescription("Two snowy mountains behind green hills")
                     .Bind(Image.SourceProperty, static (DestinationViewModel vm) => vm.Photo),
                 new Label().Text("Mountain View Trail").FontSize(22).Bold(),
-                new Label().Text("A short walk from the parking lot, open from May to October.")
-            }
-        };
+                new Label().Text("A short walk from the parking lot, open from May to October."));
     }
 }
 
@@ -109,10 +105,8 @@ new Image { IsAnimationPlaying = true }
 `IsLoading` is `true` while the image loads. Bind an [`ActivityIndicator`](activityindicator.md) to it, with the image as `source`:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Children(
         new Image()
             .Source("https://aka.ms/campus.jpg")
             .Height(200)
@@ -126,9 +120,7 @@ new Grid
             .Bind(
                 ActivityIndicator.IsRunningProperty,
                 static (Image image) => image.IsLoading,
-                source: photo)
-    }
-};
+                source: photo));
 ```
 
 ## Aspect
@@ -174,7 +166,7 @@ In this sample and the next ones, `ProfileViewModel` stands for your own view mo
 
 The property can be a `string` with a file name or a web address, a `Uri`, or an `ImageSource`.
 
-The lambda must name a public property, such as `vm.AvatarUrl` or `vm.User.AvatarUrl`. Logic, such as `!vm.IsOnline`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. This image shows a default picture when the user has none:
+The lambda must name a property, such as `vm.AvatarUrl` or `vm.User.AvatarUrl`. Logic, such as `!vm.IsOnline`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. This image shows a default picture when the user has none:
 
 ```csharp
 new Image()
@@ -220,7 +212,7 @@ new Image()
 
 For rounded corners or a line around the image, put it in a [`Border`](border.md).
 
-For a shadow, set `Shadow` in the braces after `new Image`, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Size and margin
 
@@ -267,7 +259,7 @@ new Image()
     .AppThemeBinding(Image.SourceProperty, "photo.png", "dotnet_bot.png");
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -329,12 +321,12 @@ new Image()
     .AutomationId("PlacePhoto");
 ```
 
-For a picture that is only decoration, hide it from screen readers with `AutomationIsInAccessibleTree(false)`:
+For a picture that is only decoration, hide it from screen readers with `HideFromScreenReader`:
 
 ```csharp
 new Image()
     .Source("dotnet_bot.png")
-    .AutomationIsInAccessibleTree(false);
+    .HideFromScreenReader();
 ```
 
 `AutomationId` is the name that UI tests use to find the image. For more, see [Accessibility](../accessibility.md).

@@ -22,19 +22,16 @@ class NewsPage : ContentPage
         BindingContext = viewModel;
         Title = "News";
 
-        Content = new RefreshView
-        {
-            Content = new CollectionView()
+        Content = new RefreshView()
+            .Content(new CollectionView()
                 .ItemsSource(viewModel.Stories)
                 .ItemTemplate(new DataTemplate(() => new Label()
                     .Bind(Label.TextProperty, static (Story story) => story.Title)
-                    .Padding(16, 12)))
-        }
-        .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand)
-        .Bind(
-            RefreshView.IsRefreshingProperty,
-            static (NewsViewModel vm) => vm.IsRefreshing,
-            static (NewsViewModel vm, bool isRefreshing) => vm.IsRefreshing = isRefreshing);
+                    .Padding(16, 12))))
+            .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand)
+            .BindTwoWay(
+                RefreshView.IsRefreshingProperty,
+                static (NewsViewModel vm) => vm.IsRefreshing);
     }
 }
 
@@ -66,22 +63,18 @@ class NewsViewModel : INotifyPropertyChanged
 
 ![A page with the title News and a turning spinner above the stories Library opens late on Fridays and New bike lanes on Main Street](../../images/markup/refreshview-news.png)
 
-Each method returns the [`RefreshView`](xref:Microsoft.Maui.Controls.RefreshView), so you can chain them. Properties without a method, such as `Content` and `RefreshColor`, go in the braces after `new RefreshView`. [Properties](#properties) lists both kinds.
+Each method returns the [`RefreshView`](xref:Microsoft.Maui.Controls.RefreshView), so you can chain them. Properties without a method, such as `RefreshColor`, go in the braces after `new RefreshView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Content
 
-Set `Content` to a view that scrolls, such as a [`CollectionView`](collectionview.md) or a [`ScrollView`](scrollview.md):
+With the `Content` method, give the refresh view a view that scrolls, such as a [`CollectionView`](collectionview.md) or a [`ScrollView`](scrollview.md):
 
 ```csharp
-new RefreshView
-{
-    Content = new ScrollView
-    {
-        Content = new Label().Text("Pull down to refresh").Padding(16, 16)
-    }
-};
+new RefreshView()
+    .Content(new ScrollView()
+        .Content(new Label().Text("Pull down to refresh").Padding(16, 16)));
 ```
 
 ## Refreshing
@@ -131,19 +124,16 @@ Setting `IsRefreshing` to `true` from code also shows the spinner and runs the c
 
 ## Bindings
 
-`Bind` connects a property of the refresh view to a property of the view model. Bind `IsRefreshing` with a second lambda, the setter. Without it, the user's pull doesn't reach the view model, and the spinner can keep turning:
+`BindTwoWay` connects `IsRefreshing` to a property of the view model, and tells the view model when the user pulls. With `Bind` and only one lambda, the user's pull doesn't reach the view model, and the spinner can keep turning:
 
 ```csharp
 new RefreshView()
-    .Bind(
-        RefreshView.IsRefreshingProperty,
-        static (NewsViewModel vm) => vm.IsRefreshing,
-        static (NewsViewModel vm, bool isRefreshing) => vm.IsRefreshing = isRefreshing);
+    .BindTwoWay(RefreshView.IsRefreshingProperty, static (NewsViewModel vm) => vm.IsRefreshing);
 ```
 
 In this sample and the next ones, `NewsViewModel` stands for your own view model. It must be the binding context of the refresh view: set it as the `BindingContext` of the page, as in the first sample. The view model raises `PropertyChanged` when a value changes.
 
-The lambda must name a public property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -176,31 +166,21 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`RefreshView` has the event `Refreshing`. `Invoke` gives you the refresh view, so you can subscribe in the same chain:
+`RefreshView` has the event `Refreshing`. `OnRefreshing` adds a handler and returns the refresh view. The handler can be async:
 
 ```csharp
 class InboxPage : ContentPage
 {
     public InboxPage()
     {
-        Content = new RefreshView
-        {
-            Content = new ScrollView
+        Content = new RefreshView()
+            .Content(new ScrollView()
+                .Content(new Label().Text("No new messages").Padding(16, 12)))
+            .OnRefreshing(async (refreshView, _) =>
             {
-                Content = new Label().Text("No new messages").Padding(16, 12)
-            }
-        }
-        .Invoke(refreshView => refreshView.Refreshing += HandleRefreshing);
-    }
-
-    async void HandleRefreshing(object? sender, EventArgs e)
-    {
-        await Task.Delay(TimeSpan.FromSeconds(1));
-
-        if (sender is RefreshView refreshView)
-        {
-            refreshView.IsRefreshing = false;
-        }
+                await Task.Delay(TimeSpan.FromSeconds(1));
+                refreshView.IsRefreshing = false;
+            });
     }
 }
 ```
@@ -257,7 +237,7 @@ new RefreshView()
     .AppThemeBinding(RefreshView.RefreshColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -294,13 +274,12 @@ Pull to refresh is also off while the `CanExecute` of the command returns `false
 Screen readers read the views inside the refresh view. Pulling down is a touch gesture, so also offer a button that runs the same command:
 
 ```csharp
-new VerticalStackLayout
-{
-    new Button()
-        .Text("Refresh")
-        .AutomationId("RefreshButton")
-        .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand)
-};
+new VerticalStackLayout()
+    .Children(
+        new Button()
+            .Text("Refresh")
+            .AutomationId("RefreshButton")
+            .BindCommand(static (NewsViewModel vm) => vm.RefreshCommand));
 ```
 
 `AutomationId` is the name that UI tests use to find a view. For more, see [Accessibility](../accessibility.md).
@@ -314,14 +293,14 @@ new VerticalStackLayout
 | `CascadeInputTransparent` | `bool` | `new RefreshView { CascadeInputTransparent = false }` |
 | `Command` | `ICommand` | `BindCommand(...)`, or `new RefreshView { Command = command }` |
 | `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `new RefreshView { CommandParameter = "home" }` |
-| `Content` | `View` | `new RefreshView { Content = new CollectionView() }` |
+| `Content` | `View` | `Content(new CollectionView())` |
 | `ControlTemplate` | `ControlTemplate` | `new RefreshView { ControlTemplate = ... }` |
 | `IsClippedToBounds` | `bool` | `new RefreshView { IsClippedToBounds = true }` |
 | `IsRefreshEnabled` | `bool` | `new RefreshView { IsRefreshEnabled = false }` |
-| `IsRefreshing` | `bool` | `Bind(RefreshView.IsRefreshingProperty, ...)` |
+| `IsRefreshing` | `bool` | `BindTwoWay(RefreshView.IsRefreshingProperty, ...)` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
 | `RefreshColor` | `Color` | `new RefreshView { RefreshColor = Colors.DarkGreen }` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new RefreshView { SafeAreaEdges = SafeAreaEdges.None }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |
 
 ## Examples
 

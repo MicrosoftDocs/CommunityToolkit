@@ -19,24 +19,20 @@ class EventPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Auto, 1),
-            ColumnDefinitions = Columns.Define(6, Star),
-            RowSpacing = 6,
-            ColumnSpacing = 12,
-            Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Auto, 1)
+            .ColumnDefinitions(6, Star)
+            .RowSpacing(6)
+            .ColumnSpacing(12)
+            .Children(
                 new BoxView { CornerRadius = 3 }
                     .BackgroundColor(Colors.Transparent)
                     .Row(0).RowSpan(2).Column(0)
                     .Bind(BoxView.ColorProperty, static (EventViewModel vm) => vm.CategoryColor),
                 new Label().Text("Design review").FontSize(18).Bold().Row(0).Column(1),
                 new Label().Text("Monday, 10:00 to 11:00").Row(1).Column(1),
-                new BoxView { Color = Colors.Gray }.Row(2).Column(0).ColumnSpan(2)
-            }
-        };
+                new BoxView { Color = Colors.Gray }.Row(2).Column(0).ColumnSpan(2));
     }
 }
 
@@ -79,7 +75,7 @@ new BoxView()
 
 In this sample and the next ones, `TaskViewModel` stands for your own view model. It must be the box's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.PriorityColor` or `vm.Task.Color`. Logic, such as `!vm.IsDone`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.PriorityColor` or `vm.Task.Color`. Logic, such as `!vm.IsDone`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new BoxView()
@@ -143,7 +139,7 @@ new BoxView { Color = Colors.SeaGreen, CornerRadius = 8 }
     .Size(16);
 ```
 
-For a shadow, set `Shadow` in the braces too, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -205,7 +201,7 @@ new BoxView()
     .AppThemeBinding(BoxView.ColorProperty, Colors.LightGray, Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -267,6 +263,14 @@ new BoxView { Color = Colors.Red }
     .AutomationId("OverdueMarker");
 ```
 
+When the box is only decoration, such as a divider, hide it from screen readers:
+
+```csharp
+new BoxView { Color = Colors.Gray }
+    .Height(1)
+    .HideFromScreenReader();
+```
+
 `AutomationId` is the name that UI tests use to find the box. For more, see [Accessibility](../accessibility.md).
 
 ## Properties
@@ -281,7 +285,7 @@ new BoxView { Color = Colors.Red }
 
 ## Examples
 
-The sample application doesn't use a `BoxView`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `BoxView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/AnyControlPage.cs).
 
 ## API
 

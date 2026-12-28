@@ -32,10 +32,9 @@ class NotificationsPage : ContentPage
                 new Switch()
                     .Row(0).Column(1)
                     .SemanticDescription("Push notifications")
-                    .Bind(
+                    .BindTwoWay(
                         Switch.IsToggledProperty,
-                        static (NotificationsViewModel vm) => vm.IsPushEnabled,
-                        static (NotificationsViewModel vm, bool isOn) => vm.IsPushEnabled = isOn));
+                        static (NotificationsViewModel vm) => vm.IsPushEnabled));
     }
 }
 
@@ -63,31 +62,29 @@ A `Switch` shows no text. Put a [`Label`](label.md) next to it, as in the first 
 
 ## Bindings
 
-`Bind` connects `IsToggled` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `IsToggled` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Switch()
-    .Bind(
-        Switch.IsToggledProperty,
-        static (SettingsViewModel vm) => vm.IsDarkModeEnabled,
-        static (SettingsViewModel vm, bool isOn) => vm.IsDarkModeEnabled = isOn);
+    .BindTwoWay(Switch.IsToggledProperty, static (SettingsViewModel vm) => vm.IsDarkModeEnabled);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The switch changes when the view model raises `PropertyChanged`.
+The switch changes when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `SettingsViewModel` stands for your own view model. It must be the switch's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.IsMuted`. Logic, such as `!vm.IsMuted`, compiles but throws an `InvalidOperationException`. For a switch that shows the opposite value, add `convert` and `convertBack`:
+The lambda must name a property, such as `vm.IsMuted`. Logic, such as `!vm.IsMuted`, is a [build error](../diagnostics.md#mctm008). For a switch that shows the opposite value, add `convert` and `convertBack`:
 
 ```csharp
 new Switch()
-    .Bind(
+    .BindTwoWay(
         Switch.IsToggledProperty,
         static (SettingsViewModel vm) => vm.IsMuted,
-        static (SettingsViewModel vm, bool isMuted) => vm.IsMuted = isMuted,
         convert: static (bool isMuted) => !isMuted,
         convertBack: static (bool isSoundOn) => !isSoundOn);
 ```
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
@@ -252,7 +249,7 @@ new Switch()
 
 | `Switch` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
-| `IsToggled` | `bool` | `Bind(Switch.IsToggledProperty, ...)`, or `new Switch { IsToggled = true }` |
+| `IsToggled` | `bool` | `BindTwoWay(Switch.IsToggledProperty, ...)`, or `new Switch { IsToggled = true }` |
 | `OffColor` | `Color` | `new Switch { OffColor = Colors.Gray }` |
 | `OnColor` | `Color` | `new Switch { OnColor = Colors.SeaGreen }` |
 | `ThumbColor` | `Color` | `new Switch { ThumbColor = Colors.White }` |

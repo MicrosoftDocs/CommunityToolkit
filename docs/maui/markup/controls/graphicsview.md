@@ -25,9 +25,7 @@ class GoalPage : ContentPage
                 ring.Progress = (float)e.NewValue;
                 ringView.Invalidate();
             })
-            .Bind(Slider.ValueProperty,
-                static (GoalViewModel vm) => vm.Progress,
-                static (GoalViewModel vm, double progress) => vm.Progress = progress);
+            .BindTwoWay(Slider.ValueProperty, static (GoalViewModel vm) => vm.Progress);
 
         Content = new VerticalStackLayout()
             .Spacing(24)

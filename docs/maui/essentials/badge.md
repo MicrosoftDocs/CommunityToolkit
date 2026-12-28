@@ -2,7 +2,7 @@
 title: Badge - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The Badge API allows developers to set the app icon badge number on the home screen.
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # Badge
@@ -35,6 +35,8 @@ Windows shows a badge only for an app with package identity, which is a packaged
 The `Badge` API can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.ApplicationModel;
+
 void SetCount(uint value)
 {
     Badge.Default.SetCount(value);
@@ -53,6 +55,9 @@ If you would like to make use of the built-in dependency injection layer within 
 Update `MauiProgram.cs` with the next changes:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.ApplicationModel;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -124,6 +129,9 @@ With the CommunityToolkit we provide you the way implement your own badge counte
 2. In the Android `MainApplication` constructor set the launcher identifier to your `IBadgeProvider` implementation". For example the Samsung launcher would look like this:
 
 ```csharp
+using Android.Runtime;
+using CommunityToolkit.Maui.ApplicationModel;
+
 public MainApplication(IntPtr handle, JniHandleOwnership ownership)
     : base(handle, ownership)
 {
@@ -134,7 +142,7 @@ public MainApplication(IntPtr handle, JniHandleOwnership ownership)
 }
 ```
 
-3. Add the required permissions to the `AndroidManifest.xaml`.  For example the Samsung launcher would look like this:
+3. Add the required permissions to the `AndroidManifest.xml`.  For example the Samsung launcher would look like this:
 
 ```xml
 <uses-permission android:name="com.sec.android.provider.badge.permission.READ" />

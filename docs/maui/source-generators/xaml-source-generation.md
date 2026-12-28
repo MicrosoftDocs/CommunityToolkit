@@ -2,7 +2,7 @@
 title: Using the generated properties with XAML source generation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "Which XAML features fail with the default XAML source generator of .NET MAUI 11 when a class in the same project uses a bindable property generator, and how to fix them."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Using the generated properties with XAML source generation
@@ -10,6 +10,8 @@ ms.date: 12/11/2026
 .NET MAUI 11 compiles XAML with its XAML source generator by default. `MauiXamlInflator` is `SourceGen` unless your project changes it. That generator cannot see members that another source generator writes. Some XAML that uses `[BindableProperty]` or `[AttachedBindableProperty<T>]` therefore fails to build.
 
 Declare the property field yourself, and the toolkit's generator assigns it. This is a workaround until the toolkit can use the fix in [dotnet/maui#40760](https://github.com/dotnet/maui/pull/40760), which is merged for a later .NET MAUI 11 service release. The upstream issue is [dotnet/maui#40759](https://github.com/dotnet/maui/issues/40759), and the toolkit tracks the change in [CommunityToolkit/Maui#3514](https://github.com/CommunityToolkit/Maui/issues/3514).
+
+The examples on this page need `using CommunityToolkit.Maui;`.
 
 ## When it applies
 

@@ -2,7 +2,7 @@
 title: Complex popup example - .NET MAUI Community Toolkit
 author: bijington
 description: Combining Popup features to provide a comprehensive example.
-ms.date: 07/03/2025
+ms.date: 12/25/2026
 ---
 
 # Popups - Combining Popup features to provide a comprehensive example
@@ -24,6 +24,7 @@ This will serve as the view model for the popup.
 > Please note that this example relies on using the .NET Community Toolkit. For information on how to use this please refer to the [.NET Community Toolkit](../../../mvvm/index.md) documentation.
 
 ```csharp
+using CommunityToolkit.Maui;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -70,7 +71,7 @@ The easiest way to create a `Popup<T>` is to add a new `.NET MAUI ContentView (X
            x:TypeArguments="system:String">
 
     <toolkit:Popup.Resources>
-        <toolkit:AppThemeColor Light="Black" Dark="Black" x:Key="TextColor" />
+        <toolkit:AppThemeColor Light="Black" Dark="White" x:Key="TextColor" />
     </toolkit:Popup.Resources>
 
     <VerticalStackLayout Spacing="12">
@@ -140,10 +141,12 @@ public partial class ComplexPopup : Popup<string>
 
 ## Registering the Popup with Dependency Injection
 
-Inside the `MauiProgram.cs` file the following line needs to be added to the `CreateMauiApp` method in order to register the `ComplexPopup` and `ComplexPopupViewModel` types with dependency injection but to also make it possible to use the `IPopupService` to display the popup.
+Inside the `MauiProgram.cs` file the following lines need to be added to the `CreateMauiApp` method in order to register the `ComplexPopup` and `ComplexPopupViewModel` types with dependency injection but to also make it possible to use the `IPopupService` to display the popup. The last two lines register the page and its view model that are created below.
 
 ```csharp
-services.AddTransientPopup<ComplexPopup, ComplexPopupViewModel>();
+builder.Services.AddTransientPopup<ComplexPopup, ComplexPopupViewModel>();
+builder.Services.AddTransient<PopupsViewModel>();
+builder.Services.AddTransient<PopupsPage>();
 ```
 
 ## Creating the PopupsPageViewModel
@@ -156,7 +159,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CommunityToolkit.Maui.Sample.ViewModels.Views;
 
-public partial class PopupsViewModel(IPopupService popupService) : BaseViewModel
+public partial class PopupsViewModel : ObservableObject
 {
     [ObservableProperty]
     public partial Color PageOverlayBackgroundColor { get; set; } = Colors.Orange.WithAlpha(0.2f);
@@ -188,7 +191,7 @@ public partial class PopupsViewModel(IPopupService popupService) : BaseViewModel
     Title="Popups Page"
     x:DataType="viewModels:PopupsViewModel">
 
-    <Button Text="Complex Popup" Clicked="HandleComplexPopupClicked" />
+    <Button Text="Complex Popup" Clicked="HandleComplexPopupClicked" VerticalOptions="Start" Margin="12" />
 
 </ContentPage>
 ```
@@ -196,10 +199,9 @@ public partial class PopupsViewModel(IPopupService popupService) : BaseViewModel
 ### XAML Code-Behind File
 
 ```csharp
+using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Extensions;
-using CommunityToolkit.Maui.Markup;
-using CommunityToolkit.Maui.Sample.Pages.Views.Popup;
 using CommunityToolkit.Maui.Sample.ViewModels.Views;
 using CommunityToolkit.Maui.Sample.Views.Popups;
 using Microsoft.Maui.Controls.Shapes;
@@ -223,7 +225,6 @@ public partial class PopupsPage : ContentPage
 
     async void HandleComplexPopupClicked(object? sender, EventArgs e)
     {
-        var complexPopupOpenedCancellationTokenSource = new CancellationTokenSource();
         var complexPopupOptions = new PopupOptions
         {
             BindingContext = this.viewModel,
@@ -244,10 +245,10 @@ public partial class PopupsPage : ContentPage
             CancellationToken.None);
 
         // Trigger Command in ViewModel to Rotate PopupOptions.PageOverlayColorProperty
-        this.viewModel.ComplexPopupOpenedCommand.Execute(complexPopupOpenedCancellationTokenSource.Token);
+        this.viewModel.ComplexPopupOpenedCommand.Execute(null);
 
         var popupResult = await popupResultTask;
-        await complexPopupOpenedCancellationTokenSource.CancelAsync();
+        this.viewModel.ComplexPopupOpenedCommand.Cancel();
 
         if (!popupResult.WasDismissedByTappingOutsideOfPopup)
         {

@@ -25,18 +25,11 @@ class LoginPage : ContentPage
             .Children(
                 new Entry { Keyboard = Keyboard.Email, ReturnType = ReturnType.Next }
                     .Placeholder("Email")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (LoginViewModel vm) => vm.Email,
-                        static (LoginViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
                 new Entry { IsPassword = true, ReturnType = ReturnType.Go }
                     .Placeholder("Password")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (LoginViewModel vm) => vm.Password,
-                        static (LoginViewModel vm, string? password) =>
-                            vm.Password = password ?? "")
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Password)
                     .Bind(
                         Entry.ReturnCommandProperty,
                         static (LoginViewModel vm) => vm.SignInCommand));
@@ -107,7 +100,7 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Entry { IsPassword = true }` | Hides the characters |
-| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and the second lambda of `Bind` writes the cut text to the view model. |
+| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
 | `new Entry { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Entry { ReturnType = ReturnType.Next }` | Changes the return key to **Next**, which moves to the next field |
 | `new Entry { ReturnType = ReturnType.Done }` | Changes the return key to **Done**. Other values are `Go`, `Search` and `Send`. |
@@ -124,34 +117,44 @@ new Entry { IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, MaxLen
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. An entry is for input, so pass a second lambda that writes the user's change back:
+`BindTwoWay` connects `Text` to a property of the view model. The entry shows the value, and the user's change goes back to the view model:
+
+```csharp
+new Entry()
+    .BindTwoWay(Entry.TextProperty, static (ProfileViewModel vm) => vm.Name);
+```
+
+The entry changes when the view model raises `PropertyChanged`. To run code on each change, put it in the setter of your view model property.
+
+In this sample and the next ones, `ProfileViewModel` stands for your own view model. It must be the entry's binding context: set it as the `BindingContext` of the page, as in the first sample.
+
+The lambda must name a property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This entry edits a number that can be empty:
+
+```csharp
+new Entry { Keyboard = Keyboard.Numeric }
+    .Placeholder("Age")
+    .BindTwoWay(
+        Entry.TextProperty,
+        static (ProfileViewModel vm) => vm.Age,
+        convert: static (int? age) => age?.ToString() ?? "",
+        convertBack: static (string? text) => int.TryParse(text, out var age) ? age : null);
+```
+
+`static` is optional. It stops the lambda from using variables around it by mistake.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` a second lambda:
 
 ```csharp
 new Entry()
     .Bind(
         Entry.TextProperty,
         static (ProfileViewModel vm) => vm.Name,
-        static (ProfileViewModel vm, string? name) => vm.Name = name ?? "");
+        static (ProfileViewModel vm, string? name) =>
+        {
+            vm.Name = name ?? "";
+            vm.HasUnsavedChanges = true;
+        });
 ```
-
-Without the second lambda, the user's change doesn't reach the view model. The entry changes when the view model raises `PropertyChanged`. To run code on each change, put it in the setter of your view model property.
-
-In this sample and the next ones, `ProfileViewModel` stands for your own view model. It must be the entry's binding context: set it as the `BindingContext` of the page, as in the first sample.
-
-The first lambda must name a property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model. This entry edits a number that can be empty:
-
-```csharp
-new Entry { Keyboard = Keyboard.Numeric }
-    .Placeholder("Age")
-    .Bind(
-        Entry.TextProperty,
-        static (ProfileViewModel vm) => vm.Age,
-        static (ProfileViewModel vm, int? age) => vm.Age = age,
-        convert: static (int? age) => age?.ToString() ?? "",
-        convertBack: static (string? text) => int.TryParse(text, out var age) ? age : null);
-```
-
-`static` is optional. It stops the lambda from using variables around it by mistake.
 
 For more, such as binding to several properties at once, see [Bindings](../bindings.md).
 

@@ -163,7 +163,7 @@ Pass a value of the property's own type, such as `0.5f` for a `float` property. 
 | Error | Cause and fix |
 | ----- | ------------- |
 | CS1955: cannot be used like a method, or CS0311: cannot be used as type parameter | The project doesn't opt in the control, or the property has no method. |
-| [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous | Your own extension method has the same name and receiver as a generated method, or as a C# Markup method such as `Set`, `Assign` or `TextColor` with two colors. Delete your method. |
+| [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous | Your own extension method has the same name and receiver as a generated method, or as a C# Markup method such as `Set`, `Assign` or `TextColor` with two colors. Delete your method, or [keep it and choose which one to call](custom-controls.md#your-method-has-the-same-name-as-a-c-markup-method). |
 | [CS0104](/dotnet/csharp/language-reference/compiler-messages/using-directive-errors#namespace-and-type-naming-conflicts): ambiguous reference | Your class has the name of a C# Markup class, such as `EntryExtensions`. Write its namespace or add a `using` alias. |
 | CS1061 on a call such as `label.TextCenter()` | The file imports a text alignment class with `using static` and has no `using CommunityToolkit.Maui.Markup;`. Add it. For `TextLeft` and `TextRight`, add `using CommunityToolkit.Maui.Markup.LeftToRight;` or `.RightToLeft;`. See [MCTM102](obsoletions.md#MCTM102). |
 

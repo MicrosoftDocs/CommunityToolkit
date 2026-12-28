@@ -27,10 +27,9 @@ class ReminderPage : ContentPage
 
                 new TimePicker()
                     .FontSize(18)
-                    .Bind(
+                    .BindTwoWay(
                         TimePicker.TimeProperty,
-                        static (ReminderViewModel vm) => vm.ReminderTime,
-                        static (ReminderViewModel vm, TimeSpan? time) => vm.ReminderTime = time),
+                        static (ReminderViewModel vm) => vm.ReminderTime),
 
                 new Button()
                     .Text("Save", Colors.White)
@@ -60,7 +59,20 @@ Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker),
 new TimePicker { Format = "HH:mm" };
 ```
 
-On Windows, a format with `H` shows 24 hours. Every other format, also the default, shows 12 hours with AM and PM. On Mac Catalyst, `Format` has no effect.
+On Windows, a format with `H` shows 24 hours. Every other format, also the default, currently shows 12 hours. In languages without AM and PM, such as German, 19:05 then shows as `7 05 .` and 7:05 as `7 05` ([dotnet/maui#42474](https://github.com/dotnet/maui/issues/42474)). To show the short time of the user's region there too, set its format on Windows only:
+
+```csharp
+using System.Globalization;
+
+var reminderTimePicker = new TimePicker();
+
+if (OperatingSystem.IsWindows())
+{
+    reminderTimePicker.Format = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
+}
+```
+
+On Android, write exactly `HH:mm` for 24 hours. With `H:mm`, the time picker shows 24 hours, but the clock that it opens currently has AM and PM ([dotnet/maui#42477](https://github.com/dotnet/maui/issues/42477)). On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
@@ -68,36 +80,40 @@ On Windows, a format with `H` shows 24 hours. Every other format, also the defau
 
 To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently has no effect ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
 
+On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](https://github.com/dotnet/maui/issues/42478)). The issue links to a handler that corrects this, which you can copy into your app. Without it:
+
+- `IsOpen` stays `true` after the user closes the clock. To open the clock again, set `IsOpen` to `false` and then to `true`.
+- `IsOpen = false` raises `Closed`, but doesn't close an open clock.
+- `Opened` and `Closed` aren't raised when the user opens or closes the clock.
+
 ## Bindings
 
-A time picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Time` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new TimePicker()
-    .Bind(
-        TimePicker.TimeProperty,
-        static (AlarmViewModel vm) => vm.Alarm,
-        static (AlarmViewModel vm, TimeSpan? time) => vm.Alarm = time);
+    .BindTwoWay(TimePicker.TimeProperty, static (AlarmViewModel vm) => vm.Alarm);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
 `Time` is a `TimeSpan?`, so give the view model property the same type.
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()
-    .Bind(
+    .BindTwoWay(
         TimePicker.TimeProperty,
         static (AlarmViewModel vm) => vm.WakeUp,
-        static (AlarmViewModel vm, TimeOnly? time) => vm.WakeUp = time,
         convert: static (TimeOnly? time) => time?.ToTimeSpan(),
         convertBack: static (TimeSpan? time) =>
             time is TimeSpan value ? TimeOnly.FromTimeSpan(value) : null);
 ```
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `TimePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
@@ -274,7 +290,7 @@ new TimePicker()
 | `Format` | `string` | `new TimePicker { Format = "HH:mm" }` |
 | `IsOpen` | `bool` | `new TimePicker { IsOpen = true }` |
 | `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
-| `Time` | `TimeSpan?` | `Bind(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
+| `Time` | `TimeSpan?` | `BindTwoWay(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
 
 ## Examples
 

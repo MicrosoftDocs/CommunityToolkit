@@ -29,12 +29,11 @@ class GoalPage : ContentPage
                 static (GoalViewModel vm) => vm.Progress,
                 static (GoalViewModel vm, double progress) => vm.Progress = progress);
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 24,
-            Padding = 24,
-            Children = { ringView, slider }
-        };
+        Content = new VerticalStackLayout()
+            .Spacing(24)
+            .Padding(24)
+            .Children(
+                ringView, slider);
     }
 }
 
@@ -108,15 +107,14 @@ The view doesn't know when a value in your drawable changes. Change the value, a
 `Assign` keeps the view in a variable while you build the page, so an event handler can use it:
 
 ```csharp
-new VerticalStackLayout
-{
-    new GraphicsView { Drawable = new LogoDrawable() }
-        .Size(120)
-        .Assign(out GraphicsView logoView),
-    new Button()
-        .Text("Draw again")
-        .Invoke(button => button.Clicked += (_, _) => logoView.Invalidate())
-};
+new VerticalStackLayout()
+    .Children(
+        new GraphicsView { Drawable = new LogoDrawable() }
+            .Size(120)
+            .Assign(out GraphicsView logoView),
+        new Button()
+            .Text("Draw again")
+            .Invoke(button => button.Clicked += (_, _) => logoView.Invalidate()));
 ```
 
 ## Bindings
@@ -131,7 +129,7 @@ new GraphicsView()
 
 In this sample and the next ones, `SalesViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
+The lambda must name a property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
 
 To draw a value of the view model, make a drawable from it with `convert`. The view draws again each time the value changes. This sample uses the `RingDrawable` of the first sample:
 

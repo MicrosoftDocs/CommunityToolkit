@@ -29,7 +29,9 @@ class TipsPage : ContentPage
                 .Center()))
             .Height(160);
 
-        Content = new VerticalStackLayout { Spacing = 16, Children = { carousel, dots } }
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Children(carousel, dots)
             .Padding(24, 0)
             .CenterVertical();
     }
@@ -102,7 +104,7 @@ new IndicatorView()
 
 In this sample and the next ones, `TipsViewModel` stands for your own view model. It must be the binding context of the indicator view: set it as the `BindingContext` of the page.
 
-The lambda must name a public property, such as `vm.Step`. Logic, such as `vm.Step + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Step`. Logic, such as `vm.Step + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

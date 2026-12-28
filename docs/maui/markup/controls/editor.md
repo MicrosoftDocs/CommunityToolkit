@@ -19,12 +19,10 @@ class FeedbackPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Your feedback").FontSize(18).Bold(),
 
                 new Editor { MaxLength = 500 }
@@ -40,9 +38,7 @@ class FeedbackPage : ContentPage
                 new Button()
                     .Text("Send", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand)
-            }
-        };
+                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand));
     }
 }
 
@@ -109,7 +105,7 @@ Without the second lambda, the user's change doesn't reach the view model. The e
 
 In this sample and the next ones, `NoteViewModel` stands for your own view model. It must be the editor's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The first lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

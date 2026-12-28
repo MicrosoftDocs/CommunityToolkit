@@ -16,11 +16,10 @@ class WelcomePage : ContentPage
 {
     public WelcomePage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Welcome back")
                     .FontSize(24)
@@ -30,11 +29,8 @@ class WelcomePage : ContentPage
                     .Text("Continue")
                     .AppThemeBinding(Button.TextColorProperty, Colors.White, Colors.Black)
                     .AppThemeBinding(
-                        Button.BackgroundColorProperty, Colors.DarkGreen, Colors.LightGreen)
-            }
-        }
-        .Padding(24)
-        .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
+                        Button.BackgroundColorProperty, Colors.DarkGreen, Colors.LightGreen))
+            .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
     }
 }
 ```

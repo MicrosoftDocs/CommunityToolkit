@@ -20,11 +20,11 @@ class FruitPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Star), RowSpacing = 12, Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Star)
+            .RowSpacing(12)
+            .Children(
                 new SearchBar()
                     .Placeholder("Search fruit")
                     .Bind(
@@ -33,9 +33,7 @@ class FruitPage : ContentPage
                         static (FruitViewModel vm, string? query) => vm.Query = query ?? "")
                     .Row(0).Column(0),
 
-                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0)
-            }
-        };
+                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0));
     }
 }
 
@@ -107,7 +105,7 @@ Without the second lambda, the user's change doesn't reach the view model. To se
 
 In this sample and the next ones, `CatalogViewModel` stands for your own view model. It must be the search bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The first lambda must name a property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

@@ -53,7 +53,7 @@ new Button()
 
 In this sample and the next ones, `DocumentViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsBusy` or `vm.Document.Name`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.IsBusy` or `vm.Document.Name`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new Button()
@@ -122,7 +122,7 @@ class DocumentsPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException` when the row is created. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 

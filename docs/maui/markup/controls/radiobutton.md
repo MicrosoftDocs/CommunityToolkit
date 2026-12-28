@@ -19,19 +19,18 @@ class SummaryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            new Label().Text("News summary").FontSize(20).Bold(),
-            new RadioButton { Content = "Every day", Value = "daily" },
-            new RadioButton { Content = "Every week", Value = "weekly" },
-            new RadioButton { Content = "Never", Value = "never" }
-        }
-        .Padding(24)
-        .Invoke(static group => RadioButtonGroup.SetGroupName(group, "frequency"))
-        .Bind(
-            RadioButtonGroup.SelectedValueProperty,
-            static (SummaryViewModel vm) => vm.Frequency,
-            static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new Label().Text("News summary").FontSize(20).Bold(),
+                new RadioButton { Content = "Every day", Value = "daily" },
+                new RadioButton { Content = "Every week", Value = "weekly" },
+                new RadioButton { Content = "Never", Value = "never" })
+            .Set(RadioButtonGroup.GroupNameProperty, "frequency")
+            .Bind(
+                RadioButtonGroup.SelectedValueProperty,
+                static (SummaryViewModel vm) => vm.Frequency,
+                static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
     }
 }
 
@@ -57,7 +56,7 @@ Each C# Markup method returns the object it's called on, so you can chain them. 
 
 The user can select one [`RadioButton`](xref:Microsoft.Maui.Controls.RadioButton) of a group. To make a layout a group and to bind the choice:
 
-1. Give the layout a group name: `RadioButtonGroup.SetGroupName`. `Invoke` gives you the layout, so you can do it in the chain.
+1. Give the layout a group name: `Set` with `RadioButtonGroup.GroupNameProperty`.
 2. Give each button a `Value`.
 3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model.
 
@@ -70,12 +69,11 @@ Buttons in layouts inside the layout belong to the group too, so you can put the
 If you don't need the selected value, buttons in the same layout are one group without a name. Set `IsChecked` in the braces to select one from the start:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Small" },
-    new RadioButton { Content = "Medium", IsChecked = true },
-    new RadioButton { Content = "Large" }
-};
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Small" },
+        new RadioButton { Content = "Medium", IsChecked = true },
+        new RadioButton { Content = "Large" });
 ```
 
 ### Enum values
@@ -83,16 +81,15 @@ new VerticalStackLayout
 `Value` can be any object, such as a value of an enum. The second lambda gets that type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
-    new RadioButton { Content = "Express", Value = DeliverySpeed.Express }
-}
-.Invoke(static group => RadioButtonGroup.SetGroupName(group, "speed"))
-.Bind(
-    RadioButtonGroup.SelectedValueProperty,
-    static (OrderViewModel vm) => vm.Speed,
-    static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
+        new RadioButton { Content = "Express", Value = DeliverySpeed.Express })
+    .Set(RadioButtonGroup.GroupNameProperty, "speed")
+    .Bind(
+        RadioButtonGroup.SelectedValueProperty,
+        static (OrderViewModel vm) => vm.Speed,
+        static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
 ```
 
 ### Buttons from a list
@@ -114,7 +111,7 @@ class DeliveryPage : ContentPage
             .ItemTemplate(new DataTemplate(() => new RadioButton()
                 .Bind(RadioButton.ContentProperty, static (DeliveryOption option) => option.Name)
                 .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code)))
-            .Invoke(static group => RadioButtonGroup.SetGroupName(group, "delivery"))
+            .Set(RadioButtonGroup.GroupNameProperty, "delivery")
             .Bind(
                 RadioButtonGroup.SelectedValueProperty,
                 static (DeliveryViewModel vm) => vm.DeliveryCode,
@@ -140,15 +137,14 @@ A `RadioButton` has no `Text` method. To change the whole look, set a [control t
 For a choice between two buttons, bind `IsChecked` of one of them. The second lambda saves the user's choice:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Deliver to my address", IsChecked = true },
-    new RadioButton { Content = "Pick up in the store" }
-        .Bind(
-            RadioButton.IsCheckedProperty,
-            static (OrderViewModel vm) => vm.IsPickup,
-            static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked)
-};
+new VerticalStackLayout()
+    .Children(
+        new RadioButton { Content = "Deliver to my address", IsChecked = true },
+        new RadioButton { Content = "Pick up in the store" }
+            .Bind(
+                RadioButton.IsCheckedProperty,
+                static (OrderViewModel vm) => vm.IsPickup,
+                static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked));
 ```
 
 A tap can't clear a radio button. For an option that is on or off, use a [`CheckBox`](checkbox.md).
@@ -162,13 +158,13 @@ new RadioButton()
 
 In these samples and the next ones, `OrderViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample. The button changes when the view model raises `PropertyChanged`.
 
-The lambda must name a public property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one:
+A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one. `OnCheckedChanged` adds a handler and returns the button:
 
 ```csharp
 class PaymentPage : ContentPage
@@ -177,18 +173,14 @@ class PaymentPage : ContentPage
 
     public PaymentPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new RadioButton { Content = "Pay on delivery" }
-                .Invoke(button => button.CheckedChanged += HandleDeliveryCheckedChanged),
-            new RadioButton { Content = "Pay by card" },
-            hint
-        }.Padding(24);
-    }
-
-    void HandleDeliveryCheckedChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        hint.Text = e.Value ? "Have the exact amount ready" : "";
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new RadioButton { Content = "Pay on delivery" }
+                    .OnCheckedChanged(
+                        e => hint.Text = e.Value ? "Have the exact amount ready" : ""),
+                new RadioButton { Content = "Pay by card" },
+                hint);
     }
 }
 ```
@@ -367,7 +359,7 @@ new RadioButton { Content = "1-2" }
 | `FontAutoScalingEnabled` | `bool` | `new RadioButton { FontAutoScalingEnabled = false }` |
 | `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `GroupName` | `string` | `new RadioButton { GroupName = "delivery" }`, or `RadioButtonGroup.SetGroupName` for a layout |
+| `GroupName` | `string` | `new RadioButton { GroupName = "delivery" }`, or `.Set(RadioButtonGroup.GroupNameProperty, "delivery")` on a layout |
 | `IsChecked` | `bool` | `Bind(RadioButton.IsCheckedProperty, ...)`, or `new RadioButton { IsChecked = true }` |
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |

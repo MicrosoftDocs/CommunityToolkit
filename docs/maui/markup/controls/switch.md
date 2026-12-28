@@ -20,12 +20,12 @@ class NotificationsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            ColumnDefinitions = Columns.Define(Star, Auto),
-            ColumnSpacing = 12,
-            Children =
-            {
+        Content = new Grid()
+            .ColumnDefinitions(Star, Auto)
+            .ColumnSpacing(12)
+            .Padding(24)
+            .Top()
+            .Children(
                 new Label().Text("Push notifications").FontSize(18)
                     .Row(0).Column(0).CenterVertical(),
 
@@ -35,9 +35,7 @@ class NotificationsPage : ContentPage
                     .Bind(
                         Switch.IsToggledProperty,
                         static (NotificationsViewModel vm) => vm.IsPushEnabled,
-                        static (NotificationsViewModel vm, bool isOn) => vm.IsPushEnabled = isOn)
-            }
-        }.Padding(24).Top();
+                        static (NotificationsViewModel vm, bool isOn) => vm.IsPushEnabled = isOn));
     }
 }
 
@@ -79,7 +77,7 @@ Without the second lambda, the user's change doesn't reach the view model. The s
 
 In this sample and the next ones, `SettingsViewModel` stands for your own view model. It must be the switch's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsMuted`. Logic, such as `!vm.IsMuted`, compiles but throws an `InvalidOperationException`. For a switch that shows the opposite value, add `convert` and `convertBack`:
+The lambda must name a property, such as `vm.IsMuted`. Logic, such as `!vm.IsMuted`, compiles but throws an `InvalidOperationException`. For a switch that shows the opposite value, add `convert` and `convertBack`:
 
 ```csharp
 new Switch()
@@ -95,7 +93,7 @@ For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `Switch` raises `Toggled` when `IsToggled` changes, whether the user, your code or a binding changes it. `Invoke` gives you the switch, so you can subscribe in the same chain:
+A `Switch` raises `Toggled` when `IsToggled` changes, whether the user, your code or a binding changes it. `OnToggled` adds a handler and returns the switch. The handler can be async:
 
 ```csharp
 class LocationPage : ContentPage
@@ -104,15 +102,13 @@ class LocationPage : ContentPage
     {
         Content = new Switch()
             .Center()
-            .Invoke(toggle => toggle.Toggled += HandleLocationToggled);
-    }
-
-    async void HandleLocationToggled(object? sender, ToggledEventArgs e)
-    {
-        if (e.Value)
-        {
-            await DisplayAlertAsync("Location", "Your location is now shared.", "OK");
-        }
+            .OnToggled(async e =>
+            {
+                if (e.Value)
+                {
+                    await DisplayAlertAsync("Location", "Your location is now shared.", "OK");
+                }
+            });
     }
 }
 ```

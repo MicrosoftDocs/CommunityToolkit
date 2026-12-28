@@ -16,11 +16,10 @@ class WelcomePage : ContentPage
 {
     public WelcomePage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Welcome back")
                     .FontSize(24)
@@ -30,11 +29,8 @@ class WelcomePage : ContentPage
                     .Text("Continue")
                     .AppThemeBinding(Button.TextColorProperty, Colors.White, Colors.Black)
                     .AppThemeBinding(
-                        Button.BackgroundColorProperty, Colors.DarkGreen, Colors.LightGreen)
-            }
-        }
-        .Padding(24)
-        .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
+                        Button.BackgroundColorProperty, Colors.DarkGreen, Colors.LightGreen))
+            .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
     }
 }
 ```
@@ -71,7 +67,7 @@ When you set the same property twice, the last call wins. For example, `TextColo
 Some colors currently don't change with the theme, even with `AppThemeBinding`:
 
 - The `Color` of a `FontImageSource` that is the icon of a page or a `ShellContent` ([dotnet/maui#42429](https://github.com/dotnet/maui/issues/42429)). Pass two icons instead, such as `.AppThemeBinding(BaseShellItem.IconProperty, lightIcon, darkIcon)`.
-- The colors of a `SearchHandler` ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again in a method of your page that handles [`Application.Current.RequestedThemeChanged`](#choose-or-read-the-theme).
+- The colors of a `SearchHandler` ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again in a method of your page, and pass the method to [`OnRequestedThemeChanged`](#choose-or-read-the-theme).
 
 ## 2. On a `Style`
 
@@ -132,7 +128,7 @@ static class ThemeSettings
 }
 ```
 
-`Application.Current.RequestedTheme` tells you which theme is in use, and the event `Application.Current.RequestedThemeChanged` is raised when it changes. .NET MAUI doesn't save `UserAppTheme`, so set it each time the app starts. For more, see [System theme changes](/dotnet/maui/user-interface/system-theme-changes).
+`Application.Current.RequestedTheme` tells you which theme is in use. To run code when it changes, use `Application.Current?.OnRequestedThemeChanged(HandleThemeChanged)`. Pass a method of your page or `App` class, [not a lambda](events.md#remove-a-handler). .NET MAUI doesn't save `UserAppTheme`, so set it each time the app starts. For more, see [System theme changes](/dotnet/maui/user-interface/system-theme-changes).
 
 ## Examples
 

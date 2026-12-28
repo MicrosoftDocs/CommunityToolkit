@@ -19,12 +19,10 @@ class ReminderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Remind me every day at").Bold(),
 
                 new TimePicker()
@@ -37,9 +35,7 @@ class ReminderPage : ContentPage
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand));
     }
 }
 
@@ -109,7 +105,7 @@ Without the second lambda, the user's choice doesn't reach the view model. The t
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()
@@ -126,7 +122,7 @@ new TimePicker()
 
 ## Events
 
-`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `Invoke` gives you the time picker, so you can subscribe in the same chain:
+`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `OnTimeSelected`, `OnOpened` and `OnClosed` add a handler and return the time picker:
 
 ```csharp
 class AlarmPage : ContentPage
@@ -134,12 +130,7 @@ class AlarmPage : ContentPage
     public AlarmPage()
     {
         Content = new TimePicker()
-            .Invoke(timePicker => timePicker.TimeSelected += HandleTimeSelected);
-    }
-
-    void HandleTimeSelected(object? sender, TimeChangedEventArgs e)
-    {
-        Title = e.NewTime?.ToString(@"hh\:mm");
+            .OnTimeSelected(e => Title = e.NewTime?.ToString(@"hh\:mm"));
     }
 }
 ```

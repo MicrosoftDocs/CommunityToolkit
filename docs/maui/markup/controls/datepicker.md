@@ -19,12 +19,10 @@ class BirthdayPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Date of birth").Bold(),
 
                 new DatePicker { Format = "dd MMM yyyy", MaximumDate = DateTime.Today }
@@ -36,9 +34,7 @@ class BirthdayPage : ContentPage
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (BirthdayViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (BirthdayViewModel vm) => vm.SaveCommand));
     }
 }
 
@@ -63,7 +59,7 @@ Each method returns the [`DatePicker`](xref:Microsoft.Maui.Controls.DatePicker),
 new DatePicker { MinimumDate = DateTime.Today, MaximumDate = DateTime.Today.AddDays(30) };
 ```
 
-The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
+The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit, and a two-way binding writes the new date to the view model. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
 
 On Windows, the date picker currently changes some dates when the page opens. A two-way binding writes the new date to the view model:
 
@@ -113,7 +109,7 @@ Without the second lambda, the user's choice doesn't reach the view model. The d
 
 In this sample and the next ones, `BookingViewModel` stands for your own view model. It must be the date picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
+The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
 
 ```csharp
 new DatePicker()
@@ -130,7 +126,7 @@ new DatePicker()
 
 ## Events
 
-`DatePicker` has the events `DateSelected`, `Opened` and `Closed`. `DateSelected` is raised when `Date` changes, whether the user or your code changes it. `Invoke` gives you the date picker, so you can subscribe in the same chain:
+`DatePicker` has the events `DateSelected`, `Opened` and `Closed`. `DateSelected` is raised when `Date` changes, whether the user or your code changes it. `OnDateSelected`, `OnOpened` and `OnClosed` add a handler and return the date picker:
 
 ```csharp
 class CheckInPage : ContentPage
@@ -138,12 +134,7 @@ class CheckInPage : ContentPage
     public CheckInPage()
     {
         Content = new DatePicker()
-            .Invoke(datePicker => datePicker.DateSelected += HandleDateSelected);
-    }
-
-    void HandleDateSelected(object? sender, DateChangedEventArgs e)
-    {
-        Title = e.NewDate?.ToShortDateString();
+            .OnDateSelected(e => Title = e.NewDate?.ToShortDateString());
     }
 }
 ```

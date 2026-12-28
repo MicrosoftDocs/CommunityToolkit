@@ -16,10 +16,8 @@ class ProductPage : ContentPage
 {
     public ProductPage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
+        Content = new Grid()
+            .Children(
                 new Image()
                     .Source("photo.png")
                     .Row(0)
@@ -36,9 +34,7 @@ class ProductPage : ContentPage
                     .BackgroundColor(Colors.DarkRed)
                     .Padding(16, 8)
                     .Rotation(-12)
-                    .Center()
-            }
-        };
+                    .Center());
     }
 }
 ```
@@ -79,14 +75,20 @@ For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundCol
 
 ### Colors for the light and dark theme
 
-`AppThemeBinding` sets one value for each theme. Give both values the type of the property:
+`BackgroundColor` and `Background` also take a value for the light theme and one for the dark theme:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
+
+new Label()
+    .Text("Premium", Colors.White)
+    .Background(
+        light: new SolidColorBrush(Colors.Purple),
+        dark: new SolidColorBrush(Colors.DeepPink));
 ```
 
-For more, see [Light and dark theme](theming.md).
+For every other value, use `AppThemeBinding`. For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
@@ -149,7 +151,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, set `CascadeInputTransparent = false` in the braces.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
 
 ## Drawing order and clip
 
@@ -158,10 +160,9 @@ On a layout, it also applies to the views in the layout. To keep those views usa
 Views that overlap are drawn in the order that you add them. `ZIndex` changes that order: a view with a higher number is drawn on top:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Center()
+    .Children(
         new Label()
             .Text("New", Colors.White)
             .BackgroundColor(Colors.DarkRed)
@@ -175,10 +176,7 @@ new Grid
             .Source("photo.png")
             .Size(150, 100)
             .Row(0)
-            .Column(0)
-    }
-}
-.Center();
+            .Column(0));
 ```
 
 ### Clip
@@ -196,6 +194,17 @@ new Image()
 ```
 
 For rounded corners around a view, you can also use a [`Border`](controls/border.md).
+
+### IsClippedToBounds
+
+`IsClippedToBounds(true)` on a layout cuts off everything that its views draw outside the layout. Here, the photo is enlarged, but it stays inside the grid:
+
+```csharp
+new Grid()
+    .Size(160, 90)
+    .IsClippedToBounds(true)
+    .Children(new Image().Source("photo.png").Row(0).Column(0).Scale(1.5));
+```
 
 ## Transforms
 
@@ -279,7 +288,7 @@ You can find `Opacity` and `BackgroundColor` in action in the [.NET MAUI Communi
 
 ## API
 
-You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`.
+You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. The [source generator](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup.SourceGenerators) creates the color methods with two values.
 
 ## See also
 

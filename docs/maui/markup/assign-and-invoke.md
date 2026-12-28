@@ -16,17 +16,16 @@ class TextSizePage : ContentPage
 {
     public TextSizePage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(24)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Text size")
                     .Font(size: 20, bold: true),
 
                 new Slider { Maximum = 40, Minimum = 12, Value = 28 }
-                    .Assign(out Slider sizeSlider)
+                    .Assign(out var sizeSlider)
                     .SemanticDescription("Text size"),
 
                 new Label()
@@ -34,9 +33,7 @@ class TextSizePage : ContentPage
                     .Bind(
                         Label.FontSizeProperty,
                         static (Slider slider) => slider.Value,
-                        source: sizeSlider)
-            }
-        }.Padding(24);
+                        source: sizeSlider));
     }
 }
 ```
@@ -47,7 +44,7 @@ class TextSizePage : ContentPage
 
 ## Assign
 
-Write the type of the variable: `.Assign(out Slider sizeSlider)`. With `out var`, the code doesn't compile.
+With `.Assign(out var sizeSlider)`, the variable has the type of the control. To get the variable as a base type, name the type, such as `.Assign(out View view)`.
 
 C# creates the controls from top to bottom, so assign a control before you use it. In the first sample, the slider must come before the label that binds to it. For more, see [Bind to another object](bindings.md#bind-to-another-object).
 
@@ -60,55 +57,32 @@ class LoginPage : ContentPage
 
     public LoginPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Entry()
                     .Placeholder("User name")
-                    .Invoke(entry => entry.Completed += HandleUserNameCompleted),
+                    .OnCompleted(HandleUserNameCompleted),
 
                 new Entry { IsPassword = true }
                     .Placeholder("Password")
-                    .Assign(out passwordEntry)
-            }
-        }.Padding(24);
+                    .Assign(out passwordEntry));
     }
 
-    void HandleUserNameCompleted(object? sender, EventArgs e) => passwordEntry.Focus();
+    void HandleUserNameCompleted() => passwordEntry.Focus();
 }
 ```
 
 ## Invoke
 
-Use `Invoke` for everything that has no method of its own. Its most common use is an event:
+Use `Invoke` for everything that has no method of its own. Events of .NET MAUI's controls have `On<Event>` methods, such as `OnClicked`. For an event without one, such as an event of your own control, use `Invoke` and `+=`. For more, see [Events](events.md).
+
+You can call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
 
 ```csharp
-class CitiesPage : ContentPage
-{
-    public CitiesPage()
-    {
-        Title = "Cities";
-
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
-            .ItemsSource((string[])["Lisbon", "Nairobi", "Seattle"])
-            .Invoke(collectionView => collectionView.SelectionChanged += HandleSelectionChanged);
-    }
-
-    void HandleSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        Title = e.CurrentSelection.FirstOrDefault() as string;
-    }
-}
-```
-
-For more, see [Events](events.md).
-
-You can also call a method of the control, or write several lines in braces. `PointerGestureRecognizer` has no C# Markup method, so this sample adds it with `Invoke`. The border becomes a little transparent while the mouse pointer is over it:
-
-```csharp
-new Border { Content = new Label().Text("Quarterly report"), Stroke = Colors.Gray }
+new Border { Stroke = Colors.Gray }
+    .Content(new Label().Text("Quarterly report"))
     .Padding(16)
     .Invoke(static border =>
     {
@@ -190,10 +164,12 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 | You want to | Write |
 | ----------- | ----- |
 | Set a value when you create the control | `new Label { MaxLines = 2 }` |
-| Set a value later in the chain | `Invoke(static label => label.MaxLines = 2)` |
+| Set a bindable property later in the chain | `Set(Label.MaxLinesProperty, 2)` |
+| Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
 | Bind the property to your view model | `Bind(Label.MaxLinesProperty, ...)` |
-| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.BackgroundColorProperty, Colors.White, Colors.Black)` |
-| Use a value from the resources | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.TextDecorationsProperty, TextDecorations.None, TextDecorations.Underline)` |
+| Use a value from the resources, and follow its changes | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Read a value from the resources once | `StaticResource(Label.MaxLinesProperty, "PreviewLines")` |
 
 The braces come right after `new Label`, before the first method:
 
@@ -203,15 +179,17 @@ new Label { MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation }
     .FontSize(18);
 ```
 
-An attached property, such as the tooltip of a control, has a static `Set` method. Call it in `Invoke`:
+`Set` sets any bindable property, also an attached property, such as the tooltip of a control:
 
 ```csharp
 new Button()
     .Text("Sync")
-    .Invoke(static button => ToolTipProperties.SetText(button, "Copies your files to the cloud"));
+    .Set(ToolTipProperties.TextProperty, "Copies your files to the cloud");
 ```
 
-When you set the same property in many places, [write your own method](custom-controls.md#write-your-own-extension-method) for it.
+Pass a value of the property's own type. .NET MAUI can ignore a value that it can't convert, without an exception.
+
+For the properties of your own controls and controls of other libraries, you can [generate methods](generate-markup-extensions.md). When you set the same .NET MAUI property in many places, [write your own method](custom-controls.md#write-your-own-extension-method) for it.
 
 ## Examples
 
@@ -219,7 +197,7 @@ You can find `Assign`, `Invoke` and `Behaviors` in action in the [.NET MAUI Comm
 
 ## API
 
-You can find the source code for `Assign` and `Invoke` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ObjectExtensions.cs). `Behaviors` is in [VisualElementExtensions.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and `Effects` is in [ElementExtensions.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs).
+You can find the source code for `Assign` and `Invoke` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ObjectExtensions.cs). `Set` is in [BindableObjectExtensions.Set.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.Set.cs). `Behaviors` is in [VisualElementExtensions.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and `Effects` is in [ElementExtensions.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs).
 
 ## See also
 

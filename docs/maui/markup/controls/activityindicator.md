@@ -19,11 +19,10 @@ class LoadingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Center()
+            .Children(
                 new ActivityIndicator()
                     .SemanticDescription("Loading")
                     .Bind(
@@ -31,9 +30,7 @@ class LoadingPage : ContentPage
                         static (LoadingViewModel vm) => vm.IsLoading),
 
                 new Label().Text("Loading your news").FontSize(18).CenterHorizontal()
-                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading)
-            }
-        }.Center();
+                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading));
     }
 }
 
@@ -78,7 +75,7 @@ The indicator starts and stops when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `FeedViewModel` stands for your own view model. It must be the indicator's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ActivityIndicator()
@@ -126,19 +123,18 @@ new ActivityIndicator { IsRunning = true }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`. To show the indicator on top of your content while it loads, put both in the same cell, the indicator last:
 
 ```csharp
-new Grid
-{
-    new CollectionView()
-        .Row(0)
-        .Column(0)
-        .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
+new Grid()
+    .Children(
+        new CollectionView()
+            .Row(0)
+            .Column(0)
+            .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
 
-    new ActivityIndicator()
-        .Row(0)
-        .Column(0)
-        .Center()
-        .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy)
-};
+        new ActivityIndicator()
+            .Row(0)
+            .Column(0)
+            .Center()
+            .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy));
 ```
 
 For more, see [Size, margin and position](../size-and-position.md).
@@ -152,7 +148,7 @@ new ActivityIndicator { IsRunning = true }
     .AppThemeBinding(ActivityIndicator.ColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

@@ -16,11 +16,10 @@ class AccountPage : ContentPage
 {
     public AccountPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Your account")
                     .Style(AppStyle.Heading),
@@ -31,10 +30,7 @@ class AccountPage : ContentPage
 
                 new Button()
                     .Text("Sign out")
-                    .Style(AppStyle.PrimaryButton)
-            }
-        }
-        .Padding(24);
+                    .Style(AppStyle.PrimaryButton));
     }
 }
 
@@ -106,15 +102,12 @@ class SignUpPage : ContentPage
     {
         Resources.Add(new Style<Entry>((Entry.FontSizeProperty, 18.0)));
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Entry().Placeholder("Name"),
-                new Entry().Placeholder("Email")
-            }
-        }.Padding(24);
+                new Entry().Placeholder("Email"));
     }
 }
 ```
@@ -129,6 +122,16 @@ A style with a name (`x:Key`) in *Styles.xaml* is a resource. Connect it with `D
 new Label()
     .Text("Hello, World!")
     .DynamicResource(VisualElement.StyleProperty, "Headline");
+```
+
+To read the style once instead, use `StaticResource`:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label()
+    .Text("Hello, World!")
+    .Style(StaticResource<Style>("Headline"));
 ```
 
 For more, see [Resources](resources.md).
@@ -188,6 +191,17 @@ For more, see [Light and dark theme](theming.md).
 new Style<Entry>()
     .Add(new EmailValidationBehavior());
 ```
+
+### StaticResource
+
+`StaticResource` adds a value from the resources of your app, such as a color of the app template:
+
+```csharp
+new Style<Label>(Label.TextColorProperty, Colors.White)
+    .StaticResource(Label.BackgroundColorProperty, "Primary");
+```
+
+It reads the resource once, when you call it, so the resource must exist by then. For the rules, see [Read a resource once](resources.md#read-a-resource-once).
 
 ### ApplyToDerivedTypes
 

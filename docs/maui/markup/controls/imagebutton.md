@@ -19,19 +19,16 @@ class PhotoPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new HorizontalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new HorizontalStackLayout()
+            .Spacing(16)
+            .Center()
+            .Children(
                 CreateButton("heart.png", "Add to favorites")
                     .BindCommand(static (PhotoViewModel vm) => vm.FavoriteCommand),
                 CreateButton("share.png", "Share")
                     .BindCommand(static (PhotoViewModel vm) => vm.ShareCommand),
                 CreateButton("delete.png", "Delete")
-                    .BindCommand(static (PhotoViewModel vm) => vm.DeleteCommand)
-            }
-        }.Center();
+                    .BindCommand(static (PhotoViewModel vm) => vm.DeleteCommand));
     }
 
     static ImageButton CreateButton(string icon, string description) =>
@@ -40,8 +37,7 @@ class PhotoPage : ContentPage
             .Size(56)
             .Padding(14, 14)
             .SemanticDescription(description)
-            .AppThemeBinding(ImageButton.BackgroundColorProperty,
-                Colors.Gainsboro, Color.FromArgb("#262626"));
+            .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 }
 
 class PhotoViewModel
@@ -93,7 +89,7 @@ new ImageButton()
 
 In this sample and the next ones, `TrackViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.FavoriteIcon` or `vm.Track.Cover`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.FavoriteIcon` or `vm.Track.Cover`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ImageButton()
@@ -146,10 +142,8 @@ class PlaylistPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Tracks)
-            .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout
-            {
-                Children =
-                {
+            .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+                .Children(
                     new ImageButton()
                         .Source("delete.png")
                         .Size(44)
@@ -161,20 +155,18 @@ class PlaylistPage : ContentPage
                             parameterGetter: static (Track track) => track.Title),
                     new Label()
                         .CenterVertical()
-                        .Bind(Label.TextProperty, static (Track track) => track.Title)
-                }
-            }));
+                        .Bind(Label.TextProperty, static (Track track) => track.Title))));
     }
 }
 ```
 
-`parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException` when the row is created. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`ImageButton` has the events `Clicked`, `Pressed` and `Released`. `Invoke` gives you the button, so you can subscribe to an event in the same chain:
+`ImageButton` has the events `Clicked`, `Pressed` and `Released`. `OnClicked`, `OnPressed` and `OnReleased` add a handler and return the button. The handler can be async, or return a `Task` as here:
 
 ```csharp
 class RecipePage : ContentPage
@@ -187,12 +179,7 @@ class RecipePage : ContentPage
             .Padding(12, 12)
             .Center()
             .SemanticDescription("Share")
-            .Invoke(button => button.Clicked += HandleShareClicked);
-    }
-
-    async void HandleShareClicked(object? sender, EventArgs e)
-    {
-        await Share.RequestAsync("Tomato soup with basil", "Share the recipe");
+            .OnClicked(() => Share.RequestAsync("Tomato soup with basil", "Share the recipe"));
     }
 }
 ```
@@ -281,16 +268,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`BackgroundColor` takes a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new ImageButton()
     .Source("search.png")
-    .AppThemeBinding(ImageButton.BackgroundColorProperty,
-        Colors.Gainsboro, Color.FromArgb("#262626"));
+    .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 ```
 
-For a different image in each theme, use the same method with `SourceProperty`:
+For a different image in each theme, use `AppThemeBinding` with `SourceProperty`:
 
 ```csharp
 new ImageButton()

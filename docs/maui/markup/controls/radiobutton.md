@@ -27,10 +27,9 @@ class SummaryPage : ContentPage
                 new RadioButton().Content("Every day").Value("daily"),
                 new RadioButton().Content("Every week").Value("weekly"),
                 new RadioButton().Content("Never").Value("never"))
-            .Bind(
+            .BindTwoWay(
                 RadioButtonGroup.SelectedValueProperty,
-                static (SummaryViewModel vm) => vm.Frequency,
-                static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
+                static (SummaryViewModel vm) => vm.Frequency);
     }
 }
 
@@ -58,9 +57,9 @@ The user can select one [`RadioButton`](xref:Microsoft.Maui.Controls.RadioButton
 
 1. Give the layout a group name with `RadioButtonGroupName`.
 2. Give each button a `Value`.
-3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model.
+3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model with `BindTwoWay`.
 
-The bound property holds the `Value` of the selected button. Set the group name and pass the second lambda of `Bind`. Without either one, the user's choice doesn't reach the view model. Call `RadioButtonGroupName` before you set or bind the selected value.
+The bound property holds the `Value` of the selected button. Without the group name, the user's choice doesn't reach the view model. Call `RadioButtonGroupName` before you set or bind the selected value.
 
 `RadioButtonGroupName` works on every layout, such as `Grid` or `VerticalStackLayout`, but not on a `ContentView`, `Border` or `ScrollView`. Use the layout that's already there. Buttons in layouts inside it belong to the group too, so you can put them in the rows of a grid. For buttons in separate layouts, give each button the same name with `GroupName`.
 
@@ -94,7 +93,7 @@ new VerticalStackLayout()
 
 ### Enum values
 
-`Value` can be any object, such as a value of an enum. The second lambda gets that type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
+`Value` can be any object, such as a value of an enum. Give the property of the view model the same type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
 
 ```csharp
 new VerticalStackLayout()
@@ -102,10 +101,7 @@ new VerticalStackLayout()
     .Children(
         new RadioButton().Content("Standard").Value(DeliverySpeed.Standard),
         new RadioButton().Content("Express").Value(DeliverySpeed.Express))
-    .Bind(
-        RadioButtonGroup.SelectedValueProperty,
-        static (OrderViewModel vm) => vm.Speed,
-        static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
+    .BindTwoWay(RadioButtonGroup.SelectedValueProperty, static (OrderViewModel vm) => vm.Speed);
 ```
 
 ### Buttons from a list
@@ -128,10 +124,9 @@ class DeliveryPage : ContentPage
             .ItemTemplate(new DataTemplate(() => new RadioButton()
                 .Bind(RadioButton.ContentProperty, static (DeliveryOption option) => option.Name)
                 .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code)))
-            .Bind(
+            .BindTwoWay(
                 RadioButtonGroup.SelectedValueProperty,
-                static (DeliveryViewModel vm) => vm.DeliveryCode,
-                static (DeliveryViewModel vm, string? code) => vm.DeliveryCode = code ?? "");
+                static (DeliveryViewModel vm) => vm.DeliveryCode);
     }
 }
 ```
@@ -152,17 +147,16 @@ A `RadioButton` has no `Text` method. To change the whole look, set a [control t
 
 ## Bindings
 
-For a choice between two buttons, bind `IsChecked` of one of them. The second lambda saves the user's choice:
+For a choice between two buttons, bind `IsChecked` of one of them with `BindTwoWay`, which saves the user's choice:
 
 ```csharp
 new VerticalStackLayout()
     .Children(
         new RadioButton().Content("Deliver to my address").IsChecked(true),
         new RadioButton().Content("Pick up in the store")
-            .Bind(
+            .BindTwoWay(
                 RadioButton.IsCheckedProperty,
-                static (OrderViewModel vm) => vm.IsPickup,
-                static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked));
+                static (OrderViewModel vm) => vm.IsPickup));
 ```
 
 A tap can't clear a radio button. For an option that is on or off, use a [`CheckBox`](checkbox.md).
@@ -176,7 +170,9 @@ new RadioButton()
 
 In these samples and the next ones, `OrderViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample. The button changes when the view model raises `PropertyChanged`.
 
-The lambda must name a property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsPickup`. In `BindTwoWay`, logic such as `!vm.IsPickup` is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
@@ -226,7 +222,9 @@ new RadioButton()
 | `FontAttributes(FontAttributes.Bold)` | Bold or italic text, or both. It replaces what `Bold()` or `Italic()` set. |
 | `FontAutoScalingEnabled(false)` | Keeps the font size when the user chooses a larger text size on the device. It currently has no effect on iOS and Mac Catalyst ([dotnet/maui#42446](https://github.com/dotnet/maui/issues/42446)). |
 | `CharacterSpacing(1.5)` | Space between the characters |
-| `TextTransform(TextTransform.Uppercase)` | Shows the text in capital letters |
+| `Uppercase()`, `Lowercase()` | Shows the text in capital or small letters |
+
+`Uppercase` and `Lowercase` ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold). A `RadioButton` has no text alignment, so `TextCenter` doesn't apply to it.
 
@@ -249,8 +247,8 @@ new RadioButton()
 ```csharp
 new RadioButton()
     .Content("Express")
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(RadioButton.BackgroundColorProperty, Colors.LightGreen, Colors.DarkGreen);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.LightGreen, dark: Colors.DarkGreen);
 ```
 
 For more, see [Colors, visibility and transforms](../appearance.md).
@@ -292,15 +290,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`TextColor` and `BackgroundColor` take a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new RadioButton()
     .Content("Express")
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -390,11 +388,11 @@ new RadioButton()
 | `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
 | `GroupName` | `string` | `GroupName("delivery")`, or `.RadioButtonGroupName("delivery")` on the layout |
-| `IsChecked` | `bool` | `Bind(RadioButton.IsCheckedProperty, ...)`, or `IsChecked(true)` |
+| `IsChecked` | `bool` | `BindTwoWay(RadioButton.IsCheckedProperty, ...)`, or `IsChecked(true)` |
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |
-| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)` |
-| `TextTransform` | `TextTransform` | `TextTransform(TextTransform.Uppercase)` |
+| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
 | `Value` | `object` | `Value("express")` |
 
 ## Examples

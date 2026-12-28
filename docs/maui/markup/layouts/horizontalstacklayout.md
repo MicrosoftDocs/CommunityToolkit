@@ -24,21 +24,23 @@ class QuantityPage : ContentPage
             .Spacing(16)
             .Center()
             .Children(
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("-", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
+                    .CornerRadius(8)
                     .BindCommand(static (QuantityViewModel vm) => vm.RemoveCommand),
                 new Label()
                     .FontSize(20)
                     .CenterVertical()
                     .Bind(Label.TextProperty, static (QuantityViewModel vm) => vm.Quantity),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("+", Colors.White)
                     .FontSize(20)
                     .BackgroundColor(Colors.DarkGreen)
                     .Size(48)
+                    .CornerRadius(8)
                     .BindCommand(static (QuantityViewModel vm) => vm.AddCommand));
     }
 }
@@ -69,7 +71,7 @@ class QuantityViewModel : INotifyPropertyChanged
 
 ![A dark green minus button, the number 2 and a dark green plus button side by side](../../images/markup/horizontalstacklayout-quantity.png)
 
-Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new HorizontalStackLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `CornerRadius` on a `Button`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -103,7 +105,7 @@ new HorizontalStackLayout()
     .Bind(BindableLayout.ItemsSourceProperty, static (RecipeViewModel vm) => vm.Tags)
     .ItemTemplate(() => new Label()
         .Padding(12, 4)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.LightGray, Colors.DimGray)
+        .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray)
         .Bind(Label.TextProperty, static (Tag tag) => tag.Name))
     .EmptyView("No tags");
 ```
@@ -238,14 +240,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new HorizontalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

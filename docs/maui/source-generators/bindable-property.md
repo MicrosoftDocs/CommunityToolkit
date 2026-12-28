@@ -2,7 +2,7 @@
 title: BindableProperty attribute - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The [BindableProperty] attribute generates a BindableProperty and the property body for a partial property."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # BindableProperty attribute
@@ -38,10 +38,10 @@ The generator writes `NumberProperty`, so you can use it like any other bindable
 
 ### XAML
 
-Use the property as you would any other. This markup comes from the Sample app, where `Level` is a `[BindableProperty]` of `BindablePropertyDemoGauge`:
+Use the property as you would any other. This markup comes from the Sample app, where `Level` is a `[BindableProperty]` of `BindablePropertyDemoGauge`. In your app, `views` is the XML namespace of your own class, for example `xmlns:views="clr-namespace:MyLittleApp.Views"`. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xaml
-<views:BindablePropertyDemoGauge x:Name="Gauge" Level="{Binding Level}" ChangeCount="{Binding ChangeCount}" Summary="{Binding Summary}" />
+<views:BindablePropertyDemoGauge x:Name="Gauge" Level="{Binding Level}" ChangeCount="{Binding ChangeCount}" />
 ```
 
 > [!IMPORTANT]
@@ -112,12 +112,12 @@ To create the default yourself, name a method. The method must be `static object
 [BindableProperty(DefaultValueCreatorMethodName = nameof(CreateDefaultMargin))]
 public new partial Thickness Margin { get; set; }
 
-static object CreateDefaultMargin(BindableObject bindable) => Options.DefaultPopupSettings.Margin;
+static object CreateDefaultMargin(BindableObject bindable) => new Thickness(30);
 ```
 
 A creator must not return a static field or property that holds a mutable object. Every instance would share it, and [`MCTSG043`](diagnostics.md#mctsg043) reports it. Return a new instance, or a value type such as `Thickness`, which is copied.
 
-This is how the toolkit's `Popup` creates its default `Margin`. On the creator path, `MarginProperty.DefaultValue` is `default` for `Thickness`, because each instance gets its own value.
+The toolkit's `Popup` creates its default `Margin` the same way, from the popup defaults set in its options. On the creator path, `MarginProperty.DefaultValue` is `default` for `Thickness`, because each instance gets its own value.
 
 ## Read-only properties
 

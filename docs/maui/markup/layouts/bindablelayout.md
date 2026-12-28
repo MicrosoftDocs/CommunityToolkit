@@ -180,17 +180,17 @@ To pass the item itself as the parameter, see [Pass the whole item](../commands.
 
 ## Light and dark theme
 
-Set theme colors on the views of the item template:
+Set theme colors on the views of the item template. `TextColor` and `BackgroundColor` take a `light` and a `dark` value:
 
 ```csharp
 new VerticalStackLayout()
     .ItemTemplate(() => new Label()
-        .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black)
+        .TextColor(light: Colors.Black, dark: Colors.White)
+        .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black)
         .Bind(Label.TextProperty, static (Product product) => product.Name));
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

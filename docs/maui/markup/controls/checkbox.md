@@ -26,10 +26,9 @@ class SignInPage : ContentPage
             .Children(
                 new CheckBox()
                     .SemanticDescription("Remember me")
-                    .Bind(
+                    .BindTwoWay(
                         CheckBox.IsCheckedProperty,
-                        static (SignInViewModel vm) => vm.RememberMe,
-                        static (SignInViewModel vm, bool isChecked) => vm.RememberMe = isChecked),
+                        static (SignInViewModel vm) => vm.RememberMe),
 
                 new Label().Text("Remember me").FontSize(18).CenterVertical());
     }
@@ -70,10 +69,9 @@ class OptionsPage : ContentPage
             .Top()
             .Children(
                 new CheckBox()
-                    .Bind(
+                    .BindTwoWay(
                         CheckBox.IsCheckedProperty,
-                        static (AccountViewModel vm) => vm.RememberMe,
-                        static (AccountViewModel vm, bool isChecked) => vm.RememberMe = isChecked),
+                        static (AccountViewModel vm) => vm.RememberMe),
 
                 new Label()
                     .Text("Remember me")
@@ -87,21 +85,20 @@ The box follows the tap when the view model raises `PropertyChanged`.
 
 ## Bindings
 
-`Bind` connects `IsChecked` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `IsChecked` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new CheckBox()
-    .Bind(
-        CheckBox.IsCheckedProperty,
-        static (AccountViewModel vm) => vm.HasAcceptedTerms,
-        static (AccountViewModel vm, bool isChecked) => vm.HasAcceptedTerms = isChecked);
+    .BindTwoWay(CheckBox.IsCheckedProperty, static (AccountViewModel vm) => vm.HasAcceptedTerms);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The box changes when the view model raises `PropertyChanged`.
+The box changes when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `AccountViewModel` stands for your own view model. It must be the check box's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For a value that doesn't come from a view model, use `IsChecked`:
 
@@ -118,10 +115,7 @@ A `CheckBox` runs its `Command` each time `IsChecked` changes: when the box is c
 
 ```csharp
 new CheckBox()
-    .Bind(
-        CheckBox.IsCheckedProperty,
-        static (AccountViewModel vm) => vm.RememberMe,
-        static (AccountViewModel vm, bool isChecked) => vm.RememberMe = isChecked)
+    .BindTwoWay(CheckBox.IsCheckedProperty, static (AccountViewModel vm) => vm.RememberMe)
     .BindCommand(static (AccountViewModel vm) => vm.SavePreferenceCommand);
 ```
 
@@ -232,7 +226,7 @@ new CheckBox()
     .AppThemeBinding(CheckBox.ColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -311,8 +305,8 @@ new CheckBox()
 | ------------------- | ---- | ------------ |
 | `Color` | `Color` | `Color(Colors.SeaGreen)` |
 | `Command` | `ICommand` | `BindCommand(...)`, or `Command(saveCommand)` |
-| `CommandParameter` | `object` | `CommandParameter("newsletter")`, or `Command(saveCommand, "newsletter")` |
-| `IsChecked` | `bool` | `Bind(CheckBox.IsCheckedProperty, ...)`, or `IsChecked(true)` |
+| `CommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, `CommandParameter("newsletter")`, or `Command(saveCommand, "newsletter")` |
+| `IsChecked` | `bool` | `BindTwoWay(CheckBox.IsCheckedProperty, ...)`, or `IsChecked(true)` |
 
 ## Examples
 

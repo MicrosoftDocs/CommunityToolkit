@@ -29,10 +29,7 @@ class VolumePage : ContentPage
 
                 new Slider()
                     .SemanticDescription("Volume")
-                    .Bind(
-                        Slider.ValueProperty,
-                        static (VolumeViewModel vm) => vm.Volume,
-                        static (VolumeViewModel vm, double volume) => vm.Volume = volume));
+                    .BindTwoWay(Slider.ValueProperty, static (VolumeViewModel vm) => vm.Volume));
     }
 }
 
@@ -106,21 +103,22 @@ new VerticalStackLayout()
 
 ## Bindings
 
-`Bind` connects `Value` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `Value` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Slider()
-    .Bind(
-        Slider.ValueProperty,
-        static (PlayerViewModel vm) => vm.Volume,
-        static (PlayerViewModel vm, double volume) => vm.Volume = volume);
+    .BindTwoWay(Slider.ValueProperty, static (PlayerViewModel vm) => vm.Volume);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The slider moves when the view model raises `PropertyChanged`.
+The slider moves when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `PlayerViewModel` stands for your own view model. It must be the slider's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Volume`. Logic, such as `vm.Volume * 100`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To do more with the user's choice than save it, use `Bind` with [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
+Use `BindTwoWay` also for a slider that only shows a value, such as the position of a song. With `Bind` and `mode: BindingMode.OneWay`, the slider currently stops following the view model when `Minimum` or `Maximum` is bound, or after the user drags the slider ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 Set a fixed range with `Range` before you bind `Value`:
 
@@ -138,10 +136,7 @@ new Slider()
 ```csharp
 new Slider()
     .Bind(Slider.MaximumProperty, static (PlayerViewModel vm) => vm.Duration)
-    .Bind(
-        Slider.ValueProperty,
-        static (PlayerViewModel vm) => vm.Position,
-        static (PlayerViewModel vm, double position) => vm.Position = position);
+    .BindTwoWay(Slider.ValueProperty, static (PlayerViewModel vm) => vm.Position);
 ```
 
 The slider lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, such as for the next song, change `Duration` first.
@@ -261,7 +256,7 @@ new Slider()
     .AppThemeBinding(Slider.ThumbColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -284,7 +279,7 @@ new Slider()
 
 Give each value the type of its property.
 
-If you also bind `Value`, call `Style` before `Bind`. A style that sets `Maximum` or `Minimum` after `Bind` can currently come too late: the slider has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range on the slider itself, with `Range` before `Bind`.
+If you also bind `Value`, call `Style` before `BindTwoWay` or `Bind`. A style that sets `Maximum` or `Minimum` after `BindTwoWay` can currently come too late: the slider has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `BindTwoWay`. With such a style, set the range on the slider itself, with `Range` before `BindTwoWay` or `Bind`.
 
 To use the style for every slider of the app, add it in the constructor of your `App` class, after `InitializeComponent()`. It replaces the whole `Slider` style in the app template's *Styles.xaml*, including the disabled look:
 
@@ -347,7 +342,7 @@ new Slider()
 | `MinimumTrackColor` | `Color` | `MinimumTrackColor(Colors.SeaGreen)` |
 | `ThumbColor` | `Color` | `ThumbColor(Colors.SeaGreen)` |
 | `ThumbImageSource` | `ImageSource` | `ThumbImageSource("heart.png")` |
-| `Value` | `double` | `Bind(Slider.ValueProperty, ...)`, or `Value(0.5)` |
+| `Value` | `double` | `BindTwoWay(Slider.ValueProperty, ...)`, or `Value(0.5)` |
 
 ## Examples
 

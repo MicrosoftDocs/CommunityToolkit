@@ -2,7 +2,7 @@
 title: Apply a grayscale photo effect
 author: bijington
 description: Use CameraPhotoEffect and SkiaSharp to apply a grayscale filter to a still photo captured by CameraView.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Apply a grayscale photo effect
@@ -83,7 +83,7 @@ In *MainPage.xaml*, change the grid's `RowDefinitions` to `*,Auto,Auto,Auto,Auto
        HeightRequest="180" />
 ```
 
-In *MainPage.xaml.cs*, add `using System.IO;`. In `OnStartCameraClicked`, change the line that creates the camera to assign the effect instead of a scenario:
+In *MainPage.xaml.cs*, add `using System.IO;` next to `using CommunityToolkit.Maui.Views;`. In `OnStartCameraClicked`, change the line that creates the camera to assign the effect instead of a scenario:
 
 ```csharp
 camera = new CameraView { PhotoEffect = new GrayscalePhotoEffect() };
@@ -129,7 +129,7 @@ async void OnCaptureClicked(object? sender, EventArgs e)
 }
 ```
 
-In `OnStartCameraClicked`, enable `CaptureButton` inside the `if (isPageVisible)` block after `StartCameraPreview` completes. Disable it in `OnDisappearing`. The image source opens a fresh stream from the encoded bytes whenever the image control needs to load them.
+In `OnStartCameraClicked`, enable `CaptureButton` next to `Status.Text = "Camera ready.";`. Disable it in `OnDisappearing`. The image source opens a fresh stream from the encoded bytes whenever the image control needs to load them.
 
 ## Try it
 

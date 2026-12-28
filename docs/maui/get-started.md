@@ -2,7 +2,7 @@
 title: Getting Started with the .NET Multi-platform App UI (.NET MAUI) Community Toolkit
 author: bijington
 description: The toolkit is available as a set of NuGet packages that can be added to any existing or new .NET MAUI project.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Getting Started with the .NET Multi-platform App UI (.NET MAUI) Community Toolkit
@@ -18,6 +18,9 @@ The toolkit is available as a set of NuGet packages that can be added to any exi
 2. In the Solution Explorer panel, right click on your project name and select **Manage NuGet Packages**. Search for **CommunityToolkit.Maui**, and choose the desired NuGet Package from the list.
 
     ![Manage NuGet Packages...](images/get-started/manage-nuget.png "Right click on the solution and select 'Manage NuGet Packages...'")
+
+    > [!NOTE]
+    > `CommunityToolkit.Maui`, `CommunityToolkit.Maui.Camera` and `CommunityToolkit.Maui.MediaElement` need .NET MAUI 11.0.10 or later. If your new project still references 11.0.0, the restore fails with `NU1605`: add `<MauiVersion>11.0.20</MauiVersion>` (or a later version) to the first `PropertyGroup` of your project file.
 
 3. Choose the toolkit(s) that are most appropriate for your needs from the options below:
 
@@ -43,7 +46,7 @@ In order to use the toolkit correctly the `UseMauiCommunityToolkit` method must 
 var builder = MauiApp.CreateBuilder();
 builder
     .UseMauiApp<App>()
-    .UseMauiCommunityToolkit()
+    .UseMauiCommunityToolkit();
 ```
 
 To use the features of the toolkit please refer to the documentation pages for each specific feature.
@@ -70,7 +73,7 @@ In order to use the toolkit correctly the `UseMauiCommunityToolkitMarkup` method
 var builder = MauiApp.CreateBuilder();
 builder
     .UseMauiApp<App>()
-    .UseMauiCommunityToolkitMarkup()
+    .UseMauiCommunityToolkitMarkup();
 ```
 
 To use the features of the toolkit please refer to the documentation pages for each specific feature.
@@ -83,6 +86,8 @@ To use the features of the toolkit please refer to the documentation pages for e
 ### [MediaElement](#tab/CommunityToolkitMauiMediaElement)
 
 This package enables you to play audio and video in your .NET MAUI application.
+
+`MediaElement` needs Android 8.0 (API 26) or later. Set the Android `SupportedOSPlatformVersion` in your project file to `26.0`.
 
 **Package name:** `CommunityToolkit.Maui.MediaElement`
 
@@ -132,12 +137,15 @@ In order to use the `CameraView` correctly, the `UseMauiCommunityToolkitCamera` 
 var builder = MauiApp.CreateBuilder();
 builder
     .UseMauiApp<App>()
-    .UseMauiCommunityToolkitCamera()
+    .UseMauiCommunityToolkitCamera();
 ```
 
 To use the features of the toolkit please refer to the documentation pages for each specific feature.
 
 ----
+
+> [!NOTE]
+> `CommunityToolkit.Maui`, `CommunityToolkit.Maui.Camera` and `CommunityToolkit.Maui.MediaElement` each have an analyzer that fails the build when its setup call is missing from the method that calls `UseMauiApp`: `MCT001` (CommunityToolkit.Maui), `MCTC001` (Camera), `MCTME001` (MediaElement). Keep these calls in that method, also when you move other setup code into your own extension methods.
 
 ## Using the NuGet package(s)
 

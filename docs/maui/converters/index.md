@@ -2,7 +2,7 @@
 title: Converters - .NET MAUI Community Toolkit
 author: bijington
 description: The .NET MAUI Community Toolkit provides a collection of pre-built, reusable converters to make developers lives easier.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # .NET MAUI Converters
@@ -20,6 +20,8 @@ The following example passes the `de-DE` culture to a converter:
 ```xaml
 <Label Text="{Binding Value, Converter={StaticResource MathExpressionConverter}, ConverterParameter='x * 1.5', ConverterCulture=de-DE}" />
 ```
+
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 The page of a converter that uses the culture describes how it uses it.
 
@@ -41,6 +43,7 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable con
 | [`ColorToColorForTextConverter`](color-to-color-for-text-converter.md) | The `ColorToColorForTextConverter` is a one-way converter that allows users to convert an incoming `Color` to a monochrome value of either `Colors.Black` or `Colors.White` based on whether it is determined as being dark for the human eye. |
 | [`ColorToDegreeHueConverter`](color-to-degree-hue-converter.md) | The `ColorToDegreeHueConverter` is a one-way converter that allows users to convert an incoming `Color` to the **hue** component as a value between 0 and 360. |
 | [`ColorToGrayScaleColorConverter`](color-to-gray-scale-color-converter.md) | The `ColorToGrayScaleColorConverter` is a one-way converter that allows users to convert an incoming `Color` to a grayscale `Color`. |
+| [`ColorToHexArgbStringConverter`](color-to-hex-argb-string-converter.md) | The `ColorToHexArgbStringConverter` is a converter that allows users to convert a `Color` value binding to its ARGB hexadecimal `string` equivalent. |
 | [`ColorToHexRgbStringConverter`](color-to-hex-rgb-string-converter.md) | The `ColorToHexRgbStringConverter` is a converter that allows users to convert a `Color` value binding to its RGB hexadecimal `string` equivalent. |
 | [`ColorToHexRgbaStringConverter`](color-to-hex-rgba-string-converter.md) | The `ColorToHexRgbaStringConverter` is a converter that allows users to convert a `Color` value binding to its RGBA hexadecimal `string` equivalent. |
 | [`ColorToHslStringConverter`](color-to-hsl-string-converter.md) | The `ColorToHslStringConverter` is a one-way converter that allows users to convert a `Color` value binding to its HSL `string` equivalent. |
@@ -72,15 +75,16 @@ The .NET MAUI Community Toolkit provides a collection of pre-built, reusable con
 | [`IsStringNotNullOrWhiteSpaceConverter`](is-string-not-null-or-whitespace-converter.md) | The `IsStringNotNullOrWhiteSpaceConverter` is a one-way converter that returns a `bool` indicating whether the binding value is not null, not an `string.Empty` and does not contain whitespace characters only. |
 | [`IsStringNullOrEmptyConverter`](is-string-null-or-empty-converter.md) | The `IsStringNullOrEmptyConverter` is a one-way converter that returns a `bool` indicating whether the binding value is null or `string.Empty`. |
 | [`IsStringNullOrWhiteSpaceConverter`](is-string-null-or-whitespace-converter.md) | The `IsStringNullOrWhiteSpaceConverter` is a one-way converter that returns a `bool` indicating whether the binding value is null, `string.Empty` or contains whitespace characters only. |
-| [`ItemTappedEventArgsConverter`](item-tapped-eventargs-converter.md) | The `ItemTappedEventArgsConverter` is a converter that allows users to extract the Item value from an `ItemTappedEventArgs` object. It can subsequently be used in combination with [EventToCommandBehavior](../behaviors/event-to-command-behavior.md). |
+| [`ItemTappedEventArgsConverter`](item-tapped-eventargs-converter.md) (obsolete) | The `ItemTappedEventArgsConverter` is a converter that allows users to extract the Item value from an `ItemTappedEventArgs` object. It can subsequently be used in combination with [EventToCommandBehavior](../behaviors/event-to-command-behavior.md). |
 | [`ListToStringConverter`](list-to-string-converter.md) | The `ListToStringConverter` is a one-way converter that returns a concatenation of the members of a collection, using the specified separator between each member. |
 | [`MathExpressionConverter`](math-expression-converter.md) | The `MathExpressionConverter` is a converter that allows users to perform various math operations. |
 | [`MultiConverter`](multi-converter.md) | The `MultiConverter` converts an incoming value using all of the incoming converters in sequence. |
 | [`MultiMathExpressionConverter`](multi-math-expression-converter.md) | The `MultiMathExpressionConverter` is a converter that allows users to perform various math operations with multiple values through using a `MultiBinding`. |
-| [`SelectedItemEventArgsConverter`](selected-item-eventargs-converter.md) | The `SelectedItemEventArgsConverter` is a converter that allows users to extract the Item value from an `SelectedItemEventArgs` object. It can subsequently be used in combination with [EventToCommandBehavior](../behaviors/event-to-command-behavior.md). |
-| [`StateToBoolConverter`](state-to-bool-converter.md) | The `StateToBoolConverter` is a one-way converter that returns a `boolean` result based on whether the supplied value is of a specific `LayoutState`. |
+| [`SelectedItemEventArgsConverter`](selected-item-eventargs-converter.md) | The `SelectedItemEventArgsConverter` is a converter that allows users to extract the Item value from a `SelectedItemChangedEventArgs` object. It can subsequently be used in combination with [EventToCommandBehavior](../behaviors/event-to-command-behavior.md). |
+| [`StateToBooleanConverter`](state-to-bool-converter.md) | The `StateToBooleanConverter` is a one-way converter that returns a `boolean` result based on whether the supplied value is of a specific `LayoutState`. |
 | [`StringToListConverter`](string-to-list-converter.md) | The `StringToListConverter` is a one-way converter that returns a set of substrings by splitting the input string based on one or more separators. |
 | [`TextCaseConverter`](text-case-converter.md) | The `TextCaseConverter` is a one-way converter that allows users to convert the casing of an incoming `string` type binding. The `Type` property is used to define what kind of casing will be applied to the string. |
+| [`TimeSpanToSecondsConverter`](time-span-to-seconds-converter.md) | The `TimeSpanToSecondsConverter` is a converter that allows users to convert a `TimeSpan` to a `double` number of seconds and back. |
 | [`VariableMultiValueConverter`](variable-multi-value-converter.md) | The `VariableMultiValueConverter` is a converter that allows users to convert `bool` values via a `MultiBinding` to a single `bool`. |
 
 ## Create a .NET MAUI Community Toolkit Converter
@@ -92,49 +96,55 @@ The .NET MAUI Community Toolkit provides type safe implementations of the `IValu
 The `BaseConverter` class provides developers with the ability to define the incoming value type and also the outgoing value type for an `IValueConverter` implementation that supports a two-way binding. The following example shows how to create a converter that will convert a `bool` value to `Colors.Green` if `true` and `Colors.Red` if `false`.
 
 ```csharp
+using System.Globalization;
+using CommunityToolkit.Maui.Converters;
+
 public class BoolToColorConverter : BaseConverter<bool, Color>
 {
     public override Color DefaultConvertReturnValue { get; set; } = Colors.Orange;
 
     public override bool DefaultConvertBackReturnValue { get; set; } = false;
 
-    public override string ConvertFrom(bool value, CultureInfo? culture)
+    public override Color ConvertFrom(bool value, CultureInfo? culture)
     {
         return value ? Colors.Green : Colors.Red;
     }
 
-    public override int ConvertBackTo(Color value, CultureInfo? culture)
+    public override bool ConvertBackTo(Color value, CultureInfo? culture)
     {
         return value == Colors.Green;
     }
 }
 ```
 
-The `DefaultConvertReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertFrom` method.
+The `DefaultConvertReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertFrom` method when `ShouldSuppressExceptionsInConverters` is `true`.
 
-The `DefaultConvertBackReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertBackTo` method.
+The `DefaultConvertBackReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertBackTo` method when `ShouldSuppressExceptionsInConverters` is `true`.
 
 > [!WARNING]
-> The converter will throw an `ArgumentException` if either the incoming or outgoing values are not of the expected type. The throwing of exceptions can be disabled by setting [CommunityToolkit.Maui.Options](../options.md)`.ShouldSuppressExceptionsInConverters` to `false`.
+> The converter will throw an `ArgumentException` if either the incoming or outgoing values are not of the expected type. The throwing of exceptions can be disabled by setting [CommunityToolkit.Maui.Options](../options.md)`.ShouldSuppressExceptionsInConverters` to `true`.
 
 ### One way converter
 
 The `BaseConverterOneWay` class provides developers with the ability to define the incoming value type and also the outgoing value type for an `IValueConverter` implementation that supports a one-way binding. The following example shows how to create a converter that will convert a `bool` value to `Colors.Green` if `true` and `Colors.Red` if `false`.
 
 ```csharp
+using System.Globalization;
+using CommunityToolkit.Maui.Converters;
+
 public class BoolToColorConverter : BaseConverterOneWay<bool, Color>
 {
-    public override Color DefaultConvertReturnValue { get; set; } = Colors.Orange
+    public override Color DefaultConvertReturnValue { get; set; } = Colors.Orange;
 
-    public override string ConvertFrom(bool value, CultureInfo? culture)
+    public override Color ConvertFrom(bool value, CultureInfo? culture)
     {
         return value ? Colors.Green : Colors.Red;
     }
 }
 ```
 
-The `DefaultConvertReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertFrom` method.
+The `DefaultConvertReturnValue` will be used by the base implementation and returned if an exception is thrown inside the `ConvertFrom` method when `ShouldSuppressExceptionsInConverters` is `true`.
 
 > [!WARNING]
-> The converter will throw an `ArgumentException` if either the incoming or outgoing values are not of the expected type. The throwing of exceptions can be disabled by setting [CommunityToolkit.Maui.Options](../options.md)`.ShouldSuppressExceptionsInConverters` to `false`.
+> The converter will throw an `ArgumentException` if either the incoming or outgoing values are not of the expected type. The throwing of exceptions can be disabled by setting [CommunityToolkit.Maui.Options](../options.md)`.ShouldSuppressExceptionsInConverters` to `true`.
 > The converter will throw a `NotSupportedException` if used in a two-way binding.

@@ -25,7 +25,7 @@ To build without platform warnings (CA1416), mark your effect `[SupportedOSPlatf
 
 Override the hook of each platform you target.
 
-- **Android.** The toolkit calls `CreateRenderEffect()` on the main thread when the viewfinder starts showing the effect, and again after each `InvalidatePreviewEffect()` call. Keep it fast. Return a new `RenderEffect` from each call: the toolkit disposes the returned .NET object after it hands the native effect to the viewfinder. While an effect is set, the viewfinder draws through a `TextureView`. Setting the first effect while the preview runs makes the preview blink once.
+- **Android.** The toolkit calls `CreateRenderEffect()` on the main thread when the viewfinder starts showing the effect, and again after each `InvalidatePreviewEffect()` call. Keep it fast. Return a new `RenderEffect` from each call: the toolkit disposes the returned .NET object after it hands the native effect to the viewfinder. While an effect is set, the viewfinder draws through a `TextureView`. When the viewfinder drew through a `SurfaceView` before, setting the first effect while the preview runs makes the preview blink once.
 - **iOS and Mac Catalyst.** The toolkit calls `ApplyPreviewEffect` on the main thread for each drawn frame (up to 30 frames per second). The frame is borrowed: don't keep it after the method returns.
 
 ```csharp

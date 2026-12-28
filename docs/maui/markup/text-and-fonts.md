@@ -16,11 +16,11 @@ class AboutPage : ContentPage
 {
     public AboutPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .CenterVertical()
+            .Children(
                 new Label()
                     .Text("Weather Today")
                     .Font(family: "OpenSansSemibold", size: 28)
@@ -33,11 +33,7 @@ class AboutPage : ContentPage
                     .Text("Data is updated every hour.")
                     .Italic()
                     .FontSize(12)
-                    .TextCenterHorizontal()
-            }
-        }
-        .Padding(24)
-        .CenterVertical();
+                    .TextCenterHorizontal());
     }
 }
 ```
@@ -53,12 +49,12 @@ Each method returns the control, so you can chain them.
 | Methods | Work on |
 | ------- | ------- |
 | `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
-| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `TimePicker` |
-| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor`, and `Span` |
+| `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `SwipeItem`, `TimePicker` |
+| `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem`, and `Span` |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
 
-On a `MenuItem`, `ToolbarItem` or `SwipeItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`.
+On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor` and the font methods compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the font methods throw it.
 
 On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
 
@@ -88,15 +84,15 @@ new Label().Bind(Label.TextProperty, static (ProfileViewModel vm) => vm.Name);
 new Label().Text("Overdue").TextColor(Colors.Red);
 ```
 
-A text color must show on the background in the light and the dark theme. To set one color for each theme, use `AppThemeBinding`:
+A text color must show on the background in the light and the dark theme. To set one color for each theme, pass a `light` and a `dark` value:
 
 ```csharp
 new Label()
     .Text("Total")
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](theming.md).
+`PlaceholderColor` takes a `light` and a `dark` value too. On a `SearchHandler`, both methods take only one color. For more, see [Light and dark theme](theming.md).
 
 To give parts of one text their own color or font, use the spans of a `Label`, see [FormattedText](controls/label.md#formattedtext). A `Span` has no `TextColor` method. Set the property in the braces:
 
@@ -110,6 +106,14 @@ new Span { Text = "Sale", TextColor = Colors.Red };
 
 ```csharp
 new Label().Text("Summary").FontSize(20);
+```
+
+For a different size on each platform or type of device, see [Platform differences](platform-differences.md):
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label().Text("Summary").FontSize(OnPlatform(18.0, iOS: 20));
 ```
 
 ## Bold
@@ -314,7 +318,7 @@ You can find these methods in action in the [.NET MAUI Community Toolkit Markup 
 
 ## API
 
-You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs) for text alignment.
+You can find the source code for these methods on GitHub: [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for text and fonts, and the [source generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/Emitter/TextAlignmentEmitter.cs) for text alignment.
 
 ## See also
 

@@ -1,7 +1,7 @@
 ---
 title: Colors, visibility and transforms in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Set the background, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
+description: Set the background, shadow, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
 ms.date: 12/25/2026
 ---
 
@@ -16,10 +16,8 @@ class ProductPage : ContentPage
 {
     public ProductPage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
+        Content = new Grid()
+            .Children(
                 new Image()
                     .Source("photo.png")
                     .Row(0)
@@ -36,9 +34,7 @@ class ProductPage : ContentPage
                     .BackgroundColor(Colors.DarkRed)
                     .Padding(16, 8)
                     .Rotation(-12)
-                    .Center()
-            }
-        };
+                    .Center());
     }
 }
 ```
@@ -79,28 +75,52 @@ For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundCol
 
 ### Colors for the light and dark theme
 
-`AppThemeBinding` sets one value for each theme. Give both values the type of the property:
+`BackgroundColor` and `Background` also take a value for the light theme and one for the dark theme:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
+
+new Label()
+    .Text("Premium", Colors.White)
+    .Background(
+        light: new SolidColorBrush(Colors.Purple),
+        dark: new SolidColorBrush(Colors.DeepPink));
 ```
 
-For more, see [Light and dark theme](theming.md).
+For every other value, use `AppThemeBinding`. For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray:
 
 ```csharp
-new Button
-{
-    CornerRadius = 8,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f }
-}
-.Text("Pay", Colors.White)
-.BackgroundColor(Colors.DarkGreen);
+new Button { CornerRadius = 8 }
+    .Text("Pay", Colors.White)
+    .BackgroundColor(Colors.DarkGreen)
+    .Shadow(Colors.Gray, offsetX: 4, offsetY: 4, opacity: 0.8);
 ```
+
+Only the first value is required. It's a color or a `SolidColorBrush`. .NET MAUI supports no other brush for a shadow.
+
+| Parameter | What it sets | Default |
+| --------- | ------------ | ------- |
+| `offsetX` | How far the shadow moves to the right | 0 |
+| `offsetY` | How far the shadow moves down | 0 |
+| `radius` | How blurred the shadow is | 10 |
+| `opacity` | From 0 (invisible) to 1 (solid) | 1 |
+
+You can also create the `Shadow` yourself and pass it:
+
+```csharp
+Shadow cardShadow = new() { Brush = Colors.Gray, Offset = new Point(0, 4), Opacity = 0.8f };
+
+new Border().BackgroundColor(Colors.White).Shadow(cardShadow);
+```
+
+`Shadow(null)` removes a shadow, and so does a color or brush that is `null`.
+
+A shadow follows what the view draws. On iOS, a `Border` without a background casts a shadow only around its content, such as its text. Give a card a background.
 
 ## Visibility and input
 
@@ -149,7 +169,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, set `CascadeInputTransparent = false` in the braces.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
 
 ## Drawing order and clip
 
@@ -158,10 +178,9 @@ On a layout, it also applies to the views in the layout. To keep those views usa
 Views that overlap are drawn in the order that you add them. `ZIndex` changes that order: a view with a higher number is drawn on top:
 
 ```csharp
-new Grid
-{
-    Children =
-    {
+new Grid()
+    .Center()
+    .Children(
         new Label()
             .Text("New", Colors.White)
             .BackgroundColor(Colors.DarkRed)
@@ -175,10 +194,7 @@ new Grid
             .Source("photo.png")
             .Size(150, 100)
             .Row(0)
-            .Column(0)
-    }
-}
-.Center();
+            .Column(0));
 ```
 
 ### Clip
@@ -196,6 +212,17 @@ new Image()
 ```
 
 For rounded corners around a view, you can also use a [`Border`](controls/border.md).
+
+### IsClippedToBounds
+
+`IsClippedToBounds(true)` on a layout cuts off everything that its views draw outside the layout. Here, the photo is enlarged, but it stays inside the grid:
+
+```csharp
+new Grid()
+    .Size(160, 90)
+    .IsClippedToBounds(true)
+    .Children(new Image().Source("photo.png").Row(0).Column(0).Scale(1.5));
+```
 
 ## Transforms
 
@@ -255,10 +282,12 @@ new Image().Source("heart.png").ScaleY(2);
 
 ### Translation
 
-`TranslationX` moves a view to the side and `TranslationY` moves it up or down. Positive values move it to the right and down:
+`TranslationX` moves a view to the side and `TranslationY` moves it up or down. `Translation` sets both. Positive values move the view to the right and down:
 
 ```csharp
-new Label().Text("Nudged").TranslationX(12).TranslationY(-4);
+new Label().Text("Nudged").Translation(12, -4);
+
+new Label().Text("Lower").TranslationY(8);
 ```
 
 ### Anchor
@@ -279,7 +308,7 @@ You can find `Opacity` and `BackgroundColor` in action in the [.NET MAUI Communi
 
 ## API
 
-You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`.
+You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. The [source generator](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup.SourceGenerators) creates the color methods with two values.
 
 ## See also
 

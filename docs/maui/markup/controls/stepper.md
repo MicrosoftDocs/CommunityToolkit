@@ -20,11 +20,11 @@ class BookingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            ColumnDefinitions = Columns.Define(Star, Auto),
-            Children =
-            {
+        Content = new Grid()
+            .ColumnDefinitions(Star, Auto)
+            .Padding(24)
+            .Top()
+            .Children(
                 new Label().FontSize(18).Row(0).Column(0).CenterVertical()
                     .Bind(
                         Label.TextProperty,
@@ -33,12 +33,9 @@ class BookingPage : ContentPage
 
                 new Stepper { Maximum = 12, Minimum = 1 }
                     .Row(0).Column(1)
-                    .Bind(
+                    .BindTwoWay(
                         Stepper.ValueProperty,
-                        static (BookingViewModel vm) => vm.Guests,
-                        static (BookingViewModel vm, int guests) => vm.Guests = guests)
-            }
-        }.Padding(24).Top();
+                        static (BookingViewModel vm) => vm.Guests));
     }
 }
 
@@ -77,53 +74,55 @@ The order matters. `Minimum` can't be above `Maximum` at any moment, and a value
 A `Stepper` shows only its two buttons, so show the value in a label. To do that without a view model, bind the label to the stepper itself. `Assign` keeps the stepper in a variable, and `source` makes it the source of the binding:
 
 ```csharp
-new HorizontalStackLayout
-{
-    new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
+new HorizontalStackLayout()
+    .Children(
+        new Stepper { Maximum = 10 }.CenterVertical().Assign(out Stepper stepper),
 
-    new Label().CenterVertical().Bind(
-        Label.TextProperty,
-        static (Stepper control) => control.Value,
-        source: stepper,
-        stringFormat: "{0} items")
-};
+        new Label().CenterVertical().Bind(
+            Label.TextProperty,
+            static (Stepper control) => control.Value,
+            source: stepper,
+            stringFormat: "{0} items"));
 ```
 
 ## Bindings
 
-`Bind` connects `Value` to a property of the view model. The second lambda saves the user's choice:
+`BindTwoWay` connects `Value` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Stepper()
-    .Bind(
-        Stepper.ValueProperty,
-        static (CartViewModel vm) => vm.Quantity,
-        static (CartViewModel vm, int quantity) => vm.Quantity = quantity);
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The stepper's value changes when the view model raises `PropertyChanged`.
+The stepper's value changes when the view model raises `PropertyChanged`.
 
 `Value` is a `double`. The property of the view model can be a `double` or an `int`.
 
 In this sample and the next ones, `CartViewModel` stands for your own view model. It must be the stepper's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Quantity`. Logic, such as `vm.Quantity + 1`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
 
-`Maximum` can come from the view model too. Bind it first, and use the `SetBinding` method of .NET MAUI for `Value`. It also saves the user's choice. With `Bind`, the stepper currently has a wrong value when `Maximum` changes ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)):
+To do more with the user's choice than save it, use `Bind` with [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
+Don't use `Bind` with `mode: BindingMode.OneWay` for `Value`: the stepper currently stops following the view model when `Minimum` or `Maximum` is bound, or after the user taps one of its buttons ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
+
+`Maximum` can come from the view model too. Bind it before `Value`:
 
 ```csharp
 new Stepper()
     .Bind(Stepper.MaximumProperty, static (CartViewModel vm) => vm.Stock)
-    .Invoke(static stepper => stepper.SetBinding(
-        Stepper.ValueProperty,
-        static (CartViewModel vm) => vm.Quantity));
+    .BindTwoWay(Stepper.ValueProperty, static (CartViewModel vm) => vm.Quantity);
 ```
+
+The stepper lowers a value above `Maximum` and writes the lowered value to the view model. So when both change, change `Stock` first.
+
+When your view model limits the number, set `Maximum` too. For the reason, see [When the view model changes the value](../bindings.md#when-the-view-model-changes-the-value).
 
 For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `Invoke` gives you the stepper, so you can subscribe in the same chain:
+A `Stepper` raises `ValueChanged` when `Value` changes, whether the user, your code or a binding changes it. `OnValueChanged` adds a handler and returns the stepper:
 
 ```csharp
 class FontSizePage : ContentPage
@@ -132,17 +131,12 @@ class FontSizePage : ContentPage
 
     public FontSizePage()
     {
-        Content = new VerticalStackLayout
-        {
-            preview,
-            new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
-                .Invoke(stepper => stepper.ValueChanged += HandleFontSizeChanged)
-        }.Padding(24);
-    }
-
-    void HandleFontSizeChanged(object? sender, ValueChangedEventArgs e)
-    {
-        preview.FontSize = e.NewValue;
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                preview,
+                new Stepper { Maximum = 40, Minimum = 10, Value = 16 }
+                    .OnValueChanged(e => preview.FontSize = e.NewValue));
     }
 }
 ```
@@ -197,14 +191,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The stepper changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The stepper changes when the theme changes:
 
 ```csharp
 new Stepper()
-    .AppThemeBinding(Stepper.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -227,7 +221,7 @@ new Stepper()
 
 Give each value the type of its property. List `Maximum` before `Minimum`, as in the braces.
 
-If you also bind `Value`, call `Style` before `Bind`. When a style changes `Maximum` or `Minimum` after `Bind`, the stepper currently has a wrong value ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)). A style in the `Resources` of a page is also applied after `Bind`. With such a style, set the range in the braces of the stepper.
+If you also bind `Value`, call `Style` before `BindTwoWay` or `Bind`. A style that sets `Maximum` or `Minimum` after `BindTwoWay` can currently come too late: the stepper has then already moved the value into its old range and written it to the view model ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). A style in the `Resources` of a page is also applied after `BindTwoWay`. With such a style, set the range in the braces of the stepper.
 
 To use the style for every stepper of the app, add it in the constructor of your `App` class, after `InitializeComponent()`:
 
@@ -283,7 +277,7 @@ For more, see [Accessibility](../accessibility.md).
 | `Increment` | `double` | `new Stepper { Increment = 5 }` |
 | `Maximum` | `double` | `new Stepper { Maximum = 20 }` |
 | `Minimum` | `double` | `new Stepper { Minimum = 1 }` |
-| `Value` | `double` | `Bind(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
+| `Value` | `double` | `BindTwoWay(Stepper.ValueProperty, ...)`, or `new Stepper { Value = 2 }` |
 
 ## Examples
 

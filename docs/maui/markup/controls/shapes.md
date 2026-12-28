@@ -19,29 +19,21 @@ class ActivityPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label().Text("Steps this week").FontSize(20).Bold(),
                 new Polyline { Stroke = Colors.SeaGreen, StrokeThickness = 4 }
                     .Size(300, 100)
                     .Start()
                     .Bind(Polyline.PointsProperty, static (ActivityViewModel vm) => vm.Steps),
                 new Line { X2 = 300, Stroke = Colors.Gray, StrokeThickness = 1 },
-                new HorizontalStackLayout
-                {
-                    Spacing = 8,
-                    Children =
-                    {
+                new HorizontalStackLayout()
+                    .Spacing(8)
+                    .Children(
                         new Ellipse { Fill = Colors.SeaGreen }.Size(12).CenterVertical(),
-                        new Label().Text("Daily steps")
-                    }
-                }
-            }
-        };
+                        new Label().Text("Daily steps")));
     }
 }
 
@@ -172,7 +164,7 @@ new Ellipse()
 
 In this sample and the next ones, `ContactViewModel` stands for your own view model. It must be the shape's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsOnline` or `vm.Contact.IsOnline`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.IsOnline` or `vm.Contact.IsOnline`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 To draw new data in a `Polygon` or a `Polyline`, bind `PointsProperty` to a `PointCollection`, as in the first sample.
 
@@ -303,7 +295,7 @@ new Rectangle()
     .AppThemeBinding(Rectangle.FillProperty, Colors.Gainsboro, Colors.DarkSlateGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -371,6 +363,8 @@ new Ellipse { Fill = Colors.SeaGreen }
     .SemanticDescription("Online")
     .AutomationId("OnlineMarker");
 ```
+
+When the shape is only decoration, hide it from screen readers with `HideFromScreenReader()`.
 
 `AutomationId` is the name that UI tests use to find the shape. For more, see [Accessibility](../accessibility.md).
 

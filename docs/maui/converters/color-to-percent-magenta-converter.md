@@ -2,7 +2,7 @@
 title: ColorToPercentMagentaConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToPercentMagentaConverter is a one way converter that allows users to convert an incoming Color to the magenta component as a value between 0 and 1."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToPercentMagentaConverter
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToPercentMagentaConverter`
 
 #### Using the ColorToPercentMagentaConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToPercentMagentaConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToPercentMagentaConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToPercentMagentaConverter` can be used as follows in XAML:
 The `ColorToPercentMagentaConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToPercentMagentaConverterPage : ContentPage
 {
     public ColorToPercentMagentaConverterPage()
@@ -63,9 +69,8 @@ class ColorToPercentMagentaConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToPercentMagentaConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToPercentMagentaConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToPercentMagentaConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToPercentMagentaConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToPercentMagentaConverterPage : ContentPage
                 new Label()
                     .Text("The magenta component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToPercentMagentaConverter())

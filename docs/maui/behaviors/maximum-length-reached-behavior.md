@@ -2,7 +2,7 @@
 title: MaxLengthReachedBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The MaxLengthReachedBehavior is a behavior that allows the user to trigger an action when a user has reached the maximum length allowed on an InputView."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # MaxLengthReachedBehavior
@@ -26,15 +26,16 @@ Additionally it is possible to dismiss the keyboard when the maximum length is r
 
 #### Using the MaxLengthReachedBehavior
 
-The `MaxLengthReachedBehavior` can be used as follows in XAML:
+The `MaxLengthReachedBehavior` can be used as follows in XAML. In the samples, `MaxLengthReachedCommand` is an `ICommand` property of your view model:
 
 ```xaml
 <ContentPage 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
     x:Class="CommunityToolkit.Maui.Sample.Pages.Behaviors.MaxLengthReachedBehaviorPage"
-    x:Name="Page">
+    x:DataType="vm:ViewModel">
 
     <Entry Placeholder="Start typing until MaxLength is reached..."
            MaxLength="100"
@@ -42,7 +43,7 @@ The `MaxLengthReachedBehavior` can be used as follows in XAML:
         <Entry.Behaviors>
             <toolkit:MaxLengthReachedBehavior
                 BindingContext="{Binding Path=BindingContext, Source={x:Reference MaxLengthEntry}, x:DataType=Entry}"
-                Command="{Binding Source={x:Reference Page}, Path=BindingContext.MaxLengthReachedCommand, x:DataType=ContentPage}" />
+                Command="{Binding MaxLengthReachedCommand}" />
         </Entry.Behaviors>
     </Entry>
 
@@ -54,11 +55,14 @@ The `MaxLengthReachedBehavior` can be used as follows in XAML:
 The `MaxLengthReachedBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 
 class MaxLengthReachedBehaviorPage : ContentPage
 {
-    public MaxLengthReachedBehaviorPage()
+    public MaxLengthReachedBehaviorPage(ViewModel viewModel)
     {
+        BindingContext = viewModel;
+
         var entry = new Entry
         {
             Placeholder = "Start typing until MaxLength is reached...",
@@ -68,8 +72,8 @@ class MaxLengthReachedBehaviorPage : ContentPage
         var behavior = new MaxLengthReachedBehavior();
         behavior.SetBinding(
             MaxLengthReachedBehavior.CommandProperty,
-            static (MaxLengthReachedBehaviorViewModel vm) => vm.MaxLengthReachedCommand,
-            source: this.BindingContext);
+            static (ViewModel vm) => vm.MaxLengthReachedCommand,
+            source: viewModel);
 
         entry.Behaviors.Add(behavior);
 
@@ -83,12 +87,15 @@ class MaxLengthReachedBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class MaxLengthReachedBehaviorPage : ContentPage
 {
-    public MaxLengthReachedBehaviorPage()
+    public MaxLengthReachedBehaviorPage(ViewModel viewModel)
     {
+        BindingContext = viewModel;
+
         Content = new Entry
         {
             Placeholder = "Start typing until MaxLength is reached...",
@@ -97,7 +104,7 @@ class MaxLengthReachedBehaviorPage : ContentPage
             new MaxLengthReachedBehavior()
             .Bind(MaxLengthReachedBehavior.CommandProperty,
                 getter: static (ViewModel vm) => vm.MaxLengthReachedCommand,
-                source: this.BindingContext));
+                source: viewModel));
     }
 }
 ```

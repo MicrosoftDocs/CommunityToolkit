@@ -1,8 +1,8 @@
 ---
 title: SetFocusOnEntryCompletedBehavior - .NET MAUI Community Toolkit
 author: bijington
-description: "The SetFocusOnEntryCompletedBehavior is a Behavior that allows the user to validate a given text depending on specified parameters."
-ms.date: 05/18/2022
+description: "The SetFocusOnEntryCompletedBehavior is a Behavior that gives focus to a specified VisualElement when an Entry is completed."
+ms.date: 12/25/2026
 ---
 
 # SetFocusOnEntryCompletedBehavior
@@ -53,6 +53,8 @@ The `SetFocusOnEntryCompletedBehavior` can be used as follows in XAML:
 The `SetFocusOnEntryCompletedBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class SetFocusOnEntryCompletedBehaviorPage : ContentPage
 {
     public SetFocusOnEntryCompletedBehaviorPage()
@@ -85,6 +87,7 @@ class SetFocusOnEntryCompletedBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this behavior in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class SetFocusOnEntryCompletedBehaviorPage : ContentPage
@@ -97,11 +100,11 @@ class SetFocusOnEntryCompletedBehaviorPage : ContentPage
             Children = 
             {
                 new Entry { ReturnType = ReturnType.Next }
-                    .Assign(out var firstName)
+                    .Assign(out Entry firstName)
                     .Placeholder("Entry 1 (Tap `Next` on the keyboard when finished)"),
 
                 new Entry()
-                    .Assign(out var lastName)
+                    .Assign(out Entry lastName)
             }
         };
 
@@ -116,4 +119,4 @@ You can find an example of this behavior in action in the [.NET MAUI Community T
 
 ## API
 
-You can find the source code for `SetFocusOnEntryCompletedBehavior` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Behaviors/SetFocusOnEntryCompletedBehavior.cs).
+You can find the source code for `SetFocusOnEntryCompletedBehavior` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Behaviors/AttachedBehaviors/SetFocusOnEntryCompletedBehavior.shared.cs).

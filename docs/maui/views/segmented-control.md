@@ -2,7 +2,7 @@
 title: SegmentedControl - .NET MAUI Community Toolkit
 author: StephaneDelcroix
 description: "The SegmentedControl shows a horizontal row of mutually exclusive text segments, of which at most one is selected."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # SegmentedControl
@@ -36,7 +36,7 @@ The `SegmentedControl` adds no dependency to your app.
 The following example shows a `SegmentedControl` with segments declared in XAML.
 
 ```xml
-<toolkit:SegmentedControl SelectedIndex="0">
+<toolkit:SegmentedControl SelectedIndex="0" VerticalOptions="Start">
     <toolkit:SegmentedControl.Segments>
         <x:Array Type="{x:Type x:String}">
             <x:String>Day</x:String>
@@ -47,14 +47,15 @@ The following example shows a `SegmentedControl` with segments declared in XAML.
 </toolkit:SegmentedControl>
 ```
 
-The following example binds the segments and the selection to a view model. `SelectedIndex` binds `TwoWay` by default, so the segment the user selects updates `SelectedModeIndex`.
+The following example binds the segments and the selection to a view model. `SelectedIndex` binds `TwoWay` by default, so the segment the user selects updates `SelectedModeIndex`. The view model has a `string[]` property `Modes` and an `int` property `SelectedModeIndex`. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xml
 <toolkit:SegmentedControl Segments="{Binding Modes}"
                           SelectedIndex="{Binding SelectedModeIndex}"
-                          TextColor="DarkSlateGray"
+                          TextColor="{AppThemeBinding Light=DarkSlateGray, Dark=LightGray}"
                           SelectedTextColor="White"
-                          SelectedSegmentColor="MediumPurple" />
+                          SelectedSegmentColor="MediumPurple"
+                          VerticalOptions="Start" />
 ```
 
 ### C#
@@ -68,7 +69,8 @@ var segmentedControl = new SegmentedControl
 {
     Segments = ["Day", "Week", "Month"],
     SelectedIndex = 0,
-    SelectedSegmentColor = Colors.MediumPurple
+    SelectedSegmentColor = Colors.MediumPurple,
+    VerticalOptions = LayoutOptions.Start
 };
 
 segmentedControl.SelectionChanged += (sender, e) =>

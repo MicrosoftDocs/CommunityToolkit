@@ -2,7 +2,7 @@
 title: LazyView - .NET MAUI Community Toolkit
 author: kphillpotts
 description: The LazyView control allows you to delay the initialization of a View.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # LazyView
@@ -23,10 +23,10 @@ The `LazyView` control allows you to delay the initialization of a `View`. You n
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="CommunityToolkit.Maui.Sample.Pages.Views.LazyViewPage"
-    xmlns:local="clr-namespace:CommunityToolkit.Maui.Sample.Pages.Views.LazyView"
+    xmlns:local="clr-namespace:MyProject"
     Title="Lazy View">
 
-    <StackLayout>
+    <StackLayout Padding="20">
         <toolkit:LazyView x:Name="LazyUserAction" x:TypeArguments="local:LazyTestView" />
         <Button Text="Load View Now" Clicked="LoadLazyView_Clicked" />
     </StackLayout>
@@ -34,14 +34,43 @@ The `LazyView` control allows you to delay the initialization of a `View`. You n
 </ContentPage>
 ```
 
+`LazyTestView` is a `View` of your own. It needs a public parameterless constructor, because the `LazyView` creates it.
+
 In your code behind, you can make the view load by calling the `LoadViewAsync` method.
 
 ```csharp
-async void LoadLazyView_Clicked(object sender, EventArgs e)
+async void LoadLazyView_Clicked(object? sender, EventArgs e)
 {
     await LazyUserAction.LoadViewAsync();
 }
 ```
+
+## Custom loading
+
+To do your own work while the view loads, derive from `LazyView`. Override `LoadViewAsync`, set `Content`, and call `SetHasLazyViewLoaded(true)`. This example shows an `ActivityIndicator` while it waits:
+
+```csharp
+using CommunityToolkit.Maui.Views;
+
+namespace MyProject;
+
+public partial class CustomLazyView<TView> : LazyView where TView : View, new()
+{
+    public override async ValueTask LoadViewAsync(CancellationToken token = default)
+    {
+        Content = new ActivityIndicator { IsRunning = true, HorizontalOptions = LayoutOptions.Center };
+
+        // Replace this delay with your own loading work
+        await Task.Delay(3000, token);
+
+        Content = new TView { BindingContext = BindingContext };
+
+        SetHasLazyViewLoaded(true);
+    }
+}
+```
+
+In XAML, use `local:CustomLazyView` in place of `toolkit:LazyView`, with the same `x:TypeArguments`.
 
 ## Properties
 

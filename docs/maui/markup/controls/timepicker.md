@@ -60,13 +60,32 @@ Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker),
 new TimePicker { Format = "HH:mm" };
 ```
 
-On Windows, a format with `H` shows 24 hours. Every other format, also the default, shows 12 hours with AM and PM. On Mac Catalyst, `Format` has no effect.
+On Windows, a format with `H` shows 24 hours. Every other format, also the default, currently shows 12 hours. In languages without AM and PM, such as German, 19:05 then shows as `7 05 .` and 7:05 as `7 05` ([dotnet/maui#42474](https://github.com/dotnet/maui/issues/42474)). To show the short time of the user's region there too, set its format on Windows only:
+
+```csharp
+using System.Globalization;
+
+var reminderTimePicker = new TimePicker();
+
+if (OperatingSystem.IsWindows())
+{
+    reminderTimePicker.Format = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
+}
+```
+
+On Android, write exactly `HH:mm` for 24 hours. With `H:mm`, the time picker shows 24 hours, but the clock that it opens currently has AM and PM ([dotnet/maui#42477](https://github.com/dotnet/maui/issues/42477)). On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
 `Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. `null` means that no time is chosen, also when it comes from the view model.
 
 To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently has no effect ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+
+On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](https://github.com/dotnet/maui/issues/42478)). The issue links to a handler that corrects this, which you can copy into your app. Without it:
+
+- `IsOpen` stays `true` after the user closes the clock. To open the clock again, set `IsOpen` to `false` and then to `true`.
+- `IsOpen = false` raises `Closed`, but doesn't close an open clock.
+- `Opened` and `Closed` aren't raised when the user opens or closes the clock.
 
 ## Bindings
 

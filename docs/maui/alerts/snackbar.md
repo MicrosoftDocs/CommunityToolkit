@@ -2,7 +2,7 @@
 title: Snackbar - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Snackbar is a timed alert that appears at the bottom of the screen by default."
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # Snackbar
@@ -27,13 +27,15 @@ To display `Snackbar` you need to create it, using the static method `Make`:
 
 ```csharp
 using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
+using Font = Microsoft.Maui.Font;
 
 CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
 var snackbarOptions = new SnackbarOptions
 {
     BackgroundColor = Colors.Red,
-    TextColor = Colors.Green,
+    TextColor = Colors.White,
     ActionButtonTextColor = Colors.Yellow,
     CornerRadius = new CornerRadius(10),
     Font = Font.SystemFontOfSize(14),
@@ -43,7 +45,7 @@ var snackbarOptions = new SnackbarOptions
 
 string text = "This is a Snackbar";
 string actionButtonText = "Click Here to Dismiss";
-Action action = async () => await DisplayAlert("Snackbar ActionButton Tapped", "The user has tapped the Snackbar ActionButton", "OK");
+Action action = async () => await DisplayAlertAsync("Snackbar ActionButton Tapped", "The user has tapped the Snackbar ActionButton", "OK");
 TimeSpan duration = TimeSpan.FromSeconds(3);
 
 var snackbar = Snackbar.Make(text, action, actionButtonText, duration, snackbarOptions);
@@ -51,16 +53,16 @@ var snackbar = Snackbar.Make(text, action, actionButtonText, duration, snackbarO
 await snackbar.Show(cancellationTokenSource.Token);
 ```
 
-When calling `Snackbar.Make()`, its parameter `string text` is required. All other parameters are optional.
+When calling `Snackbar.Make()`, its parameter `string message` is required. All other parameters are optional. `duration` defaults to 3 seconds and `actionButtonText` to "OK".
 
 The following screenshot shows the resulting Snackbar:
 # [Android](#tab/snackbar-preview-android)
 
-![Screenshot of a Snackbar on Android](../images/alerts/snackbar-android.gif "Snackbar on Android")
+![A red Snackbar on Android with white text and a yellow action button below it. It appears at the bottom of the screen and disappears after three seconds.](../images/alerts/snackbar-android.gif "Snackbar on Android")
 
 # [iOS](#tab/snackbar-preview-ios)
 
-![Screenshot of a Snackbar on iOS](../images/alerts/snackbar-ios.gif "Snackbar on iOS")
+![A red Snackbar on iOS with white text and a yellow action button. It appears at the bottom of the screen and disappears after three seconds.](../images/alerts/snackbar-ios.gif "Snackbar on iOS")
 
 ---
 

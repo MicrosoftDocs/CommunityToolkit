@@ -2,7 +2,7 @@
 title: ByteArrayToImageSourceConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ByteArrayToImageSourceConverter is a converter that allows the user to convert an incoming value from a byte array and returns an ImageSource."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ByteArrayToImageSourceConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method returns the supplied `ImageSource` `value` converted to
 
 #### Using the ByteArrayToImageSourceConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `byte[]` property named `DotNetBotImageByteArray`.
+
 The `ByteArrayToImageSourceConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ByteArrayToImageSourceConverterPage">
 
     <ContentPage.Resources>
@@ -44,23 +48,26 @@ The `ByteArrayToImageSourceConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![The .NET bot on a rocket: the image that the byte array contains.](../images/converters/byte-array-to-image-source-converter-image.png)
+
 ### C#
 
 The `ByteArrayToImageSourceConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ByteArrayToImageSourceConverterPage : ContentPage
 {
     public ByteArrayToImageSourceConverterPage()
     {
         var image = new Image();
 
-    image.SetBinding(
-        Image.SourceProperty,
-        new Binding(
+        image.SetBinding(
+            Image.SourceProperty,
             static (ViewModel vm) => vm.DotNetBotImageByteArray,
             mode: BindingMode.OneWay,
-            converter: new ByteArrayToImageSourceConverter()));
+            converter: new ByteArrayToImageSourceConverter());
 
         Content = image;
     }
@@ -72,6 +79,7 @@ class ByteArrayToImageSourceConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ByteArrayToImageSourceConverterPage : ContentPage
@@ -79,7 +87,7 @@ class ByteArrayToImageSourceConverterPage : ContentPage
     public ByteArrayToImageSourceConverterPage()
     {
         Content = new Image()
-            .Bind(
+            .Bind<Image, ViewModel, byte[], ImageSource>(
                 Image.SourceProperty,
                 static (ViewModel vm) => vm.DotNetBotImageByteArray,
                 mode: BindingMode.OneWay,

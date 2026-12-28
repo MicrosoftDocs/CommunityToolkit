@@ -11,10 +11,31 @@ Each obsolete API reports a warning that names what to use instead. The APIs on 
 
 | ID | Obsolete | Use instead |
 | -- | -------- | ----------- |
+| [MCTM101](#MCTM101) | `AppThemeColorBinding` | `TextColor(light, dark)` and other color methods, or `AppThemeBinding` |
 | [MCTM102](#MCTM102) | Text alignment calls by class name, such as `TextAlignmentExtensions_Label.TextCenter(label)` | `label.TextCenter()` |
 | [MCTM103](#MCTM103) | Text alignment methods for `EntryCell` | An `Entry` in a `CollectionView` |
 
-`#pragma warning disable CS0618` and `<NoWarn>CS0618</NoWarn>` don't hide these two warnings. Use their own ids.
+`#pragma warning disable CS0618` and `<NoWarn>CS0618</NoWarn>` don't hide these warnings. Use their own ids.
+
+<a id="MCTM101"></a>
+
+## MCTM101
+
+`AppThemeColorBinding` sets a color for the light theme and one for the dark theme. Use the color method with two values. For a property without such a method, use `AppThemeBinding`, which takes the same arguments:
+
+| Instead of | Write |
+| ---------- | ----- |
+| `AppThemeColorBinding(Label.TextColorProperty, light, dark)` | `TextColor(light, dark)` |
+| `AppThemeColorBinding(RefreshView.RefreshColorProperty, light, dark)` | `AppThemeBinding(RefreshView.RefreshColorProperty, light, dark)` |
+
+```csharp
+new Label().TextColor(light: Colors.Black, dark: Colors.White);
+
+new RefreshView()
+    .AppThemeBinding(RefreshView.RefreshColorProperty, Colors.Black, Colors.LightGray);
+```
+
+The code fix **Use AppThemeBinding** changes one call or all of them. See [Light and dark theme](theming.md).
 
 <a id="MCTM102"></a>
 
@@ -53,5 +74,6 @@ new CollectionView()
 
 ## See also
 
+- [Light and dark theme](theming.md)
 - [Generate methods for any control](generate-markup-extensions.md)
 - [Text and fonts in C# Markup](text-and-fonts.md#text-alignment)

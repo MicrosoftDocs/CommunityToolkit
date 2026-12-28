@@ -60,6 +60,9 @@ These methods set the size that you ask for. The layout can give a view a differ
 | `MinHeight(44)` | `MinimumHeightRequest` |
 | `MinWidth(120)` | `MinimumWidthRequest` |
 | `MinSize(120, 44)` | `MinimumWidthRequest` and `MinimumHeightRequest` |
+| `MaxHeight(320)` | `MaximumHeightRequest` |
+| `MaxWidth(480)` | `MaximumWidthRequest` |
+| `MaxSize(480, 320)` | `MaximumWidthRequest` and `MaximumHeightRequest` |
 
 ### Height
 
@@ -113,11 +116,33 @@ new Button().Text("+").MinSize(44);
 new Button().Text("Save").MinSize(120, 44);
 ```
 
-There's no method for the largest size. Set `MaximumWidthRequest` and `MaximumHeightRequest` in the braces:
+### MaxHeight
+
+`MaxHeight` sets `MaximumHeightRequest`, the largest height:
 
 ```csharp
-new Entry { MaximumWidthRequest = 400 };
+new Editor().MaxHeight(200);
 ```
+
+### MaxWidth
+
+`MaxWidth` sets `MaximumWidthRequest`, the largest width. For example, a form stays narrow on a tablet:
+
+```csharp
+new Entry().MaxWidth(400);
+```
+
+### MaxSize
+
+`MaxSize` sets the largest width and height. With one value, both are the same:
+
+```csharp
+new Image().Source("photo.png").MaxSize(400, 300);
+
+new Image().Source("dotnet_bot.png").MaxSize(64);
+```
+
+A view has no largest size until you set one.
 
 ## Margin and padding
 
@@ -125,10 +150,12 @@ The margin is the space around a view. The padding is the space between the edge
 
 ### Margin
 
-`Margin` sets the space around a view. With two values, the first is for the left and right, and the second for the top and bottom. Pages have no margin.
+`Margin` sets the space around a view. With two values, the first is for the left and right, and the second for the top and bottom. With four values, they're for the left, top, right and bottom, as in XAML. Pages have no margin.
 
 ```csharp
 new Label().Text("Total").Margin(16, 8);
+
+new Label().Text("Total").Margin(0, 8, 0, 0);
 
 new Label().Text("Total").Margin(new Thickness(16));
 ```
@@ -143,10 +170,12 @@ new Label().Text("Total").Margins(left: 16, top: 8);
 
 ### Padding
 
-`Padding` takes one `Thickness`, or a horizontal and a vertical value. `Paddings` sets the sides that you name, and every other side to 0:
+`Padding` takes one `Thickness`, a horizontal and a vertical value, or the left, top, right and bottom. `Paddings` sets the sides that you name, and every other side to 0:
 
 ```csharp
 new Button().Text("Save").Padding(24, 12);
+
+new Button().Text("Next").Padding(16, 8, 24, 8);
 
 new Label().Text("Total").Paddings(bottom: 20);
 ```
@@ -278,7 +307,7 @@ new BoxView { Color = Colors.Gray }.Width(1).FillVertical();
 `Center` centers the view in both directions:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }.Center();
+new ActivityIndicator().IsRunning(true).Center();
 ```
 
 ### Fill
@@ -287,6 +316,19 @@ new ActivityIndicator { IsRunning = true }.Center();
 
 ```csharp
 new CollectionView().Fill();
+```
+
+### HorizontalOptions and VerticalOptions
+
+`HorizontalOptions` and `VerticalOptions` take a `LayoutOptions` value. Use them for a value that your code computes. For a fixed value, the methods above are shorter.
+
+```csharp
+new Border()
+    .HorizontalOptions(DeviceInfo.Idiom == DeviceIdiom.Phone
+        ? LayoutOptions.Fill
+        : LayoutOptions.Center);
+
+new Label().Text("Total").VerticalOptions(LayoutOptions.Start);
 ```
 
 ## LeftToRight
@@ -386,6 +428,21 @@ new Grid()
 ```
 
 To move, turn or scale a view without changing the layout, see [Colors, visibility and transforms](appearance.md).
+
+## Different values for each platform or device
+
+`OnPlatform` and `OnIdiom` choose a value for the current platform or type of device. They work in every method on this page that takes a value:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Button()
+    .Text("Save")
+    .Height(OnPlatform(44.0, android: 48))
+    .Margin(OnIdiom(8, tablet: 24));
+```
+
+For more, see [Platform differences](platform-differences.md).
 
 ## Examples
 

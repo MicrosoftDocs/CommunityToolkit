@@ -2,7 +2,7 @@
 title: HeartbeatAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The HeartbeatAnimation beats a VisualElement twice like a heart and then lets it relax.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # HeartbeatAnimation
@@ -28,7 +28,7 @@ For use within XAML the `HeartbeatAnimation` must be used in conjunction with th
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `HeartbeatAnimation` must be used in conjunction with th
 </ContentPage>
 ```
 
+![The label "Tap this Label" grows and shrinks twice, like a heartbeat.](../images/animations/heartbeat-animation.gif)
+
 ### C#
 
 The `HeartbeatAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

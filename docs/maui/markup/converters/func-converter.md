@@ -106,7 +106,8 @@ A `FuncConverter` converts one value. To make one value from several, use a [`Fu
 The first lambda, `convert`, makes the value for the control. For a control that the user changes, add the second lambda, `convertBack`. It makes the value for the view model:
 
 ```csharp
-new Slider { Maximum = 120 }
+new Slider()
+    .Range(0, 120)
     .Bind(
         Slider.ValueProperty,
         BindingBase.Create(
@@ -117,7 +118,7 @@ new Slider { Maximum = 120 }
                 convertBack: static minutes => TimeSpan.FromMinutes(minutes))));
 ```
 
-Both lambdas are optional, but give the ones that the binding needs. `BindingBase.Create` binds the value of an input control, such as `Slider.Value` or `Entry.Text`, in both directions, also without `BindingMode.TwoWay`. Without `convertBack`, such a binding sets the property of your view model to 0, `false` or `null` as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
+Both lambdas are optional, but give the ones that the binding needs. `BindingBase.Create` binds the value of an input control, such as `Switch.IsToggled` or `Entry.Text`, in both directions, also without `BindingMode.TwoWay`. Without `convertBack`, such a binding sets the property of your view model to 0, `false` or `null` as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
 
 ## FuncConverter&lt;TSource, TDest, TParam>
 

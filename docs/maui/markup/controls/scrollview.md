@@ -44,7 +44,7 @@ class TermsViewModel
 
 ![The heading Terms of use above a long numbered list that continues below the screen](../../images/markup/scrollview-terms.png)
 
-Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new ScrollView`. [Properties](#properties) lists the scroll view's own properties.
+Each method returns the [`ScrollView`](xref:Microsoft.Maui.Controls.ScrollView), so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new ScrollView`. [Properties](#properties) lists the scroll view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -221,14 +221,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The scroll view changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The scroll view changes when the theme changes:
 
 ```csharp
 new ScrollView()
-    .AppThemeBinding(ScrollView.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

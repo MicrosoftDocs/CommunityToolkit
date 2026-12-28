@@ -211,7 +211,8 @@ class NotificationsPage : ContentPage
 {
     public NotificationsPage()
     {
-        Content = new Switch { IsToggled = true }
+        Content = new Switch()
+            .IsToggled(true)
             .Center()
             .OnToggled(e => Title = e.Value ? "Notifications are on" : "Notifications are off");
     }

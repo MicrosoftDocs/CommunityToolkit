@@ -26,10 +26,9 @@ class BirthdayPage : ContentPage
                 new Label().Text("Date of birth").Bold(),
 
                 new DatePicker { Format = "dd MMM yyyy", MaximumDate = DateTime.Today }
-                    .Bind(
+                    .BindTwoWay(
                         DatePicker.DateProperty,
-                        static (BirthdayViewModel vm) => vm.Birthday,
-                        static (BirthdayViewModel vm, DateTime? date) => vm.Birthday = date),
+                        static (BirthdayViewModel vm) => vm.Birthday),
 
                 new Button()
                     .Text("Save", Colors.White)
@@ -61,6 +60,15 @@ new DatePicker { MinimumDate = DateTime.Today, MaximumDate = DateTime.Today.AddD
 
 The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the range moves to the nearest limit, and a two-way binding writes the new date to the view model. A `MinimumDate` later than the `MaximumDate` is ignored, and so is a `MaximumDate` earlier than the `MinimumDate`.
 
+On Windows, the date picker currently changes some dates when the page opens. A two-way binding writes the new date to the view model:
+
+- A date before January 1 of the year 100 years ago, such as a date of birth in 1920, becomes that January 1, also with an earlier `MinimumDate` ([dotnet/maui#42469](https://github.com/dotnet/maui/issues/42469)). The issue shows a workaround.
+- A date with the `Kind` `Utc` moves one day back in time zones behind UTC ([dotnet/maui#42470](https://github.com/dotnet/maui/issues/42470)). Use a date with the `Kind` `Unspecified`.
+
+Don't use `DateTime.MinValue` as `MinimumDate`: on Windows, it currently crashes the app in time zones ahead of UTC ([dotnet/maui#42468](https://github.com/dotnet/maui/issues/42468)).
+
+If you bind `MinimumDate` or `MaximumDate`, a date that nobody edited can currently change when your page switches to another item, also in the view model ([dotnet/maui#42473](https://github.com/dotnet/maui/issues/42473)). Set the page's `BindingContext` to `null` before the switch, and set it again afterwards.
+
 ## Date format
 
 `Format` is a [standard](/dotnet/standard/base-types/standard-date-and-time-format-strings) or [custom](/dotnet/standard/base-types/custom-date-and-time-format-strings) .NET date format string. The default, `d`, shows the short date of the user's region. This format shows a date such as 12 Mar 2027:
@@ -69,7 +77,12 @@ The defaults are January 1, 1900, and December 31, 2100. A `Date` outside the ra
 new DatePicker { Format = "dd MMM yyyy" };
 ```
 
-`D` shows the long date on Android and iOS, but only the day of the week on Windows. On Mac Catalyst, `Format` has no effect.
+Some formats currently look wrong:
+
+- On Windows, `D` shows only the day of the week, commas disappear, and a format such as `ddd dd/MM/yyyy` shows a wrong date ([dotnet/maui#30154](https://github.com/dotnet/maui/issues/30154)). Formats such as `yyyy-MM-dd` and `dd.MM.yyyy` are right.
+- On iOS, a format with `/` shows the names of days and months in English in every language ([dotnet/maui#42475](https://github.com/dotnet/maui/issues/42475)). Use spaces instead, such as `ddd d MMM yyyy`, which is also right on Windows.
+
+On Mac Catalyst, `Format` has no effect.
 
 ## Selection
 
@@ -79,34 +92,32 @@ To open or close the calendar from code, keep the date picker in a field with [`
 
 ## Bindings
 
-A date picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Date` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new DatePicker()
-    .Bind(
-        DatePicker.DateProperty,
-        static (BookingViewModel vm) => vm.CheckIn,
-        static (BookingViewModel vm, DateTime? date) => vm.CheckIn = date);
+    .BindTwoWay(DatePicker.DateProperty, static (BookingViewModel vm) => vm.CheckIn);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The date picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The date picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
-`Date` is a `DateTime?`, so give the view model property the same type.
+`Date` is a `DateTime?`, so give the view model property the same type. A date picker has no time of day, so the binding sets the time in your property to midnight.
 
 In this sample and the next ones, `BookingViewModel` stands for your own view model. It must be the date picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `DateOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `DateOnly?`:
 
 ```csharp
 new DatePicker()
-    .Bind(
+    .BindTwoWay(
         DatePicker.DateProperty,
         static (BookingViewModel vm) => vm.CheckOut,
-        static (BookingViewModel vm, DateOnly? day) => vm.CheckOut = day,
         convert: static (DateOnly? day) => day?.ToDateTime(TimeOnly.MinValue),
         convertBack: static (DateTime? date) =>
             date is DateTime value ? DateOnly.FromDateTime(value) : null);
 ```
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `DatePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
@@ -158,6 +169,8 @@ new DatePicker()
 
 On Mac Catalyst, .NET MAUI currently ignores the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)). Set no background color there, or the date can be hard to read in the dark theme.
 
+On Android and iOS, `TextColor(null)` currently keeps the color that was set before ([dotnet/maui#42476](https://github.com/dotnet/maui/issues/42476)). To go back to the normal color, set the normal color in a [style](../styles.md) and call `ClearValue(DatePicker.TextColorProperty)`.
+
 For more, see [Colors, visibility and transforms](../appearance.md).
 
 ## Size and margin
@@ -195,15 +208,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A date picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A date picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new DatePicker()
-    .AppThemeBinding(DatePicker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(DatePicker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -276,7 +289,7 @@ new DatePicker()
 | `DatePicker` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
 | `CharacterSpacing` | `double` | `new DatePicker { CharacterSpacing = 1 }` |
-| `Date` | `DateTime?` | `Bind(...)`, or `new DatePicker { Date = new DateTime(2027, 3, 12) }` |
+| `Date` | `DateTime?` | `BindTwoWay(...)`, or `new DatePicker { Date = new DateTime(2027, 3, 12) }` |
 | `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
 | `FontAutoScalingEnabled` | `bool` | `new DatePicker { FontAutoScalingEnabled = false }` |
 | `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
@@ -285,7 +298,7 @@ new DatePicker()
 | `IsOpen` | `bool` | `new DatePicker { IsOpen = true }` |
 | `MaximumDate` | `DateTime?` | `new DatePicker { MaximumDate = DateTime.Today }` |
 | `MinimumDate` | `DateTime?` | `new DatePicker { MinimumDate = DateTime.Today }` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 
 ## Examples
 

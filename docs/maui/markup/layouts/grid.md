@@ -32,14 +32,12 @@ class LoginPage : ContentPage
                 new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
                 new Entry { Keyboard = Keyboard.Email }
                     .Row(Row.Email).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Email,
-                        static (LoginViewModel vm, string? text) => vm.Email = text ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
                 new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
                 new Entry { Keyboard = Keyboard.Numeric }
                     .Row(Row.Code).Column(Column.Input)
-                    .Bind(Entry.TextProperty, static (LoginViewModel vm) => vm.Code,
-                        static (LoginViewModel vm, string? text) => vm.Code = text ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Code),
 
                 new Button()
                     .Text("Sign in")
@@ -60,7 +58,7 @@ class LoginViewModel
 
 ![A login form with the labels Email and Code beside their fields and a blue Sign in button below them](../../images/markup/grid-login.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new Grid`. [Properties](#properties) lists the grid's own properties.
+Each method returns the view, so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the grid's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -403,7 +401,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. When you set the background, also set the color of the text on it:
+`BackgroundColor` and `TextColor` take a `light` and a `dark` value. When you set the background, also set the color of the text on it:
 
 ```csharp
 new Grid()
@@ -411,12 +409,12 @@ new Grid()
         new Label()
             .Text("Balance: $250")
             .Row(0).Column(0)
-            .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White))
+            .TextColor(light: Colors.Black, dark: Colors.White))
     .Padding(16)
-    .AppThemeBinding(Grid.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

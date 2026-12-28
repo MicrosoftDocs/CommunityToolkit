@@ -146,22 +146,18 @@ new CarouselView()
 
 ## Current item
 
-`CurrentItem` is the item on screen, and `Position` is its index. To know which one the user swiped to, bind one of them and pass a second lambda, the setter. Without it, the user's swipe doesn't reach the view model:
+`CurrentItem` is the item on screen, and `Position` is its index. To know which one the user swiped to, bind one of them with `BindTwoWay`:
 
 ```csharp
 new CarouselView()
-    .Bind(
+    .BindTwoWay(
         CarouselView.CurrentItemProperty,
-        static (TravelViewModel vm) => vm.CurrentPlace,
-        static (TravelViewModel vm, Place? place) => vm.CurrentPlace = place);
+        static (TravelViewModel vm) => vm.CurrentPlace);
 ```
 
 ```csharp
 new CarouselView()
-    .Bind(
-        CarouselView.PositionProperty,
-        static (TravelViewModel vm) => vm.PlaceIndex,
-        static (TravelViewModel vm, int index) => vm.PlaceIndex = index);
+    .BindTwoWay(CarouselView.PositionProperty, static (TravelViewModel vm) => vm.PlaceIndex);
 ```
 
 The carousel moves when the view model changes the value and raises `PropertyChanged`. To set the item or the index once, without a binding, use `CurrentItem` or `Position`.
@@ -226,7 +222,7 @@ new CarouselView()
 
 In this sample and the next ones, `TravelViewModel` stands for your own view model. It must be the carousel's binding context: set it as the `BindingContext` of the page.
 
-The lambda must name a property, such as `vm.Places` or `vm.Trip.Places`. Logic, such as `vm.Places.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Places` or `vm.Trip.Places`. Logic, such as `vm.Places.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. `BindTwoWay` also needs `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -236,10 +232,9 @@ Bind `CurrentItemChangedCommand` to run a command when the user swipes to anothe
 
 ```csharp
 new CarouselView()
-    .Bind(
+    .BindTwoWay(
         CarouselView.CurrentItemProperty,
-        static (TravelViewModel vm) => vm.CurrentPlace,
-        static (TravelViewModel vm, Place? place) => vm.CurrentPlace = place)
+        static (TravelViewModel vm) => vm.CurrentPlace)
     .Bind(
         CarouselView.CurrentItemChangedCommandProperty,
         static (TravelViewModel vm) => vm.ShowPlaceCommand);
@@ -347,14 +342,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The carousel changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The carousel changes when the theme changes:
 
 ```csharp
 new CarouselView()
-    .AppThemeBinding(CarouselView.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -400,7 +395,7 @@ new CarouselView()
 
 | `CarouselView` property | Type | In C# Markup |
 | ----------------------- | ---- | ------------ |
-| `CurrentItem` | `object` | `CurrentItem(...)`, or `Bind(CarouselView.CurrentItemProperty, ...)` |
+| `CurrentItem` | `object` | `CurrentItem(...)`, or `BindTwoWay(CarouselView.CurrentItemProperty, ...)` |
 | `CurrentItemChangedCommand` | `ICommand` | `CurrentItemChangedCommand(...)`, or `Bind(CarouselView.CurrentItemChangedCommandProperty, ...)` |
 | `CurrentItemChangedCommandParameter` | `object` | `CurrentItemChangedCommandParameter("places")` |
 | `EmptyView` | `object` | `EmptyView("No places yet")` |
@@ -418,7 +413,7 @@ new CarouselView()
 | `ItemTemplate` | `DataTemplate` | `ItemTemplate(...)`, `ItemTemplateSelector(...)` |
 | `Loop` | `bool` | `Loop(false)` |
 | `PeekAreaInsets` | `Thickness` | `PeekAreaInsets(new Thickness(40, 0))` |
-| `Position` | `int` | `Position(2)`, or `Bind(CarouselView.PositionProperty, ...)` |
+| `Position` | `int` | `Position(2)`, or `BindTwoWay(CarouselView.PositionProperty, ...)` |
 | `PositionChangedCommand` | `ICommand` | `PositionChangedCommand(...)`, or `Bind(CarouselView.PositionChangedCommandProperty, ...)` |
 | `PositionChangedCommandParameter` | `object` | `PositionChangedCommandParameter("places")` |
 | `RemainingItemsThreshold` | `int` | `RemainingItemsThreshold(2)` |

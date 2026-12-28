@@ -2,7 +2,7 @@
 title: ColorToByteRedConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToByteRedConverter is a one way converter that allows users to convert an incoming Color to the red component as a value between 0 and 255."
-ms.date: 04/15/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToByteRedConverter
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToByteRedConverter` to dis
 
 #### Using the ColorToByteRedConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToByteRedConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToByteRedConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToByteRedConverter` can be used as follows in XAML:
 The `ColorToByteRedConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToByteRedConverterPage : ContentPage
 {
     public ColorToByteRedConverterPage()
@@ -63,9 +69,8 @@ class ColorToByteRedConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToByteRedConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToByteRedConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToByteRedConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToByteRedConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToByteRedConverterPage : ContentPage
                 new Label()
                     .Text("The red component is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToByteRedConverter())

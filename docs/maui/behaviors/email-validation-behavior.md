@@ -2,7 +2,7 @@
 title: EmailValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The EmailValidationBehavior is a Behavior that allows users to determine whether or not text input is a valid e-mail address."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # EmailValidationBehavior
@@ -61,6 +61,8 @@ The `EmailValidationBehavior` can be used as follows in XAML:
 The `EmailValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class EmailValidationBehaviorPage : ContentPage
 {
     public EmailValidationBehaviorPage()
@@ -100,6 +102,7 @@ class EmailValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class EmailValidationBehaviorPage : ContentPage
@@ -130,14 +133,18 @@ The following screenshot shows the resulting EmailValidationBehavior on Android:
 | `RegexOptions` | `RegexOptions` | Provides enumerated values to use to set regular expression options. |
 | `RegexPattern` | `string` | The regular expression pattern which the value will have to match before it will be allowed. |
 
+[!INCLUDE [text decoration flags](../includes/text-decoration-flags.md)]
+
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]
 
 ## Methods
 
 | Method  |Description  |
 |---------|---------|
-| EmailRegex (static) | A `GeneratedRegex` to match an input is a valid email address. |
-| EmailDomainRegex (static) | A `GeneratedRegex` to match the domain of an email address. |
+| EmailRegex (protected static) | A `GeneratedRegex` to match an input is a valid email address. |
+| EmailDomainRegex (protected static) | A `GeneratedRegex` to match the domain of an email address. |
+
+You can use these methods in a class that derives from `EmailValidationBehavior`.
 
 ## Examples
 

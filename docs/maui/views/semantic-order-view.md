@@ -2,7 +2,7 @@
 title: SemanticOrderView - .NET MAUI Community Toolkit
 author: bijington
 description: The SemanticOrderView provides the ability to control the order of VisualElements for screen readers on Android, iOS and Mac Catalyst, and the keyboard Tab order on Windows, to improve the Accessibility of an application.
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # SemanticOrderView
@@ -18,15 +18,17 @@ The following example shows how the `SemanticOrderView` can change the order in 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
     x:Class="CommunityToolkit.Maui.Sample.Pages.Views.SemanticOrderViewPage"
+    x:DataType="vm:ViewModel"
     Title="Semantic Order View">
     <ContentPage.Content>
         <toolkit:SemanticOrderView x:Name="SemanticOrderView">
-            <Grid RowDefinitions="2*,*">
+            <Grid RowDefinitions="2*,*" Padding="20">
                 
-                <Label x:Name="DescriptionLabel" Text="{Binding Description}" />
+                <Label x:Name="DescriptionLabel" Grid.Row="0" Text="{Binding Description}" />
 
-                <Label x:Name="TitleLabel" Text="{Binding Title}" FontSize="30" />
+                <Label x:Name="TitleLabel" Grid.Row="1" Text="{Binding Title}" FontSize="30" />
 
             </Grid>
         </toolkit:SemanticOrderView>
@@ -34,10 +36,13 @@ The following example shows how the `SemanticOrderView` can change the order in 
 </ContentPage>
 ```
 
+In this example, `ViewModel` has two `string` properties, `Title` and `Description`.
+
 To overcome that, in the code behind file we can change the order that will be used by the device's screen reader as follows:
 
 ```csharp
 using System.Collections.Generic;
+using MyLittleApp.ViewModels;
 
 namespace CommunityToolkit.Maui.Sample.Pages.Views;
 
@@ -46,6 +51,8 @@ public partial class SemanticOrderViewPage : ContentPage
     public SemanticOrderViewPage()
     {
         InitializeComponent();
+
+        BindingContext = new ViewModel();
 
         this.SemanticOrderView.ViewOrder = new List<View> { TitleLabel, DescriptionLabel };
     }

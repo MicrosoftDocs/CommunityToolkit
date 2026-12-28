@@ -2,7 +2,7 @@
 title: ColorToInverseColorConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToInverseColorConverter is a one way converter that allows users to convert an incoming Color to its inverse."
-ms.date: 03/24/2022
+ms.date: 12/25/2026
 ---
 
 # ColorToInverseColorConverter
@@ -31,7 +31,8 @@ The `ColorToInverseColorConverter` can be used as follows in XAML:
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             x:Class="CommunityToolkit.Maui.Sample.Pages.Converters. ColorToInverseColorConverterPage">
+             x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToInverseColorConverterPage"
+             BackgroundColor="Navy">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -40,28 +41,40 @@ The `ColorToInverseColorConverter` can be used as follows in XAML:
     </ContentPage.Resources>
 
     <Label Text="This Text is the inverse of the Background"
-           TextColor="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BackgroundColor, Converter={StaticResource ColorToInverseColorConverter}}" />
+           TextColor="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BackgroundColor, x:DataType=ContentPage, Converter={StaticResource ColorToInverseColorConverter}}"
+           Padding="20"
+           VerticalOptions="Center" />
 
 </ContentPage>
 ```
+
+![Light yellow text on the dark blue background of the page.](../images/converters/color-to-inverse-color-converter-navy.png)
 
 ### C#
 
 The `ColorToInverseColorConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToInverseColorConverterPage : ContentPage
 {
     public ColorToInverseColorConverterPage()
     {
-        var label = new Label { Text = "This Text is the inverse of the Background" };
+        BackgroundColor = Colors.Navy;
+
+        var label = new Label
+        {
+            Text = "This Text is the inverse of the Background",
+            Padding = 20,
+            VerticalOptions = LayoutOptions.Center
+        };
 
         label.SetBinding(
             Label.TextColorProperty,
-            new Binding(
-                static (ContentPage page) => page.BackgroundColor,
-                converter: new ColorToInverseColorConverter(),
-                source: this));
+            static (ContentPage page) => page.BackgroundColor,
+            converter: new ColorToInverseColorConverter(),
+            source: this);
 
         Content = label;
     }
@@ -73,18 +86,23 @@ class ColorToInverseColorConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToInverseColorConverterPage : ContentPage
 {
     public ColorToInverseColorConverterPage()
     {
+        BackgroundColor = Colors.Navy;
+
         Content = new Label { Text = "This Text is the inverse of the Background" }
-            .Bind(
+            .Bind<Label, ContentPage, Color, Color>(
                 Label.TextColorProperty,
                 getter: static (ContentPage page) => page.BackgroundColor,
                 converter: new ColorToInverseColorConverter(),
-                source: this);
+                source: this)
+            .Padding(20)
+            .CenterVertical();
     }
 }
 ```

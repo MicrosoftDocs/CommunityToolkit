@@ -37,10 +37,7 @@ class SignInPage : ContentPage
 
                 new Entry { Keyboard = Keyboard.Email }
                     .Placeholder("Email address")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (SignInViewModel vm) => vm.Email,
-                        static (SignInViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
 
                 new Button()
                     .Text("Sign in", Colors.White)
@@ -61,7 +58,7 @@ class SignInViewModel
 
 - Each method, such as `Text` or `Height`, sets something and returns the control, so you can chain the methods.
 - Properties without a method, such as `Keyboard`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
-- [`Bind`](bindings.md) connects a control to your view model. The first lambda reads the value, and the second one writes what the user types.
+- [`BindTwoWay`](bindings.md#two-way-binding) connects a control to your view model. It shows the value, and writes back what the user types. For a value that the user doesn't change, such as the text of a label, use [`Bind`](bindings.md).
 - [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
 
 C# Markup works on every platform that .NET MAUI supports. You can write some pages with C# Markup and others in XAML. With [.NET Hot Reload](dotnet-hot-reload.md), you can change a page while the app runs. To see the change, open the page again, or add a hot reload handler that does it for you.
@@ -138,6 +135,7 @@ These tables show what you can set with C# Markup, and which method does it. Som
 A few methods need one more line at the top of the file:
 
 - `Left`, `Right`, `TextLeft` and `TextRight`: `using CommunityToolkit.Maui.Markup.LeftToRight;`, or [`RightToLeft`](size-and-position.md#righttoleft) for a language that reads from right to left
+- `OnPlatform`, `OnIdiom` and `StaticResource<T>`: `using static CommunityToolkit.Maui.Markup.MarkupValues;`
 - `Auto`, `Star`, `Stars`, `Repeat`, `All`, `Last`, `Rows.Define` and `Columns.Define`: `using static CommunityToolkit.Maui.Markup.GridRowsColumns;`
 
 A .NET MAUI property that isn't in the tables has no method. See [Set a property that has no method](assign-and-invoke.md#set-a-property-that-has-no-method). For the properties of your own controls and controls of other libraries, see [Generate methods for any control](generate-markup-extensions.md).
@@ -162,12 +160,14 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | ------ | ------------------ | ------------ | ---- |
 | Width and height | `WidthRequest`, `HeightRequest` | `Width`, `Height`, `Size` | [Size, margin and position](size-and-position.md) |
 | Smallest width and height | `MinimumWidthRequest`, `MinimumHeightRequest` | `MinWidth`, `MinHeight`, `MinSize` | [Size, margin and position](size-and-position.md) |
+| Largest width and height | `MaximumWidthRequest`, `MaximumHeightRequest` | `MaxWidth`, `MaxHeight`, `MaxSize` | [Size, margin and position](size-and-position.md) |
 | Space around a view | `Margin` | `Margin`, `Margins` | [Size, margin and position](size-and-position.md) |
 | Space inside a view | `Padding` | `Padding`, `Paddings` | [Size, margin and position](size-and-position.md) |
 | Horizontal position | `HorizontalOptions` | `Start`, `CenterHorizontal`, `End`, `FillHorizontal` | [Size, margin and position](size-and-position.md) |
 | Vertical position | `VerticalOptions` | `Top`, `CenterVertical`, `Bottom`, `FillVertical` | [Size, margin and position](size-and-position.md) |
 | Both positions | `HorizontalOptions`, `VerticalOptions` | `Center`, `Fill` | [Size, margin and position](size-and-position.md) |
 | Left or right side | `HorizontalOptions` | `Left`, `Right` | [Size, margin and position](size-and-position.md) |
+| A position that your code computes | `HorizontalOptions`, `VerticalOptions` | `HorizontalOptions`, `VerticalOptions` | [Size, margin and position](size-and-position.md#horizontaloptions-and-verticaloptions) |
 | Right-to-left layout | `FlowDirection` | `FlowDirection` | [Size, margin and position](size-and-position.md) |
 | Rows and columns of a `Grid` | `RowDefinitions`, `ColumnDefinitions` | `RowDefinitions`, `ColumnDefinitions`, `Repeat` | [Grid](layouts/grid.md) |
 | Space between rows and columns of a `Grid` | `RowSpacing`, `ColumnSpacing` | `RowSpacing`, `ColumnSpacing`, `Spacing` | [Grid](layouts/grid.md) |
@@ -207,12 +207,19 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Which view is in front | `ZIndex` | `ZIndex` | [Colors, visibility and transforms](appearance.md) |
 | Rotation | `Rotation`, `RotationX`, `RotationY` | `Rotation`, `RotationX`, `RotationY` | [Colors, visibility and transforms](appearance.md) |
 | Scale | `Scale`, `ScaleX`, `ScaleY` | `Scale`, `ScaleX`, `ScaleY` | [Colors, visibility and transforms](appearance.md) |
-| Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY` | [Colors, visibility and transforms](appearance.md) |
+| Move a view | `TranslationX`, `TranslationY` | `TranslationX`, `TranslationY`, `Translation` | [Colors, visibility and transforms](appearance.md) |
 | Center of a rotation or scale | `AnchorX`, `AnchorY` | `AnchorX`, `AnchorY`, `Anchor` | [Colors, visibility and transforms](appearance.md) |
 | Border and rounded corners of a button | `BorderColor`, `BorderWidth`, `CornerRadius` | `BorderColor`, `BorderWidth`, `CornerRadius` | [Button](controls/button.md#border-and-corners), [ImageButton](controls/imagebutton.md#border-and-corners) |
+| Shadow | `Shadow` | `Shadow` | [Colors, visibility and transforms](appearance.md#shadow) |
 | Style | `Style` | `Style`, `Style<T>` | [Styles](styles.md) |
-| Values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
-| Values from the resources | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+| Colors for the light and dark theme | `TextColor`, `PlaceholderColor`, `BackgroundColor`, `Background` | `TextColor`, `PlaceholderColor`, `BackgroundColor`, `Background` with `light` and `dark` | [Light and dark theme](theming.md) |
+| Other values for the light and dark theme | Any property | `AppThemeBinding` | [Light and dark theme](theming.md) |
+| A value for each platform or type of device | Any property | `OnPlatform`, `OnIdiom` | [Platform differences](platform-differences.md) |
+| Values from the resources that follow changes | Any property | `DynamicResource`, `DynamicResources`, `RemoveDynamicResources` | [Resources](resources.md) |
+| A value from the resources, read once | Any property | `StaticResource`, `TryGetValue` | [Resources](resources.md#read-a-resource-once) |
+| Name for CSS and name of a group | `StyleId`, `ClassId` | `StyleId`, `ClassId` | [Styles](styles.md#styleid-and-classid) |
+| Resources of a control | `Resources` | `Resources` | [Resources](resources.md#define-resources) |
+| When handlers disconnect | `HandlerProperties.DisconnectPolicy` | `HandlerDisconnectPolicy` | [ContentPage](pages/contentpage.md#handlers) |
 
 ### Images and lists
 
@@ -231,8 +238,12 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 
 | You want to | In C# Markup | Page |
 | ----------- | ------------ | ---- |
-| Bind a property to a view model or to another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Set the binding context | `BindingContext` | [Bindings](bindings.md#set-the-binding-context) |
+| Show a value and save the user's change | `BindTwoWay` | [Bindings](bindings.md#two-way-binding) |
+| Show a value of a view model or of another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
 | Run a command when the user clicks a button | `BindCommand`, or `Command` for a command that you already hold | [Commands](commands.md) |
+| Use `BindCommand` on your own control | `DefaultBindableProperties.RegisterForCommand` | [Your own and third-party controls](custom-controls.md#use-bindcommand-on-your-control) |
+| Give your own control a default property | `DefaultBindableProperties.Register` | [Default bindings](default-bindings.md#register-a-default-property) |
 | Pass a fixed parameter to the command of a button | `CommandParameter` | [Commands](commands.md#pass-a-parameter) |
 | Handle an event | `On<Event>` such as `OnClicked` and `OnTextChanged`, `Invoke` for an event without one | [Events](events.md) |
 | React to a tap or swipe | `BindTapGesture`, `TapGesture`, `BindSwipeGesture`, `SwipeGesture` | [Gestures](gestures.md) |
@@ -247,8 +258,9 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | ------ | ------------------ | ------------ | ---- |
 | Text for screen readers | `SemanticProperties.Description`, `SemanticProperties.Hint` | `SemanticDescription`, `SemanticHint` | [Accessibility](accessibility.md) |
 | Heading for screen readers | `SemanticProperties.HeadingLevel` | `SemanticHeadingLevel` | [Accessibility](accessibility.md) |
-| Hide from screen readers | `AutomationProperties.IsInAccessibleTree`, `AutomationProperties.ExcludedWithChildren` | `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | [Accessibility](accessibility.md) |
+| Hide from screen readers | `AutomationProperties.IsInAccessibleTree`, `AutomationProperties.ExcludedWithChildren` | `HideFromScreenReader`, `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | [Accessibility](accessibility.md) |
 | Name for UI tests | `AutomationId` | `AutomationId` | [Accessibility](accessibility.md) |
+| Tooltip | `ToolTipProperties.Text` | `ToolTipText` | [Accessibility](accessibility.md#tooltiptext) |
 
 ## Converters
 

@@ -212,7 +212,7 @@ new Image()
 
 For rounded corners or a line around the image, put it in a [`Border`](border.md).
 
-For a shadow, set `Shadow` in the braces after `new Image`, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Size and margin
 
@@ -259,7 +259,7 @@ new Image()
     .AppThemeBinding(Image.SourceProperty, "photo.png", "dotnet_bot.png");
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -321,12 +321,12 @@ new Image()
     .AutomationId("PlacePhoto");
 ```
 
-For a picture that is only decoration, hide it from screen readers with `AutomationIsInAccessibleTree(false)`:
+For a picture that is only decoration, hide it from screen readers with `HideFromScreenReader`:
 
 ```csharp
 new Image()
     .Source("dotnet_bot.png")
-    .AutomationIsInAccessibleTree(false);
+    .HideFromScreenReader();
 ```
 
 `AutomationId` is the name that UI tests use to find the image. For more, see [Accessibility](../accessibility.md).

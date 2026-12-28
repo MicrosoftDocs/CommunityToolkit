@@ -241,7 +241,7 @@ new Button()
     .CornerRadius(8);
 ```
 
-There's no method for a shadow. Set `Shadow` in the braces: `new Button { Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f } }`. For more, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow. For more, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -297,16 +297,16 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`TextColor` and `BackgroundColor` take a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new Button()
     .Text("Save")
-    .AppThemeBinding(Button.TextColorProperty, Colors.White, Colors.Black)
-    .AppThemeBinding(Button.BackgroundColorProperty, Colors.DarkGreen, Colors.LightGreen);
+    .TextColor(light: Colors.White, dark: Colors.Black)
+    .BackgroundColor(light: Colors.DarkGreen, dark: Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -396,6 +396,14 @@ new Button()
     .AutomationId("CloseButton");
 ```
 
+`ToolTipText` adds a tooltip. It shows when the pointer rests on the button, and on Android when the user touches and holds it. iPhones and iPads don't show it:
+
+```csharp
+new Button()
+    .Text("Sync")
+    .ToolTipText("Copies your files to the cloud");
+```
+
 `AutomationId` is the name that UI tests use to find the button. For more, see [Accessibility](../accessibility.md).
 
 ## Properties
@@ -420,7 +428,7 @@ new Button()
 | `LineBreakMode` | `LineBreakMode` | `LineBreakMode(LineBreakMode.WordWrap)` |
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
 | `Text` | `string` | `Text("Save")` |
-| `TextColor` | `Color` | `TextColor(Colors.White)` |
+| `TextColor` | `Color` | `TextColor(Colors.White)`, `TextColor(light: Colors.White, dark: Colors.Black)` |
 | `TextTransform` | `TextTransform` | `TextTransform(TextTransform.Uppercase)` |
 
 ## Examples

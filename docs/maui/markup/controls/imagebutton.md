@@ -38,8 +38,7 @@ class PhotoPage : ContentPage
             .Padding(14, 14)
             .CornerRadius(12)
             .SemanticDescription(description)
-            .AppThemeBinding(ImageButton.BackgroundColorProperty,
-                Colors.Gainsboro, Color.FromArgb("#262626"));
+            .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 }
 
 class PhotoViewModel
@@ -239,7 +238,7 @@ new ImageButton()
     .BackgroundColor(Colors.Gainsboro);
 ```
 
-There's no method for a shadow. Set `Shadow` in the braces, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -298,16 +297,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`BackgroundColor` takes a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new ImageButton()
     .Source("search.png")
-    .AppThemeBinding(ImageButton.BackgroundColorProperty,
-        Colors.Gainsboro, Color.FromArgb("#262626"));
+    .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 ```
 
-For a different image in each theme, use the same method with `SourceProperty`:
+For a different image in each theme, use `AppThemeBinding` with `SourceProperty`:
 
 ```csharp
 new ImageButton()
@@ -405,6 +403,15 @@ new ImageButton()
     .SemanticDescription("Delete")
     .SemanticHint("Removes the photo from the album")
     .AutomationId("DeleteButton");
+```
+
+`ToolTipText` adds a tooltip that says what the button does. It shows when the pointer rests on the button, and on Android when the user touches and holds it. iPhones and iPads don't show it:
+
+```csharp
+new ImageButton()
+    .Source("share.png")
+    .SemanticDescription("Share")
+    .ToolTipText("Share this track");
 ```
 
 `AutomationId` is the name that UI tests use to find the button. For more, see [Accessibility](../accessibility.md).

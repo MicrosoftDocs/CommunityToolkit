@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # MediaElement
@@ -15,9 +15,9 @@ ms.date: 12/11/2026
 - Files that come from the app's local filesystem, using the `filesystem://` URI scheme.
 - Any valid source via a `Stream`.
 
-`MediaElement` can use the platform playback controls, which are referred to as transport controls. However, they are disabled by default and can be replaced with your own transport controls. The following screenshots show `MediaElement` playing a video with the platform transport controls:
+`MediaElement` can use the platform playback controls, which are referred to as transport controls. However, they are disabled by default and can be replaced with your own transport controls. The following screenshot shows `MediaElement` playing a video with the platform transport controls on iOS:
 
-![Screenshot of a MediaElement playing a video, on Android and iOS.](../../images/mediaelement/intro.png#lightbox)
+![A video playing in a MediaElement on iOS, with the platform buttons for full screen, AirPlay, mute, pause and 10-second skips on top of it, and a position bar at the bottom.](../images/views/mediaelement-transport-controls.png)
 
 > [!NOTE]
 > `MediaElement` is available on iOS, Android 8.0 (API 26) or higher, Windows, and macOS.
@@ -65,6 +65,12 @@ builder
 
 For more information on how to do this, please refer to the [Get Started](../get-started.md?tabs=CommunityToolkitMauiMediaElement#adding-the-nuget-packages) page.
 
+### Including the XAML namespace
+
+[!INCLUDE [XAML usage guidance](../includes/xaml-usage.md)]
+
+In C#, `MediaElement` and `MediaSource` need `using CommunityToolkit.Maui.Views;`. `AndroidViewType`, `MediaElementState` and the event args need `using CommunityToolkit.Maui.Core;`.
+
 ### Platform specific initialization
 
 To access the `MediaElement` functionality, the following platform specific setup is required.
@@ -74,10 +80,10 @@ To access the `MediaElement` functionality, the following platform specific setu
 
 When using `MediaElement` it is essential to perform the following steps:
 
-#### 1. Add `ResizableActivity` and `Launchmode` to Activity
+#### 1. Add `ResizeableActivity` and `LaunchMode` to Activity
 
 ```csharp
-[Activity(Theme = "@style/Maui.SplashTheme", ResizeableActivity = true, MainLauncher = true, LaunchMode = LaunchMode.SingleTask)]
+[Activity(Theme = "@style/Maui.SplashTheme", ResizeableActivity = true, MainLauncher = true, LaunchMode = LaunchMode.SingleTask, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
 }
@@ -85,10 +91,18 @@ public class MainActivity : MauiAppCompatActivity
 
 For a full example of this method included in an application please refer to the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Platforms/Android/MainActivity.cs)
 
+#### 2. Raise the minimum Android version
+
+In the project file, change the Android `SupportedOSPlatformVersion` from 24.0 to 26.0:
+
+```xml
+<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+```
+
 ### [Mac Catalyst](#tab/mac)
 
 Edit the `Info.plist` for `MacCatalyst` and add the following keys.
-```csharp
+```xml
 <key>UIBackgroundModes</key>
 <array>
     <string>bluetooth-central</string>
@@ -101,7 +115,7 @@ Edit the `Info.plist` for `MacCatalyst` and add the following keys.
 ### [iOS](#tab/ios)
 
 Edit the `Info.plist` for `iOS` and add the following keys.
-```csharp
+```xml
 <key>UIBackgroundModes</key>
 <array>
     <string>audio</string>
@@ -137,7 +151,7 @@ The following sections covers common usage scenarios for the `MediaElement`.
 A `MediaElement` can play remote media files using the HTTP and HTTPS URI schemes. This is accomplished by setting the `Source` property to the URI of the media file:
 
 ```xaml
-<toolkit:MediaElement Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+<toolkit:MediaElement Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4"
               ShouldShowPlaybackControls="True" />
 ```
 
@@ -177,15 +191,16 @@ remote URL with artwork for the lockscreen. It should be at least 1080P for best
 
 ```xaml
 <toolkit:MediaElement 
+    x:Name="mediaElement"
     MetadataTitle="Title"
     MetadataArtist="Artist"
     MetadataArtworkUrl="http://www.myownpersonaldomain.com/image.jpg" />
 ```
 
 ```csharp
-    MediaElement.MetadataTitle="Title";
-    MediaElement.MetadataArtist="Artist";
-    MediaElement.MetadataArtworkUrl="http://www.myownpersonaldomain.com/image.jpg";
+    mediaElement.MetadataTitle="Title";
+    mediaElement.MetadataArtist="Artist";
+    mediaElement.MetadataArtworkUrl="http://www.myownpersonaldomain.com/image.jpg";
 ```
 
 > [!IMPORTANT]
@@ -204,17 +219,16 @@ to allow transparencies and other effects. This is set by changing the builder t
 })
 ```
 
-You can set `TextureView` for each media element you use as well. It can be set in `XAML` and codebehind. Using it this way overrides the default view type that you set in `UseMauiCommunityToolkitMediaElement`.
+You can also set it for each `MediaElement` in C#, when you create it. Using it this way overrides the default view type that you set in `UseMauiCommunityToolkitMediaElement`. `AndroidViewType` currently can't be set in XAML in a .NET MAUI 11 app ([CommunityToolkit/Maui#3613](https://github.com/CommunityToolkit/Maui/issues/3613)).
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Views;
+
 var mediaElement = new MediaElement
 {
     AndroidViewType = AndroidViewType.TextureView
-}
-```
-
-```xaml
-<toolkit:MediaElement AndroidViewType="TextureView" />
+};
 ```
 
 > [!IMPORTANT]
@@ -226,12 +240,17 @@ On Android 10 and 11 (API 29 and 30), the video of a `MediaElement` that uses th
 
 To display the video, either:
 
-- Use `TextureView` for this `MediaElement`, as described in [Using TextureView](#using-textureview):
+- Use `TextureView` for this `MediaElement`, as described in [Using TextureView](#using-textureview). `border` is the name of the `Border` (`x:Name="border"`):
 
-    ```xaml
-    <Border>
-        <toolkit:MediaElement AndroidViewType="TextureView" Source="embed://video.mp4" />
-    </Border>
+    ```csharp
+    using CommunityToolkit.Maui.Core;
+    using CommunityToolkit.Maui.Views;
+
+    border.Content = new MediaElement
+    {
+        AndroidViewType = AndroidViewType.TextureView,
+        Source = MediaSource.FromResource("video.mp4")
+    };
     ```
 
 - Or remove the hardware layer from the `Border` on Android:
@@ -330,7 +349,7 @@ The `MediaSource` class also has these derived classes:
 - `FileMediaSource`, which is used to specify a local media file from a `string`. This class has a `Path` property that can be set to a `string`. In addition, this class has implicit operators to convert a `string` to a `FileMediaSource` object, and a `FileMediaSource` object to a `string`.
 - `UriMediaSource`, which is used to specify a remote media file from a URI. This class has a `Uri` property that can be set to a `Uri`.
 - `ResourceMediaSource`, which is used to specify an embedded file that is provided through the app's resource files. This class has a `Path` property that can be set to a `string`.
-- `StreamMediaSource`, which is used to specify a stream that is read incrementally from memory, a file, or a remote source.
+- `StreamMediaSource`, which is used to specify a `Stream`. On iOS, Mac Catalyst and Windows the stream must support seeking (`Stream.CanSeek` is `true`). Otherwise the media fails to open and `MediaFailed` is raised. On Android, a stream that can't seek is read only once: the media can't loop or play again after `Stop`. The stream of `HttpClient.GetStreamAsync` can't seek. Copy it to a `MemoryStream` first, or use `UriMediaSource` for a URL.
 
 > [!NOTE]
 > When a `FileMediaSource` object is created in XAML, a type converter is invoked to return a `FileMediaSource` instance from a `string`.
@@ -377,7 +396,7 @@ The following XAML shows a `MediaElement` with an event handler that's invoked w
     x:Name="mediaElement"
     ShouldAutoPlay="True"
     ShouldShowPlaybackControls="True"
-    Source="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4"
     FullScreenStateChanged="OnFullScreenStateChanged" />
 ```
 
@@ -411,6 +430,8 @@ Changing the `Source` property raises events while the new source is applied: `S
 For that reason, an exception that one of these handlers throws doesn't reach the code that set `Source`. The `MediaElement` logs it and applies the source anyway. Once the change has ended, it reports the first of these exceptions once through the `MediaFailed` event. The `ErrorMessage` of the `MediaFailedEventArgs` names the type and the message of the exception, and `CurrentState` isn't set to `Failed`, because the source itself didn't fail. An exception that a `MediaFailed` handler throws while it receives that report is only logged.
 
 ```csharp
+using System.Diagnostics;
+
 mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 ```
 
@@ -436,13 +457,17 @@ The following XAML example shows a page that contains a `MediaElement` and custo
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MediaElementDemos.CustomTransportPage"
              Title="Custom transport">
-    <Grid>
-        ...
+    <Grid RowDefinitions="220, Auto">
         <toolkit:MediaElement x:Name="mediaElement"
+                      Grid.Row="0"
                       ShouldAutoPlay="False"
-                      ... />
-        <HorizontalStackLayout BindingContext="{x:Reference mediaElement}"
-                     ...>
+                      Source="embed://MyFile.mp4" />
+        <HorizontalStackLayout Grid.Row="1"
+                     BindingContext="{x:Reference mediaElement}"
+                     x:DataType="toolkit:MediaElement"
+                     HorizontalOptions="Center"
+                     Padding="10"
+                     Spacing="10">
             <Button Text="Play"
                     HorizontalOptions="Center"
                     Clicked="OnPlayPauseButtonClicked">
@@ -483,7 +508,7 @@ In this example, the custom transport controls are defined as [`Button`](xref:Mi
 The code-behind file has the handlers for the [`Clicked`](xref:Microsoft.Maui.Controls.Button.Clicked) events:
 
 ```csharp
-void OnPlayPauseButtonClicked(object sender, EventArgs args)
+void OnPlayPauseButtonClicked(object? sender, EventArgs args)
 {
     if (mediaElement.CurrentState == MediaElementState.Stopped ||
         mediaElement.CurrentState == MediaElementState.Paused)
@@ -496,7 +521,7 @@ void OnPlayPauseButtonClicked(object sender, EventArgs args)
     }
 }
 
-void OnStopButtonClicked(object sender, EventArgs args)
+void OnStopButtonClicked(object? sender, EventArgs args)
 {
     mediaElement.Stop();
 }
@@ -512,17 +537,20 @@ A custom volume bar can be implemented using a [`Slider`](xref:Microsoft.Maui.Co
 
 ```xaml
 <VerticalStackLayout>
-    <toolkit:MediaElement ShouldAutoPlay="False"
-                          Source="{StaticResource AdvancedAsync}" />
+    <toolkit:MediaElement x:Name="mediaElement"
+                          HeightRequest="220"
+                          ShouldAutoPlay="False"
+                          Source="embed://MyFile.mp4" />
     <Slider Maximum="1.0"
             Minimum="0.0"
-            Value="{Binding Volume}"
+            Value="{Binding Volume, Source={x:Reference mediaElement}, x:DataType=toolkit:MediaElement}"
             Rotation="270"
+            HeightRequest="100"
             WidthRequest="100" />
 </VerticalStackLayout>
 ```
 
-In this example, the [`Slider`](xref:Microsoft.Maui.Controls.Slider) data binds its `Value` property to the `Volume` property of the `MediaElement`. This is possible because the `Volume` property uses a `TwoWay` binding. Therefore, changing the `Value` property will result in the `Volume` property changing.
+In this example, the [`Slider`](xref:Microsoft.Maui.Controls.Slider) data binds its `Value` property to the `Volume` property of the `MediaElement`. This is possible because `Slider.Value` binds two-way by default. Therefore, changing the `Value` property will result in the `Volume` property changing.
 
 > [!NOTE]
 > Setting `Volume` in code to a value below 0.0 or above 1.0 throws an `ArgumentOutOfRangeException`.
@@ -547,12 +575,18 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
 | MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
 | MediaWidth | `int` | The width of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. | `0` |
-| Volume | `double` | Determines the media's volume, which is represented on a linear scale between 0 and 1. This is a bindable property. | `1` |
+| Volume | `double` | Determines the media's volume, which is represented on a linear scale between 0 and 1. This is a bindable property with two-way binding. | `1` |
+| MetadataTitle | `string` | The title of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
+| MetadataArtist | `string` | The artist of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
+| MetadataArtworkUrl | `string` | The URL of the artwork of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
+| AndroidViewType | `AndroidViewType` | Android only. The view that shows the video. Set it in C# when you create the `MediaElement`. | The value of `SetDefaultAndroidViewType`, otherwise `AndroidViewType.SurfaceView` |
+| IsAndroidForegroundServiceEnabled | `bool` | Android only. Whether this `MediaElement` uses the foreground service. Set it in C# when you create the `MediaElement`. | The value passed to `UseMauiCommunityToolkitMediaElement` |
 
 ## Events
 
 |Event  |Description  |
 |---------|---------|
+| StateChanged | Occurs when the `CurrentState` property value has changed. Its `MediaStateChangedEventArgs` has the `PreviousState` and the `NewState`. |
 | MediaOpened | Occurs when the media stream has been validated and opened. |
 | MediaEnded | Occurs when the `MediaElement` finishes playing its media. |
 | MediaFailed | Occurs when there's an error associated with the media source. It is also raised once when an event handler threw an exception while `Source` changed, and on Android when the system refused to start the foreground service while `Source` changed. See [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes) and [Foreground service on Android](#foreground-service-on-android). Since CommunityToolkit.Maui.MediaElement v13.0.0, on Android it's also raised when the player stops making progress, for example after 10 minutes of buffering that loads nothing. The `ErrorMessage` then names `ERROR_CODE_TIMEOUT`, error code 1003. |
@@ -562,7 +596,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 
 ## Methods
 
-|Event  |Description  |
+|Method  |Description  |
 |---------|---------|
 | Play | Starts playing the loaded media. On Android, iOS and Mac Catalyst, media that played to its end starts again from its start. |
 | Pause | Pauses playback of the current media. |
@@ -584,4 +618,4 @@ You can find the source code for `MediaElement` over on the [.NET MAUI Community
 - [Android ExoPlayer: Supported media formats](https://exoplayer.dev/supported-formats.html)
 - [iOS: Supported media formats](https://stackoverflow.com/a/45898816/1506387)
 - [Windows: Supported codecs](/windows/uwp/audio-video-camera/supported-codecs)
-- [Android ExoPlayer Bindings](https://github.com/Baseflow/ExoPlayerXamarin)
+- [.NET bindings for AndroidX Media3](https://github.com/dotnet/android-libraries)

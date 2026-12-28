@@ -2,7 +2,7 @@
 title: Trimming and Native AOT - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The .NET MAUI Community Toolkit packages are trim-safe and Native AOT-safe. Learn which platforms are supported, how to see trim warnings, the two features that need your attention, and a .NET MAUI issue with CollectionView item templates in fully trimmed Windows apps."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Trimming and Native AOT
@@ -43,6 +43,8 @@ Native AOT isn't supported on Windows. A .NET MAUI app published with `PublishAo
 
 Partial trimming trims the toolkit as hard as full trimming does, because the toolkit packages are trimmable. The toolkit behaves the same with `TrimMode` set to `full`. Your own code and other libraries can still break; the warnings show where.
 
+Set `x:DataType` on your XAML pages and data templates, so that the bindings are compiled. A binding without it can stay empty in a fully trimmed or Native AOT app.
+
 ## See trim and AOT warnings
 
 .NET MAUI hides trim warnings in apps that use the default partial trimming. To see them, set full trimming or publish with Native AOT:
@@ -67,7 +69,7 @@ Code that the toolkit's source generators add to your project (`[BindablePropert
 
 The validation behaviors (for example `TextValidationBehavior`, `EmailValidationBehavior`, `NumericValidationBehavior`) read the value to validate from a `BindableProperty` named by `ValuePropertyName`. The name must belong to a `BindableProperty`, including inherited ones and your own, declared in a `public static` field named `<Name>Property`, such as `TextProperty` for `Text`. An `internal` field, or one with a different name, makes the behavior throw.
 
-For any other property, such as a plain CLR property or a dotted path, set `ValuePropertyName` to `{x:Null}` first, then bind `Value` with a compiled binding. With `ValuePropertyName` set to `null` or empty, the behavior binds nothing and keeps your `Value` binding.
+For any other property, such as a plain CLR property or a dotted path, set `ValuePropertyName` to `{x:Null}` first, then bind `Value` with a compiled binding. With `ValuePropertyName` set to `null` or empty, the behavior binds nothing and keeps your `Value` binding. The behavior sees later changes only when the property raises `PropertyChanged`.
 
 ### [XAML](#tab/xaml)
 
@@ -92,6 +94,8 @@ For any other property, such as a plain CLR property or a dotted path, set `Valu
 ### [C#](#tab/csharp)
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 var behavior = new TextValidationBehavior
 {
     ValuePropertyName = null,

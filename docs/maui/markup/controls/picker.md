@@ -118,7 +118,7 @@ The picker can have no selection, so give the property a type that can be `null`
 
 When the list loads after the page opens, or when you replace it, set the selected item in the view model after the new list is there. The picker changes it before that:
 
-- While the list is empty, the picker clears the selection, and the property of your view model becomes `null`.
+- While the list is empty, the picker currently clears the selection, and the property of your view model becomes `null` ([dotnet/maui#42472](https://github.com/dotnet/maui/issues/42472)).
 - When you replace the list, the picker selects the item at the same position, and `BindTwoWay` writes it to the view model.
 
 To bind the position instead of the item, bind `SelectedIndex`:

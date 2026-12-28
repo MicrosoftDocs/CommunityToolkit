@@ -109,6 +109,16 @@ new Label()
     .Truncate(1);
 ```
 
+### Your method has the same name as a C# Markup method
+
+A new version of C# Markup can add a method that your app already has, such as `Spacing`. When the parameters are the same too, the compiler can report [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous.
+
+- When both methods do the same, delete yours.
+- To keep yours, move the `using` line of its namespace below the `namespace` line of the file that calls it, for example `using Contoso.Extensions;` below `namespace Contoso.Pages;`. The compiler then takes your method. This also works when your project imports both namespaces with `global using`.
+- For a single call, write the class of the method that you want: `StackExtensions.Spacing(layout, 8)`.
+
+Do the same when the other method comes from a library that you use.
+
 ## Bind the properties of your control
 
 `Bind` and `BindTwoWay` work with every bindable property, also with your own:

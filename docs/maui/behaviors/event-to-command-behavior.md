@@ -2,7 +2,7 @@
 title: EventToCommandBehavior - .NET MAUI Community Toolkit
 author: cliffagius
 description: "The EventToCommandBehavior is a behavior that allows the user to invoke a Command through an event. It is designed to associate Commands to events exposed by controls that were not designed to support Commands. It allows you to map any arbitrary event on a control to a Command."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # EventToCommandBehavior
@@ -23,7 +23,7 @@ The following examples show how to add an `EventToCommandBehavior` to a `Button`
 
 #### Using the EventToCommandBehavior
 
-The `EventToCommandBehavior` can be used as follows in XAML:
+The `EventToCommandBehavior` can be used as follows in XAML. `MyCustomCommand` is an `ICommand` property of your view model:
 
 ```xaml
 <ContentPage 
@@ -31,14 +31,15 @@ The `EventToCommandBehavior` can be used as follows in XAML:
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage"
-    x:Name="Page">
+    xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+    x:DataType="vm:ViewModel">
     
-    <Button x:Name="MyButton">
+    <Button x:Name="MyButton" Text="Click me" HorizontalOptions="Center" VerticalOptions="Center">
         <Button.Behaviors>
             <toolkit:EventToCommandBehavior
                 EventName="Clicked"
                 BindingContext="{Binding Path=BindingContext, Source={x:Reference MyButton}, x:DataType=Button}"
-                Command="{Binding Source={x:Reference Page}, Path=BindingContext.MyCustomCommand, x:DataType=ContentPage}" />
+                Command="{Binding MyCustomCommand}" />
         </Button.Behaviors>
     </Button>
 </ContentPage>
@@ -46,14 +47,21 @@ The `EventToCommandBehavior` can be used as follows in XAML:
 
 ### C#
 
-The `EventToCommandBehavior` can be used as follows in C#:
+The `EventToCommandBehavior` can be used as follows in C#. Here `MyCustomCommand` is your own class that implements `ICommand`:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class EventToCommandBehaviorPage : ContentPage
 {
     public EventToCommandBehaviorPage()
     {
-        var button = new Button();
+        var button = new Button
+        {
+            Text = "Click me",
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center
+        };
 
         var behavior = new EventToCommandBehavior
         {
@@ -63,7 +71,7 @@ class EventToCommandBehaviorPage : ContentPage
 
         button.Behaviors.Add(behavior);
 
-        Content = entry;
+        Content = button;
     }
 }
 ```
@@ -73,6 +81,7 @@ class EventToCommandBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class EventToCommandBehaviorPage : ContentPage
@@ -80,6 +89,8 @@ class EventToCommandBehaviorPage : ContentPage
     public EventToCommandBehaviorPage()
     {
         Content = new Button()
+        .Text("Click me")
+        .Center()
         .Behaviors(new EventToCommandBehavior
         {
             EventName = nameof(Button.Clicked),
@@ -95,9 +106,9 @@ It is possible to have the `EventArgs` of the specific event passed into the `Co
 
 ### 1. Use the generic implementation
 
-By using the `EventToCommandBehavior<T>` implementation the `EventArgs` will be passed into the `Command` property if both the `CommandParameter` and `Converter` properties are not set. In order to refer to the [generic type](/dotnet/maui/xaml/generics) in XAML we need to make use of the `x:TypeArguments` directive.
+By using the `EventToCommandBehavior<T>` implementation the `EventArgs` will be passed into the `Command` property if both the `CommandParameter` and `EventArgsConverter` properties are not set. In order to refer to the [generic type](/dotnet/maui/xaml/generics) in XAML we need to make use of the `x:TypeArguments` directive.
 
-The following example shows how to use the generic implementation to pass the `WebNavigatedEventArgs` into the command.
+The following example shows how to use the generic implementation to pass the `WebNavigatedEventArgs` into the command. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xaml
 <WebView 
@@ -114,18 +125,15 @@ The following example shows how to use the generic implementation to pass the `W
 ```
 
 
-### 2. Use the Converter property
+### 2. Use the EventArgsConverter property
 
-When using this `behavior` with selection or tap events exposed by `ListView` an additional converter is required. This converter converts the event arguments to a command parameter which is then passed onto the `Command`. They are also available in the .NET MAUI Community Toolkit:
-
-* [ItemTappedEventArgsConverter](../converters/item-tapped-eventargs-converter.md)
-* [SelectedItemEventArgsConverter](../converters/selected-item-eventargs-converter.md)
+Set `EventArgsConverter` to an `IValueConverter` that turns the event args into the value that the command needs. The next section shows an example. For an existing `ListView` (deprecated), the toolkit has [SelectedItemEventArgsConverter](../converters/selected-item-eventargs-converter.md). A `CollectionView` needs neither the behavior nor a converter: use its own `SelectionChangedCommand` property.
 
 ## Set the culture of the EventArgsConverter
 
 By default, the `EventToCommandBehavior` passes `CultureInfo.InvariantCulture` to the `EventArgsConverter`. A binding passes `CultureInfo.CurrentUICulture` instead, so this default differs from a binding. Set `EventArgsConverterCulture` to pass a different culture.
 
-The following example passes the `de-DE` culture to `MyTextChangedEventArgsConverter`. This converter is your own `IValueConverter`. The toolkit doesn't include it.
+The following example passes the `de-DE` culture to `MyTextChangedEventArgsConverter`. This converter is your own `IValueConverter`. The toolkit doesn't include it. Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
 
 ```xaml
 <Entry x:Name="MyEntry">

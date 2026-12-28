@@ -21,32 +21,27 @@ class PhotoActionsPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new StackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
-                new Button { CornerRadius = 8 }
+        Content = new StackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Center()
+            .Children(
+                new Button()
                     .Text("Share photo", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
+                    .CornerRadius(8)
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.ShareCommand),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Delete photo", Colors.White)
                     .BackgroundColor(Colors.DarkRed)
-                    .BindCommand(static (PhotoActionsViewModel vm) => vm.DeleteCommand)
-            }
-        }
-        .Padding(24)
-        .Center()
-        .Assign(out actions);
+                    .CornerRadius(8)
+                    .BindCommand(static (PhotoActionsViewModel vm) => vm.DeleteCommand))
+            .Assign(out actions);
 
-        SizeChanged += HandleSizeChanged;
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e) =>
-        actions.Orientation = Width > Height
+        this.OnSizeChanged(() => actions.Orientation = Width > Height
             ? StackOrientation.Horizontal
-            : StackOrientation.Vertical;
+            : StackOrientation.Vertical);
+    }
 }
 
 class PhotoActionsViewModel
@@ -58,7 +53,7 @@ class PhotoActionsViewModel
 
 ![A green Share photo button above a red Delete photo button](../../images/markup/stacklayout-actions.png)
 
-Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `Orientation`, `Spacing` and `Children`, go in the braces after `new StackLayout`. [Properties](#properties) lists both kinds.
+Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 When the direction never changes, use a [`VerticalStackLayout`](verticalstacklayout.md) or a [`HorizontalStackLayout`](horizontalstacklayout.md). They're faster.
 
@@ -69,34 +64,28 @@ When the direction never changes, use a [`VerticalStackLayout`](verticalstacklay
 `Orientation` is `Vertical` when you don't set it. For views side by side, set `Horizontal`:
 
 ```csharp
-new StackLayout
-{
-    Orientation = StackOrientation.Horizontal,
-    Spacing = 8,
-    Children =
-    {
+new StackLayout()
+    .Orientation(StackOrientation.Horizontal)
+    .Spacing(8)
+    .Children(
         new Image().Source("heart.png").Size(24),
-        new Label().Text("128 likes").CenterVertical()
-    }
-};
+        new Label().Text("128 likes").CenterVertical());
 ```
 
 ## Child views
 
-List the views in `Children`. The layout shows them in the order you write them. `Spacing` is the space between two views, and it's 0 when you don't set it:
+`Children` adds views to the layout. The layout shows them in the order you write them. `Spacing` is the space between two views, and it's 0 when you don't set it:
 
 ```csharp
-new StackLayout
-{
-    Spacing = 8,
-    Children =
-    {
+new StackLayout()
+    .Spacing(8)
+    .Children(
         new Label().Text("Shipping address").Bold(),
         new Entry().Placeholder("Street"),
-        new Entry().Placeholder("City")
-    }
-};
+        new Entry().Placeholder("City"));
 ```
+
+`Children` skips `null`, so you can write a condition such as `isAdmin ? editButton : null` in the call. To add the views of an array or a list, spread it into the call: `Children([.. views])`.
 
 The layout has no text or font properties. Set them on each view, or use a [style](../styles.md).
 
@@ -107,11 +96,12 @@ A `StackLayout` doesn't wrap its views to a second row or column. To wrap them, 
 To create one view for each item of a list, give the layout an `ItemsSource` and an `ItemTemplate`. In the template, a binding uses the item:
 
 ```csharp
-new StackLayout { Spacing = 8 }
+new StackLayout()
+    .Spacing(8)
     .Bind(BindableLayout.ItemsSourceProperty, static (RecipeViewModel vm) => vm.Tags)
     .ItemTemplate(() => new Label()
         .Padding(12, 4)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.LightGray, Colors.DimGray)
+        .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray)
         .Bind(Label.TextProperty, static (Tag tag) => tag.Name))
     .EmptyView("No tags");
 ```
@@ -134,19 +124,15 @@ For more, see [BindableLayout](bindablelayout.md).
 
 ## Scrolling
 
-A `StackLayout` doesn't scroll. When its views can be larger than the screen, put it in a [`ScrollView`](../controls/scrollview.md). For a horizontal stack, set the `Orientation` of the `ScrollView` too:
+A `StackLayout` doesn't scroll. When its views can be larger than the screen, put it in a [`ScrollView`](../controls/scrollview.md). For a horizontal stack, set the orientation of the `ScrollView` too:
 
 ```csharp
-new ScrollView
-{
-    Orientation = ScrollOrientation.Horizontal,
-    Content = new StackLayout
-    {
-        Orientation = StackOrientation.Horizontal,
-        Spacing = 8,
-        Children = { new Button().Text("Today"), new Button().Text("This week") }
-    }
-};
+new ScrollView()
+    .Orientation(ScrollOrientation.Horizontal)
+    .Content(new StackLayout()
+        .Orientation(StackOrientation.Horizontal)
+        .Spacing(8)
+        .Children(new Button().Text("Today"), new Button().Text("This week")));
 ```
 
 Don't put a `CollectionView` or a `ScrollView` in a vertical `StackLayout`, because it then has no fixed height to scroll in. Put it in a `Star` row of a [`Grid`](grid.md).
@@ -156,15 +142,13 @@ Don't put a `CollectionView` or a `ScrollView` in a vertical `StackLayout`, beca
 `Bind` connects a property of the layout to a property of the view model. This layout changes its direction when `IsCompact` changes:
 
 ```csharp
-new StackLayout
-{
-    Children = { new Button().Text("Cancel"), new Button().Text("Save") }
-}
-.Bind(
-    StackLayout.OrientationProperty,
-    static (EditorViewModel vm) => vm.IsCompact,
-    convert: static (bool isCompact) =>
-        isCompact ? StackOrientation.Vertical : StackOrientation.Horizontal);
+new StackLayout()
+    .Children(new Button().Text("Cancel"), new Button().Text("Save"))
+    .Bind(
+        StackLayout.OrientationProperty,
+        static (EditorViewModel vm) => vm.IsCompact,
+        convert: static (bool isCompact) =>
+            isCompact ? StackOrientation.Vertical : StackOrientation.Horizontal);
 ```
 
 `EditorViewModel` stands for your own view model. It must raise `PropertyChanged` when `IsCompact` changes. The views in a layout have the same binding context as the layout, unless you set another one.
@@ -176,24 +160,20 @@ For more, see [Bindings](../bindings.md).
 A layout has no `Command` property. To run a command when the user taps anywhere in the layout, use `BindTapGesture`:
 
 ```csharp
-new StackLayout
-{
-    Orientation = StackOrientation.Horizontal,
-    Spacing = 8,
-    Children =
-    {
+new StackLayout()
+    .Orientation(StackOrientation.Horizontal)
+    .Spacing(8)
+    .Children(
         new Image().Source("share.png").Size(24),
-        new Label().Text("Share").CenterVertical()
-    }
-}
-.BindTapGesture(static (PhotoViewModel vm) => vm.ShareCommand);
+        new Label().Text("Share").CenterVertical())
+    .BindTapGesture(static (PhotoViewModel vm) => vm.ShareCommand);
 ```
 
 For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ## Events
 
-`StackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `Invoke` gives you the layout, so you can subscribe in the same chain:
+`StackLayout` has no events of its own. It has the events that every view has, such as `Loaded` and `SizeChanged`. `OnLoaded`, `OnSizeChanged` and the other `On` methods add a handler and return the layout:
 
 ```csharp
 class ToolbarPage : ContentPage
@@ -201,15 +181,7 @@ class ToolbarPage : ContentPage
     public ToolbarPage()
     {
         Content = new StackLayout()
-            .Invoke(layout => layout.SizeChanged += HandleSizeChanged);
-    }
-
-    void HandleSizeChanged(object? sender, EventArgs e)
-    {
-        if (sender is StackLayout layout)
-        {
-            Title = $"Width: {layout.Width:F0}";
-        }
+            .OnSizeChanged((layout, _) => Title = $"Width: {layout.Width:F0}");
     }
 }
 ```
@@ -221,15 +193,10 @@ For more, see [Events](../events.md).
 `BackgroundColor` sets one color. `Background` takes a brush, for example a gradient:
 
 ```csharp
-new StackLayout
-{
-    Children = { new Label().Text("Premium", Colors.White) }
-}
-.Padding(16)
-.Background(new LinearGradientBrush(
-    [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-    new Point(0, 0),
-    new Point(1, 0)));
+new StackLayout()
+    .Children(new Label().Text("Premium", Colors.White))
+    .Padding(16)
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners, put the layout in a [`Border`](../controls/border.md).
@@ -252,11 +219,9 @@ new StackLayout()
 This layout is as large as its views need and sits in the middle of the screen:
 
 ```csharp
-new StackLayout
-{
-    Children = { new Label().Text("No messages") }
-}
-.Center();
+new StackLayout()
+    .Children(new Label().Text("No messages"))
+    .Center();
 ```
 
 [!INCLUDE [Position](../../includes/markup-position.md)]
@@ -275,14 +240,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new StackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -312,11 +277,9 @@ To use the style for every `StackLayout` of the app, call `Resources.Add(RowStyl
 `IsEnabled(false)` disables the layout and every view in it:
 
 ```csharp
-new StackLayout
-{
-    Children = { new Button().Text("Cancel"), new Button().Text("Save") }
-}
-.IsEnabled(false);
+new StackLayout()
+    .Children(new Button().Text("Cancel"), new Button().Text("Save"))
+    .IsEnabled(false);
 ```
 
 `IsVisible(false)` hides the layout with its views. A hidden layout takes no space in a stack layout.
@@ -338,16 +301,16 @@ Don't set `SemanticDescription` on a layout that has views in it. On iOS, the sc
 
 | `StackLayout` property | Type | In C# Markup |
 | -------------------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new StackLayout { CascadeInputTransparent = false }` |
-| `IsClippedToBounds` | `bool` | `new StackLayout { IsClippedToBounds = true }` |
-| `Orientation` | `StackOrientation` | `new StackLayout { Orientation = StackOrientation.Horizontal }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)` |
+| `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
+| `Orientation` | `StackOrientation` | `Orientation(StackOrientation.Horizontal)` |
 | `Padding` | `Thickness` | `Padding(24, 12)`, `Paddings(left: 24)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new StackLayout { SafeAreaEdges = SafeAreaEdges.All }` |
-| `Spacing` | `double` | `new StackLayout { Spacing = 12 }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
+| `Spacing` | `double` | `Spacing(12)` |
 
 ## Examples
 
-You can find C# Markup pages in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `StackLayout` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/LayoutsPage.cs).
 
 ## API
 

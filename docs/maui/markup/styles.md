@@ -16,11 +16,10 @@ class AccountPage : ContentPage
 {
     public AccountPage()
     {
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Text("Your account")
                     .Style(AppStyle.Heading),
@@ -31,10 +30,7 @@ class AccountPage : ContentPage
 
                 new Button()
                     .Text("Sign out")
-                    .Style(AppStyle.PrimaryButton)
-            }
-        }
-        .Padding(24);
+                    .Style(AppStyle.PrimaryButton));
     }
 }
 
@@ -54,7 +50,7 @@ static class AppStyle
 
 ![The bold heading Your account above two wide dark green buttons with rounded corners and white text, Edit profile and Sign out](../images/markup/styles-account.png)
 
-The `Style` method works on every control, layout and page. It returns the control, so you can chain other methods.
+The `Style` method works on every control, layout and page, and on a [`Span`](controls/label.md#formattedtext). It returns the control, so you can chain other methods.
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
 
@@ -106,15 +102,12 @@ class SignUpPage : ContentPage
     {
         Resources.Add(new Style<Entry>((Entry.FontSizeProperty, 18.0)));
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Entry().Placeholder("Name"),
-                new Entry().Placeholder("Email")
-            }
-        }.Padding(24);
+                new Entry().Placeholder("Email"));
     }
 }
 ```
@@ -131,7 +124,21 @@ new Label()
     .DynamicResource(VisualElement.StyleProperty, "Headline");
 ```
 
+To read the style once instead, use `StaticResource`:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label()
+    .Text("Hello, World!")
+    .Style(StaticResource<Style>("Headline"));
+```
+
 For more, see [Resources](resources.md).
+
+## A style for another control
+
+C# accepts some styles that are for another control, such as a `Style<Label>` on a `Span`. .NET MAUI applies the style anyway, and only a part of it might work. When your code shows this, the build reports the error [`MCTM017`](diagnostics.md#mctm017).
 
 ## Constructors
 
@@ -188,6 +195,17 @@ For more, see [Light and dark theme](theming.md).
 new Style<Entry>()
     .Add(new EmailValidationBehavior());
 ```
+
+### StaticResource
+
+`StaticResource` adds a value from the resources of your app, such as a color of the app template:
+
+```csharp
+new Style<Label>(Label.TextColorProperty, Colors.White)
+    .StaticResource(Label.BackgroundColorProperty, "Primary");
+```
+
+It reads the resource once, when you call it, so the resource must exist by then. For the rules, see [Read a resource once](resources.md#read-a-resource-once).
 
 ### ApplyToDerivedTypes
 
@@ -299,6 +317,19 @@ For more, see [Visual states](/dotnet/maui/user-interface/visual-states).
 A second `Style` call on a control replaces the first style. To switch styles when the app runs, call `Style` again, or use a [dynamic resource](resources.md#change-a-style-while-the-app-runs).
 
 Create a style once, such as in a static property, and use it for many controls. Finish its values before you apply it: a control that already has the style doesn't get values that you add later.
+
+## StyleId and ClassId
+
+`StyleId` gives an element the name that a `#title` selector of [a CSS style sheet](/dotnet/maui/user-interface/styles/css) matches. `ClassId` groups elements that belong together, so that your code can find them:
+
+```csharp
+new Label()
+    .Text("Order summary")
+    .StyleId("title")
+    .ClassId("heading");
+```
+
+Both work on every [`Element`](xref:Microsoft.Maui.Controls.Element), such as controls, layouts, pages and menu items.
 
 ## Examples
 

@@ -19,11 +19,10 @@ class CartPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Label()
                     .FontSize(24)
                     .Bind(
@@ -37,9 +36,7 @@ class CartPage : ContentPage
 
                 new Button()
                     .Text("Remove a ticket")
-                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand)
-            }
-        }.Padding(24);
+                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand));
     }
 }
 
@@ -84,7 +81,7 @@ new Button()
     .BindCommand(static (OrderViewModel vm) => vm.SendCommand);
 ```
 
-The lambda must name a public property, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. With a field or an `internal` property, nothing throws, but the command never runs. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
+The lambda names the command, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
 
 ### Pass a parameter
 
@@ -103,8 +100,9 @@ When `SelectedFormat` changes and the view model raises `PropertyChanged`, the p
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
-new Button { CommandParameter = "pdf" }
+new Button()
     .Text("Print as PDF")
+    .CommandParameter("pdf")
     .BindCommand(static (OrderViewModel vm) => vm.PrintCommand);
 ```
 
@@ -129,7 +127,7 @@ class OrdersPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Order order) => order.Number,
@@ -137,18 +135,18 @@ class OrdersPage : ContentPage
                 .BindCommand(
                     static (OrdersViewModel vm) => vm.CancelCommand,
                     source: viewModel,
-                    parameterGetter: static (Order order) => order.Number)));
+                    parameterGetter: static (Order order) => order.Number));
     }
 }
 ```
+
+Without `source`, the row throws an `InvalidOperationException`, because its item isn't an `OrdersViewModel`. For more, see [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type).
 
 `parameterGetter` reads from the item of the row. To read the parameter from another object, add `parameterSource`.
 
 ### Pass the whole item
 
-`parameterGetter` must name a public property. A lambda that returns the item itself, such as `static (Order order) => order`, throws an `InvalidOperationException` when the row is created.
-
-To pass the whole item, bind `CommandParameter` with `BindingBase.Create`:
+To pass the item of the row as the parameter, return it from `parameterGetter`:
 
 ```csharp
 class OrderHistoryPage : ContentPage
@@ -157,20 +155,18 @@ class OrderHistoryPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(
                     Button.TextProperty,
                     static (Order order) => order.Number,
                     stringFormat: "Repeat order {0}")
-                .BindCommand(static (OrdersViewModel vm) => vm.RepeatCommand, source: viewModel)
-                .Bind(
-                    Button.CommandParameterProperty,
-                    BindingBase.Create(static (Order order) => order))));
+                .BindCommand(
+                    static (OrdersViewModel vm) => vm.RepeatCommand,
+                    source: viewModel,
+                    parameterGetter: static (Order order) => order));
     }
 }
 ```
-
-For more about `BindingBase.Create`, see [Compiled bindings](bindings.md#compiled-bindings).
 
 ### Which controls
 
@@ -179,12 +175,20 @@ For more about `BindingBase.Create`, see [Compiled bindings](bindings.md#compile
 | Control | The command runs when the user |
 | ------- | ------------------------------ |
 | [`Button`](controls/button.md), [`ImageButton`](controls/imagebutton.md) | clicks the button |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does. To set a command that you already have, use [`Command`](controls/checkbox.md#commands). |
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
+| [`CollectionView`](controls/collectionview.md) | changes the selection |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
-| `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
+| [`SearchBar`](controls/searchbar.md) | starts the search |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does |
+| `TapGestureRecognizer`, `SwipeGestureRecognizer`, `LongPressGestureRecognizer` | taps, swipes or presses long, see [Gestures](gestures.md) |
+| `SearchHandler` of a [Shell page](/dotnet/maui/fundamentals/shell/search) | starts the search |
+| `BackButtonBehavior` of a [Shell page](/dotnet/maui/fundamentals/shell/navigation#back-button-behavior) | presses the back button |
 
-On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
+A `SearchHandler` gets its command only once, and a `BackButtonBehavior` its command and the parameter. To follow later changes, pass `BindingMode.OneWay` as the [binding mode](#parameters).
+
+On other controls, `BindCommand` compiles but throws an `ArgumentException`. For them, see [Commands of other controls](#commands-of-other-controls) and [Views without a command](#views-without-a-command). For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
 A toolbar item gets the view model from its page:
 
@@ -202,34 +206,9 @@ class OrderPage : ContentPage
 }
 ```
 
-## Commands of other controls
+### Pass the selected item of a list
 
-These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md):
-
-| Control | Command property | The command runs when |
-| ------- | ---------------- | --------------------- |
-| [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
-| [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
-| [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
-| [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
-| [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
-| [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
-| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
-| [`CarouselView`](controls/carouselview.md) | `CurrentItemChangedCommand`, `PositionChangedCommand` | another item is shown |
-
-This entry searches when the user presses the return key:
-
-```csharp
-new Entry { ReturnType = ReturnType.Search }
-    .Placeholder("Search your orders")
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.SearchText,
-        static (OrderViewModel vm, string? text) => vm.SearchText = text ?? "")
-    .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
-```
-
-Each of these commands, except those of `Slider`, has a parameter, such as `ReturnCommandParameter`. Set it in the braces, or bind it. This list passes the selected item:
+On a `CollectionView`, `BindCommand` runs the command when the selection changes. The command's parameter is `null` unless you set it. To pass the selected item, bind `SelectionChangedCommandParameter` to the list:
 
 ```csharp
 class OrderListPage : ContentPage
@@ -238,22 +217,62 @@ class OrderListPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new CollectionView { SelectionMode = SelectionMode.Single }
-            .Assign(out CollectionView list)
+        Content = new CollectionView()
+            .Assign(out CollectionView orderList)
+            .SelectionMode(SelectionMode.Single)
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Label()
+            .ItemTemplate(() => new Label()
                 .Bind(Label.TextProperty, static (Order order) => order.Number)
-                .Padding(16, 12)))
-            .Bind(
-                CollectionView.SelectionChangedCommandProperty,
-                static (OrdersViewModel vm) => vm.OpenCommand)
+                .Padding(16, 12))
+            .BindCommand(static (OrdersViewModel vm) => vm.OpenCommand)
             .Bind(
                 CollectionView.SelectionChangedCommandParameterProperty,
-                static (CollectionView view) => view.SelectedItem,
-                source: list);
+                static (CollectionView list) => list.SelectedItem,
+                source: orderList);
     }
 }
 ```
+
+## Command on a Button or ImageButton
+
+When you already hold the command, for example from the view model that the page gets in its constructor, set it with `Command`. A [`Button`](controls/button.md) and an [`ImageButton`](controls/imagebutton.md) have this method. Add a second value to pass a parameter:
+
+```csharp
+class PrintPage : ContentPage
+{
+    public PrintPage(OrderViewModel viewModel)
+    {
+        Content = new Button()
+            .Text("Print as PDF")
+            .Command(viewModel.PrintCommand, "pdf");
+    }
+}
+```
+
+`Command(command, parameter)` sets the parameter first, so `CanExecute` never gets `null` in its place. `Command` takes an `ICommand`, not a lambda. To run a lambda, use [`OnClicked`](events.md). Use `BindCommand` when the command comes from the binding context, or can change.
+
+## Commands of other controls
+
+These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md). To set a command that you already have on a `Slider`, use its methods `DragStartedCommand` and `DragCompletedCommand`.
+
+| Control | Command property | The command runs when |
+| ------- | ---------------- | --------------------- |
+| [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
+| [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
+| [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
+| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
+| [`CarouselView`](controls/carouselview.md) | `CurrentItemChangedCommand`, `PositionChangedCommand` | another item is shown |
+
+This entry searches when the user presses the return key:
+
+```csharp
+new Entry { ReturnType = ReturnType.Search }
+    .Placeholder("Search your orders")
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.SearchText)
+    .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
+```
+
+Each of these commands, except those of `Slider`, has a parameter, such as `ReturnCommandParameter`. Set it in the braces, or bind it. A `CarouselView` also has methods for its commands and their parameters, such as `CurrentItemChangedCommandParameter`.
 
 ## Views without a command
 

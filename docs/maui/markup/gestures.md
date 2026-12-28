@@ -33,7 +33,7 @@ class TripPage : ContentPage
                         .FontSize(20)
                         .Bold()
                         .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)))
-            .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
+            .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.DarkSlateGray)
             .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
             .SemanticHint("Opens the trip")
             .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);
@@ -110,13 +110,13 @@ class AlbumPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Photos)
-            .ItemTemplate(new DataTemplate(() => new Image()
+            .ItemTemplate(() => new Image()
                 .Height(200)
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.OpenCommand,
                     source: viewModel,
-                    parameterGetter: static (Photo photo) => photo.File)));
+                    parameterGetter: static (Photo photo) => photo.File));
     }
 }
 ```
@@ -130,13 +130,13 @@ class FavoritesPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Photos)
-            .ItemTemplate(new DataTemplate(() => new Image()
+            .ItemTemplate(() => new Image()
                 .Height(200)
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.ShareCommand,
                     source: viewModel,
-                    parameterGetter: static (Photo photo) => photo)));
+                    parameterGetter: static (Photo photo) => photo));
     }
 }
 ```
@@ -145,20 +145,24 @@ To let the user choose rows of a list, you don't need a gesture. Use the [select
 
 ### Tap a part of a text
 
-A `Span` in a [`Label`](controls/label.md) can have its own tap, for example for a link:
+A `Span` in a [`Label`](controls/label.md) can have its own tap, for example to show your terms of use:
 
 ```csharp
 new Label()
     .FormattedText(
     [
-        new Span { Text = "By signing up, you accept our " },
-        new Span { Text = "terms of use", TextDecorations = TextDecorations.Underline }
+        new Span().Text("By signing up, you accept our "),
+        new Span()
+            .Text("terms of use")
+            .Underline()
             .BindTapGesture(static (PhotoViewModel vm) => vm.ShowTermsCommand),
-        new Span { Text = "." }
+        new Span().Text(".")
     ]);
 ```
 
 Don't set `Padding` on a label with a tappable span. With `Padding`, taps on the text currently miss the span on iOS ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)). Use `Margin` instead.
+
+To open a web address, use [`Hyperlink`](controls/label.md#links) instead.
 
 ## TapGesture
 
@@ -386,9 +390,7 @@ new Image()
     .Source("photo.png")
     .Invoke(static image => image.GestureRecognizers.Add(
         new LongPressGestureRecognizer()
-            .Bind(
-                LongPressGestureRecognizer.CommandProperty,
-                static (PhotoViewModel vm) => vm.ShowMenuCommand)));
+            .BindCommand(static (PhotoViewModel vm) => vm.ShowMenuCommand)));
 ```
 
 | Recognizer | Reacts to |

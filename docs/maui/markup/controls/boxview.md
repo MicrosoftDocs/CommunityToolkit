@@ -150,7 +150,7 @@ new BoxView()
     .Size(16);
 ```
 
-For a shadow, set `Shadow` in the braces, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Colors
 
@@ -214,7 +214,7 @@ new BoxView()
     .AppThemeBinding(BoxView.ColorProperty, Colors.LightGray, Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -276,6 +276,14 @@ new BoxView()
     .Size(12)
     .SemanticDescription("Overdue")
     .AutomationId("OverdueMarker");
+```
+
+When the box is only decoration, such as a divider, hide it from screen readers:
+
+```csharp
+new BoxView { Color = Colors.Gray }
+    .Height(1)
+    .HideFromScreenReader();
 ```
 
 `AutomationId` is the name that UI tests use to find the box. For more, see [Accessibility](../accessibility.md).

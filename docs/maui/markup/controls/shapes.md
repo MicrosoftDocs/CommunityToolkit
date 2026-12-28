@@ -444,7 +444,7 @@ new Rectangle()
     .AppThemeBinding(Rectangle.FillProperty, Colors.Gainsboro, Colors.DarkSlateGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -514,6 +514,8 @@ new Ellipse()
     .SemanticDescription("Online")
     .AutomationId("OnlineMarker");
 ```
+
+When the shape is only decoration, hide it from screen readers with `HideFromScreenReader()`.
 
 `AutomationId` is the name that UI tests use to find the shape. For more, see [Accessibility](../accessibility.md).
 

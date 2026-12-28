@@ -72,37 +72,58 @@ For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundCol
 
 ### Colors for the light and dark theme
 
-`AppThemeBinding` sets one value for each theme. Give both values the type of the property:
+`BackgroundColor` and `Background` also take a value for the light theme and one for the dark theme:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
+
+new Label()
+    .Text("Premium", Colors.White)
+    .Background(
+        light: new SolidColorBrush(Colors.Purple),
+        dark: new SolidColorBrush(Colors.DeepPink));
 ```
 
-For more, see [Light and dark theme](theming.md).
+For every other value, use `AppThemeBinding`. For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
-The `Shadow` property of a view has no method, so set it in the braces. Create the shadow with its own methods. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray:
 
 ```csharp
-new Button
-{
-    CornerRadius = 8,
-    Shadow = new Shadow().Brush(Colors.Gray).Offset(4, 4).Opacity(0.8)
-}
-.Text("Pay", Colors.White)
-.BackgroundColor(Colors.DarkGreen);
+new Button()
+    .Text("Pay", Colors.White)
+    .CornerRadius(8)
+    .BackgroundColor(Colors.DarkGreen)
+    .Shadow(Colors.Gray, offsetX: 4, offsetY: 4, opacity: 0.8);
 ```
 
-| Method | Sets | Default |
-| ------ | ---- | ------- |
-| `Brush` | The color or [brush](brushes.md) of the shadow | Black |
-| `Offset` | How far the shadow is moved to the right and down, as two numbers or a `Point` | (0, 0) |
-| `Radius` | How far the edge of the shadow is blurred | 10 |
-| `Opacity` | How opaque the shadow is, from 0 to 1 | 1 |
+Only the first value is required. It's a color or a `SolidColorBrush`. .NET MAUI supports no other brush for a shadow.
 
-For no shadow, pass `Colors.Transparent` to `Brush`. When the color depends on a condition, choose between two colors, or between a brush and `null`, such as `isRaised ? Brush.Gray : null`. With a `Color` that is `null`, the app currently crashes on Android ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)).
+| Parameter | What it sets | Default |
+| --------- | ------------ | ------- |
+| `offsetX` | How far the shadow moves to the right | 0 |
+| `offsetY` | How far the shadow moves down | 0 |
+| `radius` | How blurred the shadow is | 10 |
+| `opacity` | From 0 (invisible) to 1 (solid) | 1 |
+
+`Shadow(null)` removes a shadow, and so does a color or brush that is `null`.
+
+To use one shadow for several views, create it with its own methods, `Brush`, `Offset`, `Radius` and `Opacity`, and pass it:
+
+```csharp
+Shadow cardShadow = new Shadow()
+    .Brush(Colors.Gray)
+    .Offset(0, 4)
+    .Opacity(0.8);
+
+new Border().BackgroundColor(Colors.White).Shadow(cardShadow);
+```
+
+When the color that you pass to `Brush` depends on a condition, choose between two colors, or between a brush and `null`, such as `isRaised ? Brush.Gray : null`. With a `Color` that is `null`, the app currently crashes on Android ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)).
+
+A shadow follows what the view draws. On iOS, a `Border` without a background casts a shadow only around its content, such as its text. Give a card a background.
 
 ## Visibility and input
 
@@ -117,7 +138,8 @@ new Label().Text("No connection").IsVisible(false);
 To show and hide a view while the app runs, bind the property:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Bind(VisualElement.IsVisibleProperty, static (SearchViewModel vm) => vm.IsBusy);
 ```
 
@@ -151,7 +173,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout. In .NET MAUI 11, a `ContentView` or a `ScrollView` with `InputTransparent(true)` blocks input to its content, even with `CascadeInputTransparent(false)`. Use a layout instead.
 
 ## Drawing order and clip
 
@@ -296,10 +318,12 @@ new Image().Source("heart.png").ScaleY(2);
 
 ### Translation
 
-`TranslationX` moves a view to the side and `TranslationY` moves it up or down. Positive values move it to the right and down:
+`TranslationX` moves a view to the side and `TranslationY` moves it up or down. `Translation` sets both. Positive values move the view to the right and down:
 
 ```csharp
-new Label().Text("Nudged").TranslationX(12).TranslationY(-4);
+new Label().Text("Nudged").Translation(12, -4);
+
+new Label().Text("Lower").TranslationY(8);
 ```
 
 ### Anchor
@@ -320,7 +344,7 @@ You can find `Opacity` and `BackgroundColor` in action in the [.NET MAUI Communi
 
 ## API
 
-You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. `ClipToEllipse` and `ClipToRoundRectangle` are in [`VisualElementClipExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementClipExtensions.cs).
+You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. `ClipToEllipse` and `ClipToRoundRectangle` are in [`VisualElementClipExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementClipExtensions.cs). The [source generator](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup.SourceGenerators) creates the color methods with two values.
 
 ## See also
 

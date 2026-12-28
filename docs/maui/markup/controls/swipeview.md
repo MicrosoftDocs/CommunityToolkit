@@ -22,7 +22,7 @@ class TodoPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Items)
-            .ItemTemplate(new DataTemplate(() => new SwipeView
+            .ItemTemplate(() => new SwipeView
             {
                 RightItems = new SwipeItems
                 {
@@ -36,7 +36,7 @@ class TodoPage : ContentPage
             }
             .Content(new Label()
                 .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
-                .Padding(16, 20))));
+                .Padding(16, 20)));
     }
 }
 
@@ -268,12 +268,13 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. It also works on a swipe item:
+`BackgroundColor` of the swipe view and `TextColor` of a swipe item take a `light` and a `dark` value. A swipe item has no `BackgroundColor` method, so use `AppThemeBinding` for it:
 
 ```csharp
 new SwipeItem()
-    .Text("Delete", Colors.White)
-    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
+    .Text("Delete")
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.LightPink, Colors.DarkRed);
 ```
 
 For more, see [Light and dark theme](../theming.md).
@@ -339,9 +340,9 @@ new SwipeView()
 | `SwipeView` property | Type | In C# Markup |
 | -------------------- | ---- | ------------ |
 | `BottomItems` | `SwipeItems` | `new SwipeView { BottomItems = [new SwipeItem().Text("Share")] }` |
-| `CascadeInputTransparent` | `bool` | `new SwipeView { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new SwipeView { ControlTemplate = ... }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new SwipeView { IsClippedToBounds = true }` |
 | `LeftItems` | `SwipeItems` | `new SwipeView { LeftItems = [new SwipeItem().Text("Done")] }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |

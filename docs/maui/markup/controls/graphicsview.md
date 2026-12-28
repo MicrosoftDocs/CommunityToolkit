@@ -25,9 +25,7 @@ class GoalPage : ContentPage
                 ring.Progress = (float)e.NewValue;
                 ringView.Invalidate();
             })
-            .Bind(Slider.ValueProperty,
-                static (GoalViewModel vm) => vm.Progress,
-                static (GoalViewModel vm, double progress) => vm.Progress = progress);
+            .BindTwoWay(Slider.ValueProperty, static (GoalViewModel vm) => vm.Progress);
 
         Content = new VerticalStackLayout()
             .Spacing(24)
@@ -317,7 +315,7 @@ class BarDrawable(Color color) : IDrawable
 }
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

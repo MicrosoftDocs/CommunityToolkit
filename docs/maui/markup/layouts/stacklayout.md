@@ -26,13 +26,15 @@ class PhotoActionsPage : ContentPage
             .Padding(24)
             .Center()
             .Children(
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Share photo", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
+                    .CornerRadius(8)
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.ShareCommand),
-                new Button { CornerRadius = 8 }
+                new Button()
                     .Text("Delete photo", Colors.White)
                     .BackgroundColor(Colors.DarkRed)
+                    .CornerRadius(8)
                     .BindCommand(static (PhotoActionsViewModel vm) => vm.DeleteCommand))
             .Assign(out actions);
 
@@ -51,7 +53,7 @@ class PhotoActionsViewModel
 
 ![A green Share photo button above a red Delete photo button](../../images/markup/stacklayout-actions.png)
 
-Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new StackLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `CornerRadius` on a `Button`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 When the direction never changes, use a [`VerticalStackLayout`](verticalstacklayout.md) or a [`HorizontalStackLayout`](horizontalstacklayout.md). They're faster.
 
@@ -99,7 +101,7 @@ new StackLayout()
     .Bind(BindableLayout.ItemsSourceProperty, static (RecipeViewModel vm) => vm.Tags)
     .ItemTemplate(() => new Label()
         .Padding(12, 4)
-        .AppThemeBinding(Label.BackgroundColorProperty, Colors.LightGray, Colors.DimGray)
+        .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray)
         .Bind(Label.TextProperty, static (Tag tag) => tag.Name))
     .EmptyView("No tags");
 ```
@@ -238,14 +240,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The layout changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The layout changes when the theme changes:
 
 ```csharp
 new StackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

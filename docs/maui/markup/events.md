@@ -89,9 +89,9 @@ class OrdersPage : ContentPage
     {
         Content = new CollectionView()
             .ItemsSource(viewModel.Orders)
-            .ItemTemplate(new DataTemplate(() => new Button()
+            .ItemTemplate(() => new Button()
                 .Bind(Button.TextProperty, static (Order order) => order.Number)
-                .OnClicked(HandleOrderClicked)));
+                .OnClicked(HandleOrderClicked));
     }
 
     void HandleOrderClicked(Button button, EventArgs e)
@@ -211,7 +211,8 @@ class NotificationsPage : ContentPage
 {
     public NotificationsPage()
     {
-        Content = new Switch { IsToggled = true }
+        Content = new Switch()
+            .IsToggled(true)
             .Center()
             .OnToggled(e => Title = e.Value ? "Notifications are on" : "Notifications are off");
     }

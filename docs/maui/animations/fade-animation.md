@@ -2,7 +2,7 @@
 title: FadeAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FadeAnimation provides the ability to animate the opacity of a VisualElement from its original opacity to a specified new opacity and then back to the original.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # FadeAnimation
@@ -28,7 +28,7 @@ For use within XAML the `FadeAnimation` must be used in conjunction with the [`A
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `FadeAnimation` must be used in conjunction with the [`A
 </ContentPage>
 ```
 
+![The label "Tap this Label" fades to half of its opacity and back.](../images/animations/fade-animation.gif)
+
 ### C#
 
 The `FadeAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

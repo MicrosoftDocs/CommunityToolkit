@@ -2,7 +2,7 @@
 title: FileSaver - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The FileSaver provides the ability to select target folder and save files to the file system.
-ms.date: 10/23/2026
+ms.date: 12/25/2026
 ---
 
 # FileSaver
@@ -31,31 +31,14 @@ Nothing is needed.
 
 # [MacCatalyst](#tab/macos)
 
-When using [App Sandbox](https://developer.apple.com/documentation/security/app_sandbox), which is required if you wish to distribute your macOS application via the Apple App Store, you will also need to enable [Accessing files from the macOS App Sandbox](https://developer.apple.com/documentation/security/app_sandbox/accessing_files_from_the_macos_app_sandbox).
-
-There are two key options when enabling access to files from the macOS App Sandbox:
-
-1. Read-only access
-
-Add the following into your entitlements.plist file:
-
-```xml
-<key>com.apple.security.files.user-selected.read-only</key>
-<true/>
-```
-
-Further reading at: [https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_security_files_user-selected_read-only](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_security_files_user-selected_read-only)
-
-2. Read-write access
-
-Add the following into your entitlements.plist file:
+New .NET MAUI apps use the [App Sandbox](https://developer.apple.com/documentation/security/app_sandbox) on Mac Catalyst. The Mac App Store requires it. To save files from a sandboxed app, add the following entry inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*:
 
 ```xml
 <key>com.apple.security.files.user-selected.read-write</key>
 <true/>
 ```
 
-Further reading at [https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_security_files_user-selected_read-write](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_security_files_user-selected_read-write)
+Further reading: [Accessing files from the macOS App Sandbox](https://developer.apple.com/documentation/security/app_sandbox/accessing_files_from_the_macos_app_sandbox)
 
 # [Windows](#tab/windows)
 
@@ -72,6 +55,10 @@ The `FileSaver` can be added to a .NET MAUI application in the following way.
 Developers must manually request Permissions.StorageRead and Permissions.StorageWrite before saving files:
 
 ```csharp
+using System.Text;
+using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Storage;
+
 async Task RequestStoragePermissionsAndSaveFile(CancellationToken cancellationToken)
 {
     var readPermissionStatus = await Permissions.RequestAsync<Permissions.StorageRead>();
@@ -109,13 +96,13 @@ async Task SaveFile(CancellationToken cancellationToken)
 }
 ```
 
-or in case the file is rather big and takes some time to be saved, you may be interested to know the progress. The progress is reported as a percentage from 0 to 100. For a stream that can't seek, only the final 100 is reported:
+or in case the file is rather big and takes some time to be saved, you may be interested to know the progress. The progress is reported as a percentage from 0 to 100. For a stream that can't seek, only the final 100 is reported. The example updates a `ProgressBar` that the page's XAML declares as `<ProgressBar x:Name="SaveProgressBar" />`:
 
 ```csharp
 async Task SaveFile(CancellationToken cancellationToken)
 {
     using var stream = new MemoryStream(Encoding.Default.GetBytes("Hello from the Community Toolkit!"));
-    var saverProgress = new Progress<double>(percentage => ProgressBar.Progress = percentage / 100);
+    var saverProgress = new Progress<double>(percentage => SaveProgressBar.Progress = percentage / 100);
     var fileSaverResult = await FileSaver.Default.SaveAsync("test.txt", stream, saverProgress, cancellationToken);
     if (fileSaverResult.IsSuccessful)
     {
@@ -131,11 +118,37 @@ async Task SaveFile(CancellationToken cancellationToken)
 > [!NOTE]
 > Earlier versions reported the progress as a fraction from 0 to 1 while the file was saved, and then 100. If your app uses the progress as a fraction, divide it by 100, as the example above does.
 
+### Choose the folder that the picker opens in
+
+Pass an initial path as the first argument to open the picker in that folder: on Android a path such as `"DCIM"`, on the other platforms the full path of a folder.
+
+```csharp
+async Task SaveFileToFolder(string initialPath, CancellationToken cancellationToken)
+{
+#if ANDROID
+    if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+    {
+        await Toast.Make("Choosing the initial folder requires Android 8.0 (API 26) or later").Show(cancellationToken);
+        return;
+    }
+#endif
+
+    using var stream = new MemoryStream(Encoding.Default.GetBytes("Hello from the Community Toolkit!"));
+    var fileSaverResult = await FileSaver.Default.SaveAsync(initialPath, "test.txt", stream, cancellationToken);
+    if (fileSaverResult.IsSuccessful)
+    {
+        await Toast.Make($"The file was saved successfully to location: {fileSaverResult.FilePath}").Show(cancellationToken);
+    }
+}
+```
+
+On Android, the initial path needs Android 8.0 (API 26) or later. An app that supports older versions gets warning `CA1416` without the `OperatingSystem.IsAndroidVersionAtLeast(26)` check.
+
 ## Methods
 
 |Method  |Description  |
 |---------|---------|
-| SaveAsync | Asks for permission, allows selecting a folder and saving files to the file system. |
+| SaveAsync | Allows selecting a folder and saving files to the file system. |
 
 ### FileSaverResult
 
@@ -165,6 +178,9 @@ In case you want to inject a service, you first need to register it.
 Update `MauiProgram.cs` with the next changes:
 
 ```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
+
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -193,12 +209,14 @@ public partial class MainPage : ContentPage
         this.fileSaver = fileSaver;
 	}
 	
-	public async void SaveFile(object sender, EventArgs args)
+	public async void SaveFile(object? sender, EventArgs args)
 	{
 		using var stream = new MemoryStream(Encoding.Default.GetBytes("Hello from the Community Toolkit!"));
-        var fileSaverResult = await fileSaver.SaveAsync("test.txt", stream, cancellationToken);
-        fileSaverResult.EnsureSuccess();
-        await Toast.Make($"File is saved: {fileSaverResult.FilePath}").Show(cancellationToken);
+        var fileSaverResult = await fileSaver.SaveAsync("test.txt", stream, CancellationToken.None);
+        if (fileSaverResult.IsSuccessful)
+        {
+            await Toast.Make($"File is saved: {fileSaverResult.FilePath}").Show(CancellationToken.None);
+        }
 	}
 }
 ```

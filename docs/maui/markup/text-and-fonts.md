@@ -51,6 +51,7 @@ Each method returns the control, so you can chain them.
 | `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `Span`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
 | `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span`, `SwipeItem`, `TimePicker` |
 | `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem` |
+| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing`, `TextTransform`, `LineBreakMode` | `Button`. See [Text and fonts of a button](controls/button.md#text-and-fonts). |
 | `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled` | `Label`, `Span` |
 | `Underline`, `Strikethrough`, `TextDecorations` | `Label`, `Span` |
 | `Uppercase`, `Lowercase` | `Button`, `Editor`, `Entry`, `Label`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span` |
@@ -62,7 +63,7 @@ Each method returns the control, so you can chain them.
 
 On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor`, `FontSize`, `Bold`, `Italic` and `Font` compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the last four throw it.
 
-On Mac Catalyst, `DatePicker` and `TimePicker` ignore the text color and the font.
+On Mac Catalyst, `DatePicker` and `TimePicker` ignore the font, and currently also the text color ([dotnet/maui#20904](https://github.com/dotnet/maui/issues/20904)).
 
 ## Text
 
@@ -90,15 +91,15 @@ new Label().Bind(Label.TextProperty, static (ProfileViewModel vm) => vm.Name);
 new Label().Text("Overdue").TextColor(Colors.Red);
 ```
 
-A text color must show on the background in the light and the dark theme. To set one color for each theme, use `AppThemeBinding`:
+A text color must show on the background in the light and the dark theme. To set one color for each theme, pass a `light` and a `dark` value:
 
 ```csharp
 new Label()
     .Text("Total")
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](theming.md).
+`PlaceholderColor` takes a `light` and a `dark` value too. On a `SearchHandler`, both methods take only one color. For more, see [Light and dark theme](theming.md).
 
 To give parts of one text their own color or font, use the spans of a `Label`, see [FormattedText](controls/label.md#formattedtext):
 
@@ -112,6 +113,14 @@ new Span().Text("Sale", Colors.Red);
 
 ```csharp
 new Label().Text("Summary").FontSize(20);
+```
+
+For a different size on each platform or type of device, see [Platform differences](platform-differences.md):
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label().Text("Summary").FontSize(OnPlatform(18.0, iOS: 20));
 ```
 
 ## Bold
@@ -156,7 +165,7 @@ builder.ConfigureFonts(fonts =>
 });
 ```
 
-On a `Label` or a `Span`, you can also set one font property at a time:
+On a `Label`, `Span` or `Button`, you can also set one font property at a time:
 
 ```csharp
 new Label()
@@ -180,7 +189,7 @@ new Label().Text("Old price").Underline().Strikethrough();
 new Label().Text("New price").TextDecorations(TextDecorations.None);
 ```
 
-On iOS and Mac Catalyst, a label with spans doesn't show its own underline or strikethrough. Call these methods on each span.
+On iOS and Mac Catalyst, a label with spans currently doesn't show its own underline or strikethrough ([dotnet/maui#42423](https://github.com/dotnet/maui/issues/42423)). Call these methods on each span.
 
 ## Uppercase and lowercase
 
@@ -196,7 +205,7 @@ They ignore the app's language, so a Turkish i becomes I, not İ. For Turkish ca
 
 On an `Entry`, `Editor` or `SearchBar`, they can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. On a `SearchHandler`, they can also change some letters of `Query`, so ignore case when you search with it.
 
-`Label` and `Span` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
+`Label`, `Span` and `Button` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
 
 ## Letter spacing and line height
 
@@ -209,7 +218,7 @@ new Label()
     .LineHeight(1.4);
 ```
 
-Other controls with text, such as `Entry` and `Button`, have no method for letter spacing. Set it in the braces, for example `new Entry { CharacterSpacing = 2 }`. For the limits of `LineHeight` with spans, see [Text and fonts of a label](controls/label.md#text-and-fonts).
+`Button` has `CharacterSpacing` too. Other controls with text, such as `Entry`, have no method for letter spacing. Set it in the braces, for example `new Entry { CharacterSpacing = 2 }`. For the limits of `LineHeight` with spans, see [Text and fonts of a label](controls/label.md#text-and-fonts).
 
 ## Links
 

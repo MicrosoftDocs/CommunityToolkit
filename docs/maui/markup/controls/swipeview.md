@@ -268,12 +268,13 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. It also works on a swipe item:
+`BackgroundColor` of the swipe view and `TextColor` of a swipe item take a `light` and a `dark` value. A swipe item has no `BackgroundColor` method, so use `AppThemeBinding` for it:
 
 ```csharp
 new SwipeItem()
     .Text("Delete")
-    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.LightPink, Colors.DarkRed);
 ```
 
 For more, see [Light and dark theme](../theming.md).

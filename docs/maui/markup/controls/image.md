@@ -62,7 +62,7 @@ new Image()
     .Height(200);
 ```
 
-Android, iOS and Mac Catalyst keep a copy of the image and show it the next time, even when the image on the web has changed. To download the image every time, use a `UriImageSource`:
+Android, iOS and Mac Catalyst keep a copy of the image and show it the next time, even when the image on the web has changed. To turn off this copy, use a `UriImageSource`:
 
 ```csharp
 new Image().Source(new UriImageSource
@@ -71,6 +71,8 @@ new Image().Source(new UriImageSource
     CachingEnabled = false
 });
 ```
+
+iOS and Mac Catalyst can still show an earlier download, because they also follow the caching headers of the server. To always show the new image there, let the server send `Cache-Control: no-cache`, or change the address when the image changes.
 
 For an image that your app creates or saves, such as a photo the user took, read it from a stream:
 
@@ -210,7 +212,7 @@ new Image()
 
 For rounded corners or a line around the image, put it in a [`Border`](border.md).
 
-For a shadow, set `Shadow` in the braces after `new Image`, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Size and margin
 
@@ -257,7 +259,7 @@ new Image()
     .AppThemeBinding(Image.SourceProperty, "photo.png", "dotnet_bot.png");
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -319,12 +321,12 @@ new Image()
     .AutomationId("PlacePhoto");
 ```
 
-For a picture that is only decoration, hide it from screen readers with `AutomationIsInAccessibleTree(false)`:
+For a picture that is only decoration, hide it from screen readers with `HideFromScreenReader`:
 
 ```csharp
 new Image()
     .Source("dotnet_bot.png")
-    .AutomationIsInAccessibleTree(false);
+    .HideFromScreenReader();
 ```
 
 `AutomationId` is the name that UI tests use to find the image. For more, see [Accessibility](../accessibility.md).

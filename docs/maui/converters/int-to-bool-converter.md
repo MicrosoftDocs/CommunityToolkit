@@ -2,7 +2,7 @@
 title: IntToBoolConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The IntToBoolConverter is a converter that allows users to convert an incoming int value to a bool and vice-versa."
-ms.date: 03/16/2022
+ms.date: 12/25/2026
 ---
 
 # IntToBoolConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method returns `1` if the supplied `value` is `true` and `0` o
 
 #### Using the IntToBoolConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `int` property named `MyValue`.
+
 The `IntToBoolConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IntToBoolConverterPage">
 
     <ContentPage.Resources>
@@ -50,6 +54,8 @@ The `IntToBoolConverter` can be used as follows in XAML:
 The `IntToBoolConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class IntToBoolConverterPage : ContentPage
 {
     public IntToBoolConverterPage()
@@ -58,9 +64,8 @@ class IntToBoolConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new IntToBoolConverter()));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new IntToBoolConverter());
 
         Content = label;
     }
@@ -72,6 +77,7 @@ class IntToBoolConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class IntToBoolConverterPage : ContentPage
@@ -79,7 +85,7 @@ class IntToBoolConverterPage : ContentPage
     public IntToBoolConverterPage()
     {
         Content = new Label { Text = "The value is not zero." }
-            .Bind(
+            .Bind<Label, ViewModel, int, bool>(
                 Label.IsVisibleProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new IntToBoolConverter());

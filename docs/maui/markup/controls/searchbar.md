@@ -27,10 +27,7 @@ class FruitPage : ContentPage
             .Children(
                 new SearchBar()
                     .Placeholder("Search fruit")
-                    .Bind(
-                        SearchBar.TextProperty,
-                        static (FruitViewModel vm) => vm.Query,
-                        static (FruitViewModel vm, string? query) => vm.Query = query ?? "")
+                    .BindTwoWay(SearchBar.TextProperty, static (FruitViewModel vm) => vm.Query)
                     .Row(0).Column(0),
 
                 new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0));
@@ -91,40 +88,44 @@ Set these properties in the braces:
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. Pass a second lambda that writes what the user types back:
+`BindTwoWay` connects `Text` to a property of the view model, and writes back what the user types:
 
 ```csharp
 new SearchBar()
-    .Bind(
-        SearchBar.TextProperty,
-        static (CatalogViewModel vm) => vm.Query,
-        static (CatalogViewModel vm, string? query) => vm.Query = query ?? "");
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. To search as the user types, run the search in the setter of your view model property, as in the first sample.
+To search as the user types, run the search in the setter of your view model property, as in the first sample.
 
 In this sample and the next ones, `CatalogViewModel` stands for your own view model. It must be the search bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
 ## Commands
 
-To search only when the user presses the search button on the keyboard, bind `SearchCommand`:
+To search only when the user presses the search button on the keyboard, use `BindCommand`. It binds `SearchCommand`:
 
 ```csharp
 new SearchBar()
-    .Bind(
-        SearchBar.TextProperty,
-        static (CatalogViewModel vm) => vm.Query,
-        static (CatalogViewModel vm, string? query) => vm.Query = query ?? "")
-    .Bind(SearchBar.SearchCommandProperty, static (CatalogViewModel vm) => vm.SearchCommand);
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query)
+    .BindCommand(static (CatalogViewModel vm) => vm.SearchCommand);
 ```
 
-The command reads the text from the view model. To pass a value to the command instead, bind or set `SearchCommandParameter`.
+The command reads the text from the view model. To pass it to the command instead, add `parameterGetter`, which binds `SearchCommandParameter`:
 
-Don't use `BindCommand` on a `SearchBar`: it compiles, but throws an `ArgumentException`.
+```csharp
+new SearchBar()
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query)
+    .BindCommand(
+        static (CatalogViewModel vm) => vm.SearchCommand,
+        parameterGetter: static (CatalogViewModel vm) => vm.Query);
+```
+
+For a parameter that never changes, set `SearchCommandParameter` in the braces.
 
 For more, see [Commands](../commands.md).
 
@@ -237,16 +238,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A search bar without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A search bar without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new SearchBar()
     .Placeholder("Search")
-    .AppThemeBinding(SearchBar.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(SearchBar.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -335,14 +337,14 @@ new SearchBar()
 | `Keyboard` | `Keyboard` | `new SearchBar { Keyboard = Keyboard.Email }` |
 | `MaxLength` | `int` | `new SearchBar { MaxLength = 50 }` |
 | `Placeholder` | `string` | `Placeholder("Search")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnType` | `ReturnType` | `new SearchBar { ReturnType = ReturnType.Done }` |
-| `SearchCommand` | `ICommand` | `Bind(...)`, or `new SearchBar { SearchCommand = searchCommand }` |
-| `SearchCommandParameter` | `object` | `Bind(...)`, or `new SearchBar { SearchCommandParameter = "fruit" }` |
+| `SearchCommand` | `ICommand` | `BindCommand(...)`, or `new SearchBar { SearchCommand = searchCommand }` |
+| `SearchCommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `new SearchBar { SearchCommandParameter = "fruit" }` |
 | `SearchIconColor` | `Color` | `new SearchBar { SearchIconColor = Colors.DarkGreen }` |
 | `SelectionLength` | `int` | `new SearchBar { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Mango")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 

@@ -2,7 +2,7 @@
 title: TextValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The TextValidationBehavior is a Behavior that allows the user to validate a given text depending on specified parameters."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # TextValidationBehavior
@@ -59,6 +59,8 @@ The `TextValidationBehavior` can be used as follows in XAML:
 The `TextValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class TextValidationBehaviorPage : ContentPage
 {
     public TextValidationBehaviorPage()
@@ -100,6 +102,7 @@ class TextValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class TextValidationBehaviorPage : ContentPage
@@ -131,6 +134,8 @@ The following screenshot shows the resulting TextValidationBehavior on Android:
 | `MinimumLength` | `int` | The minimum length of the value that will be allowed. |
 | `RegexOptions` | `RegexOptions` | Provides enumerated values to use to set regular expression options. |
 | `RegexPattern` | `string` | The regular expression pattern which the value will have to match before it will be allowed. |
+
+[!INCLUDE [text decoration flags](../includes/text-decoration-flags.md)]
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]
 

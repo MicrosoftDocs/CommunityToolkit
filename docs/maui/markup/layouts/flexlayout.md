@@ -48,7 +48,7 @@ class TopicsViewModel
 
 ![Eight dark purple labels with white topic names, from Accessibility to Themes, side by side in three rows](../../images/markup/flexlayout-topics.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new FlexLayout`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
+Each method returns the view, so you can chain them. Properties without a method, such as `Color` on a `BoxView`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -198,6 +198,8 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new FlexLayout()
+    .Children(
+        new Label().Text("Premium", Colors.White))
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
         new Point(0, 0),
@@ -245,14 +247,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme:
+`BackgroundColor` and `Background` take a `light` and a `dark` value:
 
 ```csharp
 new FlexLayout()
-    .AppThemeBinding(FlexLayout.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -310,7 +312,7 @@ For more, see [Accessibility](../accessibility.md).
 | `IsClippedToBounds` | `bool` | `IsClippedToBounds(true)` |
 | `JustifyContent` | `FlexJustify` | `JustifyContent(Microsoft.Maui.Layouts.FlexJustify.Center)` |
 | `Padding` | `Thickness` | `Padding(12)`, `Paddings(left: 12)` |
-| `Position` | `FlexPosition` | No method. .NET MAUI ignores a value that you set before the layout has a parent. |
+| `Position` | `FlexPosition` | No method. .NET MAUI currently ignores a value that you set before the layout has a parent ([dotnet/maui#42256](https://github.com/dotnet/maui/issues/42256)). |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
 | `Wrap` | `FlexWrap` | `Wrap(Microsoft.Maui.Layouts.FlexWrap.Wrap)` |
 

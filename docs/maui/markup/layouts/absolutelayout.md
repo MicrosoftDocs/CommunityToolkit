@@ -48,7 +48,7 @@ class PhotoPage : ContentPage
 
 ![A landscape photo with a red New label in its top right corner and a dark caption bar at its bottom](../../images/markup/absolutelayout-photo.png)
 
-Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Shadow`, go in the braces after `new AbsoluteLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Color` on a `BoxView`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -165,6 +165,8 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 
 ```csharp
 new AbsoluteLayout()
+    .Children(
+        new Label().Text("Premium", Colors.White).LayoutBounds(16, 16))
     .Background(new LinearGradientBrush(
         [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
         new Point(0, 0),
@@ -212,14 +214,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme:
+`BackgroundColor` and `Background` take a `light` and a `dark` value:
 
 ```csharp
 new AbsoluteLayout()
-    .AppThemeBinding(AbsoluteLayout.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

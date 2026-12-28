@@ -164,9 +164,11 @@ new Border
 .Padding(24, 16);
 ```
 
+Give at least two numbers. With one number, the line is currently solid on Android ([dotnet/maui#42459](https://github.com/dotnet/maui/issues/42459)).
+
 ## Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray. Give the border a background: on iOS, a border without one casts a shadow only around its content.
 
 ```csharp
 using Microsoft.Maui.Controls.Shapes;
@@ -174,12 +176,12 @@ using Microsoft.Maui.Controls.Shapes;
 new Border
 {
     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-    StrokeThickness = 0,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(0, 4), Opacity = 0.8f }
+    StrokeThickness = 0
 }
 .Content(new Label().Text("Order 1024", Colors.Black))
 .Padding(16)
-.BackgroundColor(Colors.White);
+.BackgroundColor(Colors.White)
+.Shadow(Colors.Gray, offsetY: 4, opacity: 0.8);
 ```
 
 For more, see [Shadow](../appearance.md#shadow).
@@ -237,14 +239,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The border changes when the theme changes:
+`BackgroundColor` takes a `light` and a `dark` value. The border color has no such method, so use `AppThemeBinding` for it. The border changes when the theme changes:
 
 ```csharp
 new Border()
     .Content(new Label().Text("Draft"))
     .Padding(16, 8)
     .AppThemeBinding(Border.StrokeProperty, Colors.DarkGray, Colors.LightGray)
-    .AppThemeBinding(Border.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
 For more, see [Light and dark theme](../theming.md).

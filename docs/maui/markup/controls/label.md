@@ -39,7 +39,7 @@ class StoryPage : ContentPage
                 new Label()
                     .Text("Read the full story")
                     .Underline()
-                    .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
+                    .TextColor(light: Colors.Blue, dark: Colors.LightSkyBlue)
                     .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
 }
@@ -104,14 +104,14 @@ new Label().FormattedText(
 
 A span uses the font and text settings of its label only for the ones that you don't set on the span. `FontFamily(null)`, `FontAttributes(FontAttributes.None)` and `TextDecorations(TextDecorations.None)` count as set, and replace what the label says. `TextColor(null)` doesn't: the span then has the text color of the label. `Underline` and `Strikethrough` add to the span's own value, not to the label's: on a label with a strikethrough, a span with `Underline()` shows only the underline.
 
-`FormattedText` replaces all spans that the label had, and clears `Text`. `AddSpans` adds spans after the ones that are there, and skips `null`, so you can leave a part out:
+`FormattedText` replaces all spans that the label had, and clears `Text`. `AddSpans` adds spans after the ones that are there. To add a part only sometimes, pass a list, with brackets on both sides:
 
 ```csharp
 bool isMember = true;
 
 new Label()
     .FormattedText(new Span().Text("Total: $42.00"))
-    .AddSpans(isMember ? new Span().Text(" Member price").Italic() : null);
+    .AddSpans(isMember ? [new Span().Text(" Member price").Italic()] : []);
 ```
 
 On a label without spans, the first span that `AddSpans` adds clears `Text`. A call without a span to add changes nothing. When the label already has a `FormattedString`, `AddSpans` changes that object, also when other labels or your view model use it.
@@ -158,6 +158,8 @@ new Label().FormattedText(
 
 A span supports only tap gestures.
 
+Don't set `Padding` on a label with a tappable span. With `Padding`, taps on the text currently miss the span on iOS ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)). Use `Margin` instead.
+
 ## Links
 
 `Hyperlink` turns a label or a span into a link. It underlines the text, and a tap opens the URL in the device's default app for it, such as the browser. The text color stays as it is, so set a color that shows that the text is a link:
@@ -185,8 +187,8 @@ new Label().FormattedText(
 - When the URL can't be opened, the tap does nothing, the app doesn't crash, and `System.Diagnostics.Trace` gets a message with the URL without its query and fragment.
 - The URL can't be bound. For a URL from your view model, such as in a `DataTemplate`, or to react when a link can't open, use `Underline()` with [`BindTapGesture`](#commands).
 - A screen reader doesn't get a linked span as a link of its own. Put an important link in its own `Label`.
-- On iOS and Mac Catalyst, the `Padding` of a label moves the tap area of a linked span away from its text. Give the label a `Margin` instead.
-- On iOS and Mac Catalyst, a label with spans doesn't show its own underline, so link its spans, not the label.
+- Give a label with a linked span a `Margin`, not a `Padding`. On iOS and Mac Catalyst, `Padding` currently moves the tap area of the span away from its text ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)).
+- On iOS and Mac Catalyst, a label with spans currently doesn't show its own underline ([dotnet/maui#42423](https://github.com/dotnet/maui/issues/42423)), so link its spans, not the label.
 
 ## HTML
 
@@ -196,7 +198,7 @@ A label can also show simple HTML. Which tags work depends on the platform. Set 
 new Label()
     .Text("The <b>new</b> library is <i>open</i>.")
     .TextType(TextType.Html)
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
 ## Bindings
@@ -293,7 +295,7 @@ new Label()
 
 When a label has spans:
 
-- On iOS and Mac Catalyst, it doesn't show its own `TextDecorations`, so call `Underline` or `Strikethrough` on each span.
+- On iOS and Mac Catalyst, it currently doesn't show its own `TextDecorations` ([dotnet/maui#42423](https://github.com/dotnet/maui/issues/42423)), so call `Underline` or `Strikethrough` on each span.
 - On Android, it ignores its own `LineHeight`, so set `LineHeight` on each span. A span's `LineHeight` has no effect on Windows.
 
 ### Text alignment
@@ -368,15 +370,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A label without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A label without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor`:
 
 ```csharp
 new Label()
     .Text("Welcome")
-    .AppThemeBinding(Label.TextColorProperty, Colors.DarkGreen, Colors.LightGreen);
+    .TextColor(light: Colors.DarkGreen, dark: Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+Set the text color of your labels and the background color of the page together, so that the text shows in both themes. See [Light and dark theme on a page](../pages/contentpage.md#light-and-dark-theme).
+
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -465,7 +469,7 @@ For a tappable label, `SemanticHint` can say what a tap does. For links, see [Li
 | `MaxLines` | `int` | `MaxLines(2)` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)` |
 | `Text` | `string` | `Text("Welcome")` |
-| `TextColor` | `Color` | `TextColor(Colors.White)` |
+| `TextColor` | `Color` | `TextColor(Colors.White)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextDecorations` | `TextDecorations` | `Underline()`, `Strikethrough()`, `TextDecorations(TextDecorations.None)` |
 | `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
 | `TextType` | `TextType` | `TextType(TextType.Html)` |

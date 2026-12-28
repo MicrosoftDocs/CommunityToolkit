@@ -2,7 +2,7 @@
 title: GravatarImageSource - .NET MAUI Community Toolkit
 author: GeorgeLeithead
 description: "`GravatarImageSource` allows you to use as an Image source, a users Gravatar registered image via their email address."
-ms.date: 11/07/2026
+ms.date: 12/25/2026
 ---
 
 # GravatarImageSource
@@ -38,6 +38,8 @@ The following example shows how to use `GravatarImageSource`:
     </VerticalStackLayout>
 </ContentPage>
 ```
+
+![The default Gravatar image: the white silhouette of a person on a gray square.](../images/imagesources/gravatarimagesource-mystery-person.png)
 
 The equivalent C# code is:
 

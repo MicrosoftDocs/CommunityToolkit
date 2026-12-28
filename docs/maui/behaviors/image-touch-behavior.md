@@ -2,7 +2,7 @@
 title: ImageTouchBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The ImageTouchBehavior extends the TouchBehavior by providing the ability to customize Image elements based on touch, mouse click and hover events.
-ms.date: 03/25/2024
+ms.date: 12/25/2026
 ---
 
 # ImageTouchBehavior
@@ -26,18 +26,22 @@ The following examples show how to add the `ImageTouchBehavior` to an `Image` an
 
 #### Using the ImageTouchBehavior
 
+In the samples, `TouchBehaviorBehaviorViewModel` is your view model, which has an `ICommand` property `IncreaseTouchCountCommand`:
+
 ```xaml
 <ContentPage 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="CommunityToolkit.Maui.Sample.Pages.Behaviors.TouchBehaviorPage"
-    x:Name="Page">
+    xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+    x:DataType="vm:TouchBehaviorBehaviorViewModel">
 
-    <Image HeightRequest="100" WidthRequest="100">
+    <Image x:Name="TouchImage" HeightRequest="100" WidthRequest="100">
         <Image.Behaviors>
             <toolkit:ImageTouchBehavior
-                Command="{Binding Source={x:Reference Page}, Path=BindingContext.IncreaseTouchCountCommand, x:DataType=ContentPage}"
+                BindingContext="{Binding Path=BindingContext, Source={x:Reference TouchImage}, x:DataType=Image}"
+                Command="{Binding IncreaseTouchCountCommand}"
                 DefaultImageSource="button.png"
                 HoveredImageSource="button_hovered.png"
                 PressedImageSource="button_pressed.png" />
@@ -47,16 +51,20 @@ The following examples show how to add the `ImageTouchBehavior` to an `Image` an
 </ContentPage>
 ```
 
+![An image of a red button on iOS that changes to the image of a pressed button while it is touched.](../images/behaviors/image-touch-behavior-press.gif)
+
 ### C#
 
 The `ImageTouchBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class TouchBehaviorPage : ContentPage
 {
-    public TouchBehaviorPage()
+    public TouchBehaviorPage(TouchBehaviorBehaviorViewModel viewModel)
     {
-        InitializeComponent();
+        BindingContext = viewModel;
 
         var image = new Image
         {
@@ -66,7 +74,7 @@ class TouchBehaviorPage : ContentPage
 
         var imageTouchBehavior = new ImageTouchBehavior
         {
-            Command = ((TouchBehaviorBehaviorViewModel)BindingContext).IncreaseTouchCountCommand,
+            Command = viewModel.IncreaseTouchCountCommand,
             DefaultImageSource = "button.png",
             HoveredImageSource = "button_hovered.png",
             PressedImageSource = "button_pressed.png"
@@ -74,7 +82,7 @@ class TouchBehaviorPage : ContentPage
 
         image.Behaviors.Add(imageTouchBehavior);
 
-        Content = label;
+        Content = image;
     }
 }
 ```
@@ -84,17 +92,20 @@ class TouchBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class TouchBehaviorPage : ContentPage
 {
-    public TouchBehaviorPage()
+    public TouchBehaviorPage(TouchBehaviorBehaviorViewModel viewModel)
     {
+        BindingContext = viewModel;
+
         Content = new Image()
             .Size(100, 100)
             .Behaviors(new ImageTouchBehavior
             {
-                Command = ((TouchBehaviorBehaviorViewModel)BindingContext).IncreaseTouchCountCommand,
+                Command = viewModel.IncreaseTouchCountCommand,
                 DefaultImageSource = "button.png",
                 HoveredImageSource = "button_hovered.png",
                 PressedImageSource = "button_pressed.png"
@@ -119,8 +130,8 @@ For the rest of the available properties please refer to the [TouchBehavior prop
 
 ## Examples
 
-You can find an example of this behavior in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Behaviors/TouchBehaviorPage.xaml).
+You can find an example of this behavior in action in the [.NET MAUI Community Toolkit Sample Application](https://github.com/CommunityToolkit/Maui/blob/main/samples/CommunityToolkit.Maui.Sample/Pages/Behaviors/TouchBehavior/TouchBehaviorPage.xaml).
 
 ## API
 
-You can find the source code for `ImageTouchBehavior` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Behaviors/ImageTouchBehavior.shared.cs).
+You can find the source code for `ImageTouchBehavior` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/Behaviors/PlatformBehaviors/ImageTouch/ImageTouchBehavior.shared.cs).

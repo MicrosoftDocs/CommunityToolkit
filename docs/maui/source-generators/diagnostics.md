@@ -2,7 +2,7 @@
 title: Bindable property generator diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "The diagnostics MCTSG005 to MCTSG043 that the BindableProperty and AttachedBindableProperty generators report, with the fix for each."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Bindable property generator diagnostics
@@ -14,8 +14,11 @@ The `[BindableProperty]` and `[AttachedBindableProperty<T>]` generators report t
 - **Info** rules report code that builds and works, but may surprise you.
 - Analyzers report the rules, so they see members that other source generators write.
 - A light bulb in the IDE offers the **code fix** where one is safe. It is offered only when its result builds without an `MCTSG` diagnostic.
+- On the command line, `MCTSG006`, `MCTSG016`, `MCTSG021` and `MCTSG029` don't appear: you see the compiler errors `CS0754`, `CS8050` or `CS9248` instead, and they hide the other `MCTSG` diagnostics until you fix them. The IDE shows the rule on your line.
 
 In the messages, `{0}`, `{1}` and so on stand for values the analyzer fills in, such as the property name or the expected signature.
+
+The examples on this page need `using CommunityToolkit.Maui;`, and those with `ObservableObject` also need `using CommunityToolkit.Mvvm.ComponentModel;`.
 
 ## All diagnostics
 

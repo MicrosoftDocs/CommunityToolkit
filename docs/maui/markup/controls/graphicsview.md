@@ -20,21 +20,18 @@ class GoalPage : ContentPage
         RingDrawable ring = new();
         GraphicsView ringView = new GraphicsView { Drawable = ring }.Size(180).CenterHorizontal();
         Slider slider = new Slider()
-            .Invoke(control => control.ValueChanged += (_, e) =>
+            .OnValueChanged(e =>
             {
                 ring.Progress = (float)e.NewValue;
                 ringView.Invalidate();
             })
-            .Bind(Slider.ValueProperty,
-                static (GoalViewModel vm) => vm.Progress,
-                static (GoalViewModel vm, double progress) => vm.Progress = progress);
+            .BindTwoWay(Slider.ValueProperty, static (GoalViewModel vm) => vm.Progress);
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 24,
-            Padding = 24,
-            Children = { ringView, slider }
-        };
+        Content = new VerticalStackLayout()
+            .Spacing(24)
+            .Padding(24)
+            .Children(
+                ringView, slider);
     }
 }
 
@@ -108,15 +105,14 @@ The view doesn't know when a value in your drawable changes. Change the value, a
 `Assign` keeps the view in a variable while you build the page, so an event handler can use it:
 
 ```csharp
-new VerticalStackLayout
-{
-    new GraphicsView { Drawable = new LogoDrawable() }
-        .Size(120)
-        .Assign(out GraphicsView logoView),
-    new Button()
-        .Text("Draw again")
-        .Invoke(button => button.Clicked += (_, _) => logoView.Invalidate())
-};
+new VerticalStackLayout()
+    .Children(
+        new GraphicsView { Drawable = new LogoDrawable() }
+            .Size(120)
+            .Assign(out GraphicsView logoView),
+        new Button()
+            .Text("Draw again")
+            .OnClicked(() => logoView.Invalidate()));
 ```
 
 ## Bindings
@@ -131,7 +127,7 @@ new GraphicsView()
 
 In this sample and the next ones, `SalesViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
+The lambda must name a property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
 
 To draw a value of the view model, make a drawable from it with `convert`. The view draws again each time the value changes. This sample uses the `RingDrawable` of the first sample:
 
@@ -157,7 +153,7 @@ class ChartPage : ContentPage
     {
         Content = new GraphicsView { Drawable = viewModel.Chart }
             .Size(300, 150)
-            .Invoke(view => view.EndInteraction += (_, _) => viewModel.OpenCommand.Execute(null));
+            .OnEndInteraction(() => viewModel.OpenCommand.Execute(null));
     }
 }
 ```
@@ -176,7 +172,7 @@ A `GraphicsView` tells you where the user touches it:
 | `CancelInteraction` | Something else takes over the touch, for example because the user scrolls the page |
 | `StartHoverInteraction`, `MoveHoverInteraction`, `EndHoverInteraction` | A pointer enters, moves over and leaves the view |
 
-This page draws a dot where the user touches:
+Each event has a method with `On` in front of its name, which adds a handler and returns the view. This page draws a dot where the user touches:
 
 ```csharp
 class TouchPage : ContentPage
@@ -186,16 +182,11 @@ class TouchPage : ContentPage
     public TouchPage()
     {
         Content = new GraphicsView { Drawable = dot }
-            .Invoke(view => view.StartInteraction += HandleStartInteraction);
-    }
-
-    void HandleStartInteraction(object? sender, TouchEventArgs e)
-    {
-        if (sender is GraphicsView view)
-        {
-            dot.Position = e.Touches[0];
-            view.Invalidate();
-        }
+            .OnStartInteraction((view, e) =>
+            {
+                dot.Position = e.Touches[0];
+                view.Invalidate();
+            });
     }
 }
 

@@ -19,12 +19,10 @@ class FeedbackPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Your feedback").FontSize(18).Bold(),
 
                 new Editor { MaxLength = 500 }
@@ -32,17 +30,14 @@ class FeedbackPage : ContentPage
                     .TextColor(Colors.Black)
                     .BackgroundColor(Colors.LightYellow)
                     .Height(160)
-                    .Bind(
+                    .BindTwoWay(
                         Editor.TextProperty,
-                        static (FeedbackViewModel vm) => vm.Feedback,
-                        static (FeedbackViewModel vm, string? text) => vm.Feedback = text ?? ""),
+                        static (FeedbackViewModel vm) => vm.Feedback),
 
                 new Button()
                     .Text("Send", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand)
-            }
-        };
+                    .BindCommand(static (FeedbackViewModel vm) => vm.SendCommand));
     }
 }
 
@@ -88,28 +83,27 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Editor { Keyboard = Keyboard.Chat }` | Chooses the on-screen keyboard |
-| `new Editor { MaxLength = 500 }` | Limits the number of characters. A longer text from the view model is cut too, and the second lambda of `Bind` writes the cut text to the view model. |
+| `new Editor { MaxLength = 500 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
 | `new Editor { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Editor { IsSpellCheckEnabled = false }` | Turns off spell check |
 | `new Editor { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. An editor is for input, so pass a second lambda that writes the user's change back:
+`BindTwoWay` connects `Text` to a property of the view model. The editor shows the value, and the user's change goes back to the view model:
 
 ```csharp
 new Editor()
-    .Bind(
-        Editor.TextProperty,
-        static (NoteViewModel vm) => vm.Note,
-        static (NoteViewModel vm, string? note) => vm.Note = note ?? "");
+    .BindTwoWay(Editor.TextProperty, static (NoteViewModel vm) => vm.Note);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
+The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
 
 In this sample and the next ones, `NoteViewModel` stands for your own view model. It must be the editor's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
@@ -130,7 +124,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. On iOS, the **Done** button above the keyboard currently raises it twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). `Invoke` gives you the editor, so you can subscribe in the same chain:
+`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. On iOS, the **Done** button above the keyboard currently raises it twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). `OnTextChanged` and `OnCompleted` add a handler and return the editor:
 
 ```csharp
 class NotePage : ContentPage
@@ -141,12 +135,7 @@ class NotePage : ContentPage
 
         Content = new Editor()
             .Placeholder("Add a note")
-            .Invoke(editor => editor.TextChanged += HandleTextChanged);
-    }
-
-    void HandleTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        Title = $"{e.NewTextValue?.Length ?? 0} characters";
+            .OnTextChanged(e => Title = $"{e.NewTextValue?.Length ?? 0} characters");
     }
 }
 ```
@@ -352,7 +341,7 @@ For more, see [Accessibility](../accessibility.md).
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
 
 ## API
 

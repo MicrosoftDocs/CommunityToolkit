@@ -19,11 +19,10 @@ class CartPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Label()
                     .FontSize(24)
                     .Bind(
@@ -37,9 +36,7 @@ class CartPage : ContentPage
 
                 new Button()
                     .Text("Remove a ticket")
-                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand)
-            }
-        }.Padding(24);
+                    .BindCommand(static (CartViewModel vm) => vm.RemoveCommand));
     }
 }
 
@@ -84,7 +81,7 @@ new Button()
     .BindCommand(static (OrderViewModel vm) => vm.SendCommand);
 ```
 
-The lambda must name a public property, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. With a field or an `internal` property, nothing throws, but the command never runs. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
+The lambda names the command, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
 
 ### Pass a parameter
 
@@ -142,13 +139,13 @@ class OrdersPage : ContentPage
 }
 ```
 
+Without `source`, the row throws an `InvalidOperationException`, because its item isn't an `OrdersViewModel`. For more, see [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type).
+
 `parameterGetter` reads from the item of the row. To read the parameter from another object, add `parameterSource`.
 
 ### Pass the whole item
 
-`parameterGetter` must name a public property. A lambda that returns the item itself, such as `static (Order order) => order`, throws an `InvalidOperationException` when the row is created.
-
-To pass the whole item, bind `CommandParameter` with `BindingBase.Create`:
+To pass the item of the row as the parameter, return it from `parameterGetter`:
 
 ```csharp
 class OrderHistoryPage : ContentPage
@@ -162,15 +159,13 @@ class OrderHistoryPage : ContentPage
                     Button.TextProperty,
                     static (Order order) => order.Number,
                     stringFormat: "Repeat order {0}")
-                .BindCommand(static (OrdersViewModel vm) => vm.RepeatCommand, source: viewModel)
-                .Bind(
-                    Button.CommandParameterProperty,
-                    BindingBase.Create(static (Order order) => order))));
+                .BindCommand(
+                    static (OrdersViewModel vm) => vm.RepeatCommand,
+                    source: viewModel,
+                    parameterGetter: static (Order order) => order)));
     }
 }
 ```
-
-For more about `BindingBase.Create`, see [Compiled bindings](bindings.md#compiled-bindings).
 
 ### Which controls
 
@@ -182,7 +177,13 @@ For more about `BindingBase.Create`, see [Compiled bindings](bindings.md#compile
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
-| `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
+| [`SearchBar`](controls/searchbar.md) | starts the search |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does |
+| `TapGestureRecognizer`, `SwipeGestureRecognizer`, `LongPressGestureRecognizer` | taps, swipes or presses long, see [Gestures](gestures.md) |
+| `SearchHandler` of a [Shell page](/dotnet/maui/fundamentals/shell/search) | starts the search |
+| `BackButtonBehavior` of a [Shell page](/dotnet/maui/fundamentals/shell/navigation#back-button-behavior) | presses the back button |
+
+A `SearchHandler` gets its command only once, and a `BackButtonBehavior` its command and the parameter. To follow later changes, pass `BindingMode.OneWay` as the [binding mode](#parameters).
 
 On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
@@ -210,8 +211,6 @@ These controls have a command, but `BindCommand` doesn't know it. Bind the comma
 | ------- | ---------------- | --------------------- |
 | [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
 | [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
-| [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
-| [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
 | [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
 | [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
@@ -222,10 +221,7 @@ This entry searches when the user presses the return key:
 ```csharp
 new Entry { ReturnType = ReturnType.Search }
     .Placeholder("Search your orders")
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.SearchText,
-        static (OrderViewModel vm, string? text) => vm.SearchText = text ?? "")
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.SearchText)
     .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
 ```
 

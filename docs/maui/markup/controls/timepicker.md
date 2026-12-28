@@ -19,27 +19,22 @@ class ReminderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Remind me every day at").Bold(),
 
                 new TimePicker()
                     .FontSize(18)
-                    .Bind(
+                    .BindTwoWay(
                         TimePicker.TimeProperty,
-                        static (ReminderViewModel vm) => vm.ReminderTime,
-                        static (ReminderViewModel vm, TimeSpan? time) => vm.ReminderTime = time),
+                        static (ReminderViewModel vm) => vm.ReminderTime),
 
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand));
     }
 }
 
@@ -93,40 +88,38 @@ On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](htt
 
 ## Bindings
 
-A time picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Time` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new TimePicker()
-    .Bind(
-        TimePicker.TimeProperty,
-        static (AlarmViewModel vm) => vm.Alarm,
-        static (AlarmViewModel vm, TimeSpan? time) => vm.Alarm = time);
+    .BindTwoWay(TimePicker.TimeProperty, static (AlarmViewModel vm) => vm.Alarm);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
 `Time` is a `TimeSpan?`, so give the view model property the same type.
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()
-    .Bind(
+    .BindTwoWay(
         TimePicker.TimeProperty,
         static (AlarmViewModel vm) => vm.WakeUp,
-        static (AlarmViewModel vm, TimeOnly? time) => vm.WakeUp = time,
         convert: static (TimeOnly? time) => time?.ToTimeSpan(),
         convertBack: static (TimeSpan? time) =>
             time is TimeSpan value ? TimeOnly.FromTimeSpan(value) : null);
 ```
 
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
 `TimePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
 ## Events
 
-`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `Invoke` gives you the time picker, so you can subscribe in the same chain:
+`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `OnTimeSelected`, `OnOpened` and `OnClosed` add a handler and return the time picker:
 
 ```csharp
 class AlarmPage : ContentPage
@@ -134,12 +127,7 @@ class AlarmPage : ContentPage
     public AlarmPage()
     {
         Content = new TimePicker()
-            .Invoke(timePicker => timePicker.TimeSelected += HandleTimeSelected);
-    }
-
-    void HandleTimeSelected(object? sender, TimeChangedEventArgs e)
-    {
-        Title = e.NewTime?.ToString(@"hh\:mm");
+            .OnTimeSelected(e => Title = e.NewTime?.ToString(@"hh\:mm"));
     }
 }
 ```
@@ -302,7 +290,7 @@ new TimePicker()
 | `Format` | `string` | `new TimePicker { Format = "HH:mm" }` |
 | `IsOpen` | `bool` | `new TimePicker { IsOpen = true }` |
 | `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `Time` | `TimeSpan?` | `Bind(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
+| `Time` | `TimeSpan?` | `BindTwoWay(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
 
 ## Examples
 

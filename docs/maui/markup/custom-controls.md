@@ -68,12 +68,17 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 
 | Your control derives from | Methods |
 | ------------------------- | ------- |
-| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind`](bindings.md), [`AppThemeBinding`](theming.md), [gestures](gestures.md), [events](events.md), [accessibility](accessibility.md) |
+| Any view | [Size, margin and position](size-and-position.md), [colors, visibility and transforms](appearance.md), [`Style`](styles.md), [`Behaviors`](assign-and-invoke.md#behaviors), [`Bind` and `BindTwoWay`](bindings.md), [`AppThemeBinding`](theming.md), [`BackgroundColor` and `Background` for each theme](theming.md#colors-for-each-theme), [gestures](gestures.md), [events](events.md), [accessibility](accessibility.md) |
 | `ContentView`, `Border` | Also `Content`, `Padding`, `Paddings` |
 | A layout, such as `Grid` | Also `Children`, `Padding`, `Paddings`, and the methods of that layout, such as `RowDefinitions` |
-| `Label` | Also `Padding`, `Text`, `TextColor`, `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
-| `Button` | Also `Padding`, `BindCommand`, and the methods for text and fonts, without the text alignment |
-| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and the methods for text and fonts |
+| `ContentView`, `ContentPage` | Also [`ControlTemplate`](data-templates.md#control-templates). Inside your class, write `this.ControlTemplate(...)`. |
+| `CollectionView`, `CarouselView` | Also the methods for [items](controls/collectionview.md) and [templates](data-templates.md). On a `CollectionView`, also `BindCommand`. |
+| `Border`, `BoxView` or `GraphicsView` | Also the methods on the page of that control: [Border](controls/border.md), [BoxView](controls/boxview.md) or [GraphicsView](controls/graphicsview.md) |
+| `Shape` | Also the methods that [every shape](controls/shapes.md#properties) has, such as `Fill` and `Stroke` |
+| `Label` | Also `Padding`, `Text`, `TextColor` (one color, or a `light` and a `dark` color), `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
+| `Button` | Also `Padding`, `BindCommand`, [the methods for text and fonts that a `Button` has](text-and-fonts.md#which-controls), and the methods for its [command, icon and border](controls/button.md#properties) |
+| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and [the methods for text and fonts that these controls have](text-and-fonts.md#which-controls) |
+| Another control, such as `Image`, `Slider` or `Picker` | Also the methods on the [page of that control](markup.md#controls-layouts-and-pages) |
 
 Two things are different for your own class:
 
@@ -85,6 +90,7 @@ Two things are different for your own class:
 Write a method yourself when the build can't generate what you need, for example for properties of a .NET MAUI control that you often set together. Follow the pattern of C# Markup:
 
 - Name the method for what it sets, such as `Truncate`, not `SetTruncate`.
+- Give it a name that C# Markup doesn't use. Otherwise the call can fail to compile with the error CS0121, or use C# Markup's method instead of yours without a warning.
 - A type parameter, such as `TLabel`, keeps the type of the control. When a class derives from `Label`, the chain still knows its type.
 - Return the control that the method gets, so the chain goes on.
 
@@ -109,9 +115,19 @@ new Label()
     .Truncate(1);
 ```
 
+### Your method has the same name as a C# Markup method
+
+A new version of C# Markup can add a method that your app already has, such as `Spacing`. When the parameters are the same too, the compiler can report [CS0121](/dotnet/csharp/language-reference/compiler-messages/overload-resolution): the call is ambiguous.
+
+- When both methods do the same, delete yours.
+- To keep yours, move the `using` line of its namespace below the `namespace` line of the file that calls it, for example `using Contoso.Extensions;` below `namespace Contoso.Pages;`. The compiler then takes your method. This also works when your project imports both namespaces with `global using`.
+- For a single call, write the class of the method that you want: `StackExtensions.Spacing(layout, 8)`.
+
+Do the same when the other method comes from a library that you use.
+
 ## Bind the properties of your control
 
-`Bind` works with every bindable property, also with your own:
+`Bind` and `BindTwoWay` work with every bindable property, also with your own:
 
 ```csharp
 new StarRating()
@@ -157,17 +173,14 @@ class QuantityView : ContentView
 }
 ```
 
-On the page, pass a second lambda to `Bind`. It writes the user's change to the view model:
+On the page, `BindTwoWay` writes the user's change to the view model:
 
 ```csharp
 new QuantityView()
-    .Bind(
-        QuantityView.QuantityProperty,
-        static (ProductViewModel vm) => vm.Quantity,
-        static (ProductViewModel vm, int quantity) => vm.Quantity = quantity);
+    .BindTwoWay(QuantityView.QuantityProperty, static (ProductViewModel vm) => vm.Quantity);
 ```
 
-Without `BindingMode.TwoWay` in the property, the second lambda doesn't run. For a control that you can't change, add `mode: BindingMode.TwoWay` to `Bind`.
+`BindTwoWay` also works without `BindingMode.TwoWay` in the property. Other bindings need it: a binding in XAML, and `Bind` with [a second lambda](bindings.md#bind-with-a-second-lambda). For a control that you can't change, add `mode: BindingMode.TwoWay` to `Bind`.
 
 ## Use BindCommand on your control
 
@@ -232,7 +245,8 @@ public static class MauiProgram
 Then `BindCommand` works as on a button:
 
 ```csharp
-new ProductCard { Stroke = Colors.Gray }
+new ProductCard()
+    .Stroke(Colors.Gray)
     .Content(new Label().Text("Blue teapot"))
     .Padding(16)
     .BindCommand(
@@ -241,11 +255,16 @@ new ProductCard { Stroke = Colors.Gray }
 ```
 
 - Without `RegisterForCommand`, `BindCommand` throws an `ArgumentException`.
-- Register each control only once. A second call for the same control also throws an `ArgumentException`.
+- A second call for the same control replaces the first one.
 - Classes that derive from your control need no call of their own.
 - To register several controls, separate the pairs with commas.
 
-`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. For a `SearchBar`, register `(SearchBar.SearchCommandProperty, SearchBar.SearchCommandParameterProperty)`.
+`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. Name the control, because another type, such as a base class, can declare its command properties. After this call, `BindCommand` works on every `Entry`, and the command runs when the user presses the return key:
+
+```csharp
+DefaultBindableProperties.RegisterForCommand<Entry>(
+    Entry.ReturnCommandProperty, Entry.ReturnCommandParameterProperty);
+```
 
 Without `RegisterForCommand`, you can bind the command property with `Bind`: `.Bind(ProductCard.CommandProperty, static (ProductViewModel vm) => vm.OpenCommand)`.
 
@@ -309,13 +328,13 @@ class PriceTag : ContentView, ITextAlignment
 - Call the methods on the control, as in `.TextCenter()`, not through the generated class. The name of that class can change.
 - In a UI library, give each control that gets these methods its own class name, also `internal` ones. When you add a second control with the same class name, apps that were built against the older version throw a `TypeLoadException` until they're built again.
 
-A class that derives from `Label`, `Entry`, `Editor`, `Picker` or `SearchBar` has the methods already.
+A class that derives from `Label`, `Entry`, `Editor`, `Picker`, `SearchBar` or `SearchHandler` has the methods already.
 
 ## Controls of other libraries
 
 A control of another library has all methods of the .NET MAUI class that it derives from, as in the [table above](#methods-that-work-on-your-control). For example, a control that derives from `Entry` also has `Text`, `Placeholder` and `TextCenter`.
 
-To get methods for the properties of the other library's control, opt it in with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#a-control-of-another-library). The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it also has the methods for every view and `Padding`. It's in the `CommunityToolkit.Maui` NuGet package:
+To get methods for the properties of the other library's control, opt it in with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md#a-control-of-another-library). The [`AvatarView`](../views/AvatarView.md) of the .NET MAUI Community Toolkit derives from `Border`, so it also has the methods for every view and for a [Border](controls/border.md). It's in the `CommunityToolkit.Maui` NuGet package:
 
 ```csharp
 using CommunityToolkit.Maui.Markup;
@@ -340,11 +359,11 @@ new AvatarView()
 
 ## Bind without naming the property
 
-`DefaultBindableProperties.Register` sets the default property of a control. Only older code uses it, in `Bind` calls that don't name the property of the control. The bindings on this page name it, so they don't need `Register`. For more, see [Default property](bindings.md#default-property).
+The bindings on this page name the property, and we recommend that you do the same. Your control then doesn't need a default property. To register one anyway, see [Register a default property](default-bindings.md#register-a-default-property).
 
 ## API
 
-You can find the source code for `RegisterForCommand` and `Register` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The [`GenerateMarkupExtensions` generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/GenerateMarkupExtensionsGenerator.cs) makes the methods for your controls. The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
+You can find the source code for `RegisterForCommand` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs). The [`GenerateMarkupExtensions` generator](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/GenerateMarkupExtensionsGenerator.cs) makes the methods for your controls. The code that generates the text alignment methods is in [TextAlignmentExtensionsGenerator.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup.SourceGenerators/SourceGenerators/TextAlignmentExtensionsGenerator.cs).
 
 ## See also
 

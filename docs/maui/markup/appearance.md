@@ -1,7 +1,7 @@
 ---
 title: Colors, visibility and transforms in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Set the background, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
+description: Set the background, shadow, opacity, clip, visibility and drawing order of .NET MAUI views in C# Markup, and rotate, scale or move them.
 ms.date: 12/25/2026
 ---
 
@@ -65,38 +65,65 @@ For the color of text, see [TextColor](text-and-fonts.md#textcolor).
 new Label()
     .Text("Premium", Colors.White)
     .Padding(16, 8)
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DeepPink, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DeepPink));
 ```
 
-For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundColor(Colors.Blue)` look the same. When a view has both, `Background` wins.
+For one color, `Background(new SolidColorBrush(Colors.Blue))` and `BackgroundColor(Colors.Blue)` look the same. When a view has both, `Background` wins. For more about gradients, see [Brushes and gradients](brushes.md).
 
 ### Colors for the light and dark theme
 
-`AppThemeBinding` sets one value for each theme. Give both values the type of the property:
+`BackgroundColor` and `Background` also take a value for the light theme and one for the dark theme:
 
 ```csharp
 new VerticalStackLayout()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.LightGray, Colors.DimGray);
+    .BackgroundColor(light: Colors.LightGray, dark: Colors.DimGray);
+
+new Label()
+    .Text("Premium", Colors.White)
+    .Background(
+        light: new SolidColorBrush(Colors.Purple),
+        dark: new SolidColorBrush(Colors.DeepPink));
 ```
 
-For more, see [Light and dark theme](theming.md).
+Other methods that set a color or a brush, such as `TextColor`, `BorderColor` and `Stroke`, also take these two values. For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](theming.md).
 
 ### Shadow
 
-There's no method for a shadow. Set `Shadow` in the braces. A black shadow doesn't show on a black background, so this one is gray:
+`Shadow` adds a shadow. A black shadow doesn't show on a black background, so this one is gray:
 
 ```csharp
-new Button
-{
-    CornerRadius = 8,
-    Shadow = new Shadow { Brush = Colors.Gray, Offset = new Point(4, 4), Opacity = 0.8f }
-}
-.Text("Pay", Colors.White)
-.BackgroundColor(Colors.DarkGreen);
+new Button()
+    .Text("Pay", Colors.White)
+    .CornerRadius(8)
+    .BackgroundColor(Colors.DarkGreen)
+    .Shadow(Colors.Gray, offsetX: 4, offsetY: 4, opacity: 0.8);
 ```
+
+Only the first value is required. It's a color or a `SolidColorBrush`. .NET MAUI supports no other brush for a shadow.
+
+| Parameter | What it sets | Default |
+| --------- | ------------ | ------- |
+| `offsetX` | How far the shadow moves to the right | 0 |
+| `offsetY` | How far the shadow moves down | 0 |
+| `radius` | How blurred the shadow is | 10 |
+| `opacity` | From 0 (invisible) to 1 (solid) | 1 |
+
+`Shadow(null)` removes a shadow, and so does a color or brush that is `null`.
+
+To use one shadow for several views, create it with its own methods, `Brush`, `Offset`, `Radius` and `Opacity`, and pass it:
+
+```csharp
+Shadow cardShadow = new Shadow()
+    .Brush(Colors.Gray)
+    .Offset(0, 4)
+    .Opacity(0.8);
+
+new Border().BackgroundColor(Colors.White).Shadow(cardShadow);
+```
+
+When the color that you pass to `Brush` depends on a condition, choose between two colors, or between a brush and `null`, such as `isRaised ? Brush.Gray : null`. With a `Color` that is `null`, the app currently crashes on Android ([dotnet/maui#42426](https://github.com/dotnet/maui/issues/42426)).
+
+A shadow follows what the view draws. On iOS, a `Border` without a background casts a shadow only around its content, such as its text. Give a card a background.
 
 ## Visibility and input
 
@@ -111,7 +138,8 @@ new Label().Text("No connection").IsVisible(false);
 To show and hide a view while the app runs, bind the property:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Bind(VisualElement.IsVisibleProperty, static (SearchViewModel vm) => vm.IsBusy);
 ```
 
@@ -145,7 +173,7 @@ new Label()
     .InputTransparent(true);
 ```
 
-On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout.
+On a layout, it also applies to the views in the layout. To keep those views usable, call `CascadeInputTransparent(false)` on the layout. In .NET MAUI 11, a `ContentView` or a `ScrollView` with `InputTransparent(true)` blocks input to its content, even with `CascadeInputTransparent(false)`. Use a layout instead.
 
 ## Drawing order and clip
 
@@ -173,21 +201,53 @@ new Grid()
             .Column(0));
 ```
 
-### Clip
+### ClipToEllipse
 
-`Clip` cuts a view to a shape. The points of the shape are measured from the top left corner of the view:
+`ClipToEllipse` cuts a view to an ellipse that fills it, so a square view becomes a circle. The clip follows the size of the view:
 
 ```csharp
-using Microsoft.Maui.Controls.Shapes;
-
 new Image()
     .Source("photo.png")
     .Aspect(Aspect.AspectFill)
     .Size(100)
-    .Clip(new EllipseGeometry { Center = new Point(50, 50), RadiusX = 50, RadiusY = 50 });
+    .ClipToEllipse();
 ```
 
-For rounded corners around a view, you can also use a [`Border`](controls/border.md).
+### ClipToRoundRectangle
+
+`ClipToRoundRectangle` rounds the corners of a view. The clip follows the size of the view:
+
+```csharp
+new Image()
+    .Source("photo.png")
+    .Aspect(Aspect.AspectFill)
+    .Size(160, 90)
+    .ClipToRoundRectangle(12);
+```
+
+To give each corner its own radius, pass four numbers: top left, top right, bottom left and bottom right:
+
+```csharp
+new Image()
+    .Source("photo.png")
+    .Aspect(Aspect.AspectFill)
+    .Size(160, 90)
+    .ClipToRoundRectangle(12, 12, 0, 0);
+```
+
+### Clip
+
+`Clip` cuts a view to any geometry, such as a triangle. `Geometries.Path` reads the shape from path markup. Its points are measured from the top left corner of the view:
+
+```csharp
+new Image()
+    .Source("photo.png")
+    .Aspect(Aspect.AspectFill)
+    .Size(100)
+    .Clip(Geometries.Path("M0,0 L100,0 L50,100 Z"));
+```
+
+`ClipToEllipse`, `ClipToRoundRectangle` and `Clip` all set the `Clip` property, so the last one wins. A clip doesn't always cut the view's own background color, which can keep its square corners. For a round background, or for a line around a view, put it in a [`Border`](controls/border.md) with `RoundRectangle`.
 
 ### IsClippedToBounds
 
@@ -235,7 +295,7 @@ new Image().Source("photo.png").RotationY(30);
 ```csharp
 new Label().Text("Big news").Scale(1.5);
 
-new BoxView { Color = Colors.Gray }.Size(40).Scale(2, 0.5);
+new BoxView().Color(Colors.Gray).Size(40).Scale(2, 0.5);
 ```
 
 `Scale` sets the properties `ScaleX` and `ScaleY`. The .NET MAUI method `ScaleToAsync` animates another property, `Scale`. To start such an animation with a view that you can't see, set that property in the braces: `new Image { Scale = 0 }`.
@@ -258,10 +318,12 @@ new Image().Source("heart.png").ScaleY(2);
 
 ### Translation
 
-`TranslationX` moves a view to the side and `TranslationY` moves it up or down. Positive values move it to the right and down:
+`TranslationX` moves a view to the side and `TranslationY` moves it up or down. `Translation` sets both. Positive values move the view to the right and down:
 
 ```csharp
-new Label().Text("Nudged").TranslationX(12).TranslationY(-4);
+new Label().Text("Nudged").Translation(12, -4);
+
+new Label().Text("Lower").TranslationY(8);
 ```
 
 ### Anchor
@@ -271,9 +333,9 @@ The anchor is the point that a view turns and scales around. It goes from 0 to 1
 ```csharp
 new Image().Source("photo.png").Anchor(0, 0).Rotation(15);
 
-new BoxView { Color = Colors.Gray }.Size(100, 8).AnchorX(0).ScaleX(0.6);
+new BoxView().Color(Colors.Gray).Size(100, 8).AnchorX(0).ScaleX(0.6);
 
-new BoxView { Color = Colors.Gray }.Size(8, 100).AnchorY(1).ScaleY(0.6);
+new BoxView().Color(Colors.Gray).Size(8, 100).AnchorY(1).ScaleY(0.6);
 ```
 
 ## Examples
@@ -282,11 +344,12 @@ You can find `Opacity` and `BackgroundColor` in action in the [.NET MAUI Communi
 
 ## API
 
-You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`.
+You can find the source code for these methods on GitHub: [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs), and [`BindableObjectExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/BindableObjectExtensions.cs) for `AppThemeBinding`. `ClipToEllipse` and `ClipToRoundRectangle` are in [`VisualElementClipExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementClipExtensions.cs). The [source generator](https://github.com/CommunityToolkit/Maui.Markup/tree/main/src/CommunityToolkit.Maui.Markup.SourceGenerators) creates the color methods with two values.
 
 ## See also
 
 - [Size, margin and position in C# Markup](size-and-position.md)
 - [Light and dark theme in C# Markup](theming.md)
 - [Styles in C# Markup](styles.md)
+- [Brushes and gradients in C# Markup](brushes.md)
 - [Brushes in .NET MAUI](/dotnet/maui/user-interface/brushes/)

@@ -22,7 +22,7 @@ class TodoPage : ContentPage
 
         Content = new CollectionView()
             .ItemsSource(viewModel.Items)
-            .ItemTemplate(new DataTemplate(() => new SwipeView
+            .ItemTemplate(() => new SwipeView
             {
                 RightItems = new SwipeItems
                 {
@@ -36,7 +36,7 @@ class TodoPage : ContentPage
             }
             .Content(new Label()
                 .Bind(Label.TextProperty, static (TodoItem item) => item.Name)
-                .Padding(16, 20))));
+                .Padding(16, 20)));
     }
 }
 
@@ -76,16 +76,12 @@ The `Content` method sets the view that the user swipes. The items that appear g
 A [`SwipeItem`](xref:Microsoft.Maui.Controls.SwipeItem) is a button with a text and an icon. Put an image in the *Resources/Images* folder of your project, and set it as `IconImageSource`:
 
 ```csharp
-new SwipeItem
-{
-    IconImageSource = "delete.png",
-    IconColor = Colors.White,
-    BackgroundColor = Colors.Firebrick
-}
-.Text("Delete", Colors.White);
+new SwipeItem { IconColor = Colors.White, BackgroundColor = Colors.Firebrick }
+    .Text("Delete", Colors.White)
+    .IconImageSource("delete.png");
 ```
 
-Of the text and image methods, only `Text` and `TextColor` work on a `SwipeItem`. `FontSize`, `Font`, `Bold`, `Italic` and `Source` compile, but throw a `NotSupportedException`. Set `IconImageSource` in the braces. Set `BackgroundColor` and the text color on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
+Of the text methods, only `Text` and `TextColor` work on a `SwipeItem`. `FontSize`, `Font`, `Bold` and `Italic` compile, but throw a `NotSupportedException`. Set `BackgroundColor` and the text color on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
 
 ### Swipe mode
 
@@ -192,6 +188,16 @@ new SwipeItem()
 
 In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
+On a `SwipeItem`, `Command` sets a command that you already have. If the command takes a parameter, pass it as the second value:
+
+```csharp
+new SwipeItem()
+    .Text("Archive")
+    .Command(viewModel.ArchiveCommand);
+```
+
+`viewModel` stands for your own view model.
+
 For more, see [Commands](../commands.md).
 
 ## Events
@@ -268,12 +274,13 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. It also works on a swipe item:
+`BackgroundColor` of the swipe view and `TextColor` of a swipe item take a `light` and a `dark` value. A swipe item has no `BackgroundColor` method, so use `AppThemeBinding` for it:
 
 ```csharp
 new SwipeItem()
-    .Text("Delete", Colors.White)
-    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.Firebrick, Colors.DarkRed);
+    .Text("Delete")
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .AppThemeBinding(SwipeItem.BackgroundColorProperty, Colors.LightPink, Colors.DarkRed);
 ```
 
 For more, see [Light and dark theme](../theming.md).
@@ -318,6 +325,8 @@ For more, see [Styles](../styles.md).
 
 `IsEnabled(false)` stops the swipe. `IsVisible(false)` hides the swipe view and its content.
 
+`IsEnabled(false)` on a `SwipeItem` disables that item on Android, iOS and Mac Catalyst. On Windows, .NET MAUI ignores it, and a tap still runs the item.
+
 A swipe item with a command is disabled when the `CanExecute` of the command returns `false`. To hide an item, bind its `IsVisible` property, as in [Bindings](#bindings).
 
 ## Accessibility and UI tests
@@ -339,9 +348,9 @@ new SwipeView()
 | `SwipeView` property | Type | In C# Markup |
 | -------------------- | ---- | ------------ |
 | `BottomItems` | `SwipeItems` | `new SwipeView { BottomItems = [new SwipeItem().Text("Share")] }` |
-| `CascadeInputTransparent` | `bool` | `new SwipeView { CascadeInputTransparent = false }` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new SwipeView { ControlTemplate = ... }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)` |
 | `IsClippedToBounds` | `bool` | `new SwipeView { IsClippedToBounds = true }` |
 | `LeftItems` | `SwipeItems` | `new SwipeView { LeftItems = [new SwipeItem().Text("Done")] }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |

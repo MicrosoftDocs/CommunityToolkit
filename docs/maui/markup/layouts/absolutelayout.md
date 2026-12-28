@@ -48,7 +48,7 @@ class PhotoPage : ContentPage
 
 ![A landscape photo with a red New label in its top right corner and a dark caption bar at its bottom](../../images/markup/absolutelayout-photo.png)
 
-Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Shadow`, go in the braces after `new AbsoluteLayout`. [Properties](#properties) lists the layout's own properties.
+Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -70,7 +70,7 @@ It skips `null`, so you can write a condition such as `isNew ? newLabel : null` 
 `LayoutBounds` sets the position and size of a view in an `AbsoluteLayout`: x, y, width and height.
 
 ```csharp
-new BoxView { Color = Colors.Teal }.LayoutBounds(20, 40, 100, 50);
+new BoxView().Color(Colors.Teal).LayoutBounds(20, 40, 100, 50);
 ```
 
 Without a width and height, the view has the size that its content needs, or the size that you request with `Size`:
@@ -107,7 +107,7 @@ To use more than one flag, pass them all in one call:
 ```csharp
 using Microsoft.Maui.Layouts;
 
-new BoxView { Color = Colors.Teal }
+new BoxView().Color(Colors.Teal)
     .LayoutFlags(AbsoluteLayoutFlags.XProportional, AbsoluteLayoutFlags.WidthProportional)
     .LayoutBounds(0.5, 20, 0.8, 40);
 ```
@@ -115,7 +115,7 @@ new BoxView { Color = Colors.Teal }
 A second `LayoutFlags` call replaces the flags of the first one. `ClearLayoutFlags()` sets the flags back to `None`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }
+new BoxView().Color(Colors.Teal)
     .ClearLayoutFlags()
     .LayoutBounds(20, 40, 100, 50);
 ```
@@ -139,7 +139,7 @@ new BoxView { Color = Colors.Teal }
 `Bind` moves a view when a value of the view model changes. Bind `AbsoluteLayout.LayoutBoundsProperty` on the view in the layout:
 
 ```csharp
-new BoxView { Color = Colors.Red }
+new BoxView().Color(Colors.Red)
     .Size(16)
     .Bind(AbsoluteLayout.LayoutBoundsProperty, static (MapViewModel vm) => vm.PinBounds);
 ```
@@ -167,10 +167,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 new AbsoluteLayout()
     .Children(
         new Label().Text("Premium", Colors.White).LayoutBounds(16, 16))
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(0, 1)));
+    .Background(Gradients.Vertical(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).
@@ -214,14 +211,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme:
+`BackgroundColor` and `Background` take a `light` and a `dark` value:
 
 ```csharp
 new AbsoluteLayout()
-    .AppThemeBinding(AbsoluteLayout.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

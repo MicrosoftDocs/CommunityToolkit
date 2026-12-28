@@ -48,7 +48,7 @@ class TopicsViewModel
 
 ![Eight dark purple labels with white topic names, from Accessibility to Themes, side by side in three rows](../../images/markup/flexlayout-topics.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Shadow`, go in the braces after `new FlexLayout`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
+Each method returns the view, so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -112,13 +112,13 @@ The values are `Auto`, `Stretch`, `Start`, `Center` and `End`. `Auto`, the defau
 `Basis` is the size of a view on the main axis before `Grow` and `Shrink` change it. A number is a size in device-independent units:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.Basis(120);
+new BoxView().Color(Colors.Teal).Basis(120);
 ```
 
 With `true` as the second value, the number is a share of the layout, from 0 to 1. Half of the layout is `0.5f`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.Basis(0.5f, true);
+new BoxView().Color(Colors.Teal).Basis(0.5f, true);
 ```
 
 A number above 1 with `true`, or a number below 0, throws an `ArgumentException`. The default, `FlexBasis.Auto`, uses the size of the view.
@@ -126,7 +126,7 @@ A number above 1 with `true`, or a number below 0, throws an `ArgumentException`
 `BasisPercentage` takes the share as a percentage, from 0 to 100, like `FlexLayout.Basis="50%"` in XAML. Half of the layout is `50`, not `0.5`:
 
 ```csharp
-new BoxView { Color = Colors.Teal }.BasisPercentage(50);
+new BoxView().Color(Colors.Teal).BasisPercentage(50);
 ```
 
 A number outside that range throws an `ArgumentException`.
@@ -200,10 +200,7 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 new FlexLayout()
     .Children(
         new Label().Text("Premium", Colors.White))
-    .Background(new LinearGradientBrush(
-        [new GradientStop(Colors.Purple, 0), new GradientStop(Colors.DarkBlue, 1)],
-        new Point(0, 0),
-        new Point(1, 0)));
+    .Background(Gradients.Horizontal(Colors.Purple, Colors.DarkBlue));
 ```
 
 For a border or rounded corners around the layout, put it in a [`Border`](../controls/border.md).
@@ -247,14 +244,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme:
+`BackgroundColor` and `Background` take a `light` and a `dark` value:
 
 ```csharp
 new FlexLayout()
-    .AppThemeBinding(FlexLayout.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

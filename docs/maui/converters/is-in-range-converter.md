@@ -2,7 +2,7 @@
 title: IsInRangeConverter - .NET MAUI Community Toolkit
 author: GeorgeLeithead
 description: "The IsInRangeConverter is a one-way converter that takes an incoming value implementing IComparable, and a minimum and maximum value, and returns the result of the value being between the minimum and maximum values."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # IsInRangeConverter
@@ -30,30 +30,74 @@ The converter compares `string` values with the collation of the binding's cultu
 
 #### Using the IsInRangeConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyValue`.
+
 The `IsInRangeConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IsInRangeConverterPage">
+    <ContentPage.Resources>
         <ResourceDictionary>
             <x:String x:Key="MinValue">Hello</x:String>
             <x:String x:Key="MaxValue">World</x:String>
             <Color x:Key="TrueColor">Green</Color>
             <Color x:Key="FalseColor">Red</Color>
         </ResourceDictionary>
+    </ContentPage.Resources>
 
-    <Label BackgroundColor="{Binding MyValue, Converter={toolkit:IsInRangeConverter TrueObject={StaticResource TrueColor}, FalseObject={StaticResource FalseColor}, MinValue={StaticResource MinValue}, MaxValue={StaticResource MaxValue}}}" Text="The background of this label will be green if MyValue is between 'Hello' and 'World', otherwise red." />
+    <Label BackgroundColor="{Binding MyValue, Converter={toolkit:IsInRangeConverter TrueObject={StaticResource TrueColor}, FalseObject={StaticResource FalseColor}, MinValue={StaticResource MinValue}, MaxValue={StaticResource MaxValue}}}" Text="The background of this label will be green if MyValue is between 'Hello' and 'World', otherwise red." Padding="20" VerticalOptions="Center" />
 
 </ContentPage>
 ```
+
+![A label with a green background, because MyValue is 'maui', which sorts between 'Hello' and 'World'.](../images/converters/is-in-range-converter-in-range.png)
 
 ### C#
 
 The `IsInRangeConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
+class IsInRangeConverterPage : ContentPage
+{
+    public IsInRangeConverterPage()
+    {
+        var label = new Label
+        {
+            Text = "The background of this label will be green if MyValue is between 'Hello' and 'World', otherwise red.",
+            Padding = 20,
+            VerticalOptions = LayoutOptions.Center
+        };
+
+        label.SetBinding(
+            Label.BackgroundColorProperty,
+            static (ViewModel vm) => vm.MyValue,
+            converter: new IsInRangeConverter
+            {
+                TrueObject = Colors.Green,
+                FalseObject = Colors.Red,
+                MinValue = "Hello",
+                MaxValue = "World"
+            });
+
+        Content = label;
+    }
+}
+```
+
+### C# Markup
+
+Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
+
+```csharp
+using CommunityToolkit.Maui.Converters;
+using CommunityToolkit.Maui.Markup;
 
 class IsInRangeConverterPage : ContentPage
 {
@@ -61,7 +105,9 @@ class IsInRangeConverterPage : ContentPage
     {
         Content = new Label()
             .Text("The background of this label will be green if MyValue is between 'Hello' and 'World', otherwise red.")
-            .Bind(
+            .Padding(20)
+            .CenterVertical()
+            .Bind<Label, ViewModel, string, Color>(
                 Label.BackgroundColorProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new IsInRangeConverter

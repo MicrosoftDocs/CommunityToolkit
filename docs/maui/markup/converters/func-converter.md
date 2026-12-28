@@ -18,11 +18,10 @@ class MoviePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Font(size: 28, bold: true)
                     .Bind(Label.TextProperty, static (MovieViewModel vm) => vm.Title),
@@ -41,9 +40,7 @@ class MoviePage : ContentPage
                         BindingBase.Create(
                             static (MovieViewModel vm) => vm.TimeLeft,
                             converter: Converters.Duration,
-                            stringFormat: "Time left: {0}"))
-            }
-        }.Padding(24);
+                            stringFormat: "Time left: {0}")));
     }
 }
 

@@ -16,26 +16,20 @@ class WelcomePage : ContentPage
 {
     public WelcomePage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
-                new VerticalStackLayout
-                {
-                    Spacing = 16,
-                    Children =
-                    {
+        Content = new Grid()
+            .Children(
+                new VerticalStackLayout()
+                    .Spacing(16)
+                    .Row(0)
+                    .Column(0)
+                    .Center()
+                    .Children(
                         new Image().Source("dotnet_bot.png").Size(160),
                         new Button()
                             .Text("Get started", Colors.White)
                             .BackgroundColor(Colors.DarkGreen)
                             .MinWidth(200)
-                            .CenterHorizontal()
-                    }
-                }
-                .Row(0)
-                .Column(0)
-                .Center(),
+                            .CenterHorizontal()),
 
                 new Label()
                     .Text("Help")
@@ -43,9 +37,7 @@ class WelcomePage : ContentPage
                     .Column(0)
                     .Margin(16, 8)
                     .End()
-                    .Bottom()
-            }
-        };
+                    .Bottom());
     }
 }
 ```
@@ -167,6 +159,36 @@ new Label().Text("Total").Paddings(bottom: 20);
 | Pages, such as `ContentPage` |
 
 An `Entry` and an `Editor` have no padding.
+
+### Spacing
+
+`Spacing` sets the space between the views of a `VerticalStackLayout`, `HorizontalStackLayout` or `StackLayout`:
+
+```csharp
+new VerticalStackLayout()
+    .Spacing(8)
+    .Children(
+        new Entry().Placeholder("Street"),
+        new Entry().Placeholder("City"));
+```
+
+## Safe area
+
+`SafeAreaEdges` sets on which sides the content stays clear of the notch, the system bars and the keyboard. It works on `ContentPage`, layouts, `ContentView`, `RefreshView`, `SwipeView`, `SwipeItemView`, `Border` and `ScrollView`. This grid stays clear of the notch on the left and right, and reaches the edges of the screen at the top and bottom:
+
+```csharp
+new Grid()
+    .SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None);
+```
+
+| Values | Sides |
+| ------ | ----- |
+| One `SafeAreaRegions` | All four |
+| Two `SafeAreaRegions` | Left and right, then top and bottom |
+| Four `SafeAreaRegions` | Left, top, right and bottom |
+| `SafeAreaEdges.All`, `SafeAreaEdges.None` or another `SafeAreaEdges` | The sides in the value |
+
+In your own page or view class, write `this.SafeAreaEdges(...)`. For what each value does, see [Safe area layout](/dotnet/maui/user-interface/safe-area).
 
 ## Position
 
@@ -340,7 +362,7 @@ Some layouts have their own methods to place a view:
 | Layout | Methods |
 | ------ | ------- |
 | [`Grid`](layouts/grid.md) | `Row`, `Column`, `RowSpan`, `ColumnSpan` |
-| [`FlexLayout`](layouts/flexlayout.md) | `Grow`, `Shrink`, `Basis`, `Order`, `AlignSelf` |
+| [`FlexLayout`](layouts/flexlayout.md) | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` |
 | [`AbsoluteLayout`](layouts/absolutelayout.md) | `LayoutBounds`, `LayoutFlags` |
 
 ```csharp
@@ -360,7 +382,7 @@ You can find these methods in action in the [.NET MAUI Community Toolkit Markup 
 
 ## API
 
-You can find the source code for these methods on GitHub: [`ViewExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ViewExtensions.cs) for margin and position, [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) for size and flow direction, and [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for padding.
+You can find the source code for these methods on GitHub: [`ViewExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ViewExtensions.cs) for margin and position, [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) for size and flow direction, [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for padding, and [`SafeAreaElementMarkupExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/SafeAreaElementMarkupExtensions.cs) for the safe area.
 
 ## See also
 

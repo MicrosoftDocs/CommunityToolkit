@@ -19,12 +19,10 @@ class StoryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label()
                     .Bind(Label.TextProperty, static (ArticleViewModel vm) => vm.Title)
                     .Font(size: 22, bold: true),
@@ -39,9 +37,7 @@ class StoryPage : ContentPage
                 new Label { TextDecorations = TextDecorations.Underline }
                     .Text("Read the full story")
                     .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
-                    .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand)
-            }
-        };
+                    .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
 }
 
@@ -144,7 +140,7 @@ new Label()
         stringFormat: "{0} comments");
 ```
 
-The lambda must name a public property, such as `vm.Title` or `vm.Article.Title`. Logic, such as `vm.Title.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.Title` or `vm.Article.Title`. Logic, such as `vm.Title.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new Label()

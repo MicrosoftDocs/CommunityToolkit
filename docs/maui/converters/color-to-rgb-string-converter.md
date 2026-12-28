@@ -2,12 +2,12 @@
 title: ColorToRgbStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToRgbStringConverter is a converter that allows users to convert a Color value binding to its RGB string equivalent."
-ms.date: 02/15/2024
+ms.date: 12/25/2026
 ---
 
 # ColorToRgbStringConverter
 
-The `ColorToRgbStringConverter` is a converter that allows users to convert a `Color` value binding to its RGB `string` equivalent in the format: **RGB(red,green,blue)** where **red**, **green** and **blue** will be a value between 0 and 255 (e.g. **RGB(255,0,0)** for `Colors.Red`.
+The `ColorToRgbStringConverter` is a converter that allows users to convert a `Color` value binding to its RGB `string` equivalent in the format: **RGB(red,green,blue)** where **red**, **green** and **blue** will be a value between 0 and 255 (e.g. **RGB(255,0,0)** for `Colors.Red`).
 
 The `Convert` method returns the supplied `Color` `value` converted to its RGB `string` equivalent.
 
@@ -27,12 +27,16 @@ The following examples will show how to use the `ColorToRgbStringConverter` to d
 
 #### Using the ColorToRgbStringConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToRgbStringConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToRgbStringConverterPage">
 
     <ContentPage.Resources>
@@ -55,6 +59,8 @@ The `ColorToRgbStringConverter` can be used as follows in XAML:
 The `ColorToRgbStringConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToRgbStringConverterPage : ContentPage
 {
     public ColorToRgbStringConverterPage()
@@ -63,9 +69,8 @@ class ColorToRgbStringConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToRgbStringConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToRgbStringConverter());
 
         Content = new VerticalStackLayout
         {
@@ -84,6 +89,7 @@ class ColorToRgbStringConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToRgbStringConverterPage : ContentPage
@@ -97,7 +103,7 @@ class ColorToRgbStringConverterPage : ContentPage
                 new Label()
                     .Text("My favourite Color is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToRgbStringConverter())

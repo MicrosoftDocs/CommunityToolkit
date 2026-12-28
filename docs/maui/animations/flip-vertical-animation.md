@@ -2,7 +2,7 @@
 title: FlipVerticalAnimation - .NET MAUI Community Toolkit
 author: bijington
 description: The FlipVerticalAnimation flips a VisualElement vertically and then back to its original orientation.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # FlipVerticalAnimation
@@ -28,7 +28,7 @@ For use within XAML the `FlipVerticalAnimation` must be used in conjunction with
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `FlipVerticalAnimation` must be used in conjunction with
 </ContentPage>
 ```
 
+![The label "Tap this Label" turns around its horizontal axis until the text is upside down, and then turns back.](../images/animations/flip-vertical-animation.gif)
+
 ### C#
 
 The `FlipVerticalAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

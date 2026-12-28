@@ -2,7 +2,7 @@
 title: DoubleToIntConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The DoubleToIntConverter is a converter that allows users to convert an incoming double value to an int and vice-versa."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # DoubleToIntConverter
@@ -36,12 +36,16 @@ When the `ConverterParameter` is a `string`, the converter parses it with the in
 
 #### Using the DoubleToIntConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `double` property named `MyValue`.
+
 The `DoubleToIntConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.DoubleToIntConverterPage">
 
     <ContentPage.Resources>
@@ -60,6 +64,8 @@ The `DoubleToIntConverter` can be used as follows in XAML:
 The `DoubleToIntConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class DoubleToIntConverterPage : ContentPage
 {
     public DoubleToIntConverterPage()
@@ -68,9 +74,8 @@ class DoubleToIntConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyValue,
-                converter: new DoubleToIntConverter()));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new DoubleToIntConverter());
 
         Content = label;
     }
@@ -82,6 +87,7 @@ class DoubleToIntConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class DoubleToIntConverterPage : ContentPage
@@ -89,7 +95,7 @@ class DoubleToIntConverterPage : ContentPage
     public DoubleToIntConverterPage()
     {
         Content = new Label()
-            .Bind(
+            .Bind<Label, ViewModel, double, string>(
                 Label.TextProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new DoubleToIntConverter());
@@ -101,7 +107,7 @@ class DoubleToIntConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| Ratio | `int` | The multiplier to apply during the conversion. |
+| Ratio | `double` | The multiplier to apply during the conversion. The default is `1`. |
 
 ## Examples
 

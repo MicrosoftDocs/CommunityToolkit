@@ -131,7 +131,7 @@ new GraphicsView()
 
 In this sample and the next ones, `SalesViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
+The lambda must name a property, such as `vm.Chart` or `vm.Report.Chart`. Logic, such as `!vm.IsBusy`, compiles but throws an `InvalidOperationException`.
 
 To draw a value of the view model, make a drawable from it with `convert`. The view draws again each time the value changes. This sample uses the `RingDrawable` of the first sample:
 

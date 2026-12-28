@@ -105,7 +105,7 @@ Without the second lambda, the user's change doesn't reach the view model. The b
 
 In this sample and the next ones, `AccountViewModel` stands for your own view model. It must be the check box's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.HasAcceptedTerms`. Logic, such as `!vm.HasAcceptedTerms`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

@@ -162,7 +162,7 @@ new RadioButton()
 
 In these samples and the next ones, `OrderViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample. The button changes when the view model raises `PropertyChanged`.
 
-The lambda must name a public property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

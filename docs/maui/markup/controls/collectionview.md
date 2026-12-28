@@ -295,7 +295,7 @@ new CollectionView()
 
 In this sample and the next ones, `RecipesViewModel` stands for your own view model. It must be the list's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 
@@ -342,7 +342,7 @@ class RecipeAdminPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException` when the row is created. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 

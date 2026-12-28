@@ -143,7 +143,7 @@ new RefreshView()
 
 In this sample and the next ones, `NewsViewModel` stands for your own view model. It must be the binding context of the refresh view: set it as the `BindingContext` of the page, as in the first sample. The view model raises `PropertyChanged` when a value changes.
 
-The lambda must name a public property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsRefreshing`. Logic, such as `!vm.IsRefreshing`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 

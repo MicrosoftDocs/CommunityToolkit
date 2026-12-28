@@ -142,7 +142,7 @@ Without the second lambda, the user's change doesn't reach the view model. The e
 
 In this sample and the next ones, `ProfileViewModel` stands for your own view model. It must be the entry's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model. This entry edits a number that can be empty:
+The first lambda must name a property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model. This entry edits a number that can be empty:
 
 ```csharp
 new Entry { Keyboard = Keyboard.Numeric }

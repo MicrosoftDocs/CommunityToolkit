@@ -240,6 +240,10 @@ These converters change a value on its way from the view model to the control. Y
 
 For a single binding, you often don't need them: [`Bind`](bindings.md#inline-conversion) takes the lambda directly.
 
+## Reference
+
+- [Diagnostics](diagnostics.md): the build errors that C# Markup reports, and how to fix them
+
 ## Examples
 
 The [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample) is a complete news app that is built with C# Markup.

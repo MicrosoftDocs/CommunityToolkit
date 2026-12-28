@@ -24,7 +24,7 @@ class ProfileCard : ContentView
             .FontSize(20);
 
         this.Padding(16, 12)
-            .AppThemeBinding(BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray);
+            .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.DarkSlateGray);
     }
 
     public string FullName
@@ -40,17 +40,13 @@ class TeamPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new ProfileCard { FullName = "Ada Lovelace" },
                 new ProfileCard()
-                    .Bind(ProfileCard.FullNameProperty, static (TeamViewModel vm) => vm.LeadName)
-            }
-        }
-        .Padding(24);
+                    .Bind(ProfileCard.FullNameProperty, static (TeamViewModel vm) => vm.LeadName));
     }
 }
 
@@ -62,7 +58,7 @@ class TeamViewModel
 
 ![Two light gray cards below each other, with the names Ada Lovelace and Grace Hopper](../../images/markup/contentview-cards.png)
 
-Each method returns the [`ContentView`](xref:Microsoft.Maui.Controls.ContentView), so you can chain them. Properties without a method, such as `Content`, go in the braces after `new ContentView`. [Properties](#properties) lists both kinds.
+Each method returns the [`ContentView`](xref:Microsoft.Maui.Controls.ContentView), so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new ContentView`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -75,16 +71,17 @@ class SectionHeader : ContentView
 {
     public SectionHeader(string title, string subtitle)
     {
-        Content = new VerticalStackLayout
-        {
-            new Label().Text(title).FontSize(22).Bold(),
-            new Label().Text(subtitle)
-        };
+        Content = new VerticalStackLayout()
+            .Children(
+                new Label().Text(title).FontSize(22).Bold(),
+                new Label().Text(subtitle));
     }
 }
 ```
 
 A value that a page sets or binds needs a bindable property, such as `FullName` in the first sample. Inside the view, bind to it with `source: this`. The label then follows each change. Don't set the `BindingContext` of your view, because the bindings that the page adds read from it.
+
+The `Content` method is for a view that you create with `new`, such as `new ContentView().Content(new Label())`. In your own class, assign `Content`, as above. To set it at the end of a chain on the view itself, write `this.Content(...)`. `Content(null)` removes the content.
 
 C# Markup methods that fit every view also work on your class:
 
@@ -95,7 +92,7 @@ new ProfileCard { FullName = "Ada Lovelace" }
     .AutomationId("LeadCard");
 ```
 
-For more, see [Your own and third-party controls](../custom-controls.md).
+To get methods for your view's own properties, such as `FullName`, add [`[GenerateMarkupExtensions]`](../generate-markup-extensions.md) to the class. For more, see [Your own and third-party controls](../custom-controls.md).
 
 ## Bindings
 
@@ -109,7 +106,7 @@ new ProfileCard()
 
 In this sample and the next ones, `TeamViewModel` stands for your own view model. It must be the binding context of the view: set it as the `BindingContext` of the page, as in the first sample. `RoleProperty` is a second property, made like `FullNameProperty`.
 
-The lambda must name a public property, such as `vm.LeadName`. Logic, such as `vm.LeadName.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.LeadName`. Logic, such as `vm.LeadName.ToUpper()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -133,20 +130,22 @@ For more, see [Commands](../commands.md) and [Gestures](../gestures.md).
 A `ControlTemplate` draws a frame around whatever `Content` is. The `ContentPresenter` marks where the content goes:
 
 ```csharp
-new ContentView
-{
-    ControlTemplate = new ControlTemplate(() =>
-        new Border { Stroke = Colors.Gray, Content = new ContentPresenter() }.Padding(16, 12)),
-    Content = new Label().Text("Your order is on its way")
-};
+new ContentView()
+    .ControlTemplate(() => new Border { Stroke = Colors.Gray }
+        .Content(new ContentPresenter())
+        .Padding(16, 12))
+    .Content(new Label().Text("Your order is on its way"));
 ```
 
-For more, see [Control templates](/dotnet/maui/fundamentals/controltemplate).
+The views of the template get the binding context of the `ContentView`. In your own class, write `this.ControlTemplate(...)`. To show a property of your class in the template, see [Control templates](../data-templates.md#control-templates).
+
+For more, see [Control templates in .NET MAUI](/dotnet/maui/fundamentals/controltemplate).
 
 ## Colors
 
 ```csharp
-new ContentView { Content = new Label().Text("New", Colors.White) }
+new ContentView()
+    .Content(new Label().Text("New", Colors.White))
     .BackgroundColor(Colors.DarkGreen);
 ```
 
@@ -185,14 +184,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The view changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The view changes when the theme changes:
 
 ```csharp
 new ContentView()
-    .AppThemeBinding(ContentView.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray);
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.DarkSlateGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -226,13 +225,11 @@ For more, see [Styles](../styles.md).
 Screen readers read the views inside a content view. Describe those views, not the container:
 
 ```csharp
-new ContentView
-{
-    Content = new Image()
+new ContentView()
+    .Content(new Image()
         .Source("dotnet_bot.png")
-        .SemanticDescription("The .NET bot riding a rocket")
-}
-.AutomationId("Mascot");
+        .SemanticDescription("The .NET bot riding a rocket"))
+    .AutomationId("Mascot");
 ```
 
 `AutomationId` is the name that UI tests use to find a view. For more, see [Accessibility](../accessibility.md).
@@ -243,12 +240,12 @@ new ContentView
 
 | `ContentView` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `CascadeInputTransparent` | `bool` | `new ContentView { CascadeInputTransparent = false }` |
-| `Content` | `View` | `new ContentView { Content = new Label() }` |
-| `ControlTemplate` | `ControlTemplate` | `new ContentView { ControlTemplate = ... }`, see [Control template](#control-template) |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
+| `Content` | `View` | `Content(new Label())` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Control template](#control-template) |
 | `IsClippedToBounds` | `bool` | `new ContentView { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(16, 8)`, `Paddings(left: 16)` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `new ContentView { SafeAreaEdges = SafeAreaEdges.None }` |
+| `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.None)` |
 
 ## Examples
 

@@ -79,7 +79,7 @@ new BoxView()
 
 In this sample and the next ones, `TaskViewModel` stands for your own view model. It must be the box's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.PriorityColor` or `vm.Task.Color`. Logic, such as `!vm.IsDone`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.PriorityColor` or `vm.Task.Color`. Logic, such as `!vm.IsDone`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new BoxView()

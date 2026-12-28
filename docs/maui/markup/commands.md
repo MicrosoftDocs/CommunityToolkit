@@ -84,7 +84,7 @@ new Button()
     .BindCommand(static (OrderViewModel vm) => vm.SendCommand);
 ```
 
-The lambda must name a public property, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. With a field or an `internal` property, nothing throws, but the command never runs. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
+The lambda names the command, such as `vm.SendCommand` or `vm.Cart.SendCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. The property can have the type `ICommand`, or a type that implements it, such as `Command`.
 
 ### Pass a parameter
 
@@ -142,13 +142,13 @@ class OrdersPage : ContentPage
 }
 ```
 
+Without `source`, the row throws an `InvalidOperationException`, because its item isn't an `OrdersViewModel`. For more, see [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type).
+
 `parameterGetter` reads from the item of the row. To read the parameter from another object, add `parameterSource`.
 
 ### Pass the whole item
 
-`parameterGetter` must name a public property. A lambda that returns the item itself, such as `static (Order order) => order`, throws an `InvalidOperationException` when the row is created.
-
-To pass the whole item, bind `CommandParameter` with `BindingBase.Create`:
+To pass the item of the row as the parameter, return it from `parameterGetter`:
 
 ```csharp
 class OrderHistoryPage : ContentPage
@@ -162,15 +162,13 @@ class OrderHistoryPage : ContentPage
                     Button.TextProperty,
                     static (Order order) => order.Number,
                     stringFormat: "Repeat order {0}")
-                .BindCommand(static (OrdersViewModel vm) => vm.RepeatCommand, source: viewModel)
-                .Bind(
-                    Button.CommandParameterProperty,
-                    BindingBase.Create(static (Order order) => order))));
+                .BindCommand(
+                    static (OrdersViewModel vm) => vm.RepeatCommand,
+                    source: viewModel,
+                    parameterGetter: static (Order order) => order)));
     }
 }
 ```
-
-For more about `BindingBase.Create`, see [Compiled bindings](bindings.md#compiled-bindings).
 
 ### Which controls
 

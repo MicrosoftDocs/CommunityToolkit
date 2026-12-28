@@ -78,7 +78,7 @@ The indicator starts and stops when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `FeedViewModel` stands for your own view model. It must be the indicator's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ActivityIndicator()

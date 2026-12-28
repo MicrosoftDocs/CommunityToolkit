@@ -26,8 +26,8 @@ class TodoPage : ContentPage
             {
                 RightItems = new SwipeItems
                 {
-                    new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-                        .Text("Delete")
+                    new SwipeItem { BackgroundColor = Colors.Firebrick }
+                        .Text("Delete", Colors.White)
                         .BindCommand(
                             static (TodoViewModel vm) => vm.DeleteCommand,
                             source: viewModel,
@@ -80,13 +80,12 @@ new SwipeItem
 {
     IconImageSource = "delete.png",
     IconColor = Colors.White,
-    BackgroundColor = Colors.Firebrick,
-    TextColor = Colors.White
+    BackgroundColor = Colors.Firebrick
 }
-.Text("Delete");
+.Text("Delete", Colors.White);
 ```
 
-Of the text and image methods, only `Text("Delete")` works on a `SwipeItem`. `TextColor`, `Text` with a color, `FontSize`, `Font`, `Bold`, `Italic` and `Source` compile, but throw a `NotSupportedException`. Set `TextColor` and `IconImageSource` in the braces. Set `BackgroundColor` and `TextColor` on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
+Of the text and image methods, only `Text` and `TextColor` work on a `SwipeItem`. `FontSize`, `Font`, `Bold`, `Italic` and `Source` compile, but throw a `NotSupportedException`. Set `IconImageSource` in the braces. Set `BackgroundColor` and the text color on each swipe item: without both, its text is white on iOS and Mac Catalyst and can't be read on a light page.
 
 ### Swipe mode
 
@@ -98,8 +97,8 @@ new SwipeView
     Threshold = 100,
     RightItems = new SwipeItems(
     [
-        new SwipeItem { BackgroundColor = Colors.SteelBlue, TextColor = Colors.White }
-            .Text("Archive")
+        new SwipeItem { BackgroundColor = Colors.SteelBlue }
+            .Text("Archive", Colors.White)
     ])
     {
         Mode = SwipeMode.Execute
@@ -151,8 +150,8 @@ class TaskPage : ContentPage
             {
                 RightItems =
                 [
-                    new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-                        .Text("Delete")
+                    new SwipeItem { BackgroundColor = Colors.Firebrick }
+                        .Text("Delete", Colors.White)
                 ],
                 Content = new Label().Text("Buy milk and bread for the weekend").Padding(16, 20)
             }
@@ -185,7 +184,7 @@ new SwipeItem()
 
 In this sample and the next ones, `TodoViewModel` stands for your own view model. It must be the binding context: set it as the `BindingContext` of the page. In a row of a list, the binding context is the item of the row.
 
-The lambda must name a public property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
+The lambda must name a property, such as `vm.CanDelete`. Logic, such as `!vm.CanDelete`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -199,7 +198,7 @@ new SwipeItem()
     .BindCommand(static (TodoViewModel vm) => vm.ArchiveCommand);
 ```
 
-In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. `parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException`. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+In a row of a list, pass the view model of the page as `source`, and get the parameter from the item with `parameterGetter`, as in the first sample. To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 
@@ -216,8 +215,8 @@ class MailPage : ContentPage
         {
             RightItems =
             [
-                new SwipeItem { BackgroundColor = Colors.SteelBlue, TextColor = Colors.White }
-                    .Text("Archive")
+                new SwipeItem { BackgroundColor = Colors.SteelBlue }
+                    .Text("Archive", Colors.White)
                     .Invoke(item => item.Invoked += HandleArchiveInvoked)
             ],
             Content = new Label().Text("Lunch on Friday?").Padding(16, 20)
@@ -242,16 +241,12 @@ For more, see [Events](../events.md).
 
 ## Colors
 
-`BackgroundColor` of the swipe view colors the area behind its content. Each swipe item has its own `BackgroundColor`, `TextColor` and `IconColor`, which you set in its braces:
+`BackgroundColor` of the swipe view colors the area behind its content. Each swipe item has its own colors. Set its text color with `Text` or `TextColor`, and `BackgroundColor` and `IconColor` in its braces:
 
 ```csharp
 new SwipeView
 {
-    RightItems =
-    [
-        new SwipeItem { BackgroundColor = Colors.Firebrick, TextColor = Colors.White }
-            .Text("Delete")
-    ],
+    RightItems = [new SwipeItem { BackgroundColor = Colors.Firebrick }.Text("Delete", Colors.White)],
     Content = new Label().Text("Buy milk").Padding(16, 20)
 }
 .BackgroundColor(Colors.Transparent);

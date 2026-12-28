@@ -23,18 +23,17 @@ class RecipesPage : ContentPage
         Content = new CollectionView { SelectionMode = SelectionMode.Single }
             .ItemsSource(viewModel.Recipes)
             .EmptyView("No recipes yet")
-            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout
-            {
-                new Label()
-                    .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
-                    .FontSize(18)
-                    .Bold(),
-                new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time)
-            }.Padding(16, 10)))
-            .Bind(
+            .ItemTemplate(new DataTemplate(() => new VerticalStackLayout()
+                .Padding(16, 10)
+                .Children(
+                    new Label()
+                        .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+                        .FontSize(18)
+                        .Bold(),
+                    new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time))))
+            .BindTwoWay(
                 CollectionView.SelectedItemProperty,
-                static (RecipesViewModel vm) => vm.SelectedRecipe,
-                static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe);
+                static (RecipesViewModel vm) => vm.SelectedRecipe);
     }
 }
 
@@ -74,16 +73,16 @@ Use an `ObservableCollection<T>` when items are added or removed while the page 
 
 ```csharp
 new CollectionView()
-    .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout
-    {
-        new Image()
-            .Bind(Image.SourceProperty, static (Recipe recipe) => recipe.Photo)
-            .Size(56),
-        new Label()
-            .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
-            .CenterVertical()
-            .Margins(left: 12)
-    }.Padding(12)));
+    .ItemTemplate(new DataTemplate(() => new HorizontalStackLayout()
+        .Padding(12)
+        .Children(
+            new Image()
+                .Bind(Image.SourceProperty, static (Recipe recipe) => recipe.Photo)
+                .Size(56),
+            new Label()
+                .Bind(Label.TextProperty, static (Recipe recipe) => recipe.Name)
+                .CenterVertical()
+                .Margins(left: 12))));
 ```
 
 To use a different template for different items, set `ItemTemplate` to a [`DataTemplateSelector`](/dotnet/maui/fundamentals/datatemplate#create-a-datatemplateselector).
@@ -165,14 +164,13 @@ A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `Verti
 
 Users can't select items until you set `SelectionMode` in the braces to `Single` or `Multiple`.
 
-With `Single`, bind `SelectedItem` and pass a second lambda, the setter. Without it, the user's selection doesn't reach the view model:
+With `Single`, bind `SelectedItem` with `BindTwoWay`, so that the user's selection reaches the view model:
 
 ```csharp
 new CollectionView { SelectionMode = SelectionMode.Single }
-    .Bind(
+    .BindTwoWay(
         CollectionView.SelectedItemProperty,
-        static (RecipesViewModel vm) => vm.SelectedRecipe,
-        static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe);
+        static (RecipesViewModel vm) => vm.SelectedRecipe);
 ```
 
 To clear the selection from the view model, set `SelectedRecipe` to `null` and raise `PropertyChanged`.
@@ -267,16 +265,13 @@ class CookbookPage : ContentPage
         {
             Header = new Button()
                 .Text("Go to recipe 50")
-                .Invoke(button => button.Clicked += HandleGoToRecipeClicked)
+                .OnClicked(HandleGoToRecipeClicked)
         }
         .ItemsSource(Enumerable.Range(1, 100).Select(number => $"Recipe {number}").ToList())
         .Assign(out recipeList);
     }
 
-    void HandleGoToRecipeClicked(object? sender, EventArgs e)
-    {
-        recipeList.ScrollTo(49, position: ScrollToPosition.Start);
-    }
+    void HandleGoToRecipeClicked() => recipeList.ScrollTo(49, position: ScrollToPosition.Start);
 }
 ```
 
@@ -295,7 +290,7 @@ new CollectionView()
 
 In this sample and the next ones, `RecipesViewModel` stands for your own view model. It must be the list's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. `BindTwoWay` also needs `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -305,10 +300,9 @@ Bind `SelectionChangedCommand` to run a command when the user selects an item. `
 
 ```csharp
 new CollectionView { SelectionMode = SelectionMode.Single }
-    .Bind(
+    .BindTwoWay(
         CollectionView.SelectedItemProperty,
-        static (RecipesViewModel vm) => vm.SelectedRecipe,
-        static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe)
+        static (RecipesViewModel vm) => vm.SelectedRecipe)
     .Bind(
         CollectionView.SelectionChangedCommandProperty,
         static (RecipesViewModel vm) => vm.OpenRecipeCommand);
@@ -342,13 +336,13 @@ class RecipeAdminPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a property of the item. A lambda that returns the item itself throws an `InvalidOperationException` when the row is created. To pass the item, see [Pass the whole item](../commands.md#pass-the-whole-item).
+To pass the item itself as the parameter, see [Pass the whole item](../commands.md#pass-the-whole-item).
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`CollectionView` has the events `SelectionChanged`, `RemainingItemsThresholdReached`, `Scrolled`, `ScrollToRequested` and `ReorderCompleted`. `Invoke` gives you the list, so you can subscribe in the same chain:
+`CollectionView` has the events `SelectionChanged`, `RemainingItemsThresholdReached`, `Scrolled`, `ScrollToRequested` and `ReorderCompleted`. Each has a method with `On` in front of its name, which adds a handler and returns the list:
 
 ```csharp
 class MealsPage : ContentPage
@@ -357,12 +351,12 @@ class MealsPage : ContentPage
     {
         Content = new CollectionView { SelectionMode = SelectionMode.Single }
             .ItemsSource(new[] { "Breakfast", "Lunch", "Dinner" })
-            .Invoke(list => list.SelectionChanged += HandleSelectionChanged);
+            .OnSelectionChanged(HandleSelectionChanged);
     }
 
-    async void HandleSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    async Task HandleSelectionChanged(CollectionView list, SelectionChangedEventArgs e)
     {
-        if (sender is CollectionView list && e.CurrentSelection.FirstOrDefault() is string meal)
+        if (e.CurrentSelection.FirstOrDefault() is string meal)
         {
             list.SelectedItem = null;
             await Navigation.PushAsync(new ContentPage { Title = meal });
@@ -468,14 +462,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The list changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The list changes when the theme changes:
 
 ```csharp
 new CollectionView()
-    .AppThemeBinding(CollectionView.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -541,7 +535,7 @@ new CollectionView()
 | `RemainingItemsThreshold` | `int` | `RemainingItemsThreshold(5)` |
 | `RemainingItemsThresholdReachedCommand` | `ICommand` | `RemainingItemsThresholdReachedCommand(command)` |
 | `RemainingItemsThresholdReachedCommandParameter` | `object` | `RemainingItemsThresholdReachedCommandParameter("older")` |
-| `SelectedItem` | `object` | `Bind(CollectionView.SelectedItemProperty, ...)` |
+| `SelectedItem` | `object` | `BindTwoWay(CollectionView.SelectedItemProperty, ...)` |
 | `SelectedItems` | `IList<object>` | `Bind(CollectionView.SelectedItemsProperty, ...)` |
 | `SelectionChangedCommand` | `ICommand` | `Bind(CollectionView.SelectionChangedCommandProperty, ...)` |
 | `SelectionChangedCommandParameter` | `object` | `new CollectionView { SelectionChangedCommandParameter = "recipes" }` |

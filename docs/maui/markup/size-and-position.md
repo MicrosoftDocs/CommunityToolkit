@@ -16,26 +16,20 @@ class WelcomePage : ContentPage
 {
     public WelcomePage()
     {
-        Content = new Grid
-        {
-            Children =
-            {
-                new VerticalStackLayout
-                {
-                    Spacing = 16,
-                    Children =
-                    {
+        Content = new Grid()
+            .Children(
+                new VerticalStackLayout()
+                    .Spacing(16)
+                    .Row(0)
+                    .Column(0)
+                    .Center()
+                    .Children(
                         new Image().Source("dotnet_bot.png").Size(160),
                         new Button()
                             .Text("Get started", Colors.White)
                             .BackgroundColor(Colors.DarkGreen)
                             .MinWidth(200)
-                            .CenterHorizontal()
-                    }
-                }
-                .Row(0)
-                .Column(0)
-                .Center(),
+                            .CenterHorizontal()),
 
                 new Label()
                     .Text("Help")
@@ -43,9 +37,7 @@ class WelcomePage : ContentPage
                     .Column(0)
                     .Margin(16, 8)
                     .End()
-                    .Bottom()
-            }
-        };
+                    .Bottom());
     }
 }
 ```
@@ -68,6 +60,9 @@ These methods set the size that you ask for. The layout can give a view a differ
 | `MinHeight(44)` | `MinimumHeightRequest` |
 | `MinWidth(120)` | `MinimumWidthRequest` |
 | `MinSize(120, 44)` | `MinimumWidthRequest` and `MinimumHeightRequest` |
+| `MaxHeight(320)` | `MaximumHeightRequest` |
+| `MaxWidth(480)` | `MaximumWidthRequest` |
+| `MaxSize(480, 320)` | `MaximumWidthRequest` and `MaximumHeightRequest` |
 
 ### Height
 
@@ -121,11 +116,33 @@ new Button().Text("+").MinSize(44);
 new Button().Text("Save").MinSize(120, 44);
 ```
 
-There's no method for the largest size. Set `MaximumWidthRequest` and `MaximumHeightRequest` in the braces:
+### MaxHeight
+
+`MaxHeight` sets `MaximumHeightRequest`, the largest height:
 
 ```csharp
-new Entry { MaximumWidthRequest = 400 };
+new Editor().MaxHeight(200);
 ```
+
+### MaxWidth
+
+`MaxWidth` sets `MaximumWidthRequest`, the largest width. For example, a form stays narrow on a tablet:
+
+```csharp
+new Entry().MaxWidth(400);
+```
+
+### MaxSize
+
+`MaxSize` sets the largest width and height. With one value, both are the same:
+
+```csharp
+new Image().Source("photo.png").MaxSize(400, 300);
+
+new Image().Source("dotnet_bot.png").MaxSize(64);
+```
+
+A view has no largest size until you set one.
 
 ## Margin and padding
 
@@ -133,10 +150,12 @@ The margin is the space around a view. The padding is the space between the edge
 
 ### Margin
 
-`Margin` sets the space around a view. With two values, the first is for the left and right, and the second for the top and bottom. Pages have no margin.
+`Margin` sets the space around a view. With two values, the first is for the left and right, and the second for the top and bottom. With four values, they're for the left, top, right and bottom, as in XAML. Pages have no margin.
 
 ```csharp
 new Label().Text("Total").Margin(16, 8);
+
+new Label().Text("Total").Margin(0, 8, 0, 0);
 
 new Label().Text("Total").Margin(new Thickness(16));
 ```
@@ -151,10 +170,12 @@ new Label().Text("Total").Margins(left: 16, top: 8);
 
 ### Padding
 
-`Padding` takes one `Thickness`, or a horizontal and a vertical value. `Paddings` sets the sides that you name, and every other side to 0:
+`Padding` takes one `Thickness`, a horizontal and a vertical value, or the left, top, right and bottom. `Paddings` sets the sides that you name, and every other side to 0:
 
 ```csharp
 new Button().Text("Save").Padding(24, 12);
+
+new Button().Text("Next").Padding(16, 8, 24, 8);
 
 new Label().Text("Total").Paddings(bottom: 20);
 ```
@@ -167,6 +188,36 @@ new Label().Text("Total").Paddings(bottom: 20);
 | Pages, such as `ContentPage` |
 
 An `Entry` and an `Editor` have no padding.
+
+### Spacing
+
+`Spacing` sets the space between the views of a `VerticalStackLayout`, `HorizontalStackLayout` or `StackLayout`:
+
+```csharp
+new VerticalStackLayout()
+    .Spacing(8)
+    .Children(
+        new Entry().Placeholder("Street"),
+        new Entry().Placeholder("City"));
+```
+
+## Safe area
+
+`SafeAreaEdges` sets on which sides the content stays clear of the notch, the system bars and the keyboard. It works on `ContentPage`, layouts, `ContentView`, `RefreshView`, `SwipeView`, `SwipeItemView`, `Border` and `ScrollView`. This grid stays clear of the notch on the left and right, and reaches the edges of the screen at the top and bottom:
+
+```csharp
+new Grid()
+    .SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None);
+```
+
+| Values | Sides |
+| ------ | ----- |
+| One `SafeAreaRegions` | All four |
+| Two `SafeAreaRegions` | Left and right, then top and bottom |
+| Four `SafeAreaRegions` | Left, top, right and bottom |
+| `SafeAreaEdges.All`, `SafeAreaEdges.None` or another `SafeAreaEdges` | The sides in the value |
+
+In your own page or view class, write `this.SafeAreaEdges(...)`. For what each value does, see [Safe area layout](/dotnet/maui/user-interface/safe-area).
 
 ## Position
 
@@ -256,7 +307,7 @@ new BoxView { Color = Colors.Gray }.Width(1).FillVertical();
 `Center` centers the view in both directions:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }.Center();
+new ActivityIndicator().IsRunning(true).Center();
 ```
 
 ### Fill
@@ -265,6 +316,19 @@ new ActivityIndicator { IsRunning = true }.Center();
 
 ```csharp
 new CollectionView().Fill();
+```
+
+### HorizontalOptions and VerticalOptions
+
+`HorizontalOptions` and `VerticalOptions` take a `LayoutOptions` value. Use them for a value that your code computes. For a fixed value, the methods above are shorter.
+
+```csharp
+new Border()
+    .HorizontalOptions(DeviceInfo.Idiom == DeviceIdiom.Phone
+        ? LayoutOptions.Fill
+        : LayoutOptions.Center);
+
+new Label().Text("Total").VerticalOptions(LayoutOptions.Start);
 ```
 
 ## LeftToRight
@@ -340,7 +404,7 @@ Some layouts have their own methods to place a view:
 | Layout | Methods |
 | ------ | ------- |
 | [`Grid`](layouts/grid.md) | `Row`, `Column`, `RowSpan`, `ColumnSpan` |
-| [`FlexLayout`](layouts/flexlayout.md) | `Grow`, `Shrink`, `Basis`, `Order`, `AlignSelf` |
+| [`FlexLayout`](layouts/flexlayout.md) | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` |
 | [`AbsoluteLayout`](layouts/absolutelayout.md) | `LayoutBounds`, `LayoutFlags` |
 
 ```csharp
@@ -350,9 +414,35 @@ new Button()
     .Column(0);
 ```
 
-To give a view the space that the other views leave, put it in a `Star` row or column of a `Grid`.
+To give a view the space that the other views leave, put it in a `Star` row or column of a [`Grid`](layouts/grid.md). `RowDefinitions` and `ColumnDefinitions` set the sizes of the rows and columns, and `Spacing` sets the space between them. Here, the `Star` row takes the height that the `Auto` row leaves:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.GridRowsColumns;
+
+new Grid()
+    .RowDefinitions(Auto, Star)
+    .Spacing(12)
+    .Children(
+        new Label().Text("Notes").Row(0).Column(0),
+        new Editor().Row(1).Column(0));
+```
 
 To move, turn or scale a view without changing the layout, see [Colors, visibility and transforms](appearance.md).
+
+## Different values for each platform or device
+
+`OnPlatform` and `OnIdiom` choose a value for the current platform or type of device. They work in every method on this page that takes a value:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Button()
+    .Text("Save")
+    .Height(OnPlatform(44.0, android: 48))
+    .Margin(OnIdiom(8, tablet: 24));
+```
+
+For more, see [Platform differences](platform-differences.md).
 
 ## Examples
 
@@ -360,7 +450,7 @@ You can find these methods in action in the [.NET MAUI Community Toolkit Markup 
 
 ## API
 
-You can find the source code for these methods on GitHub: [`ViewExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ViewExtensions.cs) for margin and position, [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) for size and flow direction, and [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for padding.
+You can find the source code for these methods on GitHub: [`ViewExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ViewExtensions.cs) for margin and position, [`VisualElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/VisualElementExtensions.cs) for size and flow direction, [`ElementExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/ElementExtensions.cs) for padding, and [`SafeAreaElementMarkupExtensions`](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/SafeAreaElementMarkupExtensions.cs) for the safe area.
 
 ## See also
 

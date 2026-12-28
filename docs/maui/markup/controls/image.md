@@ -81,7 +81,7 @@ new Image().Source(new UriImageSource()
 - `Uri` takes a full address. .NET MAUI ignores a relative one and logs a warning.
 - `CachingEnabled` is `true` by default. iOS and Mac Catalyst have a cache of their own too, so they can still show an earlier download with `false`. It depends on the headers that the server sends. To always get the new picture there, the server sends `Cache-Control: no-cache`, or the address changes with the picture, for example with `?v=2`.
 - On Windows, .NET MAUI 11 has no image cache, so `CachingEnabled` changes nothing there.
-- `CacheValidity` sets how long a cached image stays valid, but .NET MAUI 11 ignores it on every platform.
+- `CacheValidity` sets how long a cached image stays valid. .NET MAUI 11 uses it only for the icons of map pins, and ignores it for other images.
 
 ### Images from a stream
 
@@ -290,7 +290,7 @@ new Image()
 
 For rounded corners or a line around the image, put it in a [`Border`](border.md).
 
-For a shadow, set `Shadow` in the braces after `new Image`, see [Shadow](../appearance.md#shadow).
+`Shadow(Colors.Gray, offsetY: 4)` adds a shadow, see [Shadow](../appearance.md#shadow).
 
 ## Size and margin
 
@@ -337,7 +337,7 @@ new Image()
     .AppThemeBinding(Image.SourceProperty, "photo.png", "dotnet_bot.png");
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -399,12 +399,12 @@ new Image()
     .AutomationId("PlacePhoto");
 ```
 
-For a picture that is only decoration, hide it from screen readers with `AutomationIsInAccessibleTree(false)`:
+For a picture that is only decoration, hide it from screen readers with `HideFromScreenReader`:
 
 ```csharp
 new Image()
     .Source("dotnet_bot.png")
-    .AutomationIsInAccessibleTree(false);
+    .HideFromScreenReader();
 ```
 
 `AutomationId` is the name that UI tests use to find the image. For more, see [Accessibility](../accessibility.md).

@@ -2,7 +2,7 @@
 title: RequiredStringValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The RequiredStringValidationBehavior is a Behavior that allows the user to determine if text input is equal to specific text."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # RequiredStringValidationBehavior
@@ -58,6 +58,8 @@ The `RequiredStringValidationBehavior` can be used as follows in XAML:
 The `RequiredStringValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class RequiredStringValidationBehaviorPage : ContentPage
 {
     public RequiredStringValidationBehaviorPage()
@@ -98,6 +100,7 @@ class RequiredStringValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class RequiredStringValidationBehaviorPage : ContentPage
@@ -123,7 +126,7 @@ The following screenshot shows the resulting RequiredStringValidationBehavior on
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| `ExactMatch` | `bool` | Determines whether the entered text must match the whole contents of the `RequiredString` property or simply contain the `RequiredString` property value.
+| `ExactMatch` | `bool` | Determines whether the entered text must match the whole contents of the `RequiredString` property or simply contain the `RequiredString` property value. The default is `true`: the whole text must match. |
 | `RequiredString` | `string` | The string that will be compared to the value provided by the user. |
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]

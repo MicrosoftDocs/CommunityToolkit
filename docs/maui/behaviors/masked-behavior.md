@@ -2,7 +2,7 @@
 title: MaskedBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The MaskedBehavior is a Behavior that allows the user to define an input mask for data entry."
-ms.date: 04/16/2022
+ms.date: 12/25/2026
 ---
 
 # MaskedBehavior
@@ -45,6 +45,7 @@ The `MaskedBehavior` can be used as follows in XAML:
 The `MaskedBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 
 class MaskedBehaviorPage : ContentPage
 {
@@ -72,6 +73,7 @@ class MaskedBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class MaskedBehaviorPage : ContentPage

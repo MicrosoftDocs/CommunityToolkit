@@ -100,8 +100,9 @@ When `SelectedFormat` changes and the view model raises `PropertyChanged`, the p
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
-new Button { CommandParameter = "pdf" }
+new Button()
     .Text("Print as PDF")
+    .CommandParameter("pdf")
     .BindCommand(static (OrderViewModel vm) => vm.PrintCommand);
 ```
 
@@ -177,9 +178,15 @@ class OrderHistoryPage : ContentPage
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
-| `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
+| [`SearchBar`](controls/searchbar.md) | starts the search |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does |
+| `TapGestureRecognizer`, `SwipeGestureRecognizer`, `LongPressGestureRecognizer` | taps, swipes or presses long, see [Gestures](gestures.md) |
+| `SearchHandler` of a [Shell page](/dotnet/maui/fundamentals/shell/search) | starts the search |
+| `BackButtonBehavior` of a [Shell page](/dotnet/maui/fundamentals/shell/navigation#back-button-behavior) | presses the back button |
 
-On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
+A `SearchHandler` gets its command only once, and a `BackButtonBehavior` its command and the parameter. To follow later changes, pass `BindingMode.OneWay` as the [binding mode](#parameters).
+
+On other controls, `BindCommand` compiles but throws an `ArgumentException`. For them, see [Commands of other controls](#commands-of-other-controls) and [Views without a command](#views-without-a-command). For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
 A toolbar item gets the view model from its page:
 
@@ -197,6 +204,24 @@ class OrderPage : ContentPage
 }
 ```
 
+## Command on a Button or ImageButton
+
+When you already hold the command, for example from the view model that the page gets in its constructor, set it with `Command`. A [`Button`](controls/button.md) and an [`ImageButton`](controls/imagebutton.md) have this method. Add a second value to pass a parameter:
+
+```csharp
+class PrintPage : ContentPage
+{
+    public PrintPage(OrderViewModel viewModel)
+    {
+        Content = new Button()
+            .Text("Print as PDF")
+            .Command(viewModel.PrintCommand, "pdf");
+    }
+}
+```
+
+`Command(command, parameter)` sets the parameter first, so `CanExecute` never gets `null` in its place. `Command` takes an `ICommand`, not a lambda. To run a lambda, use [`OnClicked`](events.md). Use `BindCommand` when the command comes from the binding context, or can change.
+
 ## Commands of other controls
 
 These controls have a command, but `BindCommand` doesn't know it. Bind the command property with [`Bind`](bindings.md):
@@ -205,8 +230,6 @@ These controls have a command, but `BindCommand` doesn't know it. Bind the comma
 | ------- | ---------------- | --------------------- |
 | [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
 | [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
-| [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
-| [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
 | [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
 | [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
@@ -217,10 +240,7 @@ This entry searches when the user presses the return key:
 ```csharp
 new Entry { ReturnType = ReturnType.Search }
     .Placeholder("Search your orders")
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.SearchText,
-        static (OrderViewModel vm, string? text) => vm.SearchText = text ?? "")
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.SearchText)
     .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
 ```
 

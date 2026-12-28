@@ -2,7 +2,7 @@
 title: TadaAnimation - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: The TadaAnimation shrinks a VisualElement with a tilt, grows it while it wiggles and then settles it back to rest.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # TadaAnimation
@@ -28,7 +28,7 @@ For use within XAML the `TadaAnimation` must be used in conjunction with the [`A
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="MyLittleApp.MainPage">
 
-    <Label Text="Tap this Label">
+    <Label Text="Tap this Label" HorizontalOptions="Center" VerticalOptions="Center">
         <Label.Behaviors>
             <toolkit:AnimationBehavior AnimateOnTap="True">
                 <toolkit:AnimationBehavior.AnimationType>
@@ -41,12 +41,16 @@ For use within XAML the `TadaAnimation` must be used in conjunction with the [`A
 </ContentPage>
 ```
 
+![The label "Tap this Label" shrinks and tilts a little, then grows and wiggles, and returns to its normal size.](../images/animations/tada-animation.gif)
+
 ### C#
 
 The `TadaAnimation` can be used as follows in C#, here from a `Button.Clicked` handler:
 
 ```csharp
 using CommunityToolkit.Maui.Animations;
+
+namespace MyLittleApp;
 
 public partial class MainPage : ContentPage
 {

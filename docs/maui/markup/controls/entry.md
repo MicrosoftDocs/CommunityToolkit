@@ -19,31 +19,20 @@ class LoginPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Entry { Keyboard = Keyboard.Email, ReturnType = ReturnType.Next }
                     .Placeholder("Email")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (LoginViewModel vm) => vm.Email,
-                        static (LoginViewModel vm, string? email) => vm.Email = email ?? ""),
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
                 new Entry { IsPassword = true, ReturnType = ReturnType.Go }
                     .Placeholder("Password")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (LoginViewModel vm) => vm.Password,
-                        static (LoginViewModel vm, string? password) =>
-                            vm.Password = password ?? "")
+                    .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Password)
                     .Bind(
                         Entry.ReturnCommandProperty,
-                        static (LoginViewModel vm) => vm.SignInCommand)
-            }
-        };
+                        static (LoginViewModel vm) => vm.SignInCommand));
     }
 }
 
@@ -111,7 +100,7 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Entry { IsPassword = true }` | Hides the characters |
-| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and the second lambda of `Bind` writes the cut text to the view model. |
+| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
 | `new Entry { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Entry { ReturnType = ReturnType.Next }` | Changes the return key to **Next**, which moves to the next field |
 | `new Entry { ReturnType = ReturnType.Done }` | Changes the return key to **Done**. Other values are `Go`, `Search` and `Send`. |
@@ -128,34 +117,44 @@ new Entry { IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, MaxLen
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. An entry is for input, so pass a second lambda that writes the user's change back:
+`BindTwoWay` connects `Text` to a property of the view model. The entry shows the value, and the user's change goes back to the view model:
+
+```csharp
+new Entry()
+    .BindTwoWay(Entry.TextProperty, static (ProfileViewModel vm) => vm.Name);
+```
+
+The entry changes when the view model raises `PropertyChanged`. To run code on each change, put it in the setter of your view model property.
+
+In this sample and the next ones, `ProfileViewModel` stands for your own view model. It must be the entry's binding context: set it as the `BindingContext` of the page, as in the first sample.
+
+The lambda must name a property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This entry edits a number that can be empty:
+
+```csharp
+new Entry { Keyboard = Keyboard.Numeric }
+    .Placeholder("Age")
+    .BindTwoWay(
+        Entry.TextProperty,
+        static (ProfileViewModel vm) => vm.Age,
+        convert: static (int? age) => age?.ToString() ?? "",
+        convertBack: static (string? text) => int.TryParse(text, out var age) ? age : null);
+```
+
+`static` is optional. It stops the lambda from using variables around it by mistake.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` a second lambda:
 
 ```csharp
 new Entry()
     .Bind(
         Entry.TextProperty,
         static (ProfileViewModel vm) => vm.Name,
-        static (ProfileViewModel vm, string? name) => vm.Name = name ?? "");
+        static (ProfileViewModel vm, string? name) =>
+        {
+            vm.Name = name ?? "";
+            vm.HasUnsavedChanges = true;
+        });
 ```
-
-Without the second lambda, the user's change doesn't reach the view model. The entry changes when the view model raises `PropertyChanged`. To run code on each change, put it in the setter of your view model property.
-
-In this sample and the next ones, `ProfileViewModel` stands for your own view model. It must be the entry's binding context: set it as the `BindingContext` of the page, as in the first sample.
-
-The first lambda must name a public property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model. This entry edits a number that can be empty:
-
-```csharp
-new Entry { Keyboard = Keyboard.Numeric }
-    .Placeholder("Age")
-    .Bind(
-        Entry.TextProperty,
-        static (ProfileViewModel vm) => vm.Age,
-        static (ProfileViewModel vm, int? age) => vm.Age = age,
-        convert: static (int? age) => age?.ToString() ?? "",
-        convertBack: static (string? text) => int.TryParse(text, out var age) ? age : null);
-```
-
-`static` is optional. It stops the lambda from using variables around it by mistake.
 
 For more, such as binding to several properties at once, see [Bindings](../bindings.md).
 
@@ -183,7 +182,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`Entry` has the events `TextChanged` and `Completed`. `Completed` is raised when the user presses the return key. `TextChanged` is raised on every change of the text, also when your code changes it. `Invoke` gives you the entry, so you can subscribe in the same chain:
+`Entry` has the events `TextChanged` and `Completed`. `Completed` is raised when the user presses the return key. `TextChanged` is raised on every change of the text, also when your code changes it. `OnTextChanged` and `OnCompleted` add a handler and return the entry:
 
 ```csharp
 class NamePage : ContentPage
@@ -192,17 +191,12 @@ class NamePage : ContentPage
     {
         Content = new Entry()
             .Placeholder("Name")
-            .Invoke(entry => entry.TextChanged += HandleTextChanged);
-    }
-
-    void HandleTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        Title = e.NewTextValue;
+            .OnTextChanged(e => Title = e.NewTextValue);
     }
 }
 ```
 
-The `Focused` and `Unfocused` events tell you when the cursor enters and leaves the entry. To put the cursor in an entry from code, keep the entry in a field with [`Assign`](../assign-and-invoke.md#assign) and call its `Focus` method.
+`OnFocused` and `OnUnfocused` tell you when the cursor enters and leaves the entry. To put the cursor in an entry from code, keep the entry in a field with [`Assign`](../assign-and-invoke.md#assign) and call its `Focus` method.
 
 For more, see [Events](../events.md).
 
@@ -295,16 +289,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-An entry without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+An entry without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new Entry()
     .Placeholder("Email")
-    .AppThemeBinding(Entry.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Entry.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -394,13 +389,13 @@ For more, see [Accessibility](../accessibility.md).
 | `Keyboard` | `Keyboard` | `new Entry { Keyboard = Keyboard.Email }` |
 | `MaxLength` | `int` | `new Entry { MaxLength = 20 }` |
 | `Placeholder` | `string` | `Placeholder("Email")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Entry { ReturnCommand = saveCommand }` |
 | `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Entry { ReturnCommandParameter = "name" }` |
 | `ReturnType` | `ReturnType` | `new Entry { ReturnType = ReturnType.Done }` |
 | `SelectionLength` | `int` | `new Entry { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Ana Silva")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new Entry { TextTransform = TextTransform.Uppercase }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 

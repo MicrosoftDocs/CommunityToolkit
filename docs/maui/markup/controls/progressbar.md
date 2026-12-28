@@ -18,19 +18,16 @@ class CoursePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label().FontSize(18)
                     .Bind(Label.TextProperty, static (CourseViewModel vm) => vm.Summary),
 
                 new ProgressBar()
                     .SemanticDescription("Course progress")
-                    .Bind(ProgressBar.ProgressProperty, static (CourseViewModel vm) => vm.Progress)
-            }
-        }.Padding(24);
+                    .Bind(ProgressBar.ProgressProperty, static (CourseViewModel vm) => vm.Progress));
     }
 }
 
@@ -95,7 +92,7 @@ The bar moves when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `DownloadViewModel` stands for your own view model. It must be the bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.Progress`. Logic, such as `vm.Percent / 100.0`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.Progress`. Logic, such as `vm.Percent / 100.0`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ProgressBar()
@@ -160,7 +157,7 @@ new ProgressBar { Progress = 0.6 }
     .AppThemeBinding(ProgressBar.ProgressColorProperty, Colors.DarkGreen, Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

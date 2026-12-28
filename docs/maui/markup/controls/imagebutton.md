@@ -37,8 +37,7 @@ class PhotoPage : ContentPage
             .Size(56)
             .Padding(14, 14)
             .SemanticDescription(description)
-            .AppThemeBinding(ImageButton.BackgroundColorProperty,
-                Colors.Gainsboro, Color.FromArgb("#262626"));
+            .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 }
 
 class PhotoViewModel
@@ -269,16 +268,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`BackgroundColor` takes a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
 new ImageButton()
     .Source("search.png")
-    .AppThemeBinding(ImageButton.BackgroundColorProperty,
-        Colors.Gainsboro, Color.FromArgb("#262626"));
+    .BackgroundColor(light: Colors.Gainsboro, dark: Color.FromArgb("#262626"));
 ```
 
-For a different image in each theme, use the same method with `SourceProperty`:
+For a different image in each theme, use `AppThemeBinding` with `SourceProperty`:
 
 ```csharp
 new ImageButton()

@@ -36,7 +36,7 @@ class StoryPage : ContentPage
 
                 new Label { TextDecorations = TextDecorations.Underline }
                     .Text("Read the full story")
-                    .AppThemeBinding(Label.TextColorProperty, Colors.Blue, Colors.LightSkyBlue)
+                    .TextColor(light: Colors.Blue, dark: Colors.LightSkyBlue)
                     .BindTapGesture(static (ArticleViewModel vm) => vm.OpenCommand));
     }
 }
@@ -107,6 +107,8 @@ new Label().FormattedText(
         .BindTapGesture(static (StoryViewModel vm) => vm.OpenCommand));
 ```
 
+Don't set `Padding` on a label with a tappable span. With `Padding`, taps on the text currently miss the span on iOS ([dotnet/maui#42422](https://github.com/dotnet/maui/issues/42422)). Use `Margin` instead.
+
 ## HTML
 
 A label can also show simple HTML. Which tags work depends on the platform. Set the text color too. On iOS and Mac Catalyst, HTML text without a text color is black, also in the dark theme:
@@ -114,7 +116,7 @@ A label can also show simple HTML. Which tags work depends on the platform. Set 
 ```csharp
 new Label { TextType = TextType.Html }
     .Text("The <b>new</b> library is <i>open</i>.")
-    .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White);
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
 ## Bindings
@@ -270,15 +272,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A label without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A label without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor`:
 
 ```csharp
 new Label()
     .Text("Welcome")
-    .AppThemeBinding(Label.TextColorProperty, Colors.DarkGreen, Colors.LightGreen);
+    .TextColor(light: Colors.DarkGreen, dark: Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+Set the text color of your labels and the background color of the page together, so that the text shows in both themes. See [Light and dark theme on a page](../pages/contentpage.md#light-and-dark-theme).
+
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -367,7 +371,7 @@ For a tappable label, `SemanticHint` can say what a tap does. `AutomationId` is 
 | `MaxLines` | `int` | `new Label { MaxLines = 2 }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)` |
 | `Text` | `string` | `Text("Welcome")` |
-| `TextColor` | `Color` | `TextColor(Colors.White)` |
+| `TextColor` | `Color` | `TextColor(Colors.White)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextDecorations` | `TextDecorations` | `new Label { TextDecorations = TextDecorations.Underline }` |
 | `TextTransform` | `TextTransform` | `new Label { TextTransform = TextTransform.Uppercase }` |
 | `TextType` | `TextType` | `new Label { TextType = TextType.Html }` |

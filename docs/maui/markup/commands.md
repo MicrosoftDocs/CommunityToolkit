@@ -177,7 +177,13 @@ class OrderHistoryPage : ContentPage
 | [`RefreshView`](controls/refreshview.md) | pulls down to refresh |
 | `SwipeItem`, `SwipeItemView` in a [`SwipeView`](controls/swipeview.md) | chooses the item |
 | `ToolbarItem`, `MenuItem`, `MenuFlyoutItem` | chooses the menu item |
-| `TapGestureRecognizer`, `SwipeGestureRecognizer` | taps or swipes, see [Gestures](gestures.md) |
+| [`SearchBar`](controls/searchbar.md) | starts the search |
+| [`CheckBox`](controls/checkbox.md) | checks or clears the box, also when your code or a binding does |
+| `TapGestureRecognizer`, `SwipeGestureRecognizer`, `LongPressGestureRecognizer` | taps, swipes or presses long, see [Gestures](gestures.md) |
+| `SearchHandler` of a [Shell page](/dotnet/maui/fundamentals/shell/search) | starts the search |
+| `BackButtonBehavior` of a [Shell page](/dotnet/maui/fundamentals/shell/navigation#back-button-behavior) | presses the back button |
+
+A `SearchHandler` gets its command only once, and a `BackButtonBehavior` its command and the parameter. To follow later changes, pass `BindingMode.OneWay` as the [binding mode](#parameters).
 
 On other controls, `BindCommand` compiles but throws an `ArgumentException`. Use one of the next two sections for them. For your own controls and those of other libraries, you can register the command property, see [Custom controls](custom-controls.md).
 
@@ -205,11 +211,9 @@ These controls have a command, but `BindCommand` doesn't know it. Bind the comma
 | ------- | ---------------- | --------------------- |
 | [`Entry`](controls/entry.md) | `ReturnCommand` | the user presses the return key |
 | [`Editor`](controls/editor.md) | `ReturnCommand` | the editor loses focus. The return key only starts a new line. |
-| [`SearchBar`](controls/searchbar.md) | `SearchCommand` | the user starts the search |
-| [`CheckBox`](controls/checkbox.md) | `Command` | the check box changes |
 | [`Slider`](controls/slider.md) | `DragStartedCommand`, `DragCompletedCommand` | the user starts or stops dragging |
 | [`CollectionView`](controls/collectionview.md) | `SelectionChangedCommand` | the selection changes |
-| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more](controls/collectionview.md#load-more). |
+| [`CollectionView`](controls/collectionview.md), [`CarouselView`](controls/carouselview.md) | `RemainingItemsThresholdReachedCommand` | the user scrolls near the end of the list. Also set `RemainingItemsThreshold`, see [Load more in a CollectionView](controls/collectionview.md#load-more) or [in a CarouselView](controls/carouselview.md#load-more). |
 | [`CarouselView`](controls/carouselview.md) | `CurrentItemChangedCommand`, `PositionChangedCommand` | another item is shown |
 
 This entry searches when the user presses the return key:
@@ -217,10 +221,7 @@ This entry searches when the user presses the return key:
 ```csharp
 new Entry { ReturnType = ReturnType.Search }
     .Placeholder("Search your orders")
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.SearchText,
-        static (OrderViewModel vm, string? text) => vm.SearchText = text ?? "")
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.SearchText)
     .Bind(Entry.ReturnCommandProperty, static (OrderViewModel vm) => vm.SearchCommand);
 ```
 
@@ -331,6 +332,8 @@ The commands of the MVVM Toolkit have `NotifyCanExecuteChanged` instead of `Chan
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode). `BindingMode.OneTime` is enough for a command that never changes. |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.
+
+With `handlers` and without `parameterHandlers`, the parameter of the command is read only when the binding context changes. To follow its changes, also name its property in `parameterHandlers`.
 
 ## Examples
 

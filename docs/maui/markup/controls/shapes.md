@@ -207,6 +207,8 @@ new Rectangle { Stroke = Colors.Gray, StrokeThickness = 2, StrokeDashArray = [4,
     .Size(160, 80);
 ```
 
+Give at least two numbers. With one number, the app currently crashes on Android ([dotnet/maui#42459](https://github.com/dotnet/maui/issues/42459)).
+
 `StrokeLineCap` sets the look of the ends of a line, and `StrokeLineJoin` the look of its corners:
 
 ```csharp
@@ -293,7 +295,7 @@ new Rectangle()
     .AppThemeBinding(Rectangle.FillProperty, Colors.Gainsboro, Colors.DarkSlateGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

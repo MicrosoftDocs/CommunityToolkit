@@ -31,10 +31,9 @@ class RecipesPage : ContentPage
                         .FontSize(18)
                         .Bold(),
                     new Label().Bind(Label.TextProperty, static (Recipe recipe) => recipe.Time))))
-            .Bind(
+            .BindTwoWay(
                 CollectionView.SelectedItemProperty,
-                static (RecipesViewModel vm) => vm.SelectedRecipe,
-                static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe);
+                static (RecipesViewModel vm) => vm.SelectedRecipe);
     }
 }
 
@@ -159,20 +158,19 @@ new CollectionView
 .Height(120);
 ```
 
-A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `VerticalStackLayout`, because it then has no fixed height to scroll in. Make it the content of the page, or give it a `*` row of a `Grid`.
+A `CollectionView` scrolls by itself. Don't put it in a `ScrollView` or a `VerticalStackLayout`, because it then has no fixed height to scroll in. Make it the content of the page, or give it a `Star` row of a [`Grid`](../layouts/grid.md).
 
 ## Selection
 
 Users can't select items until you set `SelectionMode` in the braces to `Single` or `Multiple`.
 
-With `Single`, bind `SelectedItem` and pass a second lambda, the setter. Without it, the user's selection doesn't reach the view model:
+With `Single`, bind `SelectedItem` with `BindTwoWay`, so that the user's selection reaches the view model:
 
 ```csharp
 new CollectionView { SelectionMode = SelectionMode.Single }
-    .Bind(
+    .BindTwoWay(
         CollectionView.SelectedItemProperty,
-        static (RecipesViewModel vm) => vm.SelectedRecipe,
-        static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe);
+        static (RecipesViewModel vm) => vm.SelectedRecipe);
 ```
 
 To clear the selection from the view model, set `SelectedRecipe` to `null` and raise `PropertyChanged`.
@@ -292,7 +290,7 @@ new CollectionView()
 
 In this sample and the next ones, `RecipesViewModel` stands for your own view model. It must be the list's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Recipes` or `vm.Menu.Recipes`. Logic, such as `vm.Recipes.Take(3)`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. `BindTwoWay` also needs `convertBack`.
 
 For more, see [Bindings](../bindings.md).
 
@@ -302,10 +300,9 @@ Bind `SelectionChangedCommand` to run a command when the user selects an item. `
 
 ```csharp
 new CollectionView { SelectionMode = SelectionMode.Single }
-    .Bind(
+    .BindTwoWay(
         CollectionView.SelectedItemProperty,
-        static (RecipesViewModel vm) => vm.SelectedRecipe,
-        static (RecipesViewModel vm, Recipe? recipe) => vm.SelectedRecipe = recipe)
+        static (RecipesViewModel vm) => vm.SelectedRecipe)
     .Bind(
         CollectionView.SelectionChangedCommandProperty,
         static (RecipesViewModel vm) => vm.OpenRecipeCommand);
@@ -465,14 +462,14 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The list changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The list changes when the theme changes:
 
 ```csharp
 new CollectionView()
-    .AppThemeBinding(CollectionView.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -538,7 +535,7 @@ new CollectionView()
 | `RemainingItemsThreshold` | `int` | `RemainingItemsThreshold(5)` |
 | `RemainingItemsThresholdReachedCommand` | `ICommand` | `RemainingItemsThresholdReachedCommand(command)` |
 | `RemainingItemsThresholdReachedCommandParameter` | `object` | `RemainingItemsThresholdReachedCommandParameter("older")` |
-| `SelectedItem` | `object` | `Bind(CollectionView.SelectedItemProperty, ...)` |
+| `SelectedItem` | `object` | `BindTwoWay(CollectionView.SelectedItemProperty, ...)` |
 | `SelectedItems` | `IList<object>` | `Bind(CollectionView.SelectedItemsProperty, ...)` |
 | `SelectionChangedCommand` | `ICommand` | `Bind(CollectionView.SelectionChangedCommandProperty, ...)` |
 | `SelectionChangedCommandParameter` | `object` | `new CollectionView { SelectionChangedCommandParameter = "recipes" }` |

@@ -25,7 +25,7 @@ class TextSizePage : ContentPage
                     .Font(size: 20, bold: true),
 
                 new Slider { Maximum = 40, Minimum = 12, Value = 28 }
-                    .Assign(out Slider sizeSlider)
+                    .Assign(out var sizeSlider)
                     .SemanticDescription("Text size"),
 
                 new Label()
@@ -44,7 +44,7 @@ class TextSizePage : ContentPage
 
 ## Assign
 
-Write the type of the variable: `.Assign(out Slider sizeSlider)`. With `out var`, the code doesn't compile.
+With `.Assign(out var sizeSlider)`, the variable has the type of the control. To get the variable as a base type, name the type, such as `.Assign(out View view)`.
 
 C# creates the controls from top to bottom, so assign a control before you use it. In the first sample, the slider must come before the label that binds to it. For more, see [Bind to another object](bindings.md#bind-to-another-object).
 
@@ -120,7 +120,12 @@ class DigitsOnlyBehavior : Behavior<Entry>
     {
         if (sender is Entry entry)
         {
-            entry.Text = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+            string digits = string.Concat((e.NewTextValue ?? "").Where(char.IsAsciiDigit));
+
+            if (entry.Text != digits)
+            {
+                entry.Text = digits;
+            }
         }
     }
 }
@@ -136,6 +141,7 @@ new Entry { Keyboard = Keyboard.Numeric, MaxLength = 6 }
 
 - To add several behaviors, separate them with commas: `.Behaviors(first, second)`. A second `Behaviors` call adds to the first one and replaces nothing.
 - A `Behavior<Entry>` is only for an `Entry`. On another control, it throws an `InvalidOperationException`.
+- `null` isn't allowed. To add a behavior only sometimes, pass a list, with brackets on both sides: `.Behaviors(isNumeric ? [new DigitsOnlyBehavior()] : [])`.
 
 ### Bind a property of a behavior
 
@@ -155,7 +161,6 @@ new Entry()
 - The behavior follows the control: when the binding context of the control changes, so does the one of the behavior. This works in a `DataTemplate` too.
 - A behavior that has its own binding context keeps it.
 - Create a new behavior for each control. A shared one takes the binding context of the control that changed last.
-- A `null` behavior is left out. Without `inheritBindingContext`, it throws a `NullReferenceException`.
 
 The .NET MAUI Community Toolkit has [ready-made behaviors](../behaviors/index.md), for example to check an email address or to run a command when an event is raised. To add a behavior with a style, see [Styles](styles.md).
 
@@ -181,8 +186,9 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 | Set a bindable property later in the chain | `Set(Label.MaxLinesProperty, 2)` |
 | Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
 | Bind the property to your view model | `Bind(Label.MaxLinesProperty, ...)` |
-| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.BackgroundColorProperty, Colors.White, Colors.Black)` |
-| Use a value from the resources | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.TextDecorationsProperty, TextDecorations.None, TextDecorations.Underline)` |
+| Use a value from the resources, and follow its changes | `DynamicResource(Label.MaxLinesProperty, "PreviewLines")` |
+| Read a value from the resources once | `StaticResource(Label.MaxLinesProperty, "PreviewLines")` |
 
 The braces come right after `new Label`, before the first method:
 

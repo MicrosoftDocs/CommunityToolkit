@@ -31,11 +31,9 @@ class DeliveryPage : ContentPage
                     ItemDisplayBinding = BindingBase.Create(static (Country c) => c.Name)
                 }
                 .Bind(Picker.ItemsSourceProperty, static (DeliveryViewModel vm) => vm.Countries)
-                .Bind(
+                .BindTwoWay(
                     Picker.SelectedItemProperty,
-                    static (DeliveryViewModel vm) => vm.SelectedCountry,
-                    static (DeliveryViewModel vm, Country? country) =>
-                        vm.SelectedCountry = country),
+                    static (DeliveryViewModel vm) => vm.SelectedCountry),
 
                 new Button()
                     .Text("Continue", Colors.White)
@@ -83,10 +81,7 @@ To show the values of an enum, use `Enum.GetValues`. Bind `SelectedItem` to a pr
 
 ```csharp
 new Picker { ItemsSource = Enum.GetValues<ShirtSize>() }
-    .Bind(
-        Picker.SelectedItemProperty,
-        static (SettingsViewModel vm) => vm.ShirtSize,
-        static (SettingsViewModel vm, ShirtSize size) => vm.ShirtSize = size);
+    .BindTwoWay(Picker.SelectedItemProperty, static (SettingsViewModel vm) => vm.ShirtSize);
 ```
 
 For a few texts that never change, add them to `Items`:
@@ -109,32 +104,35 @@ To open or close the list from code, keep the picker in a field with [`Assign`](
 
 ## Bindings
 
-A picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `SelectedItem` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new Picker { ItemDisplayBinding = BindingBase.Create(static (Language l) => l.Name) }
     .Bind(Picker.ItemsSourceProperty, static (SettingsViewModel vm) => vm.Languages)
-    .Bind(
+    .BindTwoWay(
         Picker.SelectedItemProperty,
-        static (SettingsViewModel vm) => vm.SelectedLanguage,
-        static (SettingsViewModel vm, Language? language) => vm.SelectedLanguage = language);
+        static (SettingsViewModel vm) => vm.SelectedLanguage);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The picker can have no selection, so the lambda takes a value that can be `null`. To run code when the choice changes, put it in the setter of your view model property.
+The picker can have no selection, so give the property a type that can be `null`, such as `Language?`. To run code when the choice changes, put it in the setter of your view model property.
+
+When the list loads after the page opens, or when you replace it, set the selected item in the view model after the new list is there. The picker changes it before that:
+
+- While the list is empty, the picker currently clears the selection, and the property of your view model becomes `null` ([dotnet/maui#42472](https://github.com/dotnet/maui/issues/42472)).
+- When you replace the list, the picker selects the item at the same position, and `BindTwoWay` writes it to the view model.
 
 To bind the position instead of the item, bind `SelectedIndex`:
 
 ```csharp
 new Picker { Items = { "Small", "Medium", "Large" } }
-    .Bind(
-        Picker.SelectedIndexProperty,
-        static (SettingsViewModel vm) => vm.SelectedIndex,
-        static (SettingsViewModel vm, int index) => vm.SelectedIndex = index);
+    .BindTwoWay(Picker.SelectedIndexProperty, static (SettingsViewModel vm) => vm.SelectedIndex);
 ```
 
 In this sample and the next ones, `SettingsViewModel` stands for your own view model. It must be the picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model.
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 `Picker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
@@ -235,15 +233,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A picker without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new Picker { Title = "Size", Items = { "Small", "Large" } }
-    .AppThemeBinding(Picker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Picker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -326,8 +324,8 @@ new Picker { Title = "Size", Items = { "Small", "Large" } }
 | `Items` | `IList<string>` | `new Picker { Items = { "Small", "Large" } }` |
 | `ItemsSource` | `IList` | `Bind(...)`, or `new Picker { ItemsSource = new[] { "Small", "Large" } }` |
 | `SelectedIndex` | `int` | `new Picker { SelectedIndex = 0 }` |
-| `SelectedItem` | `object` | `Bind(...)`, or `new Picker { SelectedItem = "Small" }` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `SelectedItem` | `object` | `BindTwoWay(...)`, or `new Picker { SelectedItem = "Small" }` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `Title` | `string` | `new Picker { Title = "Size" }` |
 | `TitleColor` | `Color` | `new Picker { TitleColor = Colors.Gray }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |

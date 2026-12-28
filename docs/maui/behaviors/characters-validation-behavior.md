@@ -2,7 +2,7 @@
 title: CharactersValidationBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: "The CharactersValidationBehavior is a Behavior that allows the user to validate text input depending on specified parameters."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # CharactersValidationBehavior
@@ -13,7 +13,7 @@ The `CharactersValidationBehavior` is a `Behavior` that allows the user to valid
 
 ## Syntax
 
-The following examples show how to add the `CharactersValidationBehavior` to an `Entry` and change the `TextColor` based on whether the entered text only contains numbers and have at least 2 numbers.
+The following examples show how to add the `CharactersValidationBehavior` to an `Entry` and change the `TextColor` based on whether the entered text contains at least 3 digits.
 
 ### XAML
 
@@ -59,6 +59,8 @@ The `CharactersValidationBehavior` can be used as follows in XAML:
 The `CharactersValidationBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+
 class CharactersValidationBehaviorPage : ContentPage
 {
     public CharactersValidationBehaviorPage()
@@ -100,6 +102,7 @@ class CharactersValidationBehaviorPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this `Behavior` in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Markup;
 
 class CharactersValidationBehaviorPage : ContentPage
@@ -134,6 +137,26 @@ The following screenshot shows the resulting CharactersValidationBehavior on And
 | `MinimumLength` | `int` | The minimum length of the value that will be allowed. |
 | `RegexOptions` | `RegexOptions` | Provides enumerated values to use to set regular expression options. |
 | `RegexPattern` | `string` | The regular expression pattern which the value will have to match before it will be allowed. |
+
+### CharacterType
+
+`CharacterType` says which characters `MinimumCharacterTypeCount` and `MaximumCharacterTypeCount` count. You can combine values. The default is `Any`.
+
+|Value  |Characters that count  |
+|---------|---------|
+| `LowercaseLetter` | Lowercase letters of any alphabet. |
+| `UppercaseLetter` | Uppercase letters of any alphabet. |
+| `Letter` | `LowercaseLetter` and `UppercaseLetter`. |
+| `Digit` | Digits. |
+| `Alphanumeric` | `Letter` and `Digit`. |
+| `Whitespace` | White space. |
+| `NonAlphanumericSymbol` | Characters that aren't letters, digits or white space. |
+| `LowercaseLatinLetter` | Only `a` to `z`. |
+| `UppercaseLatinLetter` | Only `A` to `Z`. |
+| `LatinLetter` | `LowercaseLatinLetter` and `UppercaseLatinLetter`. |
+| `Any` | `Alphanumeric`, `NonAlphanumericSymbol` and `Whitespace`. Letters without uppercase and lowercase forms, such as Chinese characters, don't count. |
+
+[!INCLUDE [text decoration flags](../includes/text-decoration-flags.md)]
 
 [!INCLUDE [common validation properties](../includes/validation-behavior.md)]
 

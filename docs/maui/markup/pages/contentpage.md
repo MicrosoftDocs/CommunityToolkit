@@ -86,7 +86,7 @@ new ContentPage
 };
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. To run code of the page instead of a command, use `OnClicked`.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`: without one, .NET MAUI currently throws an `ArgumentNullException` on iOS and Mac Catalyst, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)). To run code of the page instead of a command, use `OnClicked`.
 
 For UI tests, give an item an `AutomationId`:
 
@@ -225,7 +225,8 @@ For more, see [Events](../events.md).
 
 ```csharp
 new ContentPage()
-    .BackgroundColor(Colors.WhiteSmoke);
+    .BackgroundColor(Colors.WhiteSmoke)
+    .Content(new Label().Text("Welcome", Colors.Black));
 ```
 
 `Background` takes a brush, for example a gradient. `BackgroundImageSource` shows an image behind the content:
@@ -249,14 +250,20 @@ new ContentPage()
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The page changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The page changes when the theme changes:
 
 ```csharp
 new ContentPage()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black);
+    .BackgroundColor(light: Colors.White, dark: Colors.Black)
+    .Content(
+        new Label()
+            .Text("Welcome")
+            .TextColor(light: Colors.Black, dark: Colors.White));
 ```
 
-For more, see [Light and dark theme](../theming.md).
+Set the colors of the page and of its text together. When the theme changes while a page is open, Android currently keeps the old default color of a page and of a label ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so text can become invisible. Give the page a `BackgroundColor` and all its text a `TextColor`, each with a `light` and a `dark` value, or set both in the [styles of your app](../styles.md#applytoderivedtypes). The app template's *Styles.xaml* sets both already.
+
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 

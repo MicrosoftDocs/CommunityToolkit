@@ -30,10 +30,9 @@ class FeedbackPage : ContentPage
                     .TextColor(Colors.Black)
                     .BackgroundColor(Colors.LightYellow)
                     .Height(160)
-                    .Bind(
+                    .BindTwoWay(
                         Editor.TextProperty,
-                        static (FeedbackViewModel vm) => vm.Feedback,
-                        static (FeedbackViewModel vm, string? text) => vm.Feedback = text ?? ""),
+                        static (FeedbackViewModel vm) => vm.Feedback),
 
                 new Button()
                     .Text("Send", Colors.White)
@@ -84,28 +83,27 @@ Set these properties in the braces:
 | In C# Markup | What it does |
 | ------------ | ------------ |
 | `new Editor { Keyboard = Keyboard.Chat }` | Chooses the on-screen keyboard |
-| `new Editor { MaxLength = 500 }` | Limits the number of characters |
+| `new Editor { MaxLength = 500 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
 | `new Editor { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
 | `new Editor { IsSpellCheckEnabled = false }` | Turns off spell check |
 | `new Editor { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. An editor is for input, so pass a second lambda that writes the user's change back:
+`BindTwoWay` connects `Text` to a property of the view model. The editor shows the value, and the user's change goes back to the view model:
 
 ```csharp
 new Editor()
-    .Bind(
-        Editor.TextProperty,
-        static (NoteViewModel vm) => vm.Note,
-        static (NoteViewModel vm, string? note) => vm.Note = note ?? "");
+    .BindTwoWay(Editor.TextProperty, static (NoteViewModel vm) => vm.Note);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
+The editor changes when the view model raises `PropertyChanged`. To run code on each change, such as counting the characters, put it in the setter of your view model property.
 
 In this sample and the next ones, `NoteViewModel` stands for your own view model. It must be the editor's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Note` or `vm.Order.Note`. Logic, such as `vm.Note.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
@@ -118,13 +116,15 @@ new Editor()
     .Bind(Editor.ReturnCommandProperty, static (NoteViewModel vm) => vm.SaveCommand);
 ```
 
+On iOS, a tap on the **Done** button above the keyboard currently runs the command twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). Write the command so that a second run does no harm.
+
 Don't use `BindCommand` on an `Editor`: it compiles, but throws an `ArgumentException`.
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. `OnTextChanged` and `OnCompleted` add a handler and return the editor:
+`Editor` has the events `TextChanged` and `Completed`. `TextChanged` is raised on every change of the text, also when your code changes it. `Completed` is raised when the editor loses focus. On iOS, the **Done** button above the keyboard currently raises it twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). `OnTextChanged` and `OnCompleted` add a handler and return the editor:
 
 ```csharp
 class NotePage : ContentPage
@@ -232,16 +232,17 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-An editor without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+An editor without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor` and `BackgroundColor`:
 
 ```csharp
 new Editor()
     .Placeholder("Add a note")
-    .AppThemeBinding(Editor.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(Editor.BackgroundColorProperty, Colors.LightYellow, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.LightYellow, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -330,18 +331,18 @@ For more, see [Accessibility](../accessibility.md).
 | `Keyboard` | `Keyboard` | `new Editor { Keyboard = Keyboard.Chat }` |
 | `MaxLength` | `int` | `new Editor { MaxLength = 500 }` |
 | `Placeholder` | `string` | `Placeholder("Add a note")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
 | `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Editor { ReturnCommand = saveCommand }` |
 | `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Editor { ReturnCommandParameter = "note" }` |
 | `SelectionLength` | `int` | `new Editor { SelectionLength = 4 }` |
 | `Text` | `string` | `Text("Call Ana")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
 | `TextTransform` | `TextTransform` | `new Editor { TextTransform = TextTransform.Uppercase }` |
 | `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
 
 ## API
 

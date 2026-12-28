@@ -124,6 +124,16 @@ new Label()
     .DynamicResource(VisualElement.StyleProperty, "Headline");
 ```
 
+To read the style once instead, use `StaticResource`:
+
+```csharp
+using static CommunityToolkit.Maui.Markup.MarkupValues;
+
+new Label()
+    .Text("Hello, World!")
+    .Style(StaticResource<Style>("Headline"));
+```
+
 For more, see [Resources](resources.md).
 
 ## Constructors
@@ -181,6 +191,17 @@ For more, see [Light and dark theme](theming.md).
 new Style<Entry>()
     .Add(new EmailValidationBehavior());
 ```
+
+### StaticResource
+
+`StaticResource` adds a value from the resources of your app, such as a color of the app template:
+
+```csharp
+new Style<Label>(Label.TextColorProperty, Colors.White)
+    .StaticResource(Label.BackgroundColorProperty, "Primary");
+```
+
+It reads the resource once, when you call it, so the resource must exist by then. For the rules, see [Read a resource once](resources.md#read-a-resource-once).
 
 ### ApplyToDerivedTypes
 

@@ -201,7 +201,7 @@ new BoxView()
     .AppThemeBinding(BoxView.ColorProperty, Colors.LightGray, Colors.DimGray);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` also take a `light` and a `dark` value, such as `BackgroundColor(light: Colors.White, dark: Colors.Black)`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -285,7 +285,7 @@ new BoxView { Color = Colors.Gray }
 
 ## Examples
 
-The sample application doesn't use a `BoxView`. You can find pages built with C# Markup in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `BoxView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/AnyControlPage.cs).
 
 ## API
 

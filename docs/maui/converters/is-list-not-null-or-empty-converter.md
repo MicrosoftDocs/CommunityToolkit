@@ -2,7 +2,7 @@
 title: IsListNotNullOrEmptyConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The IsListNotNullOrEmptyConverter is a one way converter that converts IEnumerable to a bool value."
-ms.date: 02/11/2022
+ms.date: 12/25/2026
 ---
 
 # IsListNotNullOrEmptyConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 #### Using the IsListNotNullOrEmptyConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `IList<string>` property named `MyList`.
+
 The `IsListNotNullOrEmptyConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IsListNotNullOrEmptyConverterPage">
 
     <ContentPage.Resources>
@@ -50,6 +54,7 @@ The `IsListNotNullOrEmptyConverter` can be used as follows in XAML:
 The `IsListNotNullOrEmptyConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class IsListNotNullOrEmptyConverterPage : ContentPage
 {
@@ -59,8 +64,8 @@ class IsListNotNullOrEmptyConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(static (ViewModels vm) => vm.MyList, 
-            converter: new IsListNotNullOrEmptyConverter()));
+            static (ViewModel vm) => vm.MyList,
+            converter: new IsListNotNullOrEmptyConverter());
 
         Content = label;
     }
@@ -72,6 +77,7 @@ class IsListNotNullOrEmptyConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class IsListNotNullOrEmptyConverterPage : ContentPage
@@ -79,7 +85,7 @@ class IsListNotNullOrEmptyConverterPage : ContentPage
     public IsListNotNullOrEmptyConverterPage()
     {
         Content = new Label { Text = "The list is not empty" }
-            .Bind(
+            .Bind<Label, ViewModel, IList<string>, bool>(
                 Label.IsVisibleProperty,
                 static (ViewModel vm) => vm.MyList,
                 converter: new IsListNotNullOrEmptyConverter());

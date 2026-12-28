@@ -2,7 +2,7 @@
 title: VariableMultiValueConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The VariableMultiValueConverter is a converter that allows users to convert multiple bool value bindings to a single bool."
-ms.date: 05/22/2022
+ms.date: 12/25/2026
 ---
 
 # VariableMultiValueConverter
@@ -11,9 +11,7 @@ The `VariableMultiValueConverter` is a converter that allows users to convert `b
 
 The `Convert` method returns the supplied `values` converted to an overall `bool` result based on the `ConditionType` defined.
 
-The `ConvertBack` method will only return a result if the `ConditionType` is set to `MultiBindingCondition.All`.
-
-[!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
+`ConvertBack` returns `null` when the value is `false`. When it is `true`, every source gets `true` if `ConditionType` is `All`, and `false` for any other `ConditionType`, so use `Mode=OneWay` with those.
 
 ## Syntax
 
@@ -27,12 +25,16 @@ The following examples show how to make a `Label` invisible based when at least 
 
 #### Using the VariableMultiValueConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with three `bool` properties named `IsCheeseSelected`, `IsHamSelected` and `IsPineappleSelected`.
+
 The `VariableMultiValueConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.VariableMultiValueConverterPage">
 
     <ContentPage.Resources>
@@ -62,6 +64,7 @@ The `VariableMultiValueConverter` can be used as follows in XAML:
 The `VariableMultiValueConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class VariableMultiValueConverterPage : ContentPage
 {
@@ -83,9 +86,9 @@ class VariableMultiValueConverterPage : ContentPage
                 },
                 Bindings = new List<BindingBase>
                 {
-                    new Binding(static (ViewModel vm) => vm.IsCheeseSelected),
-                    new Binding(static (ViewModel vm) => vmIsHamSelected),
-                    new Binding(static (ViewModel vm) => vmIsPineappleSelected)
+                    BindingBase.Create(static (ViewModel vm) => vm.IsCheeseSelected),
+                    BindingBase.Create(static (ViewModel vm) => vm.IsHamSelected),
+                    BindingBase.Create(static (ViewModel vm) => vm.IsPineappleSelected)
                 }
             });
 
@@ -99,6 +102,7 @@ class VariableMultiValueConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class VariableMultiValueConverterPage : ContentPage
@@ -111,9 +115,9 @@ class VariableMultiValueConverterPage : ContentPage
                 Label.IsVisibleProperty,
                 new List<BindingBase>
                 {
-                    new Binding(static (ViewModel vm) => vm.IsCheeseSelected),
-                    new Binding(static (ViewModel vm) => vm.IsHamSelected),
-                    new Binding(static (ViewModel vm) => vm.IsPineappleSelected)
+                    BindingBase.Create(static (ViewModel vm) => vm.IsCheeseSelected),
+                    BindingBase.Create(static (ViewModel vm) => vm.IsHamSelected),
+                    BindingBase.Create(static (ViewModel vm) => vm.IsPineappleSelected)
                 },
                 converter: new VariableMultiValueConverter
                 {
@@ -128,7 +132,7 @@ class VariableMultiValueConverterPage : ContentPage
 
 |Property  |Type  |Description  |
 |---------|---------|---------|
-| ConditionType | `MultiBindingCondition` | Indicates how many values should be `true` out of the provided boolean values in the `MultiBinding`. |
+| ConditionType | `MultiBindingCondition` | Indicates how many values should be `true` out of the provided boolean values in the `MultiBinding`. The default is `None`. |
 | Count | `int` | The number of values that should be true when using `ConditionType` of `GreaterThan`, `LessThan` or `Exact`. |
 
 ### MultiBindingCondition

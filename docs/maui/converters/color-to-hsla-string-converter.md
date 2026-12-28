@@ -2,7 +2,7 @@
 title: ColorToHslaStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToHslaStringConverter is a one way converter that allows users to convert a Color value binding to its HSLA string equivalent."
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # ColorToHslaStringConverter
@@ -26,6 +26,8 @@ Set `ConverterCulture` to `InvariantCulture` for the documented format, for exam
 <Label Text="{Binding MyFavoriteColor, Converter={StaticResource ColorToHslaStringConverter}, ConverterCulture={x:Static globalization:CultureInfo.InvariantCulture}}" />
 ```
 
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
 Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
 
 > [!IMPORTANT]
@@ -43,12 +45,16 @@ The following examples will show how to use the `ColorToHslaStringConverter` to 
 
 #### Using the ColorToHslaStringConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToHslaStringConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToHslaStringConverterPage">
 
     <ContentPage.Resources>
@@ -71,6 +77,8 @@ The `ColorToHslaStringConverter` can be used as follows in XAML:
 The `ColorToHslaStringConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToHslaStringConverterPage : ContentPage
 {
     public ColorToHslaStringConverterPage()
@@ -79,9 +87,8 @@ class ColorToHslaStringConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToHslaStringConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToHslaStringConverter());
 
         Content = new VerticalStackLayout
         {
@@ -100,6 +107,7 @@ class ColorToHslaStringConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToHslaStringConverterPage : ContentPage
@@ -113,7 +121,7 @@ class ColorToHslaStringConverterPage : ContentPage
                 new Label()
                     .Text("My favourite Color is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToHslaStringConverter())

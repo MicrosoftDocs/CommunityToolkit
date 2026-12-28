@@ -278,7 +278,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` changes properties of the view, not the web page inside it. Set the colors of the web page in your CSS, with the `prefers-color-scheme` media query:
+`AppThemeBinding` and the color methods with a `light` and a `dark` value change properties of the view, not the web page inside it. Set the colors of the web page in your CSS, with the `prefers-color-scheme` media query:
 
 ```html
 <style>

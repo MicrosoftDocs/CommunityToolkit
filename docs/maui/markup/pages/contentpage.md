@@ -67,6 +67,28 @@ new ContentPage { Title = "About" }
 
 In your own page class, assign `Content`, as in the first sample. To set it at the end of a chain on the page itself, write `this.Content(...)`.
 
+## Control template
+
+A [control template](/dotnet/maui/fundamentals/controltemplate) draws a frame around the content of a page. The `ContentPresenter` marks where the content goes. The views of the template get no binding context. To show a property of the page, bind to the templated parent:
+
+```csharp
+new ContentPage { Title = "Help" }
+    .ControlTemplate(() => new VerticalStackLayout()
+        .Padding(24)
+        .Children(
+            new Label()
+                .Font(size: 24, bold: true)
+                .Bind(
+                    Label.TextProperty,
+                    BindingBase.Create(
+                        static (ContentPage page) => page.Title,
+                        source: RelativeBindingSource.TemplatedParent)),
+            new ContentPresenter()))
+    .Content(new Label().Text("Call us at any time."));
+```
+
+In your own page class, write `this.ControlTemplate(...)`.
+
 ## Toolbar
 
 `ToolbarItems` adds a button to the toolbar for each `ToolbarItem`. `Text` sets its label, `IconImageSource` its icon, and `BindCommand` runs a command of the view model:
@@ -86,6 +108,16 @@ new ContentPage().ToolbarItems(
 `DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`: without one, .NET MAUI currently throws an `ArgumentNullException` on iOS and Mac Catalyst, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)). To run code of the page instead of a command, use `OnClicked`.
 
 For badges, the order of the items and more, see [Toolbar](toolbar.md). `MenuBarItems` adds menus to the menu bar on Windows and Mac Catalyst, see [Menus](menus.md).
+
+For UI tests, give an item an `AutomationId`:
+
+```csharp
+new ToolbarItem()
+    .Text("Settings")
+    .AutomationId("Settings");
+```
+
+On Android, a screen reader reads that id instead of the text, so choose one that reads well.
 
 To hide the bar with the title and the toolbar, call the method for your kind of navigation in the constructor of the page:
 
@@ -120,6 +152,17 @@ new ContentPage()
 ```
 
 In your own page class, write `this.SafeAreaEdges(...)`. The method also takes `SafeAreaRegions` values: one for all sides, two for the horizontal and vertical sides, or four for the left, top, right and bottom. For example, `SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None)` keeps the content clear on the left and right only. For what each value does, see [Safe area layout](/dotnet/maui/user-interface/safe-area).
+
+## Handlers
+
+A handler connects a page or view to the native view of the platform. By default, .NET MAUI disconnects handlers when it can, such as when the user goes back from the page. To disconnect them yourself, set the policy to `Manual` with `HandlerDisconnectPolicy`:
+
+```csharp
+new ContentPage()
+    .HandlerDisconnectPolicy(HandlerDisconnectPolicy.Manual);
+```
+
+`Manual` also applies to the views inside the page. When you're done with the page, call `DisconnectHandler()` on its handler and on the handler of each view. The method works on every control and layout too. For more, see [Control handler disconnection](/dotnet/maui/user-interface/handlers/create#control-handler-disconnection).
 
 ## Bindings
 
@@ -228,20 +271,20 @@ new ContentPage()
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The page changes when the theme changes:
+`BackgroundColor` and `Background` take a `light` and a `dark` value. The page changes when the theme changes:
 
 ```csharp
 new ContentPage()
-    .AppThemeBinding(VisualElement.BackgroundColorProperty, Colors.White, Colors.Black)
+    .BackgroundColor(light: Colors.White, dark: Colors.Black)
     .Content(
         new Label()
             .Text("Welcome")
-            .AppThemeBinding(Label.TextColorProperty, Colors.Black, Colors.White));
+            .TextColor(light: Colors.Black, dark: Colors.White));
 ```
 
-Set the text colors for both themes too, as here. When the theme changes while the page is open, a label without a text color currently keeps its old color on Android ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so its text can become invisible. The app template's *Styles.xaml* already sets the colors of pages and labels.
+Set the colors of the page and of its text together. When the theme changes while a page is open, Android currently keeps the old default color of a page and of a label ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)), so text can become invisible. Give the page a `BackgroundColor` and all its text a `TextColor`, each with a `light` and a `dark` value, or set both in the [styles of your app](../styles.md#applytoderivedtypes). The app template's *Styles.xaml* sets both already.
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -312,7 +355,7 @@ new ContentPage { Title = "Settings" }
 | ---------------------- | ---- | ------------ |
 | `BackgroundImageSource` | `ImageSource` | `new ContentPage { BackgroundImageSource = "photo.png" }` |
 | `Content` | `View` | `Content(new Label())` |
-| `ControlTemplate` | `ControlTemplate` | `new ContentPage { ControlTemplate = new ControlTemplate(() => new ContentPresenter()) }` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Control template](#control-template) |
 | `HideSoftInputOnTapped` | `bool` | `new ContentPage { HideSoftInputOnTapped = true }` |
 | `IconImageSource` | `ImageSource` | `new ContentPage { IconImageSource = "heart.png" }`, the icon of the page in a tab |
 | `MenuBarItems` | `IList<MenuBarItem>` | `MenuBarItems(new MenuBarItem().Text("File"))`, see [Menus](menus.md) |

@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/25/2026
+ms.date: 12/28/2026
 ---
 
 # MediaElement
@@ -593,6 +593,8 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | PositionChanged | Occurs when the `Position` property value has changed. |
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 | FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the `MediaElement` entered or exited full screen. See [Determine full screen state](#determine-full-screen-state). |
+
+On Windows, `StateChanged`, `MediaOpened`, `MediaEnded`, `MediaFailed` and `SeekCompleted` are raised on the UI thread, so their handlers can use the `MediaElement` and other controls directly. Through CommunityToolkit.Maui.MediaElement v13.0.0, they could be raised on another thread, where a handler had to call `Dispatcher.Dispatch` first.
 
 ## Methods
 

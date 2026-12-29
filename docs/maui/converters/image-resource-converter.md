@@ -2,7 +2,7 @@
 title: ImageResourceConverter - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The ImageResourceConverter is a converter that converts embedded image resource ID to its ImageSource."
-ms.date: 05/04/2022
+ms.date: 12/25/2026
 ---
 
 # ImageResourceConverter
@@ -14,6 +14,8 @@ The `ImageResourceConverter` is a converter that converts embedded image resourc
 which results in:
 
 `CommunityToolkit.Maui.Sample.Resources.Embedded.dotnetbot.png`
+
+The `ConvertBack` method is not supported.
 
 [!INCLUDE [common converter properties](../includes/communitytoolkit-converter.md)]
 
@@ -27,12 +29,16 @@ which results in:
 
 #### Using the ImageResourceConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `string` property named `MyImageResource` that holds the ID of the image.
+
 The `ImageResourceConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ImageResourceConverterPage">
 
     <ContentPage.Resources>
@@ -46,11 +52,15 @@ The `ImageResourceConverter` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![The .NET bot on a rocket: the image that is embedded in the app.](../images/converters/image-resource-converter-image.png)
+
 ### C#
 
 The `ImageResourceConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ImageResourceConverterPage : ContentPage
 {
     public ImageResourceConverterPage()
@@ -59,11 +69,10 @@ class ImageResourceConverterPage : ContentPage
 
         image.SetBinding(
             Image.SourceProperty, 
-            new Binding(
-                static (ViewModel vm) => vm.MyImageResource, 
-                converter: new ImageResourceConverter())); 
+            static (ViewModel vm) => vm.MyImageResource,
+            converter: new ImageResourceConverter());
 
-        Content = label;        
+        Content = image;
     }
 }
 ```
@@ -73,6 +82,7 @@ class ImageResourceConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ImageResourceConverterPage : ContentPage
@@ -80,8 +90,8 @@ class ImageResourceConverterPage : ContentPage
     public ImageResourceConverterPage()
     {
         Content = new Image()
-            .Bind(
-                Label.SourceProperty, 
+            .Bind<Image, ViewModel, string, ImageSource>(
+                Image.SourceProperty,
                 static (ViewModel vm) => vm.MyImageResource,
                 converter: new ImageResourceConverter()); 
     }

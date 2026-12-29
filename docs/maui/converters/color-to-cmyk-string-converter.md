@@ -2,12 +2,12 @@
 title: ColorToCmykStringConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The ColorToCmykStringConverter is a one way converter that allows users to convert a Color value binding to its CMYK string equivalent."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # ColorToCmykStringConverter
 
-The `ColorToCmykStringConverter` is a one way converter that allows users to convert a `Color` value binding to its CMYK `string` equivalent in the format: **CMYK(cyan,magenta,yellow,key)** where **cyan**, **magenta**, **yellow** and **key** will be a value between 0% and 100% (e.g. **CMYK(0%,100%,100%,0%)** for `Colors.Red`.
+The `ColorToCmykStringConverter` is a one way converter that allows users to convert a `Color` value binding to its CMYK `string` equivalent in the format: **CMYK(cyan,magenta,yellow,key)** where **cyan**, **magenta**, **yellow** and **key** will be a value between 0% and 100% (e.g. **CMYK(0%,100%,100%,0%)** for `Colors.Red`).
 
 The `Convert` method returns the supplied `Color` `value` converted to its CMYK `string` equivalent.
 
@@ -17,7 +17,21 @@ The `ConvertBack` method is not supported.
 
 ## Culture
 
-The converter formats the percentages with the binding's culture. For example, `de-DE` writes `100 %` with a space before the `%` sign, and `tr-TR` writes `%100`.
+In a binding, the converter formats the percentages with the binding's `ConverterCulture`, or with `CurrentUICulture` when `ConverterCulture` isn't set. For example, `de-DE` writes `100 %` with a space before the `%` sign, and `tr-TR` writes `%100`.
+
+Set `ConverterCulture` to `InvariantCulture` for the documented format, for example `CMYK(0%,100%,100%,0%)` for `Colors.Red`:
+
+```xaml
+<!-- xmlns:globalization="clr-namespace:System.Globalization;assembly=System.Runtime" -->
+<Label Text="{Binding MyFavoriteColor, Converter={StaticResource ColorToCmykStringConverter}, ConverterCulture={x:Static globalization:CultureInfo.InvariantCulture}}" />
+```
+
+Set `x:DataType` on the page, so that the bindings are compiled and also work in a trimmed app.
+
+Calling `ConvertFrom` directly without a culture, or with `null`, returns the same invariant format.
+
+> [!IMPORTANT]
+> **Behavior change in CommunityToolkit.Maui v18.0.0:** through v17.0.0, calling the converter directly with no culture, or with `null`, used `CultureInfo.CurrentCulture`. From v18.0.0 it returns the invariant format. Bindings still choose the culture the same way: they use `ConverterCulture`, or `CurrentUICulture` when it isn't set. Passing `CultureInfo.InvariantCulture`, directly or through a binding, now returns `100%`, where v17.0.0 returned `100 %`. To keep the v17.0.0 output when you call the converter from code, pass `CultureInfo.CurrentCulture`, unless it is the invariant culture.
 
 ## Syntax
 
@@ -31,12 +45,16 @@ The following examples will show how to use the `ColorToCmykStringConverter` to 
 
 #### Using the ColorToCmykStringConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with a `Color` property named `MyFavoriteColor`.
+
 The `ColorToCmykStringConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.ColorToCmykStringConverterPage">
 
     <ContentPage.Resources>
@@ -59,6 +77,8 @@ The `ColorToCmykStringConverter` can be used as follows in XAML:
 The `ColorToCmykStringConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 class ColorToCmykStringConverterPage : ContentPage
 {
     public ColorToCmykStringConverterPage()
@@ -67,9 +87,8 @@ class ColorToCmykStringConverterPage : ContentPage
 
         label.SetBinding(
             Label.TextProperty,
-            new Binding(
-                static (ViewModel vm) => vm.MyFavoriteColor,
-                converter: new ColorToCmykStringConverter()));
+            static (ViewModel vm) => vm.MyFavoriteColor,
+            converter: new ColorToCmykStringConverter());
 
         Content = new VerticalStackLayout
         {
@@ -88,6 +107,7 @@ class ColorToCmykStringConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class ColorToCmykStringConverterPage : ContentPage
@@ -101,7 +121,7 @@ class ColorToCmykStringConverterPage : ContentPage
                 new Label()
                     .Text("My favourite Color is:"),
                 new Label()
-                    .Bind(
+                    .Bind<Label, ViewModel, Color, string>(
                         Label.TextProperty,
                         static (ViewModel vm) => vm.MyFavoriteColor,
                         converter: new ColorToCmykStringConverter())

@@ -2,7 +2,7 @@
 title: KeyboardExtensions - .NET MAUI Community Toolkit
 author: PureWeen
 description: "The KeyboardExtensions provide a series of extension methods that support interacting with the Keyboard."
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # KeyboardExtensions
@@ -17,7 +17,7 @@ using CommunityToolkit.Maui.Core.Platform;
 
 ## Soft Keyboard Methods
 
-The following methods allow you to close, show, and check if the keyboard is open.
+The following methods allow you to close, show, and check if the keyboard is open. They aren't supported on Mac Catalyst: the build gives the warning `CA1416`, and at run time they throw a `NotSupportedException`.
 
 ### Hide Keyboard
 
@@ -44,9 +44,11 @@ using CommunityToolkit.Maui.Core.Platform;
 await entry.ShowKeyboardAsync(CancellationToken.None);
 ```
 
+On Android 11 to 12L (API 30 to 32), the keyboard can close again right after `ShowKeyboardAsync` when an earlier hide is still animating. So when you call `ShowKeyboardAsync` within 2 seconds of a hide by the toolkit (`HideKeyboardAsync`, or a behavior that dismisses the keyboard), the toolkit checks the keyboard every 0.4 seconds for up to 2 seconds and shows it again if it has closed. It stops once the keyboard is open at two checks in a row (0.8 seconds at the earliest). Until then, it also undoes the user pressing Back. Calling `HideKeyboardAsync` or moving the focus away stops it.
+
 ### Is SoftKeyboard Showing
 
-The `IsSoftKeyboardShowing` method indicates if the Soft Keyboard is currently open.
+The `IsSoftKeyboardShowing` method indicates if the Soft Keyboard is currently open. It throws a `KeyboardExtensions.SoftKeyboardException` when the control has no handler, for example before its page is shown.
 
 The following example shows how to check if the Soft Input Keyboard is currently open and showing:
 

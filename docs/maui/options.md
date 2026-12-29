@@ -2,16 +2,18 @@
 title: Options - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: CommunityToolkit.Maui.Options allows to customize the CommunityToolkit.Maui.
-ms.date: 10/23/2026
+ms.date: 12/25/2026
 ---
 
 # CommunityToolkit.Maui.Options
 
-`CommunityToolkit.Maui.Options` allows developers to customize `CommunityToolkit.Maui`. The toolkit may behave different depends on these settings.
+`CommunityToolkit.Maui.Options` allows developers to customize `CommunityToolkit.Maui`. The toolkit may behave differently depending on these settings.
 
 `Options` should be assigned at startup when calling `.UseMauiCommunityToolkit()`:
 
 ```cs
+using CommunityToolkit.Maui;
+
 var builder = MauiApp.CreateBuilder();
 builder.UseMauiCommunityToolkit(options =>
 {
@@ -23,7 +25,7 @@ builder.UseMauiCommunityToolkit(options =>
 
 ## SetShouldSuppressExceptionsInConverters
 
-When set to `true`, if a converter implementing `CommunityToolkit.Maui.Converters.BaseConverter` throws an `Exception`, the `Exception` will be caught, logged via `Debug.WriteLine()`, and a predetermined default value will be returned.
+When set to `true`, if a converter implementing `CommunityToolkit.Maui.Converters.BaseConverter` throws an `Exception`, the `Exception` will be caught, logged via `Trace.TraceInformation()`, and a predetermined default value will be returned.
 
 Default value is `false`.
 
@@ -43,14 +45,12 @@ When set to `true`, a default value will be returned when a `Converter` throws a
 
 Two default values are included:
 
-- `public object? ICommunityToolkitValueConverter.DefaultConvertReturnValue { get; set; }`
-   - `Default value returned when Convert(object? value, Type targetType, object? parameter, CultureInfo? culture)` throws an `Exception`
-- `public object ICommunityToolkitValueConverter.DefaultConvertBackReturnValue { get; set; }`
-   - `Default value returned when ConvertBack(object? value, Type targetType, object? parameter, CultureInfo? culture)` throws an `Exception`
+- `DefaultConvertReturnValue`: returned when `Convert` throws an `Exception`
+- `DefaultConvertBackReturnValue`: returned when `ConvertBack` throws an `Exception`. One-way converters don't support it: setting it throws a `NotSupportedException`.
 
 Here is an example setting the default values for `BoolToObjectConverter`:
 
-XAML
+XAML, with `xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"` on the page:
 ```xml
 <ContentPage.Resources>
     <SolidColorBrush x:Key="TrueColorBrush">Green</SolidColorBrush>
@@ -65,6 +65,8 @@ XAML
 
 C#
 ```csharp
+using CommunityToolkit.Maui.Converters;
+
 var boolToColorBrushConverter = new BoolToObjectConverter
 {
     TrueObject = new SolidColorBrush(Colors.Green),
@@ -75,7 +77,7 @@ var boolToColorBrushConverter = new BoolToObjectConverter
 ```
 
 ## SetShouldSuppressExceptionsInAnimations
-When set to `true`, if an `Animation` implementing `CommunityToolkit.Maui.Behaviors.AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Debug.WriteLine()`.
+When set to `true`, if an animation run by `AnimationBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Cancelling the token you pass to `AnimateCommand` never throws, with or without this option. From CommunityToolkit.Maui v18.0.0, the option also covers an exception that a `PropertyChanged` handler or the animation's `Easing` throws during the animation, because the animation's `Task` reports it. Through v17.0.0, that exception was thrown inside .NET MAUI's animation loop, where this option could not catch it.
 
 Default value is `false`.
 
@@ -92,7 +94,7 @@ builder.UseMauiCommunityToolkit(options =>
 
 ## SetShouldSuppressExceptionsInBehaviors
 
-When set to `true`, if a `Behavior` implementing `CommunityToolkit.Maui.Behaviors.BaseBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Debug.WriteLine()`.
+When set to `true`, if a `Behavior` implementing `CommunityToolkit.Maui.Behaviors.BaseBehavior` throws an `Exception`, the `Exception` will be caught and will be logged via `Trace.TraceInformation()`. Exceptions of `AnimationBehavior` animations are covered by [SetShouldSuppressExceptionsInAnimations](#setshouldsuppressexceptionsinanimations) instead.
 
 Default value is `false`.
 
@@ -155,5 +157,21 @@ var builder = MauiApp.CreateBuilder();
 builder.UseMauiCommunityToolkit(options =>
 {
     options.SetShouldUseStatusBarBehaviorOnAndroidModalPage(true);
+});
+```
+
+## SetShouldEnableSnackbarOnWindows
+
+Set it to `true` to use `Snackbar` and `Toast` on Windows. Without it, both throw an `InvalidOperationException` there. Packaged apps also need changes in *Package.appxmanifest*: see [Snackbar](alerts/snackbar.md#platform-specific-initialization).
+
+Default value is `false`.
+
+### Example
+
+```csharp
+var builder = MauiApp.CreateBuilder();
+builder.UseMauiCommunityToolkit(options =>
+{
+    options.SetShouldEnableSnackbarOnWindows(true);
 });
 ```

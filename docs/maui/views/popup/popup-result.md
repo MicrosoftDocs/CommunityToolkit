@@ -2,7 +2,7 @@
 title: Popup<T> - .NET MAUI Community Toolkit
 author: bijington
 description: Popup<T> enables developers to return a value from a popup when it is dismissed.
-ms.date: 05/19/2025
+ms.date: 12/25/2026
 ---
 
 # Returning a value from a Popup
@@ -52,6 +52,10 @@ The use of `x:TypeArguments` in XAML makes it possible to supply the type parame
 ##### XAML Code-Behind File
 
 ```csharp
+using CommunityToolkit.Maui.Views;
+
+namespace MyProject;
+
 public partial class ReturnResultPopup : Popup<bool>
 {
     public ReturnResultPopup()
@@ -74,7 +78,7 @@ public partial class ReturnResultPopup : Popup<bool>
 The use of `Popup<bool>` must match the definition in the XAML through the use of `x:TypeArguments`.
 
 > [!IMPORTANT]
-> If the code behind file is not created along with the call to `InitializeComponent`, then an exception will be thrown when trying to display your `Popup`.
+> If the constructor in the code-behind file doesn't call `InitializeComponent`, the `Popup` is displayed without its content.
 
 ### Building a Popup in C#
 
@@ -126,7 +130,11 @@ The `CloseAsync` method allows for a value to be supplied, this will be the resu
 In order to await the result, the `ShowPopupAsync` method must be used as follows:
 
 ```csharp
-using CommunityToolkit.Maui.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Extensions;
+
+namespace MyProject;
 
 public class MyPage : ContentPage
 {
@@ -157,7 +165,12 @@ public class MyPage : ContentPage
 ![Popup with result](../../images/views/popup/popup-result.png "Popup rendering with two buttons that allow for a result to be returned")
 
 > [!NOTE]
-> If `WasDismissedByTappingOutsideOfPopup` is `true`, then the `Result` property will always be `null` or `default`.
+> If `WasDismissedByTappingOutsideOfPopup` is `true`, then the `Result` property is `null` when `T` is a reference type or `Nullable<T>`. When `T` is a non-nullable value type, reading `Result` throws an `InvalidCastException`.
+
+> [!NOTE]
+> When the type you pass to `ShowPopupAsync<T>` isn't exactly the popup's result type, even a base type of it, `Result` is `default(T)`. For example, a `Popup<string>` shown with `ShowPopupAsync<object>` gives a `null` `Result`. When you close the popup with `ClosePopupAsync` instead of `CloseAsync`, the result type comes from that call. See [Results of another type](../Popup.md#results-of-another-type).
+
+To get a failure back instead of an exception, use `TryShowPopupAsync<T>`. It returns a `PopupResultOrException<T>` that you handle with a `switch`. See [Showing and closing a Popup without exceptions](../Popup.md#showing-and-closing-a-popup-without-exceptions).
 
 ## PopupOptions
 The `PopupOptions` class provides the ability to customize the Border, Shadow, PageOverlayColor, and more, of the displayed `Popup`.

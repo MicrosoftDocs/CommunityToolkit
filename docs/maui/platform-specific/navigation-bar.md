@@ -2,7 +2,7 @@
 title: Android NavigationBar - .NET MAUI Community Toolkit
 author: bijington
 description: The NavigationBar provides the ability to customize the appearance of the Navigation Bar on the Android platform.
-ms.date: 11/05/2026
+ms.date: 12/25/2026
 ---
 
 # Android NavigationBar
@@ -21,9 +21,12 @@ Before Android 15 (API 35), the color is the navigation bar color of the window.
 
 The `Style` property makes it possible to customize the foreground color of the navigation with the following allowed values:
 
-* `Default` - this is the default and will make use of the system theme settings.
+* `Default` - this is the default. A page that doesn't set `Style` leaves the navigation bar as the system shows it. When you set `Default` yourself, the foreground is light, as with `LightContent`.
 * `LightContent` - the foreground will apply the light theme color.
 * `DarkContent` - the foreground will apply the dark theme color.
+
+> [!NOTE]
+> `Style` changes nothing on Android 7 (API 24 and 25). Light navigation bars need Android 8.0 (API 26).
 
 From Android 15 on, when Android enforces edge-to-edge (Android 16 does for every app that targets it), it forces light navigation bars on a window that has a light background and no navigation bar color of its own, whatever the app asks for. Setting a `Style` gives the window a transparent navigation bar color, which stops that: with three-button navigation, Android then draws a scrim behind the navigation bar that matches the style. With gesture navigation, Android may tint the gesture handle to contrast with what is behind it, whatever the style.
 
@@ -92,14 +95,15 @@ The `NavigationBar` can be used as follows in XAML:
 The `NavigationBar` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.PlatformConfiguration.AndroidSpecific;
 
 class NavigationBarPage : ContentPage
 {
     public NavigationBarPage()
     {
-	this.On<Android>().SetColor(Colors.Purple);
-	this.On<Android>().SetStyle(NavigationBarStyle.DarkContent);
+        this.On<Microsoft.Maui.Controls.PlatformConfiguration.Android>().SetColor(Colors.DarkSlateBlue);
+        this.On<Microsoft.Maui.Controls.PlatformConfiguration.Android>().SetStyle(NavigationBarStyle.LightContent);
     }
 }
 ```
@@ -110,4 +114,4 @@ You can find an example of this feature in action in the [.NET MAUI Community To
 
 ## API
 
-You can find the source code for `NavigationBar` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/PlatformConfiguration/AndroidSpecific/NavigationBar.Impl.android.cs).
+You can find the source code for `NavigationBar` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui/blob/main/src/CommunityToolkit.Maui/PlatformConfiguration/AndroidSpecific/NavigationBar.shared.cs).

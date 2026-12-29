@@ -430,6 +430,7 @@ A muted background video that leaves the user's music alone, but takes over when
 
 ```xaml
 <toolkit:MediaElement
+    x:Name="mediaElement"
     AudioInterruptionMode="InterruptWhenAudible"
     ShouldAutoPlay="True"
     ShouldLoopPlayback="True"

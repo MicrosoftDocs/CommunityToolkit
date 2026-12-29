@@ -472,7 +472,7 @@ Mac Catalyst and Windows have no exclusive audio: apps play their audio together
 `DoNotMix`, `DuckOthers` and, while the `MediaElement` isn't muted, `InterruptWhenAudible` take the [audio focus](https://developer.android.com/media/optimize/audio-focus) when the media plays. A `MediaElement` that takes the audio focus also reacts when it loses it:
 
 - When another app starts to play its own media, the `MediaElement` pauses, and its `CurrentState` becomes `Paused`.
-- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` stays `Playing` meanwhile.
+- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` currently stays `Playing` meanwhile (see [issue #3480](https://github.com/CommunityToolkit/Maui/issues/3480)).
 - When the headphones are unplugged or a Bluetooth headset disconnects, the `MediaElement` pauses, so its audio doesn't move to the speaker.
 
 Only one player has the audio focus at a time, so a `MediaElement` that takes it also pauses another `MediaElement` that has it. To play both, use `MixWithOthers` for one of them.

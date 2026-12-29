@@ -466,6 +466,7 @@ Mac Catalyst and Windows have no exclusive audio: apps play their audio together
 - An app has only one audio session. When it has several `MediaElement`s, the last one that applies its mode decides for all of them.
 - The mode applies from when the `MediaElement` is created, not from when it plays. With `DuckOthers`, other apps play more quietly until all `MediaElement`s of the app are disposed, also while the media is paused.
 - `NonInterrupting`, and `InterruptWhenAudible` while muted, use the `Ambient` category. The Ring/Silent switch and the screen lock silence it, so use another mode for media that plays in the background.
+- While the mode lets other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
 
 ### Android
 

@@ -2,7 +2,7 @@
 title: AppTheme Resources - .NET MAUI Community Toolkit
 author: jfversluis
 description: With AppThemeResource and AppThemeColor you can create theme aware resources for your application that automatically update when the device theme updates.
-ms.date: 09/22/2023
+ms.date: 12/25/2026
 ---
 
 # AppTheme Resources
@@ -12,7 +12,7 @@ With `AppThemeObject` and `AppThemeColor` you can create theme-aware resources f
 The `AppThemeObject` and `AppThemeColor` objects are theme-aware resources that will make it easier to work with colors, images, and other resources that need to change depending on the app's current theme.
 These objects build upon the concepts of the [`AppThemeBinding`](/dotnet/maui/user-interface/system-theme-changes) that is available in .NET MAUI, and will make it easier to work with these types of resources in a [`ResourceDictionary`](/dotnet/maui/fundamentals/resource-dictionaries).
 
-Because of this, you should typically use these APIs through the `ThemeResource` markup extension in XAML.
+Because of this, you should typically use these APIs through the `AppThemeResource` markup extension in XAML.
 
 ## Syntax
 
@@ -28,7 +28,7 @@ The `AppThemeObject` is a generic theme-aware object that allows you to set any 
 >
 > If the cast is invalid, this might result in a runtime exception.
 
-The following example shows how to use `AppThemeObject` through a `ResourceDictionary`:
+The following example shows how to use `AppThemeObject` through a `ResourceDictionary`. `dark.png` and `light.png` are images of your app, in its `Resources/Images` folder:
 
 ```xaml
 <ContentPage
@@ -62,8 +62,8 @@ The following example shows how to use `AppThemeColor` through a `ResourceDictio
         <toolkit:AppThemeColor Light="Red" Dark="Green" x:Key="LabelTextColor" />
     </ContentPage.Resources>
 
-    <VerticalStackLayout>
-        <Label TextColor="{toolkit:AppThemeResource LabelTextColor}" />
+    <VerticalStackLayout Padding="20">
+        <Label Text="Hello" TextColor="{toolkit:AppThemeResource LabelTextColor}" />
     </VerticalStackLayout>
 </ContentPage>
 ```
@@ -90,10 +90,25 @@ The following example shows how to use `AppThemeColor` through a `Style`:
         </Style>
     </ContentPage.Resources>
 
-    <VerticalStackLayout>
-        <Label Style="{StaticResource Headline}" />
+    <VerticalStackLayout Padding="20">
+        <Label Text="Hello" Style="{StaticResource Headline}" />
     </VerticalStackLayout>
 </ContentPage>
+```
+
+### C#
+
+In C#, apply an `AppThemeColor` with the `SetAppThemeColor` extension method and an `AppThemeObject` with `SetAppTheme`:
+
+```csharp
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+
+Label label = new() { Text = "Hello" };
+label.SetAppThemeColor(Label.TextColorProperty, new AppThemeColor { Light = Colors.Red, Dark = Colors.Green });
+
+Image image = new();
+image.SetAppTheme(Image.SourceProperty, new AppThemeObject { Light = "dark.png", Dark = "light.png" });
 ```
 
 ## Extensibility

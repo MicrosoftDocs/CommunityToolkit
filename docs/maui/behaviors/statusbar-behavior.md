@@ -2,12 +2,15 @@
 title: StatusBarBehavior - .NET MAUI Community Toolkit
 author: pictos
 description: "The StatusBarBehavior provides the ability to customize the color and style of a device's status bar."
-ms.date: 11/10/2026
+ms.date: 12/25/2026
 ---
 
 # StatusBarBehavior
 
 The `StatusBarBehavior` provides the ability to customize the color and style of a device's status bar.
+
+> [!NOTE]
+> `StatusBarBehavior` and `StatusBar` work on Android and iOS only. On Windows and Mac Catalyst the behavior does nothing, and `StatusBar.SetColor` and `StatusBar.SetStyle` throw a `NotSupportedException`: call them only when `OperatingSystem.IsAndroid()` or `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()` is true.
 
 The `StatusBarBehavior` applies the color and style values when the properties are updated. The values are also applied based on the `ApplyOn` property, this property makes it possible to define which lifecycle event is used:
 
@@ -47,11 +50,16 @@ The `StatusBarBehavior` can be used as follows in XAML:
 </ContentPage>
 ```
 
+![A page on iOS with a fuchsia status bar and white status bar text.](../images/behaviors/statusbar-behavior-fuchsia.png)
+
 ### C#
 
 The `StatusBarBehavior` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Behaviors;
+using CommunityToolkit.Maui.Core;
+
 class MyPage : ContentPage
 {
     public MyPage()
@@ -68,13 +76,19 @@ class MyPage : ContentPage
 There's another way to access the status bar APIs in C#, you can call the methods directly, as you can see in the snippet below:
 
 ```csharp
+using CommunityToolkit.Maui.Core;
+
 class MyPage : ContentPage
 {
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        CommunityToolkit.Maui.Core.Platform.StatusBar.SetColor(statusBarColor);
-        CommunityToolkit.Maui.Core.Platform.StatusBar.SetStyle(StatusBarStyle.LightContent);
+
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst())
+        {
+            CommunityToolkit.Maui.Core.Platform.StatusBar.SetColor(Colors.Red);
+            CommunityToolkit.Maui.Core.Platform.StatusBar.SetStyle(StatusBarStyle.LightContent);
+        }
     }
 }
 ```
@@ -117,7 +131,7 @@ The style belongs to a window: `StatusBarBehavior` sets the `Window.StatusBarThe
 |Property  |Type  |Description  |
 |---------|---------|---------|
 | ApplyOn | StatusBarApplyOn | When to apply the status bar color and style. |
-| StatusBarColor | Color | The `Color` name from the Microsoft.Maui.Graphics namespace. |
+| StatusBarColor | Color | The color of the status bar. The default is `Colors.Transparent`. |
 | StatusBarStyle | StatusBarStyle | The style used by statusbar, can be LightContent, DarkContent or Default. |
 
 ## Frequently asked questions

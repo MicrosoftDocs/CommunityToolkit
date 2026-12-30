@@ -2,7 +2,7 @@
 title: IsNullConverter - .NET MAUI Community Toolkit
 author: IeuanWalker
 description: "The IsNullConverter is a converter that allows users to convert an incoming binding to a bool value. This value represents if the incoming binding value is null."
-ms.date: 04/18/2022
+ms.date: 12/25/2026
 ---
 
 # IsNullConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 #### Using the IsNullConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `object` property named `MyObject`.
+
 The `IsNullConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IsNullConverterPage">
 
     <ContentPage.Resources>
@@ -50,6 +54,7 @@ The `IsNullConverter` can be used as follows in XAML:
 The `IsNullConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class IsNullConverterPage : ContentPage
 {
@@ -59,7 +64,7 @@ class IsNullConverterPage : ContentPage
 
         label.SetBinding(
                 Label.IsVisibleProperty,
-                new Binding(nameof(ViewModels.MyObject), converter: new IsNullConverter()));
+                static (ViewModel vm) => vm.MyObject, converter: new IsNullConverter());
 
         Content = label;
     }
@@ -71,6 +76,7 @@ class IsNullConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class IsNullConverterPage : ContentPage
@@ -78,7 +84,7 @@ class IsNullConverterPage : ContentPage
     public IsNullConverterPage()
     {
         Content = new Label { Text = "Object is null" }
-            .Bind(Label.IsVisibleProperty, static (ViewModel vm) => vm.MyObject, converter: new IsNullConverter());
+            .Bind<Label, ViewModel, object?, bool>(Label.IsVisibleProperty, static (ViewModel vm) => vm.MyObject, converter: new IsNullConverter());
     }
 }
 ```

@@ -2,7 +2,7 @@
 title: SpeechToText - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: The SpeechToText provides the ability to convert speech to text.
-ms.date: 12/25/2026
+ms.date: 12/30/2026
 ---
 
 # SpeechToText
@@ -128,7 +128,7 @@ void OnRecognitionTextUpdated(object? sender, SpeechToTextRecognitionResultUpdat
 
 void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCompletedEventArgs args)
 {
-    // The final text arrives after StopListenAsync, so the handlers are removed here
+    // The final text can arrive before or after StopListenAsync completes, so the handlers are removed here
     speechToText.RecognitionResultUpdated -= OnRecognitionTextUpdated;
     speechToText.RecognitionResultCompleted -= OnRecognitionTextCompleted;
 
@@ -136,8 +136,10 @@ void OnRecognitionTextCompleted(object? sender, SpeechToTextRecognitionResultCom
 }
 ```
 
+`StopListenAsync` ends the session, and `RecognitionResultCompleted` reports its text. The event can be raised before or after the returned `Task` completes. Keep its handler attached, and start no new session, until it is raised: the result of a session that a new one replaces isn't reported.
+
 > [!NOTE]
-> On Windows, `OfflineSpeechToText` currently doesn't raise `RecognitionResultCompleted` after `StopListenAsync`, and words spoken right before the stop are lost ([CommunityToolkit/Maui#3623](https://github.com/CommunityToolkit/Maui/issues/3623)). Use the text from `RecognitionResultUpdated`, and stop only after a short pause in the speech. Or set `AutoStopSilenceTimeout`: a session that ends by itself raises the event.
+> On Windows, `OfflineSpeechToText` raises `RecognitionResultCompleted` before the `Task` of `StopListenAsync` completes. If someone is still speaking, it listens until the phrase ends, which can take several seconds. Canceling the `CancellationToken` doesn't shorten this. Don't block the main thread on the `Task`, for example with `.Wait()`: a session that was started on the main thread raises the event there.
 
 ## Recognize speech from an audio file or stream
 
@@ -281,7 +283,7 @@ A format that the platform cannot decode fails with `NotSupportedException`.
   - Online recognition feeds the audio at about four times real time, so it takes at least a quarter as long as the audio.
   - Offline recognition feeds the audio at about real time, so it takes about as long as the audio.
   - Called right after `StopListenAsync`, `RecognizeAsync` first waits up to 10 seconds for the stopped session's result.
-- To let a `StartListenAsync` right after `RecognizeAsync` reach the recognition service, `RecognizeAsync` keeps the recognizers of its recent calls (at most two), and with them the system's connection to the service. They are released when the next session of the instance is in progress, at `DisposeAsync`, or about 15 seconds after the call ends if no session or stream of the instance is active then. A `DisposeAsync` that runs during `RecognizeAsync` releases the recognizer up to that long after the call ends.
+- When a session ends, its recognizer, and with it the system's connection to the recognition service, is kept for a while, so that a session that starts right after it reaches the service. This applies to `StartListenAsync` and `RecognizeAsync`, and also after `DisposeAsync`. The recognizer is released when a newer session of the same kind (online or offline) is in progress, in any instance, or about 15 seconds after the last session ended.
 - The download of an offline language can wait for the user's consent. Only the `CancellationToken` limits it.
 
 # [iOS/MacCatalyst](#tab/ios)
@@ -336,7 +338,7 @@ A format that the platform cannot decode fails with `NotSupportedException`.
 |---------|---------|
 | RequestPermissions | Asks for permission. |
 | StartListenAsync | Starts the SpeechToText service. Throws `InvalidOperationException` while a stream is being recognized. (Real time speech recognition results will be surfaced via RecognitionResultUpdated and RecognitionResultCompleted) |
-| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted. `OfflineSpeechToText` on Windows currently doesn't raise it after a stop, see the note in [Speech To Text](#speech-to-text).) |
+| StopListenAsync | Stops the SpeechToText service. (Speech recognition results will be surfaced via RecognitionResultCompleted, before or after the returned `Task` completes, see [Speech To Text](#speech-to-text).) |
 | RecognizeAsync | Recognizes the speech in an audio file or stream and returns a `SpeechToTextResult`. (Partial results are surfaced via RecognitionResultUpdated. RecognitionResultCompleted is not raised.) |
 
 ## Properties

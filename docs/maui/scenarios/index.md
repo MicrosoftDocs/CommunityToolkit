@@ -2,7 +2,7 @@
 title: Camera scenarios
 author: bijington
 description: Extend CameraView with shared frame analysis, native camera processing, or effects for captured photos and the live preview.
-ms.date: 12/11/2026
+ms.date: 12/25/2026
 ---
 
 # Camera scenarios
@@ -99,7 +99,12 @@ Complete this setup once, then follow one of the example guides. The guides use 
    <string>The app uses the camera to run camera scenario examples.</string>
    ```
 
-   If your Mac Catalyst app uses App Sandbox, also add `com.apple.security.device.camera` with a value of `true` to its entitlements file.
+   A new .NET MAUI app uses the App Sandbox on Mac Catalyst, which blocks the camera. Also add the following entry inside the `<dict>` element of *Platforms/MacCatalyst/Entitlements.plist*:
+
+   ```xml
+   <key>com.apple.security.device.camera</key>
+   <true/>
+   ```
 
    For Windows, enable camera access in Windows privacy settings. See the [CameraView platform setup](../views/camera-view.md#platform-specific-initialization) for additional platform details.
 
@@ -169,11 +174,15 @@ public partial class MainPage : ContentPage
             if (camera is null)
             {
                 camera = new CameraView { Scenario = CreateScenario() };
+                camera.ErrorOccurred += (_, error) => Status.Text = error.Exception.Message;
                 CameraHost.Content = camera;
             }
 
+            Status.Text = string.Empty;
             await camera.StartCameraPreview(CancellationToken.None);
-            if (isPageVisible)
+
+            // A camera or scenario that can't start is reported through ErrorOccurred, not through an exception.
+            if (isPageVisible && string.IsNullOrEmpty(Status.Text))
             {
                 Status.Text = "Camera ready.";
             }

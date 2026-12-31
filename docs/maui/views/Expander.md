@@ -2,7 +2,7 @@
 title: Expander - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Expander control provides an expandable container to host any content."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Expander
@@ -280,7 +280,12 @@ The accessibility support changes what UI automation finds:
 `Content` | `IView?` | Defines the content to be displayed when the `Expander` expands.
 `ExpansionController` | `IExpansionController?` | Animates the `Content` when `IsExpanded` changes. The default is `null`: the `Content` appears and disappears at once. `ExpanderAnimationBehavior` sets it. See [Animate expanding and collapsing](#animate-expanding-and-collapsing).
 `Header` | `IView?` | Defines the header content.
-`IsExpanded` | `bool` | Determines if the `Expander` is expanded. The default is `false`. Bind it with `Mode=TwoWay` when the view model needs to know that the user opened or closed the `Expander`.
+`IsExpanded` | `bool` | Determines if the `Expander` is expanded. The default is `false`. It binds two-way by default, so the view model knows when the user opens or closes the `Expander`.
+
+From CommunityToolkit.Maui v9.0.3 through v18.0.0, a binding of `IsExpanded` without a `Mode` was one-way. When you update from one of these versions, check these bindings:
+
+- **A binding with a one-way converter**, such as [`IsNotNullConverter`](../converters/is-not-null-converter.md), needs `Mode=OneWay`. Without it, the converter throws a `NotSupportedException` when the binding writes to the view model.
+- **A `Command` or an `ExpandedChanged` handler that toggles the bound property itself**, for example with `IsExpanded = !IsExpanded`: remove that code, or set `Mode=OneWay` on the binding. The binding has already updated the property when the handler runs, so the handler undoes the tap and runs again, without end.
 
 The `ExpandDirection` enumeration defines the following members:
 

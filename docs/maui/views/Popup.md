@@ -2,7 +2,7 @@
 title: Popup - .NET MAUI Community Toolkit
 author: bijington
 description: The Popup view allows developers to build their own custom UI and present it to their users.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Popup
@@ -97,7 +97,9 @@ Replace the contents of _*.xaml_ with the following:
 
 The default values for `HorizontalOptions` and `VerticalOptions` will result in the `Popup` being displayed in the center of page that it overlays.
 
-A popup will present with a default `Padding` of 15. To change it for every popup, use [`SetPopupDefaults`](#setting-popup-defaults). To change it for one popup, make it a `Popup`, as in [Popup - Returning a result](./popup/popup-result.md), and set its `Padding`. When you show a view that isn't a `Popup`, its own `Padding` and `Margin` are currently [applied twice](https://github.com/CommunityToolkit/Maui/issues/3615).
+A popup will present with a default `Padding` of 15. To change it for every popup, use [`SetPopupDefaults`](#setting-popup-defaults). To change it for one popup, set the `Padding` of the `ContentView`, or make it a `Popup`, as in [Popup - Returning a result](./popup/popup-result.md), and set its `Padding`.
+
+When you show a view that isn't a `Popup`, its `Margin` is the space around the popup, and its `Padding` is the space inside the popup. Through CommunityToolkit.Maui v18.0.0, both were applied twice, so the popup was larger.
 
 A `WidthRequest` or `HeightRequest` that is larger than the space inside the window, minus the `Margin` and the stroke of the `Shape`, is limited to that space while the `Popup` is displayed. The `Popup` then keeps its `Margin` to the edges of the window, so the user can still tap outside of it. The values of `WidthRequest` and `HeightRequest` don't change.
 
@@ -207,6 +209,15 @@ A `Popup` is displayed on a modal page, so navigation can remove it without a ca
 > [!IMPORTANT]
 > This is a behavior change in CommunityToolkit.Maui v18.0.0 for `ClosePopupAsync` and `IPopupService.ClosePopupAsync`. Through v17.0.0, they could close a popup found through `Shell.Current`.
 
+### Closing a Popup that has not opened yet
+
+A `Popup` can wait before it opens, for example while another `Popup` is still opening. A call to its `CloseAsync` then waits until the `Popup` has opened, and closes it. `ClosePopupAsync` and `TryClosePopupAsync` do the same for the `Popup` that was shown last, also through `IPopupService`. To close one specific `Popup`, call its own `CloseAsync`.
+
+- If the `Popup` never opens, for example because the token that you passed to `ShowPopupAsync` is canceled, `CloseAsync` and `ClosePopupAsync` throw a `PopupNotFoundException`, and `TryClosePopupAsync` returns it.
+- If the token that you passed to the closing call is canceled during the wait, you get an `OperationCanceledException` in the same way. The `Popup` still opens, and stays open.
+
+Through CommunityToolkit.Maui v18.0.0, `CloseAsync` threw an exception for a `Popup` that had not opened yet, and the `Popup` then opened and stayed on the screen. `ClosePopupAsync` closed the `Popup` below it, or threw an exception.
+
 ## Showing and closing a Popup without exceptions
 
 `ShowPopupAsync` and `ClosePopupAsync` throw when they fail. The `Try` methods return the failure instead, so a failed popup never needs a `try`/`catch`.
@@ -271,7 +282,8 @@ The `switch` is exhaustive without a discard arm.
 | --- | --- |
 | The popup closes | The `IPopupResult` or `IPopupResult<T>` |
 | Navigation removes the popup without `CloseAsync` | A dismissed result (`WasDismissedByTappingOutsideOfPopup` is `true`), not an exception |
-| The `INavigation` shows no modal page when closing | `PopupNotFoundException` |
+| The `INavigation` shows no modal page when closing, and no popup is waiting to open | `PopupNotFoundException` |
+| The popup to close is waiting to open, and never opens | `PopupNotFoundException` |
 | The top modal page isn't a popup when closing, for example another page is above the popup | `PopupBlockedException` |
 | The `CancellationToken` is canceled | `OperationCanceledException`. A popup that is already shown stays open. |
 | The app cancels the navigation, for example in `Shell.Navigating`, `Window.ModalPopping` or `Application.ModalPopping` | `OperationCanceledException` |
@@ -430,7 +442,7 @@ A few cases don't follow that order:
 
 - **Margin, HorizontalOptions and VerticalOptions.** A `Popup` whose `Margin` is 0 on every side, or whose `HorizontalOptions` or `VerticalOptions` is `LayoutOptions.Fill`, is displayed with the value of `DefaultPopupSettings` instead. The properties of the `Popup` keep their value.
 - **Background.** `DefaultPopupSettings.BackgroundColor` and `DefaultPopupSettings.BackgroundColorDark` aren't default values of `BackgroundColor`: the `BackgroundColor` of a `Popup` is `null` until a value, a binding or a `Style` sets it. While a `Popup` has neither a `BackgroundColor` nor a `Background`, `DefaultPopupSettings.BackgroundColor` fills its background, or `DefaultPopupSettings.BackgroundColorDark` while the app uses the dark theme. When the `Popup` has a `Background`, that brush is drawn instead.
-- **A view that isn't a Popup.** When you show a view that isn't a `Popup`, the `Popup` that the toolkit creates for it binds its `Margin`, `HorizontalOptions`, `VerticalOptions`, `Background`, `BackgroundColor` and, when the view has a `Padding`, its `Padding` to those of the view, so a `Style` can't set them. A margin or padding of the view that is 0 on every side gives the `Popup` the `Margin` or `Padding` of `DefaultPopupSettings`.
+- **A view that isn't a Popup.** When you show a view that isn't a `Popup`, the `Popup` that the toolkit creates for it binds its `Margin`, `HorizontalOptions`, `VerticalOptions`, `Background`, `BackgroundColor` and, when the view has a `Padding` property, its `Padding` to those of the view, so a `Style` can't set them. The view applies its own padding, so the `Padding` of the `Popup` is then 0. A margin or padding of the view that is 0 on every side gives the `Popup` the `Margin` or `Padding` of `DefaultPopupSettings`.
 - **Dismissing the popup.** A tap outside of the `Popup`, or the hardware back button on Android, dismisses the `Popup` only while both `Popup.CanBeDismissedByTappingOutsideOfPopup` and `PopupOptions.CanBeDismissedByTappingOutsideOfPopup` are `true`. While either is `false`, both do nothing.
 
 ## Theming

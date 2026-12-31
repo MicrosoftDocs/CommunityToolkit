@@ -2,7 +2,7 @@
 title: PopupService - .NET MAUI Community Toolkit
 author: bijington
 description: The PopupService provides a mechanism for displaying Popups within an application using the MVVM pattern.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # PopupService
@@ -315,7 +315,7 @@ public async Task<string> AskForNameAsync(INavigation navigation, CancellationTo
 
 `PopupResultOrException` and the failures it returns work the same as for the `Page`, `INavigation` and `Shell` extension methods. See [Showing and closing a Popup without exceptions](Popup.md#showing-and-closing-a-popup-without-exceptions) for the full `switch`, what comes back for each failure, and the C# 15 requirement.
 
-Like `ClosePopupAsync`, `TryClosePopupAsync` closes the popup on the `INavigation` that you pass in. See [Closing on the INavigation you pass](Popup.md#closing-on-the-inavigation-you-pass).
+Like `ClosePopupAsync`, `TryClosePopupAsync` closes the popup on the `INavigation` that you pass in. See [Closing on the INavigation you pass](Popup.md#closing-on-the-inavigation-you-pass). Both wait for a popup that has not opened yet. See [Closing a Popup that has not opened yet](Popup.md#closing-a-popup-that-has-not-opened-yet).
 
 ## Examples
 

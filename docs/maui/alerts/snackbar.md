@@ -76,6 +76,8 @@ await MyVisualElement.DisplaySnackbar("Snackbar is awesome. It is anchored to My
 
 In an Android, iOS or Mac Catalyst app with several windows, the `Snackbar` appears in the window of its anchor. With a `Page` as its anchor, it appears at the bottom of that window. Through CommunityToolkit.Maui v18.0.0, it appeared in the current window.
 
+When there is too little room above the anchor on Android, or above and below it on iOS and Mac Catalyst, the `Snackbar` appears at the bottom of the screen, as without an anchor. This happens, for example, when the anchor fills the page. On Android, a `Snackbar` at the bottom of the screen appears above an open keyboard.
+
 > [!WARNING]
 > `Snackbar` on Windows can't be anchored to `VisualElement` and is always displayed as a default Windows Notification.
 

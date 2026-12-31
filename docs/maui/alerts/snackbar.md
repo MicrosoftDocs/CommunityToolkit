@@ -2,7 +2,7 @@
 title: Snackbar - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The Snackbar is a timed alert that appears at the bottom of the screen by default."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Snackbar
@@ -55,6 +55,8 @@ await snackbar.Show(cancellationTokenSource.Token);
 
 When calling `Snackbar.Make()`, its parameter `string message` is required. All other parameters are optional. `duration` defaults to 3 seconds and `actionButtonText` to "OK".
 
+On Android, iOS and Mac Catalyst, the `Snackbar` grows with its message. A message that is too long for the free height of the screen ends with an ellipsis. Through CommunityToolkit.Maui v18.0.0, Android cut the message off after 10 lines.
+
 The following screenshot shows the resulting Snackbar:
 # [Android](#tab/snackbar-preview-android)
 
@@ -71,6 +73,8 @@ There is also an extension method, which will anchor the `Snackbar` to any `Visu
 ```csharp
 await MyVisualElement.DisplaySnackbar("Snackbar is awesome. It is anchored to MyVisualElement");
 ```
+
+In an Android, iOS or Mac Catalyst app with several windows, the `Snackbar` appears in the window of its anchor. With a `Page` as its anchor, it appears at the bottom of that window. Through CommunityToolkit.Maui v18.0.0, it appeared in the current window.
 
 > [!WARNING]
 > `Snackbar` on Windows can't be anchored to `VisualElement` and is always displayed as a default Windows Notification.

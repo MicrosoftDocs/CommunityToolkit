@@ -2,7 +2,7 @@
 title: CameraView - .NET MAUI Community Toolkit
 author: bijington
 description: "The CameraView provides the ability to connect to a camera, display a preview from the camera, take photos, and record videos."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # CameraView
@@ -975,7 +975,7 @@ Use `CameraView.Scenario` to add shared frame analysis or native camera processi
 | `CameraFlashMode` | `CameraFlashMode` | Gets or sets the flash mode for the camera. This is a bindable property. | `CameraFlashMode.Off` |
 | `ImageCaptureResolution` | `Size` | Gets or sets the resolution for image capture. It can also change the preview, see [ImageCaptureResolution](#imagecaptureresolution). This is a bindable property with two-way binding. | `Size.Zero` |
 | `IsAvailable` | `bool` | Gets whether the camera is available on the device. This is a read-only bindable property. | `false` |
-| `IsBusy` | `bool` | This is a read-only bindable property. The camera view doesn't set this value yet: it is always `false` ([CommunityToolkit/Maui#3614](https://github.com/CommunityToolkit/Maui/issues/3614)). Use a property of your view model to show that a capture is running. | `false` |
+| `IsBusy` | `bool` | Gets whether the camera is capturing a photo. It is `true` from the start of a capture until the capture returns its image, fails or is cancelled. A video recording doesn't change it. Through CommunityToolkit.Maui.Camera v9.0.0, it was always `false`. This is a read-only bindable property. | `false` |
 | `IsTorchOn` | `bool` | Gets or sets whether the camera torch (flashlight) is enabled. This is a bindable property. | `false` |
 | `PhotoEffect` | `CameraPhotoEffect?` | Gets or sets the [photo effect](../scenarios/photo-effects.md) that changes each captured still photo before your app receives it. This is a bindable property. | `null` |
 | `PreviewEffect` | `CameraPreviewEffect?` | Gets or sets the [preview effect](../scenarios/preview-effects.md) that changes what the live preview shows. A change applies at once, except that turning it on during a recording on iOS or Mac Catalyst can wait until the recording ends. Not supported on Windows. This is a bindable property. | `null` |

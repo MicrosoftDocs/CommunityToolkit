@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # MediaElement
@@ -178,6 +178,8 @@ A `true` that's only known at run time, for example from a variable, enables the
 - `android.permission.MEDIA_CONTENT_CONTROL`
 - `android.permission.POST_NOTIFICATIONS`
 
+You can also set `IsAndroidForegroundServiceEnabled` on a single `MediaElement`. This adds no manifest entries either. Unless a setup call in *MauiProgram.cs* passes the constant `true`, add the same permissions yourself: without them, Android ends the app when the service starts.
+
 Since CommunityToolkit.Maui.MediaElement v13.0.0, Media3, the Android player library that MediaElement uses, also adds the `android.permission.WAKE_LOCK` permission and an exported `BluetoothValidationActivity` to the merged manifest, whatever the value of `isAndroidForegroundServiceEnabled`. Only system apps can start that activity, because it requires the `android.permission.BLUETOOTH_PRIVILEGED` permission.
 
 If Android refuses to start the foreground service while a `Source` is applied, for example on Android 12 and later when the app is in the background, the `MediaElement` reports it once through the `MediaFailed` event without setting `CurrentState` to `Failed`, as described in [Handle exceptions thrown while the source changes](#handle-exceptions-thrown-while-the-source-changes). The media plays without the notification, and the next change of `Source` tries to start the service again. Through CommunityToolkit.Maui.MediaElement v12.0.0, setting `Source` threw the exception, for example `ForegroundServiceStartNotAllowedException`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
@@ -219,7 +221,9 @@ to allow transparencies and other effects. This is set by changing the builder t
 })
 ```
 
-You can also set it for each `MediaElement` in C#, when you create it. Using it this way overrides the default view type that you set in `UseMauiCommunityToolkitMediaElement`. `AndroidViewType` currently can't be set in XAML in a .NET MAUI 11 app ([CommunityToolkit/Maui#3613](https://github.com/CommunityToolkit/Maui/issues/3613)).
+You can also set it for each `MediaElement`: in XAML with `AndroidViewType="TextureView"`, in a `Style`, or in C# when you create the `MediaElement`. Using it this way overrides the default view type that you set in `UseMauiCommunityToolkitMediaElement`. Through CommunityToolkit.Maui.MediaElement v13.0.0, a .NET MAUI 11 app could set it only in C#.
+
+The `MediaElement` reads `AndroidViewType` and `IsAndroidForegroundServiceEnabled` once, when its handler creates the Android view. A value that is set later applies to the next handler, for example when a page is shown again after it was popped. An implicit `Style` in the resources of a page reaches a `MediaElement` in an item of a `CollectionView` too late. Put that `Style` in the resources of *App.xaml*, or set the properties on the `MediaElement`.
 
 ```csharp
 using CommunityToolkit.Maui.Core;
@@ -579,8 +583,8 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | MetadataTitle | `string` | The title of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
 | MetadataArtist | `string` | The artist of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
 | MetadataArtworkUrl | `string` | The URL of the artwork of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
-| AndroidViewType | `AndroidViewType` | Android only. The view that shows the video. Set it in C# when you create the `MediaElement`. | The value of `SetDefaultAndroidViewType`, otherwise `AndroidViewType.SurfaceView` |
-| IsAndroidForegroundServiceEnabled | `bool` | Android only. Whether this `MediaElement` uses the foreground service. Set it in C# when you create the `MediaElement`. | The value passed to `UseMauiCommunityToolkitMediaElement` |
+| AndroidViewType | `AndroidViewType` | Android only. The view that shows the video. Set it in XAML, in a `Style`, or in C# when you create the `MediaElement`. This is a bindable property. See [Using TextureView](#using-textureview). | The value of `SetDefaultAndroidViewType`, otherwise `AndroidViewType.SurfaceView` |
+| IsAndroidForegroundServiceEnabled | `bool` | Android only. Whether this `MediaElement` uses the foreground service. Set it in XAML, in a `Style`, or in C# when you create the `MediaElement`. This is a bindable property. It adds no permissions to the manifest, see [Foreground service on Android](#foreground-service-on-android). | The value passed to `UseMauiCommunityToolkitMediaElement` |
 
 ## Events
 

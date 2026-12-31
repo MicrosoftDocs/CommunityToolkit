@@ -2,7 +2,7 @@
 title: DrawingView - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The DrawingView allows to draw lines, save the image and restore it by settings the list of lines."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # DrawingView
@@ -144,6 +144,8 @@ A line that is released outside the `DrawingView` still ends with `DrawingLineCo
 
 > [!NOTE]
 > Earlier versions of the Windows `DrawingView` never ended a line that was released outside the view, and a second pointer (a palm or a pen) started a new line that replaced the first. Apps that handled these cases themselves can remove that code.
+
+The user can't draw on a `DrawingView` while it is disabled, which is while its own `IsEnabled` or that of a parent is `false`. If it is disabled while a line is drawn, that line is removed and ends with `DrawingLineCancelled`. A line that is already completed isn't cancelled, so you can disable the `DrawingView` in a `DrawingLineCompleted` handler, for example to accept only one line. Through CommunityToolkit.Maui v18.0.0, the user could still draw on a disabled `DrawingView` on Android, iOS and Mac Catalyst.
 
 ## Handle event when Drawing Line Completed
 

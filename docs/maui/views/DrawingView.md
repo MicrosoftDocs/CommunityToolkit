@@ -2,7 +2,7 @@
 title: DrawingView - .NET MAUI Community Toolkit
 author: VladislavAntonyuk
 description: "The DrawingView allows to draw lines, save the image and restore it by settings the list of lines."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # DrawingView
@@ -302,7 +302,7 @@ var stream2 = await drawingView.GetImageStream(gestureImage.Width, gestureImage.
 | PointDrawn | `EventHandler<PointDrawnEventArgs>` | `DrawingView` event occurs when point drawn. |
 | LineColor | `Color` | The color that is used by default to draw a line on the `DrawingView`. The default value is `Colors.Black`. |
 | LineWidth | `float` | The width that is used by default to draw a line on the `DrawingView`. The default value is `5`. |
-| DrawAction | `Action<ICanvas, RectF>?` | Your own drawing on the `DrawingView`, above the background and below the lines. The default value is `null`. |
+| DrawAction | `Action<ICanvas, RectF>?` | Your own drawing on the `DrawingView`, above the background and below the lines. The default value is `null`. On Windows, a view that is higher or wider than 16,384 screen pixels (fewer on some graphics devices) is drawn in parts: the action runs once for each part, also when scrolling shows a new part, and always receives the rectangle of the whole view. Only draw in the action; don't count its calls or change state in it. |
 
 ### DrawingLine
 

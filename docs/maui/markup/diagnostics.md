@@ -1522,7 +1522,7 @@ new ContentPage()
 
 ### A page that Shell can't show
 
-A `ShellContent` can't show a `NavigationPage`, a `TabbedPage`, a `FlyoutPage` or a class that derives from one of them. `MCTM019` reports it in `Content` and `ContentTemplate`.
+A `ShellContent` can't show a `NavigationPage`, a `TabbedPage`, a `FlyoutPage` or a class that derives from one of them. `MCTM019` reports it in `Content` and `ContentTemplate`, also when only one branch of a `? :` or of a `switch` expression creates such a page.
 
 Example that triggers it:
 
@@ -1540,7 +1540,7 @@ new ShellContent().Content(new HomePage());
 
 - .NET MAUI's own methods, such as `Shell.SetBackgroundColor`, and values from a `Style`, a binding or XAML.
 - A page whose type the code doesn't show, such as a variable declared as `Page`, or a template from a field or a method.
-- A `null`, `default` or `-1` that you pass to a `Shell...` method.
+- A value that is `null` or `-1`, such as `ShellTitleColor(null)` or `ShellFlyoutWidth(-1)`. `default` counts only where it's `null`, such as for a color or a template. `default` of a `bool` or a number is a value: `ShellFlyoutWidth(default)` is 0.
 
 ### Code fixes for MCTM019
 
@@ -1629,7 +1629,7 @@ if (OperatingSystem.IsIOS())
 }
 ```
 
-Of the checks that run in the app, only `OperatingSystem.IsAndroid()`, `IsIOS()`, `IsMacCatalyst()`, `IsWindows()` and their `...VersionAtLeast` forms count, in `if`, `else`, an early `return`, `? :`, `&&`, `||` and `!`. `IsIOS()` is also true on Mac Catalyst. For iOS alone, write `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()`.
+Of the checks that run in the app, only `OperatingSystem.IsAndroid()`, `IsIOS()`, `IsMacCatalyst()`, `IsWindows()` and their `...VersionAtLeast` forms count, in `if`, `else`, an early `return`, `? :`, `&&`, `||`, `!` and a comparison with `true` or `false`. `IsIOS()` is also true on Mac Catalyst. For iOS alone, write `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()`.
 
 In an app, `#if` works too, such as `#if IOS || MACCATALYST`, because each build checks only the code for its own platform.
 
@@ -1637,7 +1637,7 @@ In an app, `#if` works too, such as `#if IOS || MACCATALYST`, because each build
 
 ### What MCTM020 does not report
 
-- A `null`, `default` or `-1`. The value of the next object then counts, as without the call.
+- A value that is `null` or `-1`. The value of the next object then counts, as without the call. `default` counts only where it's `null`, such as for a color or a template. `default` of a `bool` or a number is a value: `ShellNavBarIsVisible(default)` is `false`.
 - An object whose type can be one that works, such as a variable declared as `Page`, which can hold a `Shell`.
 - A setting that a platform never has, such as `ShellNavBarHasShadow` on Windows.
 - .NET MAUI's own methods, such as `Shell.SetTitleColor`, and values from a `Style`, a binding or XAML.

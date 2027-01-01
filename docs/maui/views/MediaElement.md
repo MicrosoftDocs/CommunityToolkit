@@ -420,7 +420,10 @@ The `MediaElementState` enumeration defines the following members:
 - `Stopped` indicates that the `MediaElement` contains media but it is not being played or paused. Its `Position` property does not advance. The `Stop()` method resets it to 0 (on Windows, only when the media can seek), but it isn't reset when the media plays to its end.
 - `Failed` indicates that the `MediaElement` failed to load or play the media. This can occur while trying to load a new media item, when attempting to play the media item or when the media playback is interrupted due to a failure. Use the `MediaFailed` event to retrieve additional details.
 
-On Android, `CurrentState` is also `Paused` while a phone call or another short interruption silences the media of a `MediaElement` that has the audio focus. See [Share audio with other apps](#share-audio-with-other-apps).
+`CurrentState` can also become `Paused` without a call to `Pause`:
+
+- In every mode, when the headphones, or another device that plays audible media, are disconnected. See [Headphones and other output devices](#headphones-and-other-output-devices).
+- On Android, while a phone call or another short interruption silences the media of a `MediaElement` that has the audio focus. See [Share audio with other apps](#share-audio-with-other-apps).
 
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
 
@@ -487,7 +490,7 @@ All `MediaElement`s of an app share one [audio session](https://developer.apple.
 - Pausing or muting the media doesn't give the audio back to other apps, and neither does calling `Dispose` on the `MediaElement`. The apps that were stopped are told that they can resume once the handler of every `MediaElement` that has played, or has used `Default`, is disconnected. For example, call `mediaElement.Handler?.DisconnectHandler()` when the user leaves the page for good.
 - While `InterruptWhenAudible` media is silent, the session of the whole app can be in Apple's `Ambient` category. On iOS, Silent mode and locking the screen then silence all of the app's audio. For background playback and picture-in-picture, prefer another mode.
 - While the modes in use let other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
-- If your app changes the category of the audio session after it created a `MediaElement`, for example to record audio, playing or unmuting the media leaves that category in place. Changing `AudioInterruptionMode` replaces it.
+- If your app changes the category of the audio session after it created a `MediaElement`, for example to record audio, playing or unmuting the media leaves that category in place, and it then decides whether other apps' audio stops. Changing `AudioInterruptionMode` replaces it, at the latest when the media plays again. A category that was set before the `MediaElement` was created is replaced, at the latest when the media starts to play.
 
 ### Android
 
@@ -503,10 +506,12 @@ Only one player has the audio focus at a time, so a `MediaElement` that takes it
 ### Headphones and other output devices
 
 <!-- TODO(main session): the run on a Mac with headphones is pending: it must show that macOS reports the disconnect to the Mac Catalyst app and that the media pauses. Remove this comment before pushing; if the run fails, correct this section. -->
-On every platform and in every mode, `Default` included, audible media that plays is paused when the system reports that the headphones, or another device that played the sound, were unplugged or disconnected. The media stays paused until it's played again. `MediaElement` doesn't pause silent media then.
+On every platform and in every mode, `Default` included, audible media that plays is paused when the system reports that the headphones, or another device that played the sound, were unplugged or disconnected. The media stays paused until it's played again. `MediaElement` doesn't pause silent media then, but on iOS and Mac Catalyst the system's player may.
+
+When the sound moves to other headphones instead, the media pauses on iOS and Mac Catalyst and keeps playing on Windows. Android reports no disconnect while another kind of external output, such as a Bluetooth headset, a USB device, or an HDMI display, is still connected: the media then keeps playing.
 
 <!-- TODO(main session): the Windows VM run is still pending. It must show that Windows' "default audio device changed" event reaches the app and that the media pauses, and that media without this change keeps playing through the speakers. Remove this comment before pushing; if the run fails, correct this section. -->
-On Windows, this works for headphones and other output devices that Windows lists as devices of their own. The media isn't paused when the sound moves to headphones or a headset instead. A wired jack that doesn't report that you unplugged the headphones can't be detected, so the media keeps playing. When the removed device was the computer's only audio output, Windows ends the playback with an error instead: `MediaFailed` is raised and `CurrentState` changes to `Failed`.
+Windows doesn't report headphones in a jack that it doesn't list as a device of its own: the media then keeps playing. When the removed device was the computer's only audio output, playback fails instead: `MediaFailed` is raised and `CurrentState` changes to `Failed`. The media can play on by itself once an output is connected again, while `CurrentState` is still `Failed`.
 
 > [!IMPORTANT]
 > Through CommunityToolkit.Maui.MediaElement v13.0.0, media on Android and Windows kept playing through the speakers when the headphones were disconnected, unless your code paused it. In later releases, the media pauses. If your app should keep playing, call `Play` again.

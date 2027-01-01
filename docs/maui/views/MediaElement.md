@@ -485,7 +485,7 @@ On Windows, no mode stops the audio of other apps.
 All `MediaElement`s of an app share one [audio session](https://developer.apple.com/documentation/avfaudio/avaudiosession):
 
 - The `MediaElement`s that play decide the session together. `Default`, `DoNotMix` and an audible `InterruptWhenAudible` win over `MixWithOthers`, which wins over a silent `InterruptWhenAudible`.
-- Every mode except `Default` takes the session when playback starts, so opening a page with paused media doesn't stop other apps' audio. While the media is paused, changing the mode, `ShouldMute` or `Volume` doesn't stop other apps' audio until the media plays, unless the new mode is `Default`. <!-- TODO(main session): the run on a real iPhone is pending: with music playing, opening a page with paused `DoNotMix` media must leave the music alone. Remove this comment before pushing; if the run fails, correct this bullet. -->
+- Every mode except `Default` takes the session when playback starts, so opening a page with paused media doesn't stop other apps' audio. While the media is paused, changing the mode, `ShouldMute` or `Volume` doesn't stop other apps' audio until the media plays, unless the new mode is `Default`.
 - `Default` takes the session as soon as the `MediaElement` is created, even if the media never plays. On iOS, that stops other apps' audio, whatever modes the other `MediaElement`s use.
 - Pausing or muting the media doesn't give the audio back to other apps, and neither does calling `Dispose` on the `MediaElement`. The apps that were stopped are told that they can resume once the handler of every `MediaElement` that has played, or has used `Default`, is disconnected. For example, call `mediaElement.Handler?.DisconnectHandler()` when the user leaves the page for good.
 - While `InterruptWhenAudible` media is silent, the session of the whole app can be in Apple's `Ambient` category. On iOS, Silent mode and locking the screen then silence all of the app's audio. For background playback and picture-in-picture, prefer another mode.
@@ -505,12 +505,10 @@ Only one player has the audio focus at a time, so a `MediaElement` that takes it
 
 ### Headphones and other output devices
 
-<!-- TODO(main session): the run on a Mac with headphones is pending: it must show that macOS reports the disconnect to the Mac Catalyst app and that the media pauses. Remove this comment before pushing; if the run fails, correct this section. -->
 On every platform and in every mode, `Default` included, audible media that plays is paused when the system reports that the headphones, or another device that played the sound, were unplugged or disconnected. The media stays paused until it's played again. `MediaElement` doesn't pause silent media then, but on iOS and Mac Catalyst the system's player may.
 
 When other headphones take over from the disconnected ones, the media pauses on iOS and Mac Catalyst and keeps playing on Windows. Android reports no disconnect while another kind of external output, such as a Bluetooth headset, a USB device, or an HDMI display, is still connected: the media then keeps playing.
 
-<!-- TODO(main session): the Windows VM run is still pending. It must show that Windows' "default audio device changed" event reaches the app and that the media pauses, and that media without this change keeps playing through the speakers. Remove this comment before pushing; if the run fails, correct this section. -->
 Windows doesn't report headphones in a jack that it doesn't list as a device of its own: the media then keeps playing. When the removed device was the computer's only audio output, playback fails instead: `MediaFailed` is raised and `CurrentState` changes to `Failed`. The media can play on by itself once an output is connected again, while `CurrentState` is still `Failed`.
 
 > [!IMPORTANT]

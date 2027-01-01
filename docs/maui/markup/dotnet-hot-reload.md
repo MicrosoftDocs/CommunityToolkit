@@ -2,7 +2,7 @@
 title: Hot Reload in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: See your edits in a running .NET MAUI app that builds its UI in C#. Add [RebuildOnHotReload] to a page, and C# Markup rebuilds it after each .NET Hot Reload.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # C# Markup Hot Reload
@@ -87,6 +87,8 @@ An edit of code that doesn't run again shows when your app creates the page agai
 
 You can also set `Content` in a `void` method without parameters that the constructor calls. Then everything in that method runs again, so an edit of `BackgroundColor` in it shows at once. Keep what must happen only once in the constructor.
 
+The method can't await. A page whose `async` method sets `Content` keeps its old UI after an edit, and the build reports [MCTM024](diagnostics.md#mctm024). Set `Content` first, load the data in `OnAppearing` or another method, and show it through a binding.
+
 Some libraries add bindings to the finished UI, such as ReactiveUI with `this.Bind(ViewModel, ...)`. In the constructor, they aren't created again. Put them in the method that sets `Content`.
 
 ## What stays and what starts over
@@ -167,6 +169,8 @@ C# Markup also calls neither method in these two cases, because they can't run a
 - `OnAppearing` adds an event handler to an object that isn't a view in `Content`, such as a view model or a service, and neither method removes it.
 - `OnDisappearing` cancels a `CancellationTokenSource` that the page never replaces with a new one.
 
+This is decided for each class. When a base page repeats its `OnAppearing`, a derived page whose own `OnAppearing` can't run again safely still gets only its UI again.
+
 `OnSizeAllocated` runs again too, when it uses one of the views. The same goes for `OnHandlerChanging`, when it builds the UI for `args.NewHandler` and cleans up for `args.OldHandler`.
 
 ## Views in a list
@@ -241,8 +245,10 @@ A page that was closed during an edit is rebuilt when your app opens the same pa
 - **A view that isn't created together with `Content` keeps its old look**, such as one that a property creates on first use, or that only a click shows. Open the page again to see an edit of it.
 - **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it. New fields for views, numbers and text work at once.
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
+- **A handler that the UI code adds to an event of the page itself is added once more with each edit**, such as `SizeChanged += ...`. The older handlers only change the views of their own UI, and they go away with the page.
+- **A toolbar item can show twice after an edit**, when a base class or another method adds items to the same `ToolbarItems` as the method that sets `Content`. Open the page again.
 
-If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. When the exception comes before the code sets `Content`, the old UI stays on the screen. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page. [What stays after an edit](#what-stays-and-what-starts-over) also stays then.
+If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. The page gets back its UI from before the edit, with its toolbar items and its title view. `OnAppearing` then runs only when something has to start again, such as what `OnDisappearing` stopped. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page. [What stays after an edit](#what-stays-and-what-starts-over) also stays then.
 
 ## Advanced Usage
 

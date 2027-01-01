@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/28/2026
+ms.date: 12/31/2026
 ---
 
 # MediaElement
@@ -420,6 +420,8 @@ The `MediaElementState` enumeration defines the following members:
 - `Stopped` indicates that the `MediaElement` contains media but it is not being played or paused. Its `Position` property does not advance. The `Stop()` method resets it to 0 (on Windows, only when the media can seek), but it isn't reset when the media plays to its end.
 - `Failed` indicates that the `MediaElement` failed to load or play the media. This can occur while trying to load a new media item, when attempting to play the media item or when the media playback is interrupted due to a failure. Use the `MediaFailed` event to retrieve additional details.
 
+On Android, `CurrentState` is also `Paused` while a phone call or another short interruption silences the media of a `MediaElement` that has the audio focus. See [Share audio with other apps](#share-audio-with-other-apps).
+
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
 
 ## Share audio with other apps
@@ -435,8 +437,17 @@ A muted background video that leaves the user's music alone, but takes over when
     ShouldAutoPlay="True"
     ShouldLoopPlayback="True"
     ShouldMute="True"
-    Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4" />
+    Source="https://media.w3.org/2010/05/sintel/trailer.mp4" />
 ```
+
+To play the sound, for example from a button, unmute the media:
+
+```csharp
+mediaElement.ShouldMute = false;
+```
+
+> [!NOTE]
+> Media is *audible* while `ShouldMute` is `false` and `Volume` is above `0`. Otherwise it's *silent*. Media without a sound track counts as audible too, so mute it.
 
 In C#, the `AudioInterruptionMode` enumeration is in the `CommunityToolkit.Maui.Core` namespace. You can change the property while the media plays:
 
@@ -444,47 +455,60 @@ In C#, the `AudioInterruptionMode` enumeration is in the `CommunityToolkit.Maui.
 mediaElement.AudioInterruptionMode = AudioInterruptionMode.MixWithOthers;
 ```
 
-The `AudioInterruptionMode` enumeration defines the following members. The table shows what happens to the audio of other apps:
+The `AudioInterruptionMode` enumeration defines the following members:
+
+- `Default` keeps what each platform did before this property existed, except that [disconnected headphones](#headphones-and-other-output-devices) now pause the media on every platform.
+- `DoNotMix` stops the audio of other apps on iOS and Android when the media starts to play, even if it's silent.
+- `MixWithOthers` plays the media together with the audio of other apps.
+- `InterruptWhenAudible` leaves the audio of other apps alone while the media is silent. On iOS and Android, it stops that audio as soon as audible media plays.
+
+The table shows what happens to the audio of other apps:
 
 |Mode  |iOS  |Android  |Windows  |
 |---------|---------|---------|---------|
-| `Default` | Stops | Keeps playing | Keeps playing |
-| `DoNotMix` | Stops | Pauses when the media plays | Keeps playing |
+| `Default` | Stops as soon as the `MediaElement` is created | Keeps playing | Keeps playing |
+| `DoNotMix` | Stops when the media starts to play | Stops when the media starts to play | Keeps playing |
 | `MixWithOthers` | Keeps playing | Keeps playing | Keeps playing |
-| `DuckOthers` | Plays more quietly | Pauses when the media plays | Plays more quietly while the media plays |
-| `NonInterrupting` | Keeps playing | Keeps playing | Keeps playing |
-| `InterruptWhenAudible` | Stops, unless the `MediaElement` is muted | Pauses when the media plays, unless it's muted | Keeps playing |
+| `InterruptWhenAudible` | Stops when audible media plays | Stops when audible media plays | Keeps playing |
 
-`InterruptWhenAudible` treats a `MediaElement` as muted while `ShouldMute` is `true` or `Volume` is `0`. Muting it again doesn't resume the audio that other apps stopped.
+Muting the media again doesn't resume the audio that other apps stopped.
 
-Mac Catalyst and Windows have no exclusive audio: apps play their audio together, so no mode stops the audio of another app there.
+On Windows, no mode stops the audio of other apps.
 
 ### iOS and Mac Catalyst
 
-`AudioInterruptionMode` sets the category of the app's [audio session](https://developer.apple.com/documentation/avfaudio/avaudiosession):
+`MediaElement` sets up the audio on Mac Catalyst in the same way as on iOS. Whether that stops the audio of other apps there is up to macOS.
 
-- An app has only one audio session. When it has several `MediaElement`s, the last one that applies its mode decides for all of them.
-- The mode applies from when the `MediaElement` is created, not from when it plays. With `DuckOthers`, other apps play more quietly until all `MediaElement`s of the app are disposed, also while the media is paused.
-- `NonInterrupting`, and `InterruptWhenAudible` while muted, use the `Ambient` category. The Ring/Silent switch and the screen lock silence it, so use another mode for media that plays in the background.
-- While the mode lets other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
+All `MediaElement`s of an app share one [audio session](https://developer.apple.com/documentation/avfaudio/avaudiosession):
+
+- The `MediaElement`s that play decide the session together. `Default`, `DoNotMix` and an audible `InterruptWhenAudible` win over `MixWithOthers`, which wins over a silent `InterruptWhenAudible`.
+- Every mode except `Default` takes the session when playback starts, so opening a page with paused media doesn't stop other apps' audio. While the media is paused, changing the mode, `ShouldMute` or `Volume` doesn't stop other apps' audio until the media plays, unless the new mode is `Default`.
+- `Default` takes the session as soon as the `MediaElement` is created, even if the media never plays. On iOS, that stops other apps' audio, whatever modes the other `MediaElement`s use.
+- Pausing or muting the media doesn't give the audio back to other apps, and neither does calling `Dispose` on the `MediaElement`. The apps that were stopped are told that they can resume once the handler of every `MediaElement` that has played, or has used `Default`, is disconnected. For example, call `mediaElement.Handler?.DisconnectHandler()` when the user leaves the page for good.
+- While `InterruptWhenAudible` media is silent, the session of the whole app can be in Apple's `Ambient` category. On iOS, Silent mode and locking the screen then silence all of the app's audio. For background playback and picture-in-picture, prefer another mode.
+- While the modes in use let other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
+- If your app changes the category of the audio session after it created a `MediaElement`, for example to record audio, playing or unmuting the media leaves that category in place. Changing `AudioInterruptionMode` replaces it.
 
 ### Android
 
-`DoNotMix`, `DuckOthers` and, while the `MediaElement` isn't muted, `InterruptWhenAudible` take the [audio focus](https://developer.android.com/media/optimize/audio-focus) when the media plays. A `MediaElement` that takes the audio focus also reacts when it loses it:
+`DoNotMix` and `InterruptWhenAudible` take the [audio focus](https://developer.android.com/media/optimize/audio-focus): `DoNotMix` when the media starts to play, and `InterruptWhenAudible` once the media plays and is audible. `Default` and `MixWithOthers` don't take it.
+
+Android tells the app that had the focus to stop, and that app doesn't resume by itself when your media ends. A `MediaElement` that has the audio focus also reacts when it loses it:
 
 - When another app starts to play its own media, the `MediaElement` pauses, and its `CurrentState` becomes `Paused`.
-- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` currently stays `Playing` meanwhile (see [issue #3480](https://github.com/CommunityToolkit/Maui/issues/3480)).
-- When the headphones are unplugged or a Bluetooth headset disconnects, the `MediaElement` pauses, so its audio doesn't move to the speaker.
+- When the focus is lost for a moment, for example for a phone call, the media stops and `CurrentState` becomes `Paused`. Once the focus comes back, the media plays again and `CurrentState` becomes `Playing`.
 
 Only one player has the audio focus at a time, so a `MediaElement` that takes it also pauses another `MediaElement` that has it. To play both, use `MixWithOthers` for one of them.
 
-`DuckOthers` pauses other apps instead of lowering their volume, because ExoPlayer can only take the full audio focus.
+### Headphones and other output devices
 
-### Windows
+On every platform and in every mode, `Default` included, audible media that plays is paused when the system reports that the headphones, or another device that played the sound, were unplugged or disconnected. The media stays paused until it's played again. `MediaElement` doesn't pause silent media then.
 
-With `DuckOthers`, Windows lowers the volume of other apps while the media plays, and restores it when the media pauses, stops or ends. The user chooses by how much, or not at all, on the **Communications** tab of the Windows sound settings.
+<!-- TODO(main session): the Windows VM run is still pending. It must show that Windows' "default audio device changed" event reaches the app and that the media pauses. Remove this comment before pushing; if the run fails, correct this section. -->
+On Windows, this works for headphones and other output devices that Windows lists as devices of their own. The media isn't paused when the sound moves to headphones or a headset instead. A wired jack that doesn't report that you unplugged the headphones can't be detected, so the media keeps playing.
 
-On a Bluetooth device, `DuckOthers` doesn't lower the volume of other apps. Windows would have to switch a Bluetooth headset to its [hands-free profile](/windows-hardware/drivers/bluetooth/bluetooth-classic-audio#selection-of-a2dp-and-hfp-endpoints), which plays only mono sound of telephone quality.
+> [!IMPORTANT]
+> Through CommunityToolkit.Maui.MediaElement v13.0.0, media on Android and Windows kept playing through the speakers when the headphones were disconnected, unless your code paused it. It now pauses. If your app should keep playing, call `Play` again.
 
 ## Handle exceptions thrown while the source changes
 
@@ -624,7 +648,7 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 
 |Property  |Type  |Description  |Default Value  |
 |---------|---------|---------|---------|
-| AudioInterruptionMode | `AudioInterruptionMode` | Determines whether the audio of other apps stops, plays more quietly or keeps playing. This is a bindable property. See [Share audio with other apps](#share-audio-with-other-apps). | `AudioInterruptionMode.Default` |
+| AudioInterruptionMode | `AudioInterruptionMode` | Determines whether the audio of other apps stops or keeps playing. This is a bindable property. See [Share audio with other apps](#share-audio-with-other-apps). | `AudioInterruptionMode.Default` |
 | Aspect | [Aspect](xref:Microsoft.Maui.Aspect) | Determines the scaling mode for the (visual) media that is currently loaded. This is a bindable property. | `Aspect.AspectFit` |
 | CurrentState | `MediaElementState` | Indicates the current status of the control. This is a read-only, bindable property. | `MediaElementState.None` |
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |

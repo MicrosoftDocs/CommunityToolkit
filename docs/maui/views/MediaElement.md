@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # MediaElement
@@ -26,7 +26,7 @@ The `MediaElement` uses the following platform implementations.
 
 |Platform| Platform media player implementation |
 |--------|-----------------------|
-| Android | [ExoPlayer](https://exoplayer.dev), big thank you to the [Android Libraries](https://github.com/dotnet/android-libraries) maintainers! |
+| Android | [ExoPlayer](https://developer.android.com/media/media3/exoplayer), big thank you to the [Android Libraries](https://github.com/dotnet/android-libraries) maintainers! |
 | iOS/macOS | [AVPlayer](xref:AVFoundation.AVPlayer) |
 | Windows | [MediaPlayer](xref:Windows.Media.Playback.MediaPlayer) |
 
@@ -44,14 +44,13 @@ Before you are able to use `MediaElement` inside your application you will need 
 
 ### Initializing the package
 
-First the using statement needs to be added to the top of your *MauiProgram.cs* file
+First, add the `using` statement to the top of your *MauiProgram.cs* file:
 
 ```csharp
 using CommunityToolkit.Maui;
 ```
- 
-> In order to use the `MediaElement` correctly the `UseMauiCommunityToolkitMediaElement` method must be called on the `MauiAppBuilder` class when bootstrapping an application the *MauiProgram.cs* file. The following example shows how to perform this. 
 
+To use the `MediaElement`, call the `UseMauiCommunityToolkitMediaElement` method on the `MauiAppBuilder` in the *MauiProgram.cs* file, as the example below shows.
 
 > [!IMPORTANT]
 > If you require Rich Media Notifications or background playback on Android, set `isAndroidForegroundServiceEnabled` to `true` when calling `UseMauiCommunityToolkitMediaElement`. When you pass the constant `true`, the toolkit automatically adds the required Android manifest entries for the foreground service and notifications, so you don't need to add permissions to *AndroidManifest.xml*. For a value that's only known at run time, see [Foreground service on Android](#foreground-service-on-android). If you do not need background playback, you can set this to `false`. If you fail to call this method, an exception will be thrown when trying to use the `MediaElement`.
@@ -69,7 +68,7 @@ For more information on how to do this, please refer to the [Get Started](../get
 
 [!INCLUDE [XAML usage guidance](../includes/xaml-usage.md)]
 
-In C#, `MediaElement` and `MediaSource` need `using CommunityToolkit.Maui.Views;`. `AndroidViewType`, `MediaElementState` and the event args need `using CommunityToolkit.Maui.Core;`.
+In C#, `MediaElement` and `MediaSource` need `using CommunityToolkit.Maui.Views;`. `AndroidViewType`, `AudioInterruptionMode`, `MediaElementState` and the event args need `using CommunityToolkit.Maui.Core;`.
 
 ### Platform specific initialization
 
@@ -135,7 +134,7 @@ The supported multimedia formats can be different per platform. In some cases it
 
 |Platform| Link | Notes |
 |--------|------|-------|
-| Android | [ExoPlayer Supported Formats](https://developer.android.com/guide/topics/media/exoplayer/supported-formats) | |
+| Android | [ExoPlayer Supported Formats](https://developer.android.com/media/media3/exoplayer/supported-formats) | |
 | iOS/macOS | [iOS/macOS Supported Formats](https://stackoverflow.com/a/45898816/1506387) | No official documentation on this exists |
 | Windows | [Windows Supported Formats](/windows/uwp/audio-video-camera/supported-codecs) | On Windows the supported formats are very much dependent on what codecs are installed on the user's machine |
 
@@ -144,7 +143,7 @@ The supported multimedia formats can be different per platform. In some cases it
 
 ## Common scenarios
 
-The following sections covers common usage scenarios for the `MediaElement`.
+The following sections cover common usage scenarios for the `MediaElement`.
 
 ### Play remote media
 
@@ -423,6 +422,70 @@ The `MediaElementState` enumeration defines the following members:
 
 It's generally not necessary to examine the `CurrentState` property when using the `MediaElement` transport controls. However, this property becomes important when implementing your own transport controls.
 
+## Share audio with other apps
+
+Set the `AudioInterruptionMode` property to choose what a `MediaElement` does to audio that other apps play, for example the user's music. By default, a `MediaElement` on iOS stops the music as soon as it's created, even if it's muted or never plays.
+
+A muted background video that leaves the user's music alone, but takes over when the user unmutes it, needs `InterruptWhenAudible`:
+
+```xaml
+<toolkit:MediaElement
+    x:Name="mediaElement"
+    AudioInterruptionMode="InterruptWhenAudible"
+    ShouldAutoPlay="True"
+    ShouldLoopPlayback="True"
+    ShouldMute="True"
+    Source="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4" />
+```
+
+In C#, the `AudioInterruptionMode` enumeration is in the `CommunityToolkit.Maui.Core` namespace. You can change the property while the media plays:
+
+```csharp
+mediaElement.AudioInterruptionMode = AudioInterruptionMode.MixWithOthers;
+```
+
+The `AudioInterruptionMode` enumeration defines the following members. The table shows what happens to the audio of other apps:
+
+|Mode  |iOS  |Android  |Windows  |
+|---------|---------|---------|---------|
+| `Default` | Stops | Keeps playing | Keeps playing |
+| `DoNotMix` | Stops | Pauses when the media plays | Keeps playing |
+| `MixWithOthers` | Keeps playing | Keeps playing | Keeps playing |
+| `DuckOthers` | Plays more quietly while the media plays | Pauses when the media plays | Plays more quietly while the media plays |
+| `NonInterrupting` | Keeps playing | Keeps playing | Keeps playing |
+| `InterruptWhenAudible` | Stops, unless the `MediaElement` is muted | Pauses when the media plays, unless it's muted | Keeps playing |
+
+`InterruptWhenAudible` treats a `MediaElement` as muted while `ShouldMute` is `true` or `Volume` is `0`. Muting it again doesn't resume the audio that other apps stopped.
+
+Mac Catalyst and Windows have no exclusive audio: apps play their audio together, so no mode stops the audio of another app there.
+
+### iOS and Mac Catalyst
+
+`AudioInterruptionMode` sets the category of the app's [audio session](https://developer.apple.com/documentation/avfaudio/avaudiosession):
+
+- An app has only one audio session. When it has several `MediaElement`s, the last one that applies its mode decides for all of them.
+- The mode applies from when the `MediaElement` is created, not from when it plays. `DuckOthers` is the exception: other apps play more quietly only while the media plays or waits to play. Their volume comes back when it pauses, stops or ends, unless another `MediaElement` of the app still uses the audio session.
+- `NonInterrupting`, and `InterruptWhenAudible` while muted, use the `Ambient` category. The Ring/Silent switch and the screen lock silence it, so use another mode for media that plays in the background.
+- While the mode lets other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
+
+### Android
+
+`DoNotMix`, `DuckOthers` and, while the `MediaElement` isn't muted, `InterruptWhenAudible` take the [audio focus](https://developer.android.com/media/optimize/audio-focus) when the media plays. A `MediaElement` that takes the audio focus also reacts when it loses it:
+
+- When another app starts to play its own media, the `MediaElement` pauses, and its `CurrentState` becomes `Paused`.
+- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` is `Paused` until then.
+- When the headphones are unplugged or a Bluetooth headset disconnects, the `MediaElement` pauses, so its audio doesn't move to the speaker.
+
+Only one player has the audio focus at a time, so a `MediaElement` that takes it also pauses another `MediaElement` that has it. To play both, use `MixWithOthers` for one of them.
+
+`DuckOthers` pauses other apps instead of lowering their volume, because ExoPlayer can only take the full audio focus.
+
+### Windows
+
+With `DuckOthers`, Windows lowers the volume of other apps while the media plays, and restores it when the media pauses, stops or ends. The user chooses by how much, or not at all, on the **Communications** tab of the Windows sound settings.
+
+On a Bluetooth device, `DuckOthers` doesn't lower the volume of other apps. Windows would have to switch a Bluetooth headset to its [hands-free profile](/windows-hardware/drivers/bluetooth/bluetooth-classic-audio#selection-of-a2dp-and-hfp-endpoints), which plays only mono sound of telephone quality.
+
 ## Handle exceptions thrown while the source changes
 
 Changing the `Source` property raises events while the new source is applied: `StateChanged` (for example for `Opening`), `PropertyChanging` and `PropertyChanged` (for example of `CurrentState`, `Duration` and `Position`), and `MediaFailed` for a source that can't be applied. The code that sets `Source` is often .NET MAUI itself, from XAML or a binding, so it can't catch an exception that one of these handlers throws.
@@ -555,12 +618,13 @@ In this example, the [`Slider`](xref:Microsoft.Maui.Controls.Slider) data binds 
 > [!NOTE]
 > Setting `Volume` in code to a value below 0.0 or above 1.0 throws an `ArgumentOutOfRangeException`.
 
-For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slider) see, [.NET MAUI Slider](/dotnet/maui/user-interface/controls/slider)
+For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slider), see [.NET MAUI Slider](/dotnet/maui/user-interface/controls/slider).
 
 ## Properties
 
 |Property  |Type  |Description  |Default Value  |
 |---------|---------|---------|---------|
+| AudioInterruptionMode | `AudioInterruptionMode` | Determines whether the audio of other apps stops, plays more quietly or keeps playing. This is a bindable property. See [Share audio with other apps](#share-audio-with-other-apps). | `AudioInterruptionMode.Default` |
 | Aspect | [Aspect](xref:Microsoft.Maui.Aspect) | Determines the scaling mode for the (visual) media that is currently loaded. This is a bindable property. | `Aspect.AspectFit` |
 | CurrentState | `MediaElementState` | Indicates the current status of the control. This is a read-only, bindable property. | `MediaElementState.None` |
 | Duration | `TimeSpan` | Indicates the duration of the currently opened media. This is a read-only, bindable property. | `TimeSpan.Zero` |
@@ -615,7 +679,7 @@ You can find the source code for `MediaElement` over on the [.NET MAUI Community
 
 - [.NET MAUI Triggers](/dotnet/maui/fundamentals/triggers)
 - [.NET MAUI Slider](/dotnet/maui/user-interface/controls/slider)
-- [Android ExoPlayer: Supported media formats](https://exoplayer.dev/supported-formats.html)
+- [Android ExoPlayer: Supported media formats](https://developer.android.com/media/media3/exoplayer/supported-formats)
 - [iOS: Supported media formats](https://stackoverflow.com/a/45898816/1506387)
 - [Windows: Supported codecs](/windows/uwp/audio-video-camera/supported-codecs)
 - [.NET bindings for AndroidX Media3](https://github.com/dotnet/android-libraries)

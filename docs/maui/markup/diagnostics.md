@@ -1522,7 +1522,7 @@ new ContentPage()
 
 ### A page that Shell can't show
 
-A `ShellContent` can't show a `NavigationPage`, a `TabbedPage`, a `FlyoutPage` or a class that derives from one of them. `MCTM019` reports it in `Content` and `ContentTemplate`, also when only one branch of a `? :` or of a `switch` expression creates such a page.
+A `ShellContent` can't show a `NavigationPage`, a `TabbedPage`, a `FlyoutPage` or a class that derives from one of them. `MCTM019` reports it in `Content` and `ContentTemplate`, also when only one branch of a `? :` or of a `switch` expression creates such a page. It also reports a cast to such a type, such as `Content((NavigationPage)page)` or `Content(page as NavigationPage)`.
 
 Example that triggers it:
 
@@ -1547,7 +1547,7 @@ new ShellContent().Content(new HomePage());
 - **`Remove the 'ShellBackgroundColor' call`**: for a call on an object that isn't an `Element`.
 - **`Show the page without the NavigationPage`**: turns `new NavigationPage(new HomePage())` into `new HomePage()`.
 
-The method's name is part of the first title. There's no fix for a `TabbedPage`, a `FlyoutPage`, `ContentTemplate<NavigationPage>()` or your own class that derives from `NavigationPage`, or when a comment would be lost. **`Fix all Shell calls`** fixes all of them in a document, a project or the solution.
+The method's name is part of the first title. There's no fix for a `TabbedPage`, a `FlyoutPage`, a cast, `ContentTemplate<NavigationPage>()` or your own class that derives from `NavigationPage`, or when a comment would be lost. **`Fix all Shell calls`** fixes all of them in a document, a project or the solution.
 
 ### Change the severity of MCTM019
 

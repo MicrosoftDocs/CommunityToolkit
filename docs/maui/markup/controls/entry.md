@@ -2,7 +2,7 @@
 title: Entry in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI Entry in C# Markup, set its placeholder and keyboard, bind its text to a view model, run a command from the return key, and style it.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Entry in C# Markup
@@ -73,7 +73,7 @@ new Entry()
     .PlaceholderColor(Colors.Gray);
 ```
 
-`Placeholder` and `PlaceholderColor` also work on `Editor`, `SearchBar` and `SearchHandler`.
+`Placeholder` and `PlaceholderColor` also work on `Editor`, `SearchBar` and [`SearchHandler`](searchhandler.md).
 
 ## Keyboard and input
 

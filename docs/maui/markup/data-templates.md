@@ -2,7 +2,7 @@
 title: Data templates in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create .NET MAUI data templates and control templates in C# Markup. Show list items with a lambda, choose a template for each item, and bind inside a template.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Data templates in C# Markup
@@ -74,13 +74,16 @@ new CollectionView().ItemTemplate(rowTemplate);
 
 | Method | Controls | Binding context of what it creates |
 | ------ | -------- | ---------------------------------- |
-| `ItemTemplate` | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [layouts](layouts/bindablelayout.md), [TabbedPage](pages/tabbedpage.md#tabs-from-a-list) | The item |
+| `ItemTemplate` | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [layouts](layouts/bindablelayout.md), [TabbedPage](pages/tabbedpage.md#tabs-from-a-list), [SearchHandler](controls/searchhandler.md#search-results) | The item |
 | `EmptyViewTemplate` | `CollectionView`, `CarouselView` | The `EmptyView` |
 | `EmptyViewTemplate` | Layouts | The binding context of the layout |
 | `HeaderTemplate`, `FooterTemplate` | `CollectionView` | The `Header` or the `Footer` |
 | `GroupHeaderTemplate`, `GroupFooterTemplate` | `CollectionView` | The group |
 | `IndicatorTemplate` | [IndicatorView](controls/indicatorview.md) | The item of the indicator |
 | `ControlTemplate` | [ContentPage](pages/contentpage.md), [ContentView](controls/contentview.md) and other templated views, such as `RadioButton` | See [Control templates](#control-templates) |
+| `ContentTemplate` | `ShellContent`, see [Shell](pages/shell.md#tabs) | The binding context of the `ShellContent` |
+| `FlyoutHeaderTemplate`, `FlyoutFooterTemplate`, `FlyoutContentTemplate` | [Shell](pages/shell.md#flyout-menu) | The binding context of the `Shell` |
+| `ItemTemplate`, `MenuItemTemplate`, `ShellItemTemplate`, `ShellMenuItemTemplate` | [Shell](pages/shell.md#look-of-the-rows) and its items | The Shell item, or the `MenuItem` of `ShellContent.MenuItems` |
 
 For example, a header template reads from the object that you pass to `Header`:
 
@@ -94,7 +97,7 @@ new CollectionView()
 
 `Header`, `Footer` and `EmptyView` take what the list shows, such as a text or a view. A lambda or a template for one of them is the build error [`MCTM014`](diagnostics.md#mctm014). Use `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate` for those.
 
-A template for a list or a layout creates a view, such as a `Label` or a `Grid`. A page or a `ViewCell` is the build error `MCTM014`. A template of a `TabbedPage` creates a page, such as a `ContentPage`, and anything else is the same error.
+A template for a list, a layout or the flyout of a `Shell` creates a view, such as a `Label` or a `Grid`. A page or a `ViewCell` is the build error `MCTM014`. A template of a `TabbedPage` and `ShellContent.ContentTemplate` create a page, such as a `ContentPage`, and anything else is the same error.
 
 Controls that you [opt in](generate-markup-extensions.md) get a lambda method for each of their template properties too.
 
@@ -108,10 +111,10 @@ new CollectionView().ItemTemplate(new DataTemplate<StoryCard>());
 
 `T` needs a public constructor without parameters. Without one, .NET MAUI throws a `MissingMethodException` when it creates the view. Use a lambda then.
 
-In Shell, `ShellContent.ContentTemplate` also takes `DataTemplate<T>`. There, the constructor of the page can have parameters, which come from the services of your app:
+For a `ShellContent`, `ContentTemplate<TPage>()` creates the page without a `DataTemplate`. There, the constructor of the page can have parameters, which come from the services of your app:
 
 ```csharp
-new ShellContent { ContentTemplate = new DataTemplate<StoriesPage>() };
+new ShellContent().ContentTemplate<StoriesPage>();
 ```
 
 ## Set values on a template

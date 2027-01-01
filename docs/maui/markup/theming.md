@@ -2,7 +2,7 @@
 title: Light and dark theme in C# Markup - .NET MAUI Community Toolkit
 author: bijington
 description: Set a color for the light theme and one for the dark theme of your .NET MAUI app in C# Markup, set any other value per theme with AppThemeBinding, and use themes in styles.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Light and dark theme in C# Markup
@@ -68,13 +68,14 @@ These methods take a value for the light theme and one for the dark theme:
 | `TitleColor` | `Picker` |
 | `IndicatorColor`, `SelectedIndicatorColor` | `IndicatorView` |
 | `ForegroundColor` | `TitleBar` |
-| `BadgeColor`, `BadgeTextColor` | `ToolbarItem` |
+| `BadgeColor`, `BadgeTextColor` | `ToolbarItem`, the items of [`Shell`](pages/shell.md#badges) |
+| `FlyoutBackgroundColor`, `FlyoutBackground`, `FlyoutBackdrop` | [`Shell`](pages/shell.md#light-and-dark-theme) |
 | `BarBackgroundColor`, `BarBackground`, `BarTextColor` | `NavigationPage`, `TabbedPage` |
 | `SelectedTabColor`, `UnselectedTabColor` | `TabbedPage` |
 | `NavigationPageIconColor` | A page in a `NavigationPage` |
 | `TabbedPageBadgeColor`, `TabbedPageBadgeTextColor` | A page that is a tab of a `TabbedPage` |
 
-`Background`, `BarBackground`, `Stroke`, `Fill` and `Brush` take two brushes, such as gradients, or two colors. The other methods take two colors:
+`Background`, `BarBackground`, `FlyoutBackground`, `FlyoutBackdrop`, `Stroke`, `Fill` and `Brush` take two brushes, such as gradients, or two colors. The other methods take two colors:
 
 ```csharp
 new Entry()
@@ -89,9 +90,11 @@ new Entry()
 - Give both themes a color. With `null`, the property is `null` in that theme, and some controls then keep the color of the other theme, such as the text color of a `DatePicker` on Android and iOS.
 - When you set the same property twice, the last call wins. For example, `TextColor(Colors.Red)` after `TextColor` with two colors keeps the text red in both themes.
 
+The methods that start with `Shell`, such as `ShellBackgroundColor`, take one color. Use [`AppThemeBinding`](pages/shell.md#light-and-dark-theme) for them.
+
 Your own controls get these methods for their `Color` and `Brush` properties with [`[GenerateMarkupExtensions]`](generate-markup-extensions.md).
 
-A `SearchHandler` has no methods with two colors, because .NET MAUI currently doesn't update its colors when the theme changes ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again when [the theme changes](#choose-or-read-the-theme).
+A [`SearchHandler`](controls/searchhandler.md#light-and-dark-theme) has no methods with two colors, because .NET MAUI currently doesn't update its colors when the theme changes ([dotnet/maui#42428](https://github.com/dotnet/maui/issues/42428)). Set them again when [the theme changes](#choose-or-read-the-theme).
 
 ### Any other value
 

@@ -2,7 +2,7 @@
 title: C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build .NET MAUI pages in C#, without XAML. See a finished page, find the C# Markup method for a property, and find the page about each control, layout and topic.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # C# Markup
@@ -107,7 +107,7 @@ public partial class App : Application
 
 To set the title and size of the window, see [Window](pages/window.md).
 
-When your app uses *AppShell.xaml*, name the page there instead: `ContentTemplate="{DataTemplate local:SignInPage}"`. Then register the view model in *MauiProgram.cs* with `builder.Services.AddTransient<SignInViewModel>()`, so that the page gets it.
+When your app uses *AppShell.xaml*, name the page there instead: `ContentTemplate="{DataTemplate local:SignInPage}"`. Then register the view model in *MauiProgram.cs* with `builder.Services.AddTransient<SignInViewModel>()`, so that the page gets it. When you write your [`Shell`](pages/shell.md) in C#, name the page with `ContentTemplate<SignInPage>()`.
 
 ## Controls, layouts and pages
 
@@ -116,7 +116,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | For | Pages |
 | --- | ----- |
 | Text | [Label](controls/label.md) |
-| Text that the user types | [Entry](controls/entry.md), [Editor](controls/editor.md), [SearchBar](controls/searchbar.md) |
+| Text that the user types | [Entry](controls/entry.md), [Editor](controls/editor.md), [SearchBar](controls/searchbar.md), [SearchHandler](controls/searchhandler.md) |
 | Buttons | [Button](controls/button.md), [ImageButton](controls/imagebutton.md) |
 | Choosing a value | [Switch](controls/switch.md), [CheckBox](controls/checkbox.md), [RadioButton](controls/radiobutton.md), [Slider](controls/slider.md), [Stepper](controls/stepper.md), [Picker](controls/picker.md), [DatePicker](controls/datepicker.md), [TimePicker](controls/timepicker.md) |
 | Lists | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [IndicatorView](controls/indicatorview.md), [BindableLayout](layouts/bindablelayout.md) |
@@ -129,6 +129,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
 | Layouts | [Grid](layouts/grid.md), [VerticalStackLayout](layouts/verticalstacklayout.md), [HorizontalStackLayout](layouts/horizontalstacklayout.md), [StackLayout](layouts/stacklayout.md), [FlexLayout](layouts/flexlayout.md), [AbsoluteLayout](layouts/absolutelayout.md) |
 | Pages | [ContentPage](pages/contentpage.md), [NavigationPage](pages/navigationpage.md), [TabbedPage](pages/tabbedpage.md), [FlyoutPage](pages/flyoutpage.md) |
+| Shell apps | [Shell](pages/shell.md), [Shell navigation](pages/shell-navigation.md), [SearchHandler](controls/searchhandler.md) |
 | The window, its bars and menus | [Window](pages/window.md), [TitleBar](controls/titlebar.md), [Toolbar](pages/toolbar.md), [Menus](pages/menus.md) |
 | Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md), [Generate methods for any control](generate-markup-extensions.md) |
 
@@ -202,6 +203,32 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Menu and detail page of a `FlyoutPage` | `Flyout`, `Detail` | `Flyout`, `Detail` | [FlyoutPage](pages/flyoutpage.md#flyout-and-detail) |
 | Open the menu, and where it shows | `IsPresented`, `IsGestureEnabled`, `FlyoutLayoutBehavior` | `IsPresented`, `IsGestureEnabled`, `FlyoutLayoutBehavior` | [FlyoutPage](pages/flyoutpage.md#open-and-close) |
 
+### Shell apps
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Tabs and flyout entries | `Items`, `CurrentItem` | `Items`, `CurrentItem` | [Shell](pages/shell.md#tabs) |
+| Page of a tab | `Content`, `ContentTemplate` | `Content`, `ContentTemplate` | [Shell](pages/shell.md#tabs) |
+| Title and icons of a tab | `Title`, `Icon`, `FlyoutIcon` | `Title`, `Icon`, `FlyoutIcon` | [Shell](pages/shell.md#tabs) |
+| Badge of a tab | `BadgeText`, `BadgeColor`, `BadgeTextColor` | `BadgeText`, `BadgeColor`, `BadgeTextColor` | [Shell](pages/shell.md#badges) |
+| Hide or disable a tab or entry | `IsVisible`, `IsEnabled`, `FlyoutItemIsVisible`, `Shell.FlyoutItemIsVisible` | `IsVisible`, `IsEnabled`, `FlyoutItemIsVisible`, `ShellFlyoutItemIsVisible` | [Shell](pages/shell.md#disable-or-hide) |
+| The flyout menu | `FlyoutBehavior`, `FlyoutIsPresented`, `FlyoutDisplayOptions`, `FlyoutIcon`, `FlyoutWidth`, `FlyoutHeight`, `Shell.FlyoutBehavior`, `Shell.FlyoutWidth`, `Shell.FlyoutHeight` | `FlyoutBehavior`, `FlyoutIsPresented`, `FlyoutDisplayOptions`, `FlyoutIcon`, `FlyoutWidth`, `FlyoutHeight`, `ShellFlyoutBehavior`, `ShellFlyoutWidth`, `ShellFlyoutHeight` | [Shell](pages/shell.md#flyout-menu) |
+| Header, footer and content of the flyout | `FlyoutHeader`, `FlyoutFooter`, `FlyoutContent`, their templates, `FlyoutHeaderBehavior`, `FlyoutVerticalScrollMode` | `FlyoutHeader`, `FlyoutFooter`, `FlyoutContent`, `FlyoutHeaderTemplate`, `FlyoutFooterTemplate`, `FlyoutContentTemplate`, `FlyoutHeaderBehavior`, `FlyoutVerticalScrollMode` | [Shell](pages/shell.md#flyout-menu) |
+| Rows of the flyout | `ItemTemplate`, `MenuItemTemplate`, `Shell.ItemTemplate`, `Shell.MenuItemTemplate` | `ItemTemplate`, `MenuItemTemplate`, `ShellItemTemplate`, `ShellMenuItemTemplate` | [Shell](pages/shell.md#look-of-the-rows) |
+| Menu items below a flyout entry | `MenuItems` | `MenuItems` | [Shell](pages/shell.md#flyout-menu) |
+| Colors of the flyout | `FlyoutBackgroundColor`, `FlyoutBackground`, `FlyoutBackgroundImage`, `FlyoutBackgroundImageAspect`, `FlyoutBackdrop`, `Shell.FlyoutBackdrop` | `FlyoutBackgroundColor`, `FlyoutBackground`, `FlyoutBackgroundImage`, `FlyoutBackgroundImageAspect`, `FlyoutBackdrop`, `ShellFlyoutBackdrop` | [Shell](pages/shell.md#colors) |
+| Colors of the navigation bar and tab bar | `Shell.BackgroundColor`, `Shell.ForegroundColor`, `Shell.TitleColor`, `Shell.TabBarBackgroundColor` and others | `ShellBackgroundColor`, `ShellBackground`, `ShellForegroundColor`, `ShellTitleColor`, `ShellUnselectedColor`, `ShellDisabledColor`, `ShellTabBarBackgroundColor`, `ShellTabBarForegroundColor`, `ShellTabBarTitleColor`, `ShellTabBarUnselectedColor`, `ShellTabBarDisabledColor` | [Shell](pages/shell.md#colors) |
+| Title view, and show or hide the bars | `Shell.TitleView`, `Shell.NavBarIsVisible`, `Shell.NavBarHasShadow`, `Shell.NavBarVisibilityAnimationEnabled`, `Shell.TabBarIsVisible` | `ShellTitleView`, `ShellNavBarIsVisible`, `ShellNavBarHasShadow`, `ShellNavBarVisibilityAnimationEnabled`, `ShellTabBarIsVisible` | [Shell](pages/shell.md#navigation-bar) |
+| Routes | `Route`, `Routing.RegisterRoute` | `Route`, `RegisterRoute` | [Shell navigation](pages/shell-navigation.md#routes) |
+| Parameters for a page | `QueryString`, `QueryParameters`, `Name`, `Value` | `QueryString`, `QueryParameter`, `QueryParameters`, `Name`, `Value` | [Shell navigation](pages/shell-navigation.md#parameters) |
+| Back button | `Shell.BackButtonBehavior`, `IconOverride`, `TextOverride`, `AccessibilityLabel`, `IsVisible`, `IsEnabled`, `Command`, `CommandParameter` | `ShellBackButtonBehavior`, `IconOverride`, `TextOverride`, `AccessibilityLabel`, `IsVisible`, `IsEnabled`, `Command`, `CommandParameter`, `BindCommand` | [Shell navigation](pages/shell-navigation.md#back-button) |
+| Modal page | `Shell.PresentationMode` | `ShellPresentationMode` | [Shell navigation](pages/shell-navigation.md#modal-pages) |
+| Search box of a page | `Shell.SearchHandler`, `IsSearchEnabled`, `SearchBoxVisibility` | `ShellSearchHandler`, `IsSearchEnabled`, `SearchBoxVisibility` | [SearchHandler](controls/searchhandler.md#on-a-page) |
+| Command of a search box | `Command`, `CommandParameter` | `Command`, `CommandParameter`, `BindCommand` | [SearchHandler](controls/searchhandler.md#commands) |
+| Search results | `Query`, `ItemsSource`, `ItemTemplate`, `ShowsResults` | `Query`, `ItemsSource`, `ItemTemplate`, `ShowsResults`, `OnQueryChanged` | [SearchHandler](controls/searchhandler.md#search-results) |
+| Icons and extra button of a search box | `QueryIcon`, `ClearIcon`, `ClearPlaceholderIcon`, `ClearPlaceholderCommand`, `ClearPlaceholderCommandParameter`, `ClearPlaceholderEnabled` | `QueryIcon`, `ClearIcon`, `ClearPlaceholderIcon`, `ClearPlaceholderCommand`, `ClearPlaceholderCommandParameter`, `ClearPlaceholderEnabled` | [SearchHandler](controls/searchhandler.md#icons-and-extra-button) |
+| Names of the icons for Android's screen reader | `QueryIconName`, `QueryIconHelpText`, `ClearIconName`, `ClearIconHelpText`, `ClearPlaceholderName`, `ClearPlaceholderHelpText` | The same names | [SearchHandler](controls/searchhandler.md#accessibility-and-ui-tests) |
+
 ### Window, title bar and app theme
 
 | To set | .NET MAUI property | In C# Markup | Page |
@@ -255,13 +282,13 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Vertical text alignment | `VerticalTextAlignment` | `TextTop`, `TextCenterVertical`, `TextBottom`, `VerticalTextAlignment` | [Text and fonts](text-and-fonts.md) |
 | Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
 | Text with several styles | `FormattedText`, `FormattedString.Spans` | `FormattedText`, `AddSpans`, `Spans` | [Label](controls/label.md#formattedtext) |
-| Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md) |
+| Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md), [SearchHandler](controls/searchhandler.md#placeholder-and-input) |
 
 ### Text input
 
 | To set | .NET MAUI property | In C# Markup | Page |
 | ------ | ------------------ | ------------ | ---- |
-| On-screen keyboard | `Keyboard` | `Keyboard` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
+| On-screen keyboard | `Keyboard` | `Keyboard` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input), [SearchHandler](controls/searchhandler.md#placeholder-and-input) |
 | Spell check and suggestions | `IsSpellCheckEnabled`, `IsTextPredictionEnabled` | `IsSpellCheckEnabled`, `IsTextPredictionEnabled` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
 | Longest text, and read-only text | `MaxLength`, `IsReadOnly` | `MaxLength`, `IsReadOnly` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
 | Cursor and selection | `CursorPosition`, `SelectionLength` | `CursorPosition`, `SelectionLength` | [Entry](controls/entry.md#properties), [Editor](controls/editor.md#properties), [SearchBar](controls/searchbar.md#properties) |
@@ -270,7 +297,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Editor that grows with its text | `AutoSize` | `AutoSize` | [Editor](controls/editor.md#lines-and-height) |
 | Command of an entry or editor | `ReturnCommand`, `ReturnCommandParameter` | `ReturnCommand`, `ReturnCommandParameter`, `BindCommand` | [Entry](controls/entry.md#commands), [Editor](controls/editor.md#commands) |
 | Command of a search bar | `SearchCommand`, `SearchCommandParameter` | `SearchCommand`, `SearchCommandParameter`, `BindCommand` | [SearchBar](controls/searchbar.md#commands) |
-| Search icon and cancel button colors | `SearchIconColor`, `CancelButtonColor` | `SearchIconColor`, `CancelButtonColor` | [SearchBar](controls/searchbar.md#colors) |
+| Search icon and cancel button colors | `SearchIconColor`, `CancelButtonColor` | `SearchIconColor`, `CancelButtonColor` | [SearchBar](controls/searchbar.md#colors), [SearchHandler](controls/searchhandler.md#colors) |
 
 ### Colors and look
 

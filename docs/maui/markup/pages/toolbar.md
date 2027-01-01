@@ -2,7 +2,7 @@
 title: Toolbar in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Add toolbar buttons to a .NET MAUI page in C# Markup with ToolbarItem, give them icons, badges and commands, and move items to the overflow menu.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Toolbar in C# Markup
@@ -73,7 +73,7 @@ class GroceriesViewModel
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
-The toolbar shows when the page is in a [`NavigationPage`](navigationpage.md), such as `new NavigationPage(new GroceriesPage(viewModel))`, or in `Shell`.
+The toolbar shows when the page is in a [`NavigationPage`](navigationpage.md), such as `new NavigationPage(new GroceriesPage(viewModel))`, or in [`Shell`](shell.md).
 
 | What | Android | iOS | Mac Catalyst | Windows |
 | ---- | ------- | --- | ------------ | ------- |

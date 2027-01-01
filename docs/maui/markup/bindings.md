@@ -365,7 +365,7 @@ new Image()
 
 ### Binding mode
 
-`mode` says in which direction the values of a `Bind` go. `BindTwoWay` has no `mode`: it always goes in both directions. The default depends on the property of the control: `TwoWay` for the [properties that the user changes](#two-way-binding), and `OneWay` for almost all others.
+`mode` says in which direction the values of a `Bind` go. `BindTwoWay` has no `mode`: it always goes in both directions. The default depends on the property of the control: `TwoWay` for the [properties that the user changes](#two-way-binding), and `OneWay` for almost all others. Many properties of [`Shell`](pages/shell.md#bindings), `BackButtonBehavior` and `SearchHandler` are `OneTime` by default.
 
 | `mode` | The value goes |
 | ------ | -------------- |
@@ -633,7 +633,7 @@ The type isn't checked in these cases:
 - The binding has a `source`.
 - The binding is on `BindableObject.BindingContextProperty`.
 - A page has no view model of its own yet, and gets the one of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
-- The object gets the binding context of its owner but has no parent element, such as the `SearchHandler` of a page, the row definitions of a `Grid`, or a `Brush`.
+- The object gets the binding context of its owner but has no parent element, such as the [`SearchHandler`](controls/searchhandler.md#bindings) of a page, the row definitions of a `Grid`, or a `Brush`.
 - On Windows, a new `ListView` cell before it gets its item, and the header or footer template of a `CollectionView` before `Header` or `Footer` is set.
 
 ## Examples

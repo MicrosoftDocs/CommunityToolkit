@@ -2,7 +2,7 @@
 title: Menus in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Add a menu bar, submenus, keyboard shortcuts and right-click context menus to a .NET MAUI app in C# Markup, on Windows and Mac Catalyst.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Menus in C# Markup
@@ -68,7 +68,7 @@ Each method returns the object that you call it on, so you can chain them. [Prop
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
-The menu bar shows when the page is in a [`NavigationPage`](navigationpage.md), such as `new NavigationPage(new NotesPage(viewModel))`, or in `Shell`. On a Mac, it's the menu bar at the top of the screen. Menus are for desktop only:
+The menu bar shows when the page is in a [`NavigationPage`](navigationpage.md), such as `new NavigationPage(new NotesPage(viewModel))`, or in [`Shell`](shell.md). On a Mac, it's the menu bar at the top of the screen. Menus are for desktop only:
 
 | What | Android | iPhone | Mac Catalyst | Windows |
 | ---- | ------- | ------ | ------------ | ------- |

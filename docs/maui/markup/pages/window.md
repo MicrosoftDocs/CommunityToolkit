@@ -2,7 +2,7 @@
 title: Window in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Set the title, size and position of a .NET MAUI Window in C# Markup, limit how small or large it gets, center it on the screen and set the status bar theme.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Window in C# Markup
@@ -41,7 +41,7 @@ class NotesPage : ContentPage
 
 ![A window on Windows with the title Notes, which shows the heading Today and three short notes](../../images/markup/window-notes.png)
 
-`CreateWindow` is in *App.xaml.cs* of the app template. If your app uses Shell, pass `new AppShell()` instead of the page.
+`CreateWindow` is in *App.xaml.cs* of the app template. If your app uses [Shell](shell.md), pass `new AppShell()` instead of the page.
 
 Each method returns the [`Window`](xref:Microsoft.Maui.Controls.Window), so you can chain them. Properties without a method, such as `Style`, go in the braces after `new Window(page)`. [Properties](#properties) lists the methods.
 

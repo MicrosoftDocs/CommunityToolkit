@@ -119,7 +119,7 @@ new SearchBar()
         parameterSource: Relative.Self);
 ```
 
-The methods of C# Markup take `Relative.Self` on every bindable object, including a `SearchHandler` and a behavior. The `SetBinding` method of .NET MAUI throws an `InvalidOperationException` there.
+The methods of C# Markup take `Relative.Self` on every bindable object, including a [`SearchHandler`](controls/searchhandler.md) and a behavior. The `SetBinding` method of .NET MAUI throws an `InvalidOperationException` there.
 
 In `BindTapGesture` and `BindSwipeGesture`, the bound object is the gesture recognizer. To read the view that has the gesture, use [`Relative.Ancestor`](gestures.md#read-from-another-object).
 

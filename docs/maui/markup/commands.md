@@ -2,7 +2,7 @@
 title: Commands in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Run a command of your view model from a .NET MAUI button, menu item, list, entry or any other view with BindCommand and Bind in C# Markup, and pass it a parameter.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Commands in C# Markup
@@ -198,8 +198,8 @@ class OrderHistoryPage : ContentPage
 | [`Editor`](controls/editor.md) | leaves the editor, so that it loses focus. The return key only starts a new line. |
 | [`SearchBar`](controls/searchbar.md) | starts the search |
 | `TapGestureRecognizer`, `SwipeGestureRecognizer`, `LongPressGestureRecognizer` | taps, swipes or presses long, see [Gestures](gestures.md) |
-| `SearchHandler` of a [Shell page](/dotnet/maui/fundamentals/shell/search) | starts the search |
-| `BackButtonBehavior` of a [Shell page](/dotnet/maui/fundamentals/shell/navigation#back-button-behavior) | presses the back button |
+| [`SearchHandler`](controls/searchhandler.md#commands) of a Shell page | starts the search, or picks a result |
+| `BackButtonBehavior` of a [Shell page](pages/shell-navigation.md#back-button) | presses the back button |
 
 On iOS, a tap on the **Done** button above the keyboard currently runs the command of an `Editor` twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)).
 
@@ -272,7 +272,7 @@ class OrderListPage : ContentPage
 
 ## Command on a Button or ImageButton
 
-When you already hold the command, for example from the view model that the page gets in its constructor, set it with `Command`. A [`Button`](controls/button.md) and an [`ImageButton`](controls/imagebutton.md) have this method. Add a second value to pass a parameter:
+When you already hold the command, for example from the view model that the page gets in its constructor, set it with `Command`. A [`Button`](controls/button.md) and an [`ImageButton`](controls/imagebutton.md) have this method, and so do the [`SearchHandler`](controls/searchhandler.md#commands) and the [`BackButtonBehavior`](pages/shell-navigation.md#commands) of a Shell page. Add a second value to pass a parameter:
 
 ```csharp
 class PrintPage : ContentPage

@@ -2,7 +2,7 @@
 title: Picker in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI Picker in C# Markup, fill it with items from a view model, show a property of each item, bind the selected item, and set its look.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # Picker in C# Markup
@@ -129,7 +129,7 @@ class SizeChoicePage : ContentPage
 }
 ```
 
-`IsOpen(true)` in the chain of the picker opens the list when the page appears. On Mac Catalyst, `IsOpen(false)` currently doesn't close the list, and a later `IsOpen(true)` opens a second one on top of it.
+`IsOpen(true)` in the chain of the picker opens the list when the page appears. On Mac Catalyst, `IsOpen(false)` currently doesn't close the list, and a later `IsOpen(true)` opens a second one on top of it. The build warns about `IsOpen(false)` with [`MCTM022`](../diagnostics.md#mctm022).
 
 ## Bindings
 

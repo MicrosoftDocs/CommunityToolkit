@@ -2,7 +2,7 @@
 title: DatePicker in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI DatePicker in C# Markup, limit the dates the user can choose, format the date, bind it to a view model, and set its look.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # DatePicker in C# Markup
@@ -126,12 +126,18 @@ class ArrivalPage : ContentPage
 
             new Button()
                 .Text("Choose a date")
-                .OnClicked(() => arrivalDatePicker.IsOpen(true)));
+                .OnClicked(() =>
+                {
+                    if (!OperatingSystem.IsMacCatalyst())
+                    {
+                        arrivalDatePicker.IsOpen(true);
+                    }
+                }));
     }
 }
 ```
 
-`IsOpen(true)` in the chain of the date picker opens the calendar when the page appears. On Mac Catalyst, `IsOpen` currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+`IsOpen(true)` in the chain of the date picker opens the calendar when the page appears. On Mac Catalyst, `IsOpen` currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). The build warns about such a call with [`MCTM022`](../diagnostics.md#mctm022). Hide such a button there.
 
 ## Bindings
 

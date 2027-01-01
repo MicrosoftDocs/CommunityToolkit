@@ -2,7 +2,7 @@
 title: FlyoutPage in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build a .NET MAUI FlyoutPage in C# Markup with a menu that changes the detail page and closes itself, choose its layout, and keep its open state in your view model.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # FlyoutPage in C# Markup
@@ -46,7 +46,7 @@ class MailFlyout : FlyoutPage
 
 ![An open menu on Android with the buttons Inbox, Archive and Settings, which covers most of the dimmed page behind it](../../images/markup/flyoutpage-menu.png)
 
-A `FlyoutPage` can't be inside `Shell`, which has a [flyout of its own](/dotnet/maui/fundamentals/shell/flyout). Give the page to the window, in *App.xaml.cs*:
+A `FlyoutPage` can't be inside `Shell`, which has a [flyout of its own](shell.md#flyout-menu). Give the page to the window, in *App.xaml.cs*:
 
 ```csharp
 public partial class App : Application
@@ -198,3 +198,4 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 - [FlyoutPage in .NET MAUI](/dotnet/maui/user-interface/pages/flyoutpage)
 - [NavigationPage in C# Markup](navigationpage.md)
 - [TabbedPage in C# Markup](tabbedpage.md)
+- [Shell in C# Markup](shell.md)

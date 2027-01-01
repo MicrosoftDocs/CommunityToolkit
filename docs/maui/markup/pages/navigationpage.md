@@ -54,7 +54,7 @@ class TripPage : ContentPage
 
 ![A page with the white title My trips in a dark blue navigation bar, and below it the heading Coming up and the buttons Lisbon and Kyoto](../../images/markup/navigationpage-trips.png)
 
-`CreateWindow` is in *App.xaml.cs* of the app template. There it creates `AppShell`, which has its own navigation. A `NavigationPage` takes its place.
+`CreateWindow` is in *App.xaml.cs* of the app template. There it creates `AppShell`, a [`Shell`](shell.md), which has its own navigation. A `NavigationPage` takes its place.
 
 Each method returns the page that you call it on, so you can chain them. In your own page class, write `this.` in front of a call on the page itself, such as `this.Title(...)`. [Properties](#properties) lists the methods.
 
@@ -94,7 +94,7 @@ class TermsPage : ContentPage
 
 ## Title view and icon
 
-The bar shows the `Title` of the page that is open. The methods that start with `NavigationPage` change the bar for one page. Call them on a page inside the `NavigationPage`. They don't affect the pages of `Shell`, which has its own properties for its bar.
+The bar shows the `Title` of the page that is open. The methods that start with `NavigationPage` change the bar for one page. Call them on a page inside the `NavigationPage`. They don't affect the pages of `Shell`, which has [methods of its own](shell.md#navigation-bar) for its bar.
 
 `NavigationPageTitleView` shows a view in place of the title, and `null` brings the title back. The view gets the binding context of the page:
 
@@ -308,4 +308,5 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 - [NavigationPage in .NET MAUI](/dotnet/maui/user-interface/pages/navigationpage)
 - [ContentPage in C# Markup](contentpage.md)
 - [TabbedPage in C# Markup](tabbedpage.md)
+- [Shell navigation in C# Markup](shell-navigation.md)
 - [FlyoutPage in C# Markup](flyoutpage.md)

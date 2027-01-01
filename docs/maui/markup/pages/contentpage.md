@@ -2,7 +2,7 @@
 title: ContentPage in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build a .NET MAUI ContentPage in C# Markup with a title, padding, toolbar buttons and scrolling content, bind it to a view model and react when it appears.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # ContentPage in C# Markup
@@ -52,7 +52,7 @@ Each method returns the page or view that you call it on, so you can chain them.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
-The title and the toolbar show when the page is in a [`NavigationPage`](navigationpage.md) or in `Shell`. When the page is a tab of a [`TabbedPage`](tabbedpage.md), `Title` and `IconImageSource` label the tab:
+The title and the toolbar show when the page is in a [`NavigationPage`](navigationpage.md) or in [`Shell`](shell.md). When the page is a tab of a [`TabbedPage`](tabbedpage.md), `Title` and `IconImageSource` label the tab:
 
 ```csharp
 new ContentPage()
@@ -137,12 +137,12 @@ class StartPage : ContentPage
         this.NavigationPageHasNavigationBar(false);
 
         // The page is in Shell
-        Shell.SetNavBarIsVisible(this, false);
+        this.ShellNavBarIsVisible(false);
     }
 }
 ```
 
-For the colors of the bar, a view in place of the title and the back button, see [NavigationPage](navigationpage.md).
+For the colors of the bar, a view in place of the title and the back button, see [NavigationPage](navigationpage.md). In `Shell`, see [Shell](shell.md#navigation-bar).
 
 ## Keyboard and safe area
 
@@ -376,7 +376,7 @@ new ContentPage()
 | `Title` | `string` | `Title("Profile")` |
 | `ToolbarItems` | `IList<ToolbarItem>` | `ToolbarItems(new ToolbarItem().Text("Save"))`, see [Toolbar](toolbar.md) |
 
-A page in a `NavigationPage` or a `TabbedPage` also has methods for the bar and for its tab, see [NavigationPage](navigationpage.md#properties) and [TabbedPage](tabbedpage.md#badges).
+A page in a `NavigationPage` or a `TabbedPage` also has methods for the bar and for its tab, see [NavigationPage](navigationpage.md#properties) and [TabbedPage](tabbedpage.md#badges). In a `Shell` app, a page takes the methods that start with `Shell`, see [Shell](shell.md#properties).
 
 ## Examples
 
@@ -392,5 +392,6 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 - [NavigationPage in C# Markup](navigationpage.md)
 - [TabbedPage in C# Markup](tabbedpage.md)
 - [FlyoutPage in C# Markup](flyoutpage.md)
+- [Shell in C# Markup](shell.md)
 - [Size, margin and position in C# Markup](../size-and-position.md)
 - [VerticalStackLayout in C# Markup](../layouts/verticalstacklayout.md)

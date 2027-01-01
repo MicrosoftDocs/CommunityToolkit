@@ -51,7 +51,7 @@ class MailViewModel
 
 ![The Inbox page with two messages on an iPhone, and at the bottom the tabs Inbox with the badge 2, Favorites and Shared](../../images/markup/tabbedpage-mail.png)
 
-A `TabbedPage` can't be inside `Shell`, which has [tabs of its own](/dotnet/maui/fundamentals/shell/tabs). Give the page to the window, in *App.xaml.cs*:
+A `TabbedPage` can't be inside `Shell`, which has [tabs of its own](shell.md#tabs). Give the page to the window, in *App.xaml.cs*:
 
 ```csharp
 public partial class App : Application
@@ -265,5 +265,6 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 
 - [TabbedPage in .NET MAUI](/dotnet/maui/user-interface/pages/tabbedpage)
 - [NavigationPage in C# Markup](navigationpage.md)
+- [Shell in C# Markup](shell.md)
 - [FlyoutPage in C# Markup](flyoutpage.md)
 - [Data templates in C# Markup](../data-templates.md)

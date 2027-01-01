@@ -2,7 +2,7 @@
 title: TimePicker in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI TimePicker in C# Markup, format the time, bind it to a view model, react when the time changes, and set its look and position.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # TimePicker in C# Markup
@@ -100,7 +100,13 @@ class WakeUpPage : ContentPage
 
             new Button()
                 .Text("Choose a time")
-                .OnClicked(() => wakeUpTimePicker.IsOpen(true)));
+                .OnClicked(() =>
+                {
+                    if (!OperatingSystem.IsMacCatalyst())
+                    {
+                        wakeUpTimePicker.IsOpen(true);
+                    }
+                }));
     }
 }
 ```
@@ -113,7 +119,7 @@ On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](htt
 - `IsOpen(false)` raises `Closed`, but doesn't close an open clock.
 - `Opened` and `Closed` aren't raised when the user opens or closes the clock.
 
-On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). The build warns about such a call with [`MCTM022`](../diagnostics.md#mctm022). Hide such a button there.
 
 ## Bindings
 

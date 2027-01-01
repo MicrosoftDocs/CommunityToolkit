@@ -30,7 +30,10 @@ On this page, a *typed binding* is a `Bind`, `BindTwoWay`, `BindCommand`, `BindT
 | [`MCTM016`](#mctm016) | Warning | A lambda that chooses the template of each item creates a new template each time. | Keep the templates in fields, or use `TemplateSelector<TItem>`. | Yes, for some cases |
 | [`MCTM017`](#mctm017) | Error | A style is for another control, such as a `Style<Label>` on a `Span`. | Use a style for this control. | Yes, for most styles |
 | [`MCTM018`](#mctm018) | Error | A C# Markup method gets `null` where it doesn't allow it, such as `ItemTemplate(null)` on a `TabbedPage`. | Pass a value, or remove the call. | Yes, for some cases |
+| [`MCTM019`](#mctm019) | Error | A call for `Shell` that makes .NET MAUI crash. | Set it where it works, or show a `ContentPage`. | Yes, for some cases |
+| [`MCTM020`](#mctm020) | Warning | A `Shell` setting that .NET MAUI ignores on that object, on some or all platforms. | Set it where it works, or limit the call to those platforms. | Yes, for some cases |
 | [`MCTM021`](#mctm021) | Error | `StaticResource` reads a resource of a type that doesn't fit. | Use a resource of the right type, or read this one as its own type. | Yes, for some cases |
+| [`MCTM022`](#mctm022) | Warning | An `IsOpen` call that does nothing on Mac Catalyst. | Limit the call to the other platforms. | Yes, for some cases |
 | [`MCTM023`](#mctm023) | Error | A menu gets an item that .NET MAUI can't show. | Use a `MenuFlyoutItem`. | Yes, for most code |
 
 ## MCTM001
@@ -1482,6 +1485,183 @@ The method's name is part of the first two titles. There's no fix when the metho
 dotnet_diagnostic.MCTM018.severity = warning
 ```
 
+## MCTM019
+
+**Shell call that makes .NET MAUI crash** (Error, category `Usage`)
+
+Messages:
+
+- `'{0}' on '{1}' throws an InvalidCastException. Set it on {2}.`
+- `Shell can't show a '{0}': it throws a NotSupportedException when the page opens. Use a ContentPage, because Shell has its own navigation, tabs and flyout.`
+
+In the first message, `{0}` is the method, `{1}` is the type of the object, and `{2}` is where the method works. In the second one, `{0}` is the type of the page.
+
+The compiler accepts these calls, but .NET MAUI throws an exception on every platform. `MCTM019` reports two mistakes, for [Shell](pages/shell.md) apps.
+
+### A setting on an object that can't hold it
+
+Some `Shell...` methods throw on an object that isn't an `Element`, such as a `SearchHandler` or a `BackButtonBehavior`: `ShellBackground`, `ShellBackgroundColor`, `ShellForegroundColor`, `ShellTitleColor`, `ShellUnselectedColor`, `ShellDisabledColor`, `ShellFlyoutBehavior`, `ShellFlyoutBackdrop`, `ShellFlyoutWidth`, `ShellFlyoutHeight` and the `ShellTabBar...Color` methods.
+
+Example that triggers it:
+
+```csharp
+using CommunityToolkit.Maui.Markup;
+
+new SearchHandler()
+    .Placeholder("Search")
+    .ShellBackgroundColor(Colors.Navy);
+```
+
+How to fix it, by setting it on the page. To color the [search box](controls/searchhandler.md) itself, call `BackgroundColor`:
+
+```csharp
+new ContentPage()
+    .ShellBackgroundColor(Colors.Navy)
+    .ShellSearchHandler(new SearchHandler().Placeholder("Search"));
+```
+
+### A page that Shell can't show
+
+A `ShellContent` can't show a `NavigationPage`, a `TabbedPage`, a `FlyoutPage` or a class that derives from one of them. `MCTM019` reports it in `Content` and `ContentTemplate`.
+
+Example that triggers it:
+
+```csharp
+new ShellContent().Content(new NavigationPage(new HomePage()));
+```
+
+How to fix it:
+
+```csharp
+new ShellContent().Content(new HomePage());
+```
+
+### What MCTM019 does not report
+
+- .NET MAUI's own methods, such as `Shell.SetBackgroundColor`, and values from a `Style`, a binding or XAML.
+- A page whose type the code doesn't show, such as a variable declared as `Page`, or a template from a field or a method.
+- A `null`, `default` or `-1` that you pass to a `Shell...` method.
+
+### Code fixes for MCTM019
+
+- **`Remove the 'ShellBackgroundColor' call`**: for a call on an object that isn't an `Element`.
+- **`Show the page without the NavigationPage`**: turns `new NavigationPage(new HomePage())` into `new HomePage()`.
+
+The method's name is part of the first title. There's no fix for a `TabbedPage`, a `FlyoutPage`, `ContentTemplate<NavigationPage>()` or your own class that derives from `NavigationPage`, or when a comment would be lost. **`Fix all Shell calls`** fixes all of them in a document, a project or the solution.
+
+### Change the severity of MCTM019
+
+`MCTM019` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM019.severity = warning
+```
+
+## MCTM020
+
+**Shell setting that .NET MAUI ignores** (Warning, category `Usage`)
+
+Message: `'{0}' on '{1}' is ignored on {2}. Set it on {3}{4}.`
+
+`{0}` is the method, `{1}` is the type of the object, `{2}` the platforms that ignore it, and `{3}` where it works. `{4}` is empty, or names the check that limits the call, as here:
+
+`'ShellFlyoutWidth' on 'FlyoutItem' is ignored on Android and Windows. Set it on the Shell, or limit the call with OperatingSystem.IsIOS().`
+
+.NET MAUI reads each setting of a [Shell](pages/shell.md) app only from some objects, and some of them only on some platforms. A build reports what its own platform ignores. The build of a `net11.0` library reports what any platform ignores.
+
+Example that triggers it:
+
+```csharp
+new Shell().Items(new FlyoutItem().Title("Home").ShellFlyoutWidth(300));
+```
+
+How to fix it, by setting the width on the `Shell`, for every item:
+
+```csharp
+new Shell()
+    .FlyoutWidth(300)
+    .Items(new FlyoutItem().Title("Home"));
+```
+
+A page's tab bar colors do nothing either:
+
+```csharp
+new ShellContent().Content(new HomePage().ShellTabBarTitleColor(Colors.Red));
+```
+
+How to fix it, by setting the color on the page's `ShellContent`:
+
+```csharp
+new ShellContent()
+    .ShellTabBarTitleColor(Colors.Red)
+    .Content(new HomePage());
+```
+
+### Where to set each one
+
+| Methods | .NET MAUI reads them from |
+| ------- | ------------------------- |
+| `ShellBackground`, `ShellBackgroundColor`, `ShellForegroundColor`, `ShellTitleColor`, `ShellUnselectedColor`, `ShellFlyoutBehavior`, `ShellTitleView`, `ShellTabBarIsVisible`, `ShellNavBarIsVisible`, `ShellNavBarHasShadow`, `ShellNavBarVisibilityAnimationEnabled` | A page, `ShellContent`, `Tab`, `FlyoutItem`, `TabBar` or `Shell` |
+| `ShellTabBarBackgroundColor`, `ShellTabBarForegroundColor`, `ShellTabBarTitleColor`, `ShellTabBarUnselectedColor`, `ShellTabBarDisabledColor`, `ShellDisabledColor` | `ShellContent`, `Tab`, `FlyoutItem`, `TabBar` or `Shell`, not a page |
+| `ShellFlyoutBackdrop` | `Shell`. Also `FlyoutItem` and `TabBar` on Android, iOS and Mac Catalyst. |
+| `ShellFlyoutWidth` | `Shell`. Also `FlyoutItem` and `TabBar` on iOS and Mac Catalyst. |
+| `ShellFlyoutHeight` | `Shell`. Also `FlyoutItem` and `TabBar` on iOS, Mac Catalyst and Windows. |
+| `ShellSearchHandler` | A page. Also `ShellContent`, `Tab`, `FlyoutItem` and `TabBar` on Windows. |
+| `ShellBackButtonBehavior` | A page or `Shell` |
+| `ShellPresentationMode` | A page that `Shell` opens |
+| `ShellFlyoutItemIsVisible` | `ShellContent`, `Tab`, `FlyoutItem`, `TabBar` or `MenuItem` |
+| `ShellItemTemplate` | `Shell`, `ShellContent`, `Tab` or `FlyoutItem` |
+| `ShellMenuItemTemplate` | `Shell`, `ShellContent` or `MenuItem` |
+
+A view, such as a `Grid` or a `Label`, has none of these settings.
+
+### Limit a call to some platforms
+
+`MCTM020` and [`MCTM022`](#mctm022) accept a call that only runs where it works:
+
+```csharp
+var item = new FlyoutItem();
+
+if (OperatingSystem.IsIOS())
+{
+    item.ShellFlyoutWidth(300);
+}
+```
+
+Of the checks that run in the app, only `OperatingSystem.IsAndroid()`, `IsIOS()`, `IsMacCatalyst()`, `IsWindows()` and their `...VersionAtLeast` forms count, in `if`, `else`, an early `return`, `? :`, `&&`, `||` and `!`. `IsIOS()` is also true on Mac Catalyst. For iOS alone, write `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()`.
+
+In an app, `#if` works too, such as `#if IOS || MACCATALYST`, because each build checks only the code for its own platform.
+
+`DeviceInfo.Platform`, a `bool` field, a method of your own, `[SupportedOSPlatform]` and C# Markup's `OnPlatform` don't count.
+
+### What MCTM020 does not report
+
+- A `null`, `default` or `-1`. The value of the next object then counts, as without the call.
+- An object whose type can be one that works, such as a variable declared as `Page`, which can hold a `Shell`.
+- A setting that a platform never has, such as `ShellNavBarHasShadow` on Windows.
+- .NET MAUI's own methods, such as `Shell.SetTitleColor`, and values from a `Style`, a binding or XAML.
+
+### Code fixes for MCTM020
+
+The method's name is part of each title:
+
+- **`Set 'FlyoutWidth' on the Shell, for every item`**: for the flyout's backdrop, width or height, when the `Shell` is in the same code.
+- **`Set 'ShellTabBarTitleColor' on the page's ShellContent`**: for a setting on a `ContentPage`, also in its constructor when one `ContentTemplate<TPage>()` shows the page.
+- **`Call 'ShellFlyoutHeight' only when !OperatingSystem.IsAndroid()`**: wraps the call in an `if`, or in [`Invoke`](assign-and-invoke.md#invoke) when it's part of a chain.
+- **`Remove the 'ShellNavBarIsVisible' call`**: when no platform check can help. It isn't offered for a color, or for the flyout's behavior, backdrop or size, on a page or a `Shell` item, because on iOS even an ignored one can change a bar.
+
+A fix isn't offered when it could change something else, such as when two items set different widths, when no `Shell` is in sight, or when a comment or `#if` would be lost. **`Fix all Shell calls`** fixes them in a document, a project or the solution.
+
+### Change the severity of MCTM020
+
+`MCTM020` is a warning by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM020.severity = none
+```
+
 ## MCTM021
 
 **StaticResource with a resource of the wrong type** (Error, category `Usage`)
@@ -1556,6 +1736,69 @@ Some reports have no fix, such as a `string` for a `double`. Change the resource
 dotnet_diagnostic.MCTM021.severity = warning
 ```
 
+## MCTM022
+
+**Call that does nothing on a platform** (Warning, category `Usage`)
+
+Message: `'{0}({1})' on '{2}' does nothing on {3}.{4}`
+
+`{0}` is the method, `{1}` is the value, `{2}` is the control and `{3}` the platform. `{4}` names the check that limits the call, as here:
+
+`'IsOpen(true)' on 'TimePicker' does nothing on Mac Catalyst. Limit the call with !OperatingSystem.IsMacCatalyst().`
+
+On Mac Catalyst, these calls currently do nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)):
+
+| Call | When it's reported |
+| ---- | ------------------ |
+| `IsOpen` on a `DatePicker` or a `TimePicker` | With every value |
+| `IsOpen` on a `Picker` | Only with the constant `false`. `true` opens the list. |
+
+A click still opens the calendar of a `DatePicker` and the list of a `Picker`. A `TimePicker` has no clock there. On Mac Catalyst, hide a button that would only open a `DatePicker` or a `TimePicker`.
+
+Example that triggers it:
+
+```csharp
+new TimePicker()
+    .IsOpen(true)
+    .Format("HH:mm");
+```
+
+How to fix it, by making the call only on the other platforms:
+
+```csharp
+new TimePicker()
+    .Invoke(timePicker =>
+    {
+        if (!OperatingSystem.IsMacCatalyst())
+        {
+            timePicker.IsOpen(true);
+        }
+    })
+    .Format("HH:mm");
+```
+
+[Limit a call to some platforms](#limit-a-call-to-some-platforms) lists the checks that count. `IsIOS()` is also true on Mac Catalyst, so it doesn't turn the warning off. In code that only runs on Mac Catalyst, such as inside `#if MACCATALYST`, the message ends after the first sentence.
+
+### What MCTM022 does not report
+
+- A class of your own that derives from `DatePicker`, `TimePicker` or `Picker`, because its handler can make the call work.
+- A binding, such as `Bind(DatePicker.IsOpenProperty, ...)`. It opens nothing on Mac Catalyst either, but the view model still learns when the user opens or closes the calendar.
+- A value that a check makes `false` on Mac Catalyst, such as `IsOpen(!OperatingSystem.IsMacCatalyst())`.
+- The build of an Android, iOS or Windows app. The build for Mac Catalyst and the build of a `net11.0` library report it.
+
+### Code fix for MCTM022
+
+**`Call 'IsOpen' only when !OperatingSystem.IsMacCatalyst()`** writes an `if` around a statement, or [`Invoke`](assign-and-invoke.md#invoke) in a chain, as above. **`Fix all calls that do nothing on a platform`** fixes them in a document, a project or the solution. There's no fix in code that only runs on Mac Catalyst.
+
+### Change the severity of MCTM022
+
+`MCTM022` is a warning by default. When your app changes the handler so that `IsOpen` works for every control, turn it off in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM022.severity = none
+```
+
 ## MCTM023
 
 **Item that .NET MAUI can't show in a menu** (Error, category `Usage`)
@@ -1628,3 +1871,4 @@ dotnet_diagnostic.MCTM023.severity = warning
 - [Gestures](gestures.md)
 - [Menus](pages/menus.md)
 - [Resources](resources.md)
+- [Shell](pages/shell.md)

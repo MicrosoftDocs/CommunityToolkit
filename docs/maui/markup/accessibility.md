@@ -2,7 +2,7 @@
 title: Accessibility in C# Markup - .NET MAUI Community Toolkit
 author: bijington
 description: Help people who use a screen reader with your .NET MAUI app. Add descriptions, hints, headings and tooltips in C# Markup, and set AutomationId for UI tests.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # Accessibility in C# Markup
@@ -201,7 +201,7 @@ Announce an error message too, so that the user hears it without searching for i
 | ------ | -------- |
 | `SemanticDescription`, `SemanticHint`, `SemanticHeadingLevel` | Every [`BindableObject`](xref:Microsoft.Maui.Controls.BindableObject) |
 | `HideFromScreenReader`, `AutomationIsInAccessibleTree`, `AutomationExcludedWithChildren` | Every `BindableObject` |
-| `AutomationId` | Every [`Element`](xref:Microsoft.Maui.Controls.Element): controls, layouts, pages, menu items and toolbar items |
+| `AutomationId` | Every [`Element`](xref:Microsoft.Maui.Controls.Element): controls, layouts, pages, menu items and toolbar items. Also [`SearchHandler`](controls/searchhandler.md#accessibility-and-ui-tests). |
 | `ToolTipText` | Every [`VisualElement`](xref:Microsoft.Maui.Controls.VisualElement): controls, layouts and pages |
 
 Test your pages with the screen reader of each platform: TalkBack on Android, VoiceOver on iOS and macOS, and Narrator on Windows.

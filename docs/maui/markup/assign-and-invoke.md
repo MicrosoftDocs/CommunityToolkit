@@ -214,11 +214,13 @@ new RefreshView { RefreshColor = Colors.DarkGreen }
     .Margin(16);
 ```
 
-`Set` sets any bindable property, also an attached property, such as the one that hides the navigation bar of a page in Shell:
+`Set` sets any bindable property, also an attached property, such as the one that lets iOS hide the home indicator on a page:
 
 ```csharp
+using iOSPage = Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page;
+
 new ContentPage()
-    .Set(Shell.NavBarIsVisibleProperty, false);
+    .Set(iOSPage.PrefersHomeIndicatorAutoHiddenProperty, true);
 ```
 
 Pass a value of the property's own type. .NET MAUI can ignore a value that it can't convert, without an exception.

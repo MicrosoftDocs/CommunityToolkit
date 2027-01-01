@@ -373,6 +373,8 @@ items:
           href: markup/controls/scrollview.md
         - name: SearchBar
           href: markup/controls/searchbar.md
+        - name: SearchHandler
+          href: markup/controls/searchhandler.md
         - name: Shapes
           href: markup/controls/shapes.md
         - name: Slider
@@ -415,6 +417,10 @@ items:
           href: markup/pages/menus.md
         - name: NavigationPage
           href: markup/pages/navigationpage.md
+        - name: Shell
+          href: markup/pages/shell.md
+        - name: Shell navigation
+          href: markup/pages/shell-navigation.md
         - name: TabbedPage
           href: markup/pages/tabbedpage.md
         - name: Toolbar

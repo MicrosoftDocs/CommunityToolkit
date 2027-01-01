@@ -2,7 +2,7 @@
 title: Text and fonts in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Set text, text color, font, bold, italic, underline, letter case, links and text alignment of .NET MAUI controls with C# Markup methods.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Text and fonts in C# Markup
@@ -51,15 +51,17 @@ Each method returns the control, so you can chain them.
 | `Text` | `Button`, `Editor`, `Entry`, `Label`, `SearchBar`, `Span`, `MenuBarItem`, `MenuItem`, `ToolbarItem`, `SwipeItem` |
 | `TextColor` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span`, `SwipeItem`, `TimePicker` |
 | `FontSize`, `Bold`, `Italic`, `Font` | The controls of `TextColor` without `SwipeItem` |
-| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `Span`, `TimePicker` |
+| `FontFamily`, `FontAttributes`, `FontAutoScalingEnabled`, `CharacterSpacing` | `Button`, `DatePicker`, `Editor`, `Entry`, `Label`, `Picker`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span`, `TimePicker` |
 | `Uppercase`, `Lowercase` | `Button`, `Editor`, `Entry`, `Label`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span` |
-| `TextTransform` | `Button`, `Editor`, `Entry`, `Label`, `RadioButton`, `SearchBar`, `Span` |
+| `TextTransform` | `Button`, `Editor`, `Entry`, `Label`, `RadioButton`, `SearchBar`, `SearchHandler`, `Span` |
 | `Underline`, `Strikethrough`, `TextDecorations`, `LineHeight`, `Hyperlink` | `Label`, `Span` |
 | `LineBreakMode` | `Button`, `Label` |
 | `MaxLines`, `TextType` | `Label`. See [Long text](controls/label.md#long-text) and [HTML](controls/label.md#html). |
 | Text alignment, such as `TextCenter` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar`, `SearchHandler` |
-| `HorizontalTextAlignment`, `VerticalTextAlignment` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` |
+| `HorizontalTextAlignment`, `VerticalTextAlignment` | `Editor`, `Entry`, `Label`, `Picker`, `SearchBar`, `SearchHandler` |
 | `Placeholder`, `PlaceholderColor` | `Editor`, `Entry`, `SearchBar`, `SearchHandler`. See [Placeholder](controls/entry.md#placeholder). |
+
+A [`SearchHandler`](controls/searchhandler.md) is the search box of a `Shell` page.
 
 On a `MenuItem` or `ToolbarItem`, only `Text("Save")` works. `Text` with a color, `TextColor`, `FontSize`, `Bold`, `Italic` and `Font` compile, but throw a `NotSupportedException`. On a `SwipeItem`, only the last four throw it.
 
@@ -167,7 +169,7 @@ builder.ConfigureFonts(fonts =>
 });
 ```
 
-On a `Label`, `Span`, `Button`, `Entry`, `Editor`, `SearchBar`, `RadioButton`, `Picker`, `DatePicker` or `TimePicker`, you can also set one font property at a time:
+On a `Label`, `Span`, `Button`, `Entry`, `Editor`, `SearchBar`, `SearchHandler`, `RadioButton`, `Picker`, `DatePicker` or `TimePicker`, you can also set one font property at a time:
 
 ```csharp
 new Label()
@@ -207,7 +209,7 @@ They ignore the app's language, so a Turkish i becomes I, not İ. For Turkish ca
 
 On an `Entry`, `Editor` or `SearchBar`, they can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. On a `SearchHandler`, they can also change some letters of `Query`, so ignore case when you search with it.
 
-`Label`, `Span`, `Button`, `RadioButton`, `Entry`, `Editor` and `SearchBar` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
+`Label`, `Span`, `Button`, `RadioButton`, `Entry`, `Editor`, `SearchBar` and `SearchHandler` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
 
 ## Letter spacing and line height
 
@@ -220,7 +222,7 @@ new Label()
     .LineHeight(1.4);
 ```
 
-`Button`, `Entry`, `Editor`, `SearchBar`, `RadioButton`, `Picker`, `DatePicker` and `TimePicker` have `CharacterSpacing` too. For the limits of `LineHeight` with spans, see [Text and fonts of a label](controls/label.md#text-and-fonts).
+`Button`, `Entry`, `Editor`, `SearchBar`, `SearchHandler`, `RadioButton`, `Picker`, `DatePicker` and `TimePicker` have `CharacterSpacing` too. For the limits of `LineHeight` with spans, see [Text and fonts of a label](controls/label.md#text-and-fonts).
 
 ## Links
 
@@ -248,7 +250,7 @@ new Label()
 
 These methods work on `Editor`, `Entry`, `Label`, `Picker`, `SearchBar` and `SearchHandler`, and on classes of your app that implement `ITextAlignment`. A `Button` has no text alignment.
 
-`Editor`, `Entry`, `Label`, `Picker` and `SearchBar` also have `HorizontalTextAlignment` and `VerticalTextAlignment`, for a value that your code chooses:
+`Editor`, `Entry`, `Label`, `Picker`, `SearchBar` and `SearchHandler` also have `HorizontalTextAlignment` and `VerticalTextAlignment`, for a value that your code chooses:
 
 ```csharp
 bool isAmount = true;

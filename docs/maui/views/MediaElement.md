@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/30/2026
+ms.date: 12/31/2026
 ---
 
 # MediaElement
@@ -642,8 +642,8 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | ShouldShowPlaybackControls | `bool` | Determines whether the platforms playback controls are displayed. This is a bindable property. Note that on iOS and Windows the controls are only shown for a brief period after interacting with the screen. There is no way of keeping the controls visible at all times. | `false` |
 | Source | `MediaSource?` | The source of the media loaded into the control. A source without data, for example a `UriMediaSource` without a `Uri` or a `StreamMediaSource` without a stream, empties the player and reports `MediaElementState.None`, like a `null` source. | `null` |
 | Speed | `double` | Determines the playback speed of the media. This is a bindable property. On Windows, a playback rate that the player reports after a newer `Speed` was set doesn't change `Speed` back. | `1` |
-| MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. On Android, iOS and Mac Catalyst, it goes back to 0 when a new `Source` starts to open. | `0` |
-| MediaWidth | `int` | The width of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. On Android, iOS and Mac Catalyst, it goes back to 0 when a new `Source` starts to open. | `0` |
+| MediaHeight | `int` | The height of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. It goes back to 0 when a new `Source` starts to open. | `0` |
+| MediaWidth | `int` | The width of the loaded media in pixels. This is a read-only, bindable property. Not reported for non-visual media and might not always be populated on iOS/macOS for live streamed content. It goes back to 0 when a new `Source` starts to open. | `0` |
 | Volume | `double` | Determines the media's volume, which is represented on a linear scale between 0 and 1. This is a bindable property with two-way binding. | `1` |
 | MetadataTitle | `string` | The title of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |
 | MetadataArtist | `string` | The artist of the media, which the media controls of the platform show, for example on the lock screen. This is a bindable property. See [Using Metadata](#using-metadata). | `""` |

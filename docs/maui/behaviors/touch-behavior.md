@@ -2,7 +2,7 @@
 title: TouchBehavior - .NET MAUI Community Toolkit
 author: bijington
 description: The TouchBehavior is a Behavior that provides the ability to interact with any VisualElement based on touch, mouse click and hover events.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # TouchBehavior
@@ -355,6 +355,15 @@ Keep `DefaultBackgroundColor` and change the `Selected` setter to `Property="Bac
 #### Button `Disabled` state
 
 The same two fixes apply to a `Button` style's `Disabled` state: use `BackgroundColor` instead of `DefaultBackgroundColor`, or set `Background` in the `Disabled` state.
+
+## When a state can't be applied
+
+If an exception is thrown while the behavior applies a state, for example by a setter in your `Pressed` visual state, the app keeps running. The behavior writes the exception to the trace output (`System.Diagnostics.Trace`), in a message that contains `could not apply the state`. Look there when a pressed or hovered state doesn't show. Through CommunityToolkit.Maui v18.0.0, such an exception ended the app.
+
+This also applies to [`ImageTouchBehavior`](./image-touch-behavior.md). The behavior doesn't catch exceptions from your own `Command`, `LongPressCommand` and event handlers.
+
+> [!NOTE]
+> On Windows, the pressed and hovered states currently might not show on a `Label` or `Image` at the root of a `CollectionView` item, a `Label` that is the `Content` of a `SwipeView`, or an `Image` that is the title view of a `Shell` or `NavigationPage` ([CommunityToolkit/Maui#3375](https://github.com/CommunityToolkit/Maui/issues/3375)). The `Command` still runs. To show them, put the `Label` or `Image` inside a `Grid`.
 
 ## Properties
 

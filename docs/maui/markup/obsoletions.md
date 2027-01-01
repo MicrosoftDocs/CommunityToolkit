@@ -89,7 +89,7 @@ new Label().Bind(Label.TextProperty, static vm => vm.Title, source: viewModel);
 new Label().Bind(Label.TextProperty, static (SettingsViewModel vm) => vm.Title, source: viewModel);
 ```
 
-The code fix **Give the getter's parameter a type** changes one call or all of them. In a project that treats warnings as errors, this warning stops the build.
+The code fix **Give the getter's parameter a type** changes one call or all of them. It isn't offered when an argument without a name would then go to another parameter. Name such arguments first, for example `stringFormat: "{0}"`. In a project that treats warnings as errors, this warning stops the build.
 
 In F#, `source = viewModel` gets this warning, as FS0044, also when the getter has its type. Write `source = BindingSource<MyViewModel>(viewModel)`. When the call has a `converter`, also pass a `converterParameter`, such as `converterParameter = null`.
 

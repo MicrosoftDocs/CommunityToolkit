@@ -260,7 +260,7 @@ When the code hides a real mistake, the `InvalidOperationException` reports it a
 
 The light bulb offers these fixes only when the changed call compiles and is no longer reported:
 
-- **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter`, `setter` and `sourceProperty`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks.
+- **`Change the binding's type to 'PersonViewModel'`** changes the type in the type argument, the lambda parameters of the `getter`, `setter` and `sourceProperty`, and `nameof` in `handlers`. It is not offered when the `getter` reads a member that the new type lacks, or when a template shows items of several types.
 
     ```csharp
     // Before
@@ -272,7 +272,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector or for items of several types, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`.
 
     ```csharp
     class SettingsPage : ContentPage

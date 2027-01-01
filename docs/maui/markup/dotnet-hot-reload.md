@@ -2,7 +2,7 @@
 title: Hot Reload in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: See your edits in a running .NET MAUI app that builds its UI in C#. Add [RebuildOnHotReload] to a page, and C# Markup rebuilds it after each .NET Hot Reload.
-ms.date: 12/27/2026
+ms.date: 12/31/2026
 ---
 
 # C# Markup Hot Reload
@@ -97,6 +97,7 @@ A rebuild replaces the views in `Content`. The page itself and its view model st
 
 - Everything that is bound to the view model, also the text of an `Entry`.
 - What other code of the page gave a view, such as a text that a click handler, `ApplyQueryAttributes` or a property of the page sets. When you edit the code that sets the first value, the page shows your edit instead.
+- The position that other code of the page gave a view, such as `Grid.SetColumn(details, 1)` in a `SizeChanged` handler. This covers the attached properties of `Grid`, `AbsoluteLayout`, `FlexLayout` and `BindableLayout`. An edit of the first position wins here too.
 - Children that other code of the page added to a layout that is empty in `Content`.
 
 **Starts over:**
@@ -105,6 +106,7 @@ A rebuild replaces the views in `Content`. The page itself and its view model st
 - A list that the constructor loads in the background and gives to a view. Bind the view to the view model, or load the list in `OnAppearing`.
 - What another class sets directly on a view of the page, such as `popup.MessageLabel.Text = "Saved"`. Give the popup a property that sets the text instead, such as `popup.Message = "Saved"`.
 - Children that other code adds to a layout that already has children in `Content`. Give them an empty layout of their own.
+- The `Content` of a `ScrollView`, and attached properties other than those of the four layout classes above, when other code of the page sets them.
 - Bindings and event handlers that other code adds to a view. Add them where you create the view.
 - A handler that a page adds to a view inside another view with the attribute, such as `card.SaveButton.Clicked`. Add the attribute to the page too.
 - What other code changes in an object that isn't a view, such as the text of a `Span` or the height of a `RowDefinition`.
@@ -240,7 +242,7 @@ A page that was closed during an edit is rebuilt when your app opens the same pa
 - **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it. New fields for views, numbers and text work at once.
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
 
-If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page.
+If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. When the exception comes before the code sets `Content`, the old UI stays on the screen. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page. [What stays after an edit](#what-stays-and-what-starts-over) also stays then.
 
 ## Advanced Usage
 

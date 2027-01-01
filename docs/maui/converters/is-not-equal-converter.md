@@ -2,7 +2,7 @@
 title: IsNotEqualConverter - .NET MAUI Community Toolkit
 author: bijington
 description: "The IsNotEqualConverter is a one way converter that returns a bool indicating whether the binding value is not equal to another specified value."
-ms.date: 03/02/2022
+ms.date: 12/25/2026
 ---
 
 # IsNotEqualConverter
@@ -25,12 +25,16 @@ The `ConvertBack` method is not supported. For the opposite behavior see the [`I
 
 #### Using the IsNotEqualConverter
 
+In these samples, the page's `BindingContext` is a `ViewModel` with an `int` property named `MyValue`.
+
 The `IsNotEqualConverter` can be used as follows in XAML:
 
 ```xaml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:MyLittleApp.ViewModels"
+             x:DataType="vm:ViewModel"
              x:Class="CommunityToolkit.Maui.Sample.Pages.Converters.IsNotEqualConverterPage">
 
     <ContentPage.Resources>
@@ -40,7 +44,7 @@ The `IsNotEqualConverter` can be used as follows in XAML:
     </ContentPage.Resources>
 
     <Label Text="The value is not equal to 100"
-           IsVisible="{Binding MyValue, Converter={StaticResource IsNotEqualConverter}, ConverterParameter=100}" />
+           IsVisible="{Binding MyValue, Converter={StaticResource IsNotEqualConverter}, ConverterParameter={x:Int32 100}}" />
 
 </ContentPage>
 ```
@@ -50,6 +54,7 @@ The `IsNotEqualConverter` can be used as follows in XAML:
 The `IsNotEqualConverter` can be used as follows in C#:
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 
 class IsNotEqualConverterPage : ContentPage
 {
@@ -59,10 +64,9 @@ class IsNotEqualConverterPage : ContentPage
 
         label.SetBinding(
             Label.IsVisibleProperty,
-            new Binding(
-                static (ViewModels vm) => vm.MyValue,
-                converter: new IsNotEqualConverter(),
-                converterParameter: 100));
+            static (ViewModel vm) => vm.MyValue,
+            converter: new IsNotEqualConverter(),
+            converterParameter: 100);
 
         Content = label;
     }
@@ -74,6 +78,7 @@ class IsNotEqualConverterPage : ContentPage
 Our [`CommunityToolkit.Maui.Markup`](../markup/markup.md) package provides a much more concise way to use this converter in C#.
 
 ```csharp
+using CommunityToolkit.Maui.Converters;
 using CommunityToolkit.Maui.Markup;
 
 class IsNotEqualConverterPage : ContentPage
@@ -81,7 +86,7 @@ class IsNotEqualConverterPage : ContentPage
     public IsNotEqualConverterPage()
     {
         Content = new Label { Text = "The value is not equal to 100" }
-            .Bind(
+            .Bind<Label, ViewModel, int, object, bool>(
                 Label.IsVisibleProperty,
                 static (ViewModel vm) => vm.MyValue,
                 converter: new IsNotEqualConverter(),

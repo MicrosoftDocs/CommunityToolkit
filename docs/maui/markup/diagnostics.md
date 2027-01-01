@@ -2,7 +2,7 @@
 title: C# Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What each C# Markup build message (MCTM...) means, why it appears, and how to fix or suppress it."
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # C# Markup diagnostics
@@ -272,7 +272,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector or for items of several types, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector or for items of several types, and in a header, footer or group template, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`. It offers neither in an `EmptyViewTemplate`.
 
     ```csharp
     class SettingsPage : ContentPage

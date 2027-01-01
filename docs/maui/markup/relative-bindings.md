@@ -2,7 +2,7 @@
 title: Relative bindings in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Bind to the view model of a parent page, a parent, the control itself or the templated parent with Relative in C# Markup, such as a command button inside an item template.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Relative bindings in C# Markup
@@ -184,11 +184,19 @@ new ContentPage()
             static (OrderViewModel vm) => vm.ShippingAddress));
 ```
 
+When the source is a parent, set a starting value on the view model, not on the control. A value that your code sets on the control before it finds that parent doesn't reach the view model.
+
 A list row can take the limit of a `Slider`, `Stepper` or `DatePicker`, or the list of a `Picker`, from the page through a relative source, and the value from its item. Without the limit or list, these controls can reset their value. C# Markup doesn't write that value to the item while the row is off the page, such as when the list recycles it. The control shows the item's value again when the row is back.
+
+On a form page, the `BindingContext` of a layout can be, for example, the selected item. A `Slider`, `Stepper` or `DatePicker` in that layout can take its limit from the page in the same way, and an item value within that limit stays as it is. Your own control with a limit can change the item's value before the limit arrives, so pass the page's view model as `source` for its limit.
+
+A [`BindableLayout`](layouts/bindablelayout.md) reuses its rows when you replace the view model above it, such as the selected order of a detail page. If the rows take a limit or a list from that view model, a new item's value that is outside the old limit or list changes. To keep it, set the selected order to `null` first, which removes the rows, and then set the new order.
 
 Currently, a `Picker` also clears the choice while its list is empty ([dotnet/maui#42472](https://github.com/dotnet/maui/issues/42472)), so leave the list `null` until it's loaded.
 
-Currently, after the first edit, a `Slider`, a `Stepper` or the selection of a `CollectionView` that is bound two-way through `Relative.AncestorBindingContext` no longer follows the view model ([dotnet/maui#42458](https://github.com/dotnet/maui/issues/42458)). Pass the view model as `source`, or read it through the page with `static (ContentPage page) => ((PlayerViewModel)page.BindingContext).Volume` and `source: Relative.Ancestor<ContentPage>()`.
+Currently, a `Slider`, a `Stepper` or the selection of a `CollectionView` that is bound two-way through `Relative.AncestorBindingContext` can stop following the view model ([dotnet/maui#42458](https://github.com/dotnet/maui/issues/42458)). It happens after the user's first edit, and when a `Maximum` or `Minimum` changes the value. A `Slider` that takes both `Maximum` and `Value` this way can show 0 from the start. It also happens to other controls, such as an `Entry`, when your code sets the bound property.
+
+Instead, pass the view model as `source`, or read it through the page with `static (ContentPage page) => ((PlayerViewModel)page.BindingContext).Volume` and `source: Relative.Ancestor<ContentPage>()`. If you bind `Maximum` or `Minimum` too, bind it before the value. Otherwise the control can change the value to fit its default limit and write that to the view model.
 
 ## What goes wrong
 

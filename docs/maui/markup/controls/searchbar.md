@@ -129,15 +129,14 @@ new SearchBar()
 
 For this, the view model must raise `PropertyChanged` when `Query` changes. Otherwise the command gets the old text.
 
-The search bar doesn't pass its text by itself. When no view model property holds the text, read it from the search bar, which you pass as `parameterSource`:
+The search bar doesn't pass its text by itself. When no view model property holds the text, read it from the search bar, with [`parameterSource: Relative.Self`](../relative-bindings.md#the-control-itself):
 
 ```csharp
 new SearchBar()
-    .Assign(out SearchBar searchBar)
     .BindCommand(
         static (CatalogViewModel vm) => vm.SearchCommand,
-        parameterGetter: static (SearchBar bar) => bar.Text,
-        parameterSource: searchBar);
+        parameterGetter: static (SearchBar searchBar) => searchBar.Text,
+        parameterSource: Relative.Self);
 ```
 
 For a parameter that never changes, use `SearchCommandParameter`.

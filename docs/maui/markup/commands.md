@@ -97,6 +97,16 @@ new Button()
 
 When `SelectedFormat` changes and the view model raises `PropertyChanged`, the parameter changes too.
 
+To pass a value of the control itself, read it with [`parameterSource: Relative.Self`](relative-bindings.md#the-control-itself). This search bar passes its own text:
+
+```csharp
+new SearchBar()
+    .BindCommand(
+        static (OrderViewModel vm) => vm.SearchCommand,
+        parameterGetter: static (SearchBar searchBar) => searchBar.Text,
+        parameterSource: Relative.Self);
+```
+
 For a parameter that never changes, set `CommandParameter`:
 
 ```csharp
@@ -143,6 +153,8 @@ class OrdersPage : ContentPage
 ```
 
 Without `source`, the row throws an `InvalidOperationException`, because its item isn't an `OrdersViewModel`. For more, see [A binding context of the wrong type](bindings.md#a-binding-context-of-the-wrong-type).
+
+When the code of the row doesn't hold the view model, such as in a row class of its own, pass `source: Relative.AncestorBindingContext<OrdersViewModel>()`. For more, see [Relative bindings](relative-bindings.md).
 
 `parameterGetter` reads from the item of the row. To read the parameter from another object, add `parameterSource`.
 
@@ -234,7 +246,7 @@ new MenuFlyoutItem()
 
 ### Pass the selected item of a list
 
-On a `CollectionView`, `BindCommand` runs the command when the selection changes. The command's parameter is `null` unless you set it. To pass the selected item, bind `SelectionChangedCommandParameter` to the list:
+On a `CollectionView`, `BindCommand` runs the command when the selection changes. The command's parameter is `null` unless you set it. To pass the selected item, bind `SelectionChangedCommandParameter` to the list's own `SelectedItem`:
 
 ```csharp
 class OrderListPage : ContentPage
@@ -244,7 +256,6 @@ class OrderListPage : ContentPage
         BindingContext = viewModel;
 
         Content = new CollectionView()
-            .Assign(out CollectionView orderList)
             .SelectionMode(SelectionMode.Single)
             .ItemsSource(viewModel.Orders)
             .ItemTemplate(() => new Label()
@@ -254,7 +265,7 @@ class OrderListPage : ContentPage
             .Bind(
                 CollectionView.SelectionChangedCommandParameterProperty,
                 static (CollectionView list) => list.SelectedItem,
-                source: orderList);
+                source: Relative.Self);
     }
 }
 ```
@@ -374,13 +385,15 @@ The commands of the MVVM Toolkit have `NotifyCanExecuteChanged` instead of `Chan
 | Parameter | Use it to |
 | --------- | --------- |
 | `getter` | Name the command. This is the first lambda. |
-| `source` | Read the command from this object instead of the binding context |
+| `source` | Read the command from this object or [relative source](relative-bindings.md) instead of the binding context |
 | `parameterGetter` | Name the parameter of the command |
-| `parameterSource` | Read the parameter from this object instead of the binding context |
+| `parameterSource` | Read the parameter from this object or [relative source](relative-bindings.md) instead of the binding context |
 | `handlers`, `parameterHandlers` | Name the properties yourself, see [Bindings](bindings.md#name-the-properties-yourself) |
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode). `BindingMode.OneTime` is enough for a command that never changes. |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.
+
+In `BindTapGesture` and `BindSwipeGesture`, `Relative.Self` is the gesture recognizer, not the view. For more, see [Gestures](gestures.md#read-from-another-object).
 
 With `handlers` and without `parameterHandlers`, the parameter of the command is read only when the binding context changes. To follow its changes, also name its property in `parameterHandlers`.
 

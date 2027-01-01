@@ -2,7 +2,7 @@
 title: Data templates in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create .NET MAUI data templates and control templates in C# Markup. Show list items with a lambda, choose a template for each item, and bind inside a template.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Data templates in C# Markup
@@ -267,6 +267,8 @@ class OrdersPage : ContentPage
 
 `parameterGetter` reads from the item of the row. For more, see [Run a command from a list](commands.md#run-a-command-from-a-list).
 
+When the code of a row doesn't hold the view model, such as in a row class of its own, pass `source: Relative.AncestorBindingContext<OrdersViewModel>()` instead. For more, see [Relative bindings](relative-bindings.md).
+
 ## Control templates
 
 A control template draws a control, and a `ContentPresenter` marks where the content goes. `ControlTemplate` takes a lambda or a `ControlTemplate`. It's on `ContentPage`, on `ContentView`, and on the other templated views, such as `RadioButton`:
@@ -288,7 +290,7 @@ What a binding in the template reads depends on the control:
 | `ContentView`, and classes that derive from it | The binding context of the view |
 | `RadioButton`, `TitleBar`, `ContentPage` | None |
 
-To bind to a property of the control itself, use `RelativeBindingSource.TemplatedParent`. In the following view, `Title` is a bindable property of the view:
+To bind to a property of the control itself, use [`Relative.TemplatedParent`](relative-bindings.md#the-templated-parent). In the following view, `Title` is a bindable property of the view:
 
 ```csharp
 class CardView : ContentView
@@ -305,9 +307,8 @@ class CardView : ContentView
                     .Bold()
                     .Bind(
                         Label.TextProperty,
-                        BindingBase.Create(
-                            static (CardView card) => card.Title,
-                            source: RelativeBindingSource.TemplatedParent)),
+                        static (CardView card) => card.Title,
+                        source: Relative.TemplatedParent),
                 new ContentPresenter()));
     }
 

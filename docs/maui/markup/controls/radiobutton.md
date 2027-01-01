@@ -2,7 +2,7 @@
 title: RadioButton in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create .NET MAUI RadioButtons in C# Markup, group them, bind the selected value to a view model, and set their text, look, size and position.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # RadioButton in C# Markup
@@ -160,9 +160,8 @@ new RadioButton()
                     .Text("✓")
                     .Bind(
                         Label.IsVisibleProperty,
-                        BindingBase.Create(
-                            static (RadioButton button) => button.IsChecked,
-                            source: RelativeBindingSource.TemplatedParent)))));
+                        static (RadioButton button) => button.IsChecked,
+                        source: Relative.TemplatedParent))));
 ```
 
 For more, see [Control templates](../data-templates.md#control-templates).

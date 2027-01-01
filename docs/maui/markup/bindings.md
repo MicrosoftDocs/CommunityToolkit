@@ -423,6 +423,8 @@ class VolumePage : ContentPage
 
 [`Assign`](assign-and-invoke.md) puts the control in a variable. In a list, `source` gives a row access to the view model of the page. For a sample, see [Reach the page's view model from a row](data-templates.md#reach-the-pages-view-model-from-a-row).
 
+To read from a parent, from the control itself or from the templated parent, you don't need a variable. Pass a [relative source](relative-bindings.md), such as `Relative.AncestorBindingContext<SettingsViewModel>()`.
+
 Use the parameter of the lambda. A lambda that uses a variable instead, such as `_ => slider.Value`, reads the value once and doesn't follow its changes. With `static`, such a lambda doesn't compile.
 
 ### Multiple bindings
@@ -591,7 +593,7 @@ The `RemoveBinding` method of .NET MAUI removes the binding too, but keeps the c
 | `convert`, `convertBack` | [Change the value](#inline-conversion) on its way to the control, and back |
 | `converterParameter` | [Pass a value to `convert` and `convertBack`](#inline-conversion) |
 | `stringFormat` | [Put the value into a text](#format-text). When there's also a `convert`, it runs first. |
-| `source` | [Read from this object](#bind-to-another-object) instead of the binding context |
+| `source` | [Read from this object](#bind-to-another-object) or [relative source](relative-bindings.md) instead of the binding context |
 | `targetNullValue` | [Replace `null`](#null-and-missing-values) |
 | `fallbackValue` | [Replace a missing value](#null-and-missing-values) |
 | `handlers` | [Name the properties yourself](#name-the-properties-yourself), and use logic in the first lambda |
@@ -618,7 +620,7 @@ When your code shows the type of the binding context, the build reports this mis
 
 To fix it:
 
-- Give the control, or one of its parents, a binding context of the type that the lambda takes, or pass the object as [`source`](#bind-to-another-object).
+- Give the control, or one of its parents, a binding context of the type that the lambda takes, or pass the object as [`source`](#bind-to-another-object). When your code doesn't hold the object, use a [relative source](relative-bindings.md).
 - When a view has another view model than its parent, set the view's `BindingContext` before you add it to the parent. When its view model comes later, call `BindingContext(null)` before you add it.
 - When you replace a view and its view model, set the `BindingContext` of the new view, not of the parent, such as `host.Content = new ShippingView().BindingContext(shippingViewModel)`.
 

@@ -2,7 +2,7 @@
 title: ContentPage in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build a .NET MAUI ContentPage in C# Markup with a title, padding, toolbar buttons and scrolling content, bind it to a view model and react when it appears.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # ContentPage in C# Markup
@@ -80,9 +80,8 @@ new ContentPage { Title = "Help" }
                 .Font(size: 24, bold: true)
                 .Bind(
                     Label.TextProperty,
-                    BindingBase.Create(
-                        static (ContentPage page) => page.Title,
-                        source: RelativeBindingSource.TemplatedParent)),
+                    static (ContentPage page) => page.Title,
+                    source: Relative.TemplatedParent),
             new ContentPresenter()))
     .Content(new Label().Text("Call us at any time."));
 ```

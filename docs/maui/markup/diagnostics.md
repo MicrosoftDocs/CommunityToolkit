@@ -15,8 +15,8 @@ On this page, a *typed binding* is a `Bind`, `BindTwoWay`, `BindCommand`, `BindT
 
 | ID | Severity | What's wrong | How to fix | Code fix |
 | -- | -------- | ------------ | ---------- | -------- |
-| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, or set the `BindingContext` you meant. | Yes, two |
-| [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
+| [`MCTM001`](#mctm001) | Error | A typed binding's `getter` takes a type that the `BindingContext` can never be. | Make the `getter` take the `BindingContext`'s type, pass the object to bind to as `source`, such as a [relative source](relative-bindings.md), or set the `BindingContext` you meant. | Yes, two |
+| [`MCTM002`](#mctm002) | Error | A typed binding in a `DataTemplate` subclass takes a type that the template's items can never be. | Make the `getter` take the item type, pass the object to bind to as `source`, or use a template and an `ItemsSource` that match. | Yes, two, when the error is on the binding |
 | [`MCTM003`](#mctm003) | Warning | A C# Markup method sets a property that your control replaces. | Use `Set`. For a property of a base class outside .NET MAUI, you can also opt the control in. | No |
 | [`MCTM004`](#mctm004) | Warning | A C# Markup method applies to your control but doesn't set its property. | Set the property directly, or use the call in the message. | No |
 | [`MCTM006`](#mctm006) | Warning | `[GenerateMarkupExtensions]` generated nothing. | Depends on the reason in the message. | No |
@@ -36,17 +36,18 @@ On this page, a *typed binding* is a `Bind`, `BindTwoWay`, `BindCommand`, `BindT
 
 **Typed binding's BindingContext can never be the getter's type** (Error, category `Usage`)
 
-Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}`
+Message: `The {0} takes '{1}', but the BindingContext here is '{2}' ({3}), which can never be '{1}', so the binding throws InvalidOperationException; take '{2}' instead, or pass the '{1}' to bind to as {4}, such as {5} in an item template`
 
 - `{0}`: the method and its lambda, such as `Bind getter`, `BindTwoWay sourceProperty` or `BindCommand parameterGetter`.
 - `{1}`: the type the `getter` takes.
 - `{2}`: the type of the `BindingContext`.
 - `{3}`: where the `BindingContext` comes from.
 - `{4}`: `source` or `parameterSource`.
+- `{5}`: a source that can find the type, such as `Relative.AncestorBindingContext<NewsViewModel>()` for a view model, `Relative.Ancestor<ContentPage>()` for a page or view, or `Relative.Self` for the control itself.
 
 For example:
 
-`The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source`
+`The Bind getter takes 'NewsDetailViewModel', but the BindingContext here is 'SettingsViewModel' (set by the BaseContentPage<SettingsViewModel> constructor), which can never be 'NewsDetailViewModel', so the binding throws InvalidOperationException; take 'SettingsViewModel' instead, or pass the 'NewsDetailViewModel' to bind to as source, such as Relative.AncestorBindingContext<NewsDetailViewModel>() in an item template`
 
 A `Bind`, `BindTwoWay`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` with lambdas reads the `BindingContext` of the view it binds, unless you pass a `source`. At run time it throws an `InvalidOperationException` when that `BindingContext` is not `null` and is not the type the `getter` takes. The analyzer reports the same mistake at build time, when the code proves the type of the `BindingContext`. The error is on the type you wrote, and its message says where the `BindingContext` comes from.
 
@@ -198,6 +199,19 @@ class NewsPage : ContentPage
 }
 ```
 
+When the item should run a command of the page's view model, or read from it, pass a [relative source](relative-bindings.md). This also works in a template of a template selector:
+
+```csharp
+new CollectionView()
+    .ItemTemplate(() => new Button()
+        .Text("Share")
+        .BindCommand(
+            static (NewsViewModel viewModel) => viewModel.ShareCommand,
+            source: Relative.AncestorBindingContext<NewsViewModel>(),
+            parameterGetter: static (StoryModel story) => story))
+    .Bind(CollectionView.ItemsSourceProperty, static (NewsViewModel viewModel) => viewModel.Stories);
+```
+
 ### A case of a template selector
 
 Example that triggers it, where `UserMessage` derives from `ChatMessage`:
@@ -258,7 +272,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with an object that is in scope and has the type the `getter` takes. It offers up to three objects.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`.
 
     ```csharp
     class SettingsPage : ContentPage
@@ -319,7 +333,7 @@ The analyzer knows the items where a new object of the class is the `ItemTemplat
 
 On the type in the binding, when the binding fits none of the places that use the template. The message is `MCTM001`'s:
 
-`The Bind getter takes 'CommentModel', but the BindingContext here is 'StoryModel' (an item of the ItemsSource of the CollectionView that uses StoryDataTemplate in NewsPage), which can never be 'CommentModel', so the binding throws InvalidOperationException; take 'StoryModel' instead, or pass the 'CommentModel' to bind to as source`
+`The Bind getter takes 'CommentModel', but the BindingContext here is 'StoryModel' (an item of the ItemsSource of the CollectionView that uses StoryDataTemplate in NewsPage), which can never be 'CommentModel', so the binding throws InvalidOperationException; take 'StoryModel' instead, or pass the 'CommentModel' to bind to as source, such as Relative.AncestorBindingContext<CommentModel>() in an item template`
 
 On the `new` in the wrong place, when the binding fits another place, or the template is used where the analyzer can't tell the items, because changing the binding could break the other place. This error has its own message:
 

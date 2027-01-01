@@ -193,7 +193,7 @@ new Entry()
         parameterGetter: static (ProfileViewModel vm) => vm.UserId);
 ```
 
-For a parameter that never changes, use `ReturnCommandParameter`. While the command can't run, the entry stays enabled, and the return key doesn't run it.
+To pass the text of the entry itself, read it with [`parameterSource: Relative.Self`](../relative-bindings.md#the-control-itself). For a parameter that never changes, use `ReturnCommandParameter`. While the command can't run, the entry stays enabled, and the return key doesn't run it.
 
 When you already have the command, for example from the view model that the page gets in its constructor, set it with `ReturnCommand`. A second value is the parameter. In this sample, `viewModel` is your `ProfileViewModel`:
 

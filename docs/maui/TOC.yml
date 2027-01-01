@@ -439,6 +439,8 @@ items:
       items:
         - name: Bindings
           href: markup/bindings.md
+        - name: Relative bindings
+          href: markup/relative-bindings.md
         - name: Default bindings
           href: markup/default-bindings.md
         - name: Data templates

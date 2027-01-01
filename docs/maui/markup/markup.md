@@ -379,6 +379,7 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Set the binding context | `BindingContext` | [Bindings](bindings.md#set-the-binding-context) |
 | Show a value and save the user's change | `BindTwoWay` | [Bindings](bindings.md#two-way-binding) |
 | Show a value of a view model or of another control | `Bind`, `RemoveTypedBinding` | [Bindings](bindings.md) |
+| Bind to a parent, to the control itself or to the templated parent | `Relative.AncestorBindingContext`, `Relative.Ancestor`, `Relative.Self`, `Relative.TemplatedParent` | [Relative bindings](relative-bindings.md) |
 | Run a command when the user clicks a button | `BindCommand`, or `Command` for a command that you already hold | [Commands](commands.md) |
 | Use `BindCommand` on your own control | `DefaultBindableProperties.RegisterForCommand` | [Your own and third-party controls](custom-controls.md#use-bindcommand-on-your-control) |
 | Give your own control a default property | `DefaultBindableProperties.Register` | [Default bindings](default-bindings.md#register-a-default-property) |

@@ -2,7 +2,7 @@
 title: Gestures in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: React to taps, swipes, pans and pinches on any .NET MAUI view in C# Markup, and run a command of your view model or your own code.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Gestures in C# Markup
@@ -142,6 +142,19 @@ class FavoritesPage : ContentPage
 ```
 
 To let the user choose rows of a list, you don't need a gesture. Use the [selection of the CollectionView](controls/collectionview.md).
+
+### Read from another object
+
+`source` reads the command from another object than the binding context, and `parameterSource` reads the parameter. Both also take a [relative source](relative-bindings.md), for example in a row whose code doesn't hold the view model. In `BindTapGesture` and `BindSwipeGesture`, `Relative.Self` is the gesture recognizer, not the view. To read the view that has the gesture, use `Relative.Ancestor`:
+
+```csharp
+new Image()
+    .Source("photo.png")
+    .BindTapGesture(
+        static (PhotoViewModel vm) => vm.OpenCommand,
+        parameterGetter: static (Image image) => image.Source,
+        parameterSource: Relative.Ancestor<Image>());
+```
 
 ### Tap a part of a text
 
@@ -432,9 +445,9 @@ Not every user can swipe, pan or pinch. Offer another way to do the same, such a
 | Parameter | Use it to |
 | --------- | --------- |
 | `getter` | Name the command. This is the first lambda. |
-| `source` | Read the command from this object instead of the binding context |
+| `source` | [Read the command from this object](#read-from-another-object) instead of the binding context |
 | `parameterGetter` | Name the parameter of the command |
-| `parameterSource` | Read the parameter from this object instead of the binding context |
+| `parameterSource` | [Read the parameter from this object](#read-from-another-object) instead of the binding context |
 | `numberOfTapsRequired` | Set the number of taps. The default is 1. |
 | `direction`, `threshold` | Choose the [swipes](#bindswipegesture) that count |
 | `handlers`, `parameterHandlers` | Name the properties yourself, see [Bindings](bindings.md#name-the-properties-yourself) |

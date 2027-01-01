@@ -2,7 +2,7 @@
 title: CollectionView in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Show a list or grid with a .NET MAUI CollectionView in C# Markup, with an item template, selection, grouping, an empty view and load more.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # CollectionView in C# Markup
@@ -356,17 +356,16 @@ new CollectionView()
     .BindCommand(static (RecipesViewModel vm) => vm.OpenRecipeCommand);
 ```
 
-The command doesn't get the selected item by itself: its parameter is `null`. To pass the item as the parameter, bind `SelectionChangedCommandParameter` to the list's own `SelectedItem`:
+The command doesn't get the selected item by itself: its parameter is `null`. To pass the item as the parameter, bind `SelectionChangedCommandParameter` to the list's own `SelectedItem` with [`Relative.Self`](../relative-bindings.md#the-control-itself):
 
 ```csharp
 new CollectionView()
-    .Assign(out CollectionView recipeList)
     .SelectionMode(SelectionMode.Single)
     .BindCommand(static (RecipesViewModel vm) => vm.OpenRecipeCommand)
     .Bind(
         CollectionView.SelectionChangedCommandParameterProperty,
         static (CollectionView list) => list.SelectedItem,
-        source: recipeList);
+        source: Relative.Self);
 ```
 
 The command also runs when the selection is cleared. The selected item is then `null`.

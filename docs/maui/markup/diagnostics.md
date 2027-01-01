@@ -272,7 +272,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector or for items of several types, and in a header, footer or group template, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`. It offers neither in an `EmptyViewTemplate`.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the `getter` takes the control's type, a base class of it or an interface that the control implements, such as `static (ITextInput input) => input.Text` on an `Entry`. In an item template, also of a template selector or for items of several types, and in a header, footer or group template, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`. It offers neither in an `EmptyViewTemplate`.
 
     ```csharp
     class SettingsPage : ContentPage

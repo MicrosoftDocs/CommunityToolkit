@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # MediaElement
@@ -438,7 +438,9 @@ mediaElement.MediaFailed += (sender, e) => Trace.WriteLine(e.ErrorMessage);
 > [!IMPORTANT]
 > An exception thrown by one of these handlers no longer reaches the code that sets `Source`. If your code caught it around the assignment of `Source`, handle the `MediaFailed` event instead.
 
-This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. On Android, iOS and Mac Catalyst it's logged, and the media stays open.
+This doesn't apply to the events that the player raises after the change has ended, for example `MediaOpened`, which every platform raises once the player has loaded the media and is ready to play it. An exception that a `MediaOpened` handler throws isn't reported through `MediaFailed`. It's logged, and the media stays open. Through CommunityToolkit.Maui.MediaElement v13.0.0, it could end the app on Windows.
+
+On Windows, this section also doesn't apply to `StateChanged` for `Opening`, because the player raises it: an exception in that handler isn't caught and can end the app.
 
 > [!NOTE]
 > Through CommunityToolkit.Maui.MediaElement v12.0.0, `MediaOpened` on Android was raised while the source was applied, before the media was loaded. Since CommunityToolkit.Maui.MediaElement v13.0.0, it's raised once the media is ready to play, like on the other platforms, with `CurrentState`, `Duration` and `Position` already set. Media that failed to load can still open after a later call to `Play` loads it, so `MediaOpened` can follow `MediaFailed` for the same source. A call to `Stop` before the media opens delays `MediaOpened` until a later call to `Play`, except while `CurrentState` is still `Opening` because the image of `MetadataArtworkUrl` is downloading: the media then opens once the download ends.
@@ -594,7 +596,13 @@ For more information about using a [`Slider`](xref:Microsoft.Maui.Controls.Slide
 | SeekCompleted | Occurs when the seek point of a requested seek operation is ready for playback. |
 | FullScreenStateChanged | Occurs when the `FullScreenState` property value has changed: the `MediaElement` entered or exited full screen. See [Determine full screen state](#determine-full-screen-state). |
 
-On Windows, `StateChanged`, `MediaOpened`, `MediaEnded`, `MediaFailed` and `SeekCompleted` are raised on the UI thread, so their handlers can use the `MediaElement` and other controls directly. Through CommunityToolkit.Maui.MediaElement v13.0.0, they could be raised on another thread, where a handler had to call `Dispatcher.Dispatch` first. An event of media that a new `Source` has already replaced isn't raised.
+On Windows, `StateChanged`, `MediaOpened`, `MediaEnded`, `MediaFailed` and `SeekCompleted` are raised on the UI thread, so their handlers can use the `MediaElement` and other controls directly. Through CommunityToolkit.Maui.MediaElement v13.0.0, they could be raised on another thread, where a handler had to call `Dispatcher.Dispatch` first.
+
+While a new `Source` loads on Windows, `MediaOpened`, `MediaEnded`, `MediaFailed` and `SeekCompleted` of the previous media aren't raised. In a `MediaOpened` handler on Windows, `Duration` and `Position` are already set, but `CurrentState` can still be `Opening`: handle `StateChanged` to follow it.
+
+On Windows, don't block in these handlers, and don't block the UI thread while you wait for one of these events: use `await` instead.
+
+An exception that a handler of `StateChanged`, `MediaEnded`, `MediaFailed` or `SeekCompleted` throws for an event of the player can end the app, so catch it in the handler.
 
 ## Methods
 

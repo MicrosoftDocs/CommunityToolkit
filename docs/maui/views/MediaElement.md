@@ -3,7 +3,7 @@ title: MediaElement - .NET MAUI Community Toolkit
 description: "This article explains how to use MediaElement to play video and audio in a .NET MAUI application."
 author: jfversluis
 ms.author: joverslu
-ms.date: 12/28/2026
+ms.date: 12/31/2026
 ---
 
 # MediaElement
@@ -451,7 +451,7 @@ The `AudioInterruptionMode` enumeration defines the following members. The table
 | `Default` | Stops | Keeps playing | Keeps playing |
 | `DoNotMix` | Stops | Pauses when the media plays | Keeps playing |
 | `MixWithOthers` | Keeps playing | Keeps playing | Keeps playing |
-| `DuckOthers` | Plays more quietly | Pauses when the media plays | Plays more quietly while the media plays |
+| `DuckOthers` | Plays more quietly while the media plays | Pauses when the media plays | Plays more quietly while the media plays |
 | `NonInterrupting` | Keeps playing | Keeps playing | Keeps playing |
 | `InterruptWhenAudible` | Stops, unless the `MediaElement` is muted | Pauses when the media plays, unless it's muted | Keeps playing |
 
@@ -464,7 +464,7 @@ Mac Catalyst and Windows have no exclusive audio: apps play their audio together
 `AudioInterruptionMode` sets the category of the app's [audio session](https://developer.apple.com/documentation/avfaudio/avaudiosession):
 
 - An app has only one audio session. When it has several `MediaElement`s, the last one that applies its mode decides for all of them.
-- The mode applies from when the `MediaElement` is created, not from when it plays. With `DuckOthers`, other apps play more quietly until all `MediaElement`s of the app are disposed, also while the media is paused.
+- The mode applies from when the `MediaElement` is created, not from when it plays. `DuckOthers` is the exception: other apps play more quietly only while the media plays or waits to play. Their volume comes back when it pauses, stops or ends, unless another `MediaElement` of the app still uses the audio session.
 - `NonInterrupting`, and `InterruptWhenAudible` while muted, use the `Ambient` category. The Ring/Silent switch and the screen lock silence it, so use another mode for media that plays in the background.
 - While the mode lets other apps' audio play, iOS may not show the title, the artwork and the controls of the media on the lock screen and in Control Center. Apple [excludes audio that mixes](https://developer.apple.com/videos/play/wwdc2022/110338/). Use `Default` or `DoNotMix` for media that needs them.
 
@@ -473,7 +473,7 @@ Mac Catalyst and Windows have no exclusive audio: apps play their audio together
 `DoNotMix`, `DuckOthers` and, while the `MediaElement` isn't muted, `InterruptWhenAudible` take the [audio focus](https://developer.android.com/media/optimize/audio-focus) when the media plays. A `MediaElement` that takes the audio focus also reacts when it loses it:
 
 - When another app starts to play its own media, the `MediaElement` pauses, and its `CurrentState` becomes `Paused`.
-- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` currently stays `Playing` meanwhile (see [issue #3480](https://github.com/CommunityToolkit/Maui/issues/3480)).
+- When the focus is lost for a moment, for example for a phone call, the `MediaElement` stops playing, and plays again once the focus comes back. Its `CurrentState` is `Paused` until then.
 - When the headphones are unplugged or a Bluetooth headset disconnects, the `MediaElement` pauses, so its audio doesn't move to the speaker.
 
 Only one player has the audio focus at a time, so a `MediaElement` that takes it also pauses another `MediaElement` that has it. To play both, use `MixWithOthers` for one of them.

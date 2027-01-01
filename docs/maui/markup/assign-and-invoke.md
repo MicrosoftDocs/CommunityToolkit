@@ -2,7 +2,7 @@
 title: Assign, Invoke and Behaviors in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Keep a control in a variable with Assign, run your own code in a chain with Invoke, add behaviors and effects, and set .NET MAUI properties that have no C# Markup method.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Assign, Invoke and Behaviors in C# Markup
@@ -181,6 +181,16 @@ new Entry()
 ```
 
 `FocusRoutingEffect` stands for your own class that derives from `RoutingEffect`. Register its platform code with `ConfigureEffects` in *MauiProgram.cs*. If your app never calls `ConfigureEffects`, showing a control with an effect throws an `InvalidOperationException`. For the steps, see [Reuse effects in .NET MAUI](/dotnet/maui/migration/effects).
+
+`Effects` skips an effect that is `null`. That way, you can add an effect only under a condition:
+
+```csharp
+var isPhone = DeviceInfo.Idiom == DeviceIdiom.Phone;
+
+new Entry()
+    .Placeholder("Search")
+    .Effects(isPhone ? new FocusRoutingEffect() : null);
+```
 
 ## Set a property that has no method
 

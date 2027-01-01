@@ -2,7 +2,7 @@
 title: Bindings in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Bind any property of a .NET MAUI control to your view model with Bind and BindTwoWay in C# Markup. Covers one-way and two-way bindings, conversion, fallback values and multiple bindings.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Bindings in C# Markup
@@ -580,7 +580,7 @@ Entry entry = new Entry()
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
 
-The `RemoveBinding` method of .NET MAUI removes the binding too, but keeps the check. The check also stays when you replace the binding with `SetBinding`, or with a `Bind` that takes the result of `BindingBase.Create`. A binding with a [source from a parent](relative-bindings.md) can even come back after `RemoveBinding` or `SetBinding`, when the control wasn't on a page at that time. Call `RemoveTypedBinding` first.
+The `RemoveBinding` method of .NET MAUI removes the binding too, but keeps the check. The check also stays when you replace the binding with `SetBinding`, or with a `Bind` that takes the result of `BindingBase.Create`. A binding can even come back after `RemoveBinding` or `SetBinding`, if it was waiting for a [source from a parent](relative-bindings.md), or for the control's minimum or maximum from a parent. Call `RemoveTypedBinding` first.
 
 ## Parameters
 

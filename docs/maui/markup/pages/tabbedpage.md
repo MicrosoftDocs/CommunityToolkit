@@ -2,7 +2,7 @@
 title: TabbedPage in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build a .NET MAUI TabbedPage in C# Markup with titles and icons on the tabs, badges, tab colors and tabs from a list, and keep the open tab in your view model.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # TabbedPage in C# Markup
@@ -136,6 +136,7 @@ class FolderTabs : TabbedPage
 `Folder` and `FoldersViewModel` stand for your own types. The item is the binding context of its page.
 
 - The template creates a page, such as a `ContentPage` or a `NavigationPage`. `ItemTemplate` takes a lambda or a [`DataTemplate`](../data-templates.md).
+- Always call `ItemTemplate`. Without a template, the tabs are empty pages. Currently, .NET MAUI throws an `InvalidCastException` instead when it shows one of them ([dotnet/maui#42438](https://github.com/dotnet/maui/issues/42438)).
 - Call `ItemTemplate` before `ItemsSource`. In the other order, .NET MAUI first creates empty pages and then throws them away.
 - `SelectedItem` is the item of the open tab. When `SelectedFolder` starts as `null`, the first tab is open, and the property stays `null` until the user opens another tab. Without `ItemsSource`, use `CurrentPage`.
 - With an `ObservableCollection`, the tabs change when you add or remove items.
@@ -185,7 +186,7 @@ new TabbedPage()
 | ------------ | ---- |
 | `BarBackgroundColor(Colors.White)` | The color of the tab bar |
 | `BarBackground(Brush.White)` | A brush for the tab bar, such as a gradient. It wins over `BarBackgroundColor`. |
-| `BarTextColor(Colors.Black)` | The color of the text on the tabs. On Windows, it wins over the next two colors for that text. |
+| `BarTextColor(Colors.Black)` | The color of the text on the tabs. It wins over the next two colors for that text. They still color the icons. |
 | `SelectedTabColor(Colors.DarkGreen)` | The color of the open tab |
 | `UnselectedTabColor(Colors.DimGray)` | The color of the other tabs |
 

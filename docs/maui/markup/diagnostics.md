@@ -2,7 +2,7 @@
 title: C# Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What each C# Markup build message (MCTM...) means, why it appears, and how to fix or suppress it."
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # C# Markup diagnostics
@@ -272,7 +272,7 @@ The light bulb offers these fixes only when the changed call compiles and is no 
         .Bind(Label.TextProperty, static (PersonViewModel company) => company.Name);
     ```
 
-- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the control itself has the type. In an item template, also of a template selector or for items of several types, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`.
+- **`Pass 'this' as source`** adds `source:` (or `parameterSource:` for a `parameterGetter`) with something of the type that the `getter` takes: a [relative source](relative-bindings.md), as in **`Pass 'Relative.Self' as source`**, or an object that is in scope. It offers up to three, the relative source first. It offers `Relative.Self` when the `getter` takes the control's type, a base class of it or an interface that the control implements, such as `static (ITextInput input) => input.Text` on an `Entry`. In an item template, also of a template selector or for items of several types, and in a header, footer or group template, it offers `Relative.Ancestor` or `Relative.AncestorBindingContext` when you bind a control or another `Element`. It offers neither in an `EmptyViewTemplate`.
 
     ```csharp
     class SettingsPage : ContentPage
@@ -1458,8 +1458,8 @@ new TabbedPage().Children(isAdmin ? [homePage, adminPage] : [homePage]);
 
 - A variable, a property or the result of a method, and `x ?? null`.
 - A lone `null` for a method that takes several items, such as `FormattedText(null)`: it's an empty list.
-- A `null` view in the `Children` of a layout, which skips it.
-- A `null` inside an array, a tuple or a spread.
+- A `null` view in the `Children` of a layout, or a `null` effect in `Effects`. Both methods skip it.
+- A `null` inside a tuple or a spread, or in an array that's in a variable.
 - A `Color` that is `null` where the method takes a brush, such as `.Fill(isSelected ? Colors.Red : null)`. See [Paint only under a condition](brushes.md#paint-only-under-a-condition).
 - Your own methods, and the methods that the build generates for your controls.
 
@@ -1471,7 +1471,7 @@ The light bulb offers a fix only when the changed code compiles:
 - **`Call 'CurrentPage' only when there is a value`**: for `?:` with `null` on one side, as in the first fix above.
 - **`Use an empty list when there is no value`**: for a method that takes several items and gets one conditional item. `.Behaviors(isNumeric ? new DigitsOnlyBehavior() : null)` becomes `.Behaviors(isNumeric ? [new DigitsOnlyBehavior()] : [])`.
 
-The method's name is part of the first two titles. There's no fix when the method gets other arguments or other items too, for `switch` and nested `?:`, for a constructor, or when a comment or `#if` would be lost.
+The method's name is part of the first two titles. There's no fix when the method gets other arguments or other items too, for an array such as `new[] { homePage, null }`, for `switch` and nested `?:`, for a constructor, or when a comment or `#if` would be lost.
 
 ### Change the severity of MCTM018
 

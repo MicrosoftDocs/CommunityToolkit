@@ -2,7 +2,7 @@
 title: NavigationPage in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Use a .NET MAUI NavigationPage in C# Markup to open and close pages, color the navigation bar, and set each page's title view, icons and back button.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # NavigationPage in C# Markup
@@ -125,7 +125,7 @@ Two methods set the texts of the back button. Which page you call them on depend
 | `NavigationPageBackButtonTitle` | On the page that the button goes back to. The button shows the text. | On the page that shows the button. A screen reader reads the text, but you don't see it. | Ignored |
 | `NavigationPageBackButtonAccessibilityLabel` | On the page that shows the button | On the page that shows the button | On the page that shows the button |
 
-A screen reader reads the accessibility label. On Android, it wins over the title.
+A screen reader reads the accessibility label. On Android, it wins over the title. Currently, on iOS and Mac Catalyst, .NET MAUI reads the label of the page that the button goes back to instead ([dotnet/maui#41703](https://github.com/dotnet/maui/issues/41703)).
 
 ```csharp
 var messagesPage = new ContentPage()

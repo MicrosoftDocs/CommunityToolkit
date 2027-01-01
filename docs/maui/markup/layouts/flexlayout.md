@@ -2,7 +2,7 @@
 title: FlexLayout in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Arrange and wrap views with a .NET MAUI FlexLayout in C# Markup, and set how each view grows, shrinks, aligns and orders with AlignSelf, Basis, Grow and more.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # FlexLayout in C# Markup
@@ -48,7 +48,7 @@ class TopicsViewModel
 
 ![Eight dark purple labels with white topic names, from Accessibility to Themes, side by side in three rows](../../images/markup/flexlayout-topics.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
+Each method returns the view, so you can chain them. Properties without a method go in the braces after `new`. [Properties](#properties) lists the layout's own properties. `ItemTemplate` and `ItemsSource` come from [BindableLayout](bindablelayout.md).
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

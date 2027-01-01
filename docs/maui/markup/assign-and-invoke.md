@@ -2,7 +2,7 @@
 title: Assign, Invoke and Behaviors in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Keep a control in a variable with Assign, run your own code in a chain with Invoke, add behaviors and effects, and set .NET MAUI properties that have no C# Markup method.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Assign, Invoke and Behaviors in C# Markup
@@ -67,8 +67,9 @@ class LoginPage : ContentPage
                     .Placeholder("User name")
                     .OnCompleted(HandleUserNameCompleted),
 
-                new Entry { IsPassword = true }
+                new Entry()
                     .Placeholder("Password")
+                    .IsPassword(true)
                     .Assign(out passwordEntry));
     }
 
@@ -137,8 +138,10 @@ class DigitsOnlyBehavior : Behavior<Entry>
 `Behaviors` adds it to an entry:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric, MaxLength = 6 }
+new Entry()
     .Placeholder("Code from the text message")
+    .Keyboard(Keyboard.Numeric)
+    .MaxLength(6)
     .Behaviors(new DigitsOnlyBehavior());
 ```
 
@@ -185,20 +188,20 @@ Not every .NET MAUI property has a C# Markup method. There are other ways to set
 
 | You want to | Write |
 | ----------- | ----- |
-| Set a value when you create the control | `new Entry { MaxLength = 50 }` |
-| Set a bindable property later in the chain | `Set(Entry.MaxLengthProperty, 50)` |
+| Set a value when you create the control | `new RefreshView { RefreshColor = Colors.DarkGreen }` |
+| Set a bindable property later in the chain | `Set(RefreshView.RefreshColorProperty, Colors.DarkGreen)` |
 | Set a property that isn't bindable | `Invoke(static label => label.StyleClass = ["Headline"])` |
-| Bind the property to your view model | `Bind(Entry.MaxLengthProperty, ...)` |
+| Bind the property to your view model | `Bind(RefreshView.RefreshColorProperty, ...)` |
 | Use one value for the light theme and one for the dark theme | `AppThemeBinding(Label.TextDecorationsProperty, TextDecorations.None, TextDecorations.Underline)` |
-| Use a value from the resources, and follow its changes | `DynamicResource(Entry.MaxLengthProperty, "NameLength")` |
-| Read a value from the resources once | `StaticResource(Entry.MaxLengthProperty, "NameLength")` |
+| Use a value from the resources, and follow its changes | `DynamicResource(RefreshView.RefreshColorProperty, "AccentColor")` |
+| Read a value from the resources once | `StaticResource(RefreshView.RefreshColorProperty, "AccentColor")` |
 
-The braces come right after `new Entry`, before the first method:
+The braces come right after `new RefreshView`, before the first method:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Email, MaxLength = 100 }
-    .Placeholder("Email address")
-    .FontSize(18);
+new RefreshView { RefreshColor = Colors.DarkGreen }
+    .Content(new ScrollView().Content(new Label().Text("No new messages")))
+    .Margin(16);
 ```
 
 `Set` sets any bindable property, also an attached property, such as the one that hides the navigation bar of a page in Shell:

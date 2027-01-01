@@ -2,7 +2,7 @@
 title: Entry in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI Entry in C# Markup, set its placeholder and keyboard, bind its text to a view model, run a command from the return key, and style it.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Entry in C# Markup
@@ -23,16 +23,20 @@ class LoginPage : ContentPage
             .Spacing(12)
             .Padding(24)
             .Children(
-                new Entry { Keyboard = Keyboard.Email, ReturnType = ReturnType.Next }
+                new Entry()
                     .Placeholder("Email")
+                    .Keyboard(Keyboard.Email)
+                    .IsSpellCheckEnabled(false)
+                    .IsTextPredictionEnabled(false)
+                    .ReturnType(ReturnType.Next)
                     .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
-                new Entry { IsPassword = true, ReturnType = ReturnType.Go }
+                new Entry()
                     .Placeholder("Password")
+                    .IsPassword(true)
+                    .ReturnType(ReturnType.Go)
                     .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Password)
-                    .Bind(
-                        Entry.ReturnCommandProperty,
-                        static (LoginViewModel vm) => vm.SignInCommand));
+                    .BindCommand(static (LoginViewModel vm) => vm.SignInCommand));
     }
 }
 
@@ -46,7 +50,7 @@ class LoginViewModel
 
 ![A sign-in form with an email entry that reads ana@contoso.com above an empty password entry with the placeholder Password](../../images/markup/entry-login.png)
 
-Each method returns the [`Entry`](xref:Microsoft.Maui.Controls.Entry), so you can chain them. Properties without a method, such as `Keyboard`, go in the braces after `new Entry`. [Properties](#properties) lists both kinds.
+Each method returns the [`Entry`](xref:Microsoft.Maui.Controls.Entry), so you can chain them. Properties without a method go in the braces after `new Entry`. [Properties](#properties) lists the entry's properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -73,11 +77,12 @@ new Entry()
 
 ## Keyboard and input
 
-Set `Keyboard` to show the on-screen keyboard that fits the input:
+`Keyboard` chooses the on-screen keyboard that fits the input:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Telephone }
-    .Placeholder("Phone number");
+new Entry()
+    .Placeholder("Phone number")
+    .Keyboard(Keyboard.Telephone);
 ```
 
 | `Keyboard` value | Use it for |
@@ -95,24 +100,34 @@ new Entry { Keyboard = Keyboard.Telephone }
 
 A keyboard doesn't stop the user from typing or pasting other characters. Check the value in your view model.
 
-Set these properties in the braces:
+`Keyboard.Plain`, and a keyboard from `Keyboard.Create`, also decide spell check and suggestions. Choose them with the keyboard's flags, not with `IsSpellCheckEnabled` and `IsTextPredictionEnabled`:
+
+```csharp
+new Entry()
+    .Keyboard(Keyboard.Create(KeyboardFlags.CapitalizeSentence | KeyboardFlags.Spellcheck));
+```
+
+These methods set how the entry takes input:
 
 | In C# Markup | What it does |
 | ------------ | ------------ |
-| `new Entry { IsPassword = true }` | Hides the characters |
-| `new Entry { MaxLength = 20 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
-| `new Entry { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
-| `new Entry { ReturnType = ReturnType.Next }` | Changes the return key to **Next**, which moves to the next field |
-| `new Entry { ReturnType = ReturnType.Done }` | Changes the return key to **Done**. Other values are `Go`, `Search` and `Send`. |
-| `new Entry { ClearButtonVisibility = ClearButtonVisibility.WhileEditing }` | Shows a button that clears the text |
-| `new Entry { IsSpellCheckEnabled = false }` | Turns off spell check |
-| `new Entry { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
+| `IsPassword(true)` | Hides the characters |
+| `MaxLength(20)` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
+| `IsReadOnly(true)` | Shows the text but doesn't let the user change it |
+| `ReturnType(ReturnType.Next)` | Changes the return key to **Next**, which moves to the next field |
+| `ReturnType(ReturnType.Done)` | Changes the return key to **Done**. Other values are `Go`, `Search` and `Send`. |
+| `ClearButtonVisibility(ClearButtonVisibility.WhileEditing)` | Shows a button that clears the text |
+| `IsSpellCheckEnabled(false)` | Turns off spell check |
+| `IsTextPredictionEnabled(false)` | Turns off suggestions and auto-correction |
 
-For a user name, turn off spell check and suggestions:
+For a user name or an email address, turn off spell check and suggestions. Call both methods, also with `Keyboard.Email`: with only spell check off, iOS may still correct an email address.
 
 ```csharp
-new Entry { IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, MaxLength = 20 }
-    .Placeholder("User name");
+new Entry()
+    .Placeholder("User name")
+    .IsSpellCheckEnabled(false)
+    .IsTextPredictionEnabled(false)
+    .MaxLength(20);
 ```
 
 ## Bindings
@@ -131,8 +146,9 @@ In this sample and the next ones, `ProfileViewModel` stands for your own view mo
 The lambda must name a property, such as `vm.Name` or `vm.User.Name`. Logic, such as `vm.Name.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This entry edits a number that can be empty:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric }
+new Entry()
     .Placeholder("Age")
+    .Keyboard(Keyboard.Numeric)
     .BindTwoWay(
         Entry.TextProperty,
         static (ProfileViewModel vm) => vm.Age,
@@ -160,23 +176,33 @@ For more, such as binding to several properties at once, see [Bindings](../bindi
 
 ## Commands
 
-`ReturnCommand` runs when the user presses the return key. Bind it to a command of the view model:
+`BindCommand` runs a command of your view model when the user presses the return key. It binds `ReturnCommand`:
 
 ```csharp
 new Entry()
     .Placeholder("Name")
-    .Bind(Entry.ReturnCommandProperty, static (ProfileViewModel vm) => vm.SaveCommand);
+    .BindCommand(static (ProfileViewModel vm) => vm.SaveCommand);
 ```
 
-Don't use `BindCommand` on an `Entry`: it compiles, but throws an `ArgumentException`.
-
-To pass a parameter to the command, bind or set `ReturnCommandParameter`:
+To pass a value of the view model to the command, add `parameterGetter`, which binds `ReturnCommandParameter`:
 
 ```csharp
 new Entry()
-    .Bind(Entry.ReturnCommandProperty, static (ProfileViewModel vm) => vm.CheckNameCommand)
-    .Bind(Entry.ReturnCommandParameterProperty, static (ProfileViewModel vm) => vm.UserId);
+    .BindCommand(
+        static (ProfileViewModel vm) => vm.CheckNameCommand,
+        parameterGetter: static (ProfileViewModel vm) => vm.UserId);
 ```
+
+For a parameter that never changes, use `ReturnCommandParameter`. While the command can't run, the entry stays enabled, and the return key doesn't run it.
+
+When you already have the command, for example from the view model that the page gets in its constructor, set it with `ReturnCommand`. A second value is the parameter. In this sample, `viewModel` is your `ProfileViewModel`:
+
+```csharp
+new Entry()
+    .ReturnCommand(viewModel.SaveCommand, "name");
+```
+
+To run a lambda or a method instead, use [`OnCompleted`](#events).
 
 For more, see [Commands](../commands.md).
 
@@ -216,10 +242,14 @@ new Entry()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither (`FontAttributes.None`). It replaces what `Bold`, `Italic` or `Font` set before. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device. The default is `true`. |
 | `Uppercase()`, `Lowercase()` | Changes the text to capital or small letters |
-| `new Entry { CharacterSpacing = 2 }` | Adds space between the characters |
+| `TextTransform(TextTransform.None)` | Shows the text as written |
+| `CharacterSpacing(2)` | Adds space between the characters |
 
-`Uppercase` and `Lowercase` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
+`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -238,6 +268,8 @@ new Entry()
 | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()` | Horizontally |
 | `TextTop()`, `TextCenterVertical()`, `TextBottom()` | Vertically |
 | `TextCenter()` | In the middle, in both directions |
+
+To choose the alignment in your code, pass a value: `HorizontalTextAlignment(TextAlignment.End)` or `VerticalTextAlignment(TextAlignment.Center)`.
 
 `TextCenter` moves the text, and `Center` moves the whole entry. For left and right, see [Text and fonts](../text-and-fonts.md#text-alignment).
 
@@ -354,7 +386,7 @@ new Entry()
     .Bind(Entry.IsEnabledProperty, static (ProfileViewModel vm) => vm.CanEdit);
 ```
 
-For a value that doesn't change, use `IsEnabled(false)`. `IsVisible(false)` hides the entry. To stop changes without graying out the text, set `IsReadOnly` to `true` instead of disabling the entry.
+For a value that doesn't change, use `IsEnabled(false)`. `IsVisible(false)` hides the entry. To stop changes without graying out the text, use `IsReadOnly(true)` instead of disabling the entry.
 
 ## Accessibility and UI tests
 
@@ -376,34 +408,34 @@ For more, see [Accessibility](../accessibility.md).
 
 | `Entry` property | Type | In C# Markup |
 | ---------------- | ---- | ------------ |
-| `CharacterSpacing` | `double` | `new Entry { CharacterSpacing = 2 }` |
-| `ClearButtonVisibility` | `ClearButtonVisibility` | `new Entry { ClearButtonVisibility = ClearButtonVisibility.WhileEditing }` |
-| `CursorPosition` | `int` | `new Entry { CursorPosition = 3 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new Entry { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(2)` |
+| `ClearButtonVisibility` | `ClearButtonVisibility` | `ClearButtonVisibility(ClearButtonVisibility.WhileEditing)` |
+| `CursorPosition` | `int` | `CursorPosition(3)` |
+| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, `Font(bold: true, italic: true)` or `FontAttributes(FontAttributes.Bold)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()` |
-| `IsPassword` | `bool` | `new Entry { IsPassword = true }` |
-| `IsReadOnly` | `bool` | `new Entry { IsReadOnly = true }` |
-| `IsSpellCheckEnabled` | `bool` | `new Entry { IsSpellCheckEnabled = false }` |
-| `IsTextPredictionEnabled` | `bool` | `new Entry { IsTextPredictionEnabled = false }` |
-| `Keyboard` | `Keyboard` | `new Entry { Keyboard = Keyboard.Email }` |
-| `MaxLength` | `int` | `new Entry { MaxLength = 20 }` |
+| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `HorizontalTextAlignment(TextAlignment.End)` |
+| `IsPassword` | `bool` | `IsPassword(true)` |
+| `IsReadOnly` | `bool` | `IsReadOnly(true)` |
+| `IsSpellCheckEnabled` | `bool` | `IsSpellCheckEnabled(false)` |
+| `IsTextPredictionEnabled` | `bool` | `IsTextPredictionEnabled(false)` |
+| `Keyboard` | `Keyboard` | `Keyboard(Keyboard.Email)` |
+| `MaxLength` | `int` | `MaxLength(20)` |
 | `Placeholder` | `string` | `Placeholder("Email")` |
 | `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
-| `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Entry { ReturnCommand = saveCommand }` |
-| `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Entry { ReturnCommandParameter = "name" }` |
-| `ReturnType` | `ReturnType` | `new Entry { ReturnType = ReturnType.Done }` |
-| `SelectionLength` | `int` | `new Entry { SelectionLength = 4 }` |
+| `ReturnCommand` | `ICommand` | `BindCommand(...)`, or `ReturnCommand(saveCommand)` |
+| `ReturnCommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `ReturnCommandParameter("name")` |
+| `ReturnType` | `ReturnType` | `ReturnType(ReturnType.Done)` |
+| `SelectionLength` | `int` | `CursorPosition(0).SelectionLength(4)` |
 | `Text` | `string` | `Text("Ana Silva")` |
 | `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
-| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
-| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
+| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()`, `VerticalTextAlignment(TextAlignment.Center)` |
 
 ## Examples
 
-You can find an `Entry` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SettingsPage.cs).
+You can find an `Entry` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/InputsPage.cs).
 
 ## API
 

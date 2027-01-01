@@ -2,7 +2,7 @@
 title: Grid in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Lay out views in rows and columns with a .NET MAUI Grid in C# Markup, name them with enums, span cells, set spacing, and set its colors, size and position.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Grid in C# Markup
@@ -30,12 +30,14 @@ class LoginPage : ContentPage
             .ColumnSpacing(12)
             .Children(
                 new Label().Text("Email").Row(Row.Email).Column(Column.Label).CenterVertical(),
-                new Entry { Keyboard = Keyboard.Email }
+                new Entry()
+                    .Keyboard(Keyboard.Email)
                     .Row(Row.Email).Column(Column.Input)
                     .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Email),
 
                 new Label().Text("Code").Row(Row.Code).Column(Column.Label).CenterVertical(),
-                new Entry { Keyboard = Keyboard.Numeric }
+                new Entry()
+                    .Keyboard(Keyboard.Numeric)
                     .Row(Row.Code).Column(Column.Input)
                     .BindTwoWay(Entry.TextProperty, static (LoginViewModel vm) => vm.Code),
 
@@ -58,7 +60,7 @@ class LoginViewModel
 
 ![A login form with the labels Email and Code beside their fields and a blue Sign in button below them](../../images/markup/grid-login.png)
 
-Each method returns the view, so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the grid's own properties.
+Each method returns the view, so you can chain them. Properties without a method go in the braces after `new`. [Properties](#properties) lists the grid's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

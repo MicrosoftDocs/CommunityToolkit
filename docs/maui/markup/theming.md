@@ -2,7 +2,7 @@
 title: Light and dark theme in C# Markup - .NET MAUI Community Toolkit
 author: bijington
 description: Set a color for the light theme and one for the dark theme of your .NET MAUI app in C# Markup, set any other value per theme with AppThemeBinding, and use themes in styles.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Light and dark theme in C# Markup
@@ -56,6 +56,7 @@ These methods take a value for the light theme and one for the dark theme:
 | `Background` | Every control, layout and page |
 | `TextColor` | `Label`, `Span`, `Button`, `Entry`, `Editor`, `SearchBar`, `DatePicker`, `TimePicker`, `Picker`, `RadioButton`, `SwipeItem` |
 | `PlaceholderColor` | `Entry`, `Editor`, `SearchBar` |
+| `SearchIconColor`, `CancelButtonColor` | `SearchBar` |
 | `Color` | `ActivityIndicator`, `BoxView`, `CheckBox`, `FontImageSource`, `GradientStop`, `SolidColorBrush` |
 | `BorderColor` | `Button`, `ImageButton`, `RadioButton` |
 | `Stroke` | `Border`, shapes |

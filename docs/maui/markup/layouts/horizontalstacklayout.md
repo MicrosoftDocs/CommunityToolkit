@@ -2,7 +2,7 @@
 title: HorizontalStackLayout in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Place views side by side with a .NET MAUI HorizontalStackLayout in C# Markup, set spacing and padding, show a list of items, and make it scroll sideways.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # HorizontalStackLayout in C# Markup
@@ -71,7 +71,7 @@ class QuantityViewModel : INotifyPropertyChanged
 
 ![A dark green minus button, the number 2 and a dark green plus button side by side](../../images/markup/horizontalstacklayout-quantity.png)
 
-Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`HorizontalStackLayout`](xref:Microsoft.Maui.Controls.HorizontalStackLayout), so you can chain them. Properties without a method go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

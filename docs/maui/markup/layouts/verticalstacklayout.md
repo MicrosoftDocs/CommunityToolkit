@@ -2,7 +2,7 @@
 title: VerticalStackLayout in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Stack views from top to bottom with a .NET MAUI VerticalStackLayout in C# Markup, set spacing and padding, show a list of items, and make it scroll.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # VerticalStackLayout in C# Markup
@@ -28,8 +28,9 @@ class SignInPage : ContentPage
                 new Entry()
                     .Placeholder("Email")
                     .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
-                new Entry { IsPassword = true }
+                new Entry()
                     .Placeholder("Password")
+                    .IsPassword(true)
                     .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Password),
                 new Button()
                     .Text("Sign in", Colors.White)
@@ -50,7 +51,7 @@ class SignInViewModel
 
 ![A sign-in form: the title Welcome back, an email box, a password box and a green Sign in button, one below the other](../../images/markup/verticalstacklayout-signin.png)
 
-Each method returns the [`VerticalStackLayout`](xref:Microsoft.Maui.Controls.VerticalStackLayout), so you can chain them. Properties without a method, such as `IsPassword` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`VerticalStackLayout`](xref:Microsoft.Maui.Controls.VerticalStackLayout), so you can chain them. Properties without a method go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

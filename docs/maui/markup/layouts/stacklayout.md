@@ -2,7 +2,7 @@
 title: StackLayout in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Use a .NET MAUI StackLayout in C# Markup to stack views vertically or horizontally, change its orientation while the app runs, and show a list of items.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # StackLayout in C# Markup
@@ -53,7 +53,7 @@ class PhotoActionsViewModel
 
 ![A green Share photo button above a red Delete photo button](../../images/markup/stacklayout-actions.png)
 
-Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
+Each method returns the [`StackLayout`](xref:Microsoft.Maui.Controls.StackLayout), so you can chain them. Properties without a method go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 When the direction never changes, use a [`VerticalStackLayout`](verticalstacklayout.md) or a [`HorizontalStackLayout`](horizontalstacklayout.md). They're faster.
 

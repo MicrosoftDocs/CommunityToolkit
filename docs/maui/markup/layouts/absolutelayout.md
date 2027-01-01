@@ -2,7 +2,7 @@
 title: AbsoluteLayout in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Place views at exact or proportional positions in a .NET MAUI AbsoluteLayout with the C# Markup methods LayoutBounds, LayoutFlags and ClearLayoutFlags.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # AbsoluteLayout in C# Markup
@@ -48,7 +48,7 @@ class PhotoPage : ContentPage
 
 ![A landscape photo with a red New label in its top right corner and a dark caption bar at its bottom](../../images/markup/absolutelayout-photo.png)
 
-Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method, such as `Keyboard` on an `Entry`, go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
+Each method returns the view, so you can chain them. Later views are drawn on top of earlier ones. Properties without a method go in the braces after `new`. [Properties](#properties) lists the layout's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 

@@ -2,7 +2,7 @@
 title: C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build .NET MAUI pages in C#, without XAML. See a finished page, find the C# Markup method for a property, and find the page about each control, layout and topic.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # C# Markup
@@ -35,8 +35,9 @@ class SignInPage : ContentPage
                     .Font(size: 28, bold: true)
                     .CenterHorizontal(),
 
-                new Entry { Keyboard = Keyboard.Email }
+                new Entry()
                     .Placeholder("Email address")
+                    .Keyboard(Keyboard.Email)
                     .BindTwoWay(Entry.TextProperty, static (SignInViewModel vm) => vm.Email),
 
                 new Button()
@@ -57,7 +58,7 @@ class SignInViewModel
 ![A sign-in form with the .NET robot, the bold heading Welcome back, a field for the email address and a dark green Sign in button](../images/markup/overview-sign-in.png)
 
 - Each method, such as `Text` or `Height`, sets something and returns the control, so you can chain the methods.
-- Properties without a method, such as `Keyboard`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
+- Properties without a method, such as `RefreshColor` of a `RefreshView`, go in the braces after `new`. When you set a property in the braces that has a method, the editor can suggest the method and convert your code, see [`MCTM007`](diagnostics.md#mctm007).
 - [`BindTwoWay`](bindings.md#two-way-binding) connects a control to your view model. It shows the value, and writes back what the user types. For a value that the user doesn't change, such as the text of a label, use [`Bind`](bindings.md).
 - [`BindCommand`](commands.md) runs a command of your view model when the user clicks the button.
 
@@ -236,6 +237,21 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Both text alignments | `HorizontalTextAlignment`, `VerticalTextAlignment` | `TextCenter` | [Text and fonts](text-and-fonts.md) |
 | Text with several styles | `FormattedText`, `FormattedString.Spans` | `FormattedText`, `AddSpans`, `Spans` | [Label](controls/label.md#formattedtext) |
 | Placeholder and its color | `Placeholder`, `PlaceholderColor` | `Placeholder`, `PlaceholderColor` | [Entry](controls/entry.md) |
+
+### Text input
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| On-screen keyboard | `Keyboard` | `Keyboard` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
+| Spell check and suggestions | `IsSpellCheckEnabled`, `IsTextPredictionEnabled` | `IsSpellCheckEnabled`, `IsTextPredictionEnabled` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
+| Longest text, and read-only text | `MaxLength`, `IsReadOnly` | `MaxLength`, `IsReadOnly` | [Entry](controls/entry.md#keyboard-and-input), [Editor](controls/editor.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
+| Cursor and selection | `CursorPosition`, `SelectionLength` | `CursorPosition`, `SelectionLength` | [Entry](controls/entry.md#properties), [Editor](controls/editor.md#properties), [SearchBar](controls/searchbar.md#properties) |
+| Password and clear button | `IsPassword`, `ClearButtonVisibility` | `IsPassword`, `ClearButtonVisibility` | [Entry](controls/entry.md#keyboard-and-input) |
+| Return key | `ReturnType` | `ReturnType` | [Entry](controls/entry.md#keyboard-and-input), [SearchBar](controls/searchbar.md#keyboard-and-input) |
+| Editor that grows with its text | `AutoSize` | `AutoSize` | [Editor](controls/editor.md#lines-and-height) |
+| Command of an entry or editor | `ReturnCommand`, `ReturnCommandParameter` | `ReturnCommand`, `ReturnCommandParameter`, `BindCommand` | [Entry](controls/entry.md#commands), [Editor](controls/editor.md#commands) |
+| Command of a search bar | `SearchCommand`, `SearchCommandParameter` | `SearchCommand`, `SearchCommandParameter`, `BindCommand` | [SearchBar](controls/searchbar.md#commands) |
+| Search icon and cancel button colors | `SearchIconColor`, `CancelButtonColor` | `SearchIconColor`, `CancelButtonColor` | [SearchBar](controls/searchbar.md#colors) |
 
 ### Colors and look
 

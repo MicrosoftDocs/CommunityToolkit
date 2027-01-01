@@ -2,7 +2,7 @@
 title: Your own and third-party controls in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Use C# Markup with your own .NET MAUI controls and controls of other libraries. Get methods for their properties, write your own, make BindCommand work, and add text alignment.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Your own and third-party controls in C# Markup
@@ -77,7 +77,7 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | `Shape` | Also the methods that [every shape](controls/shapes.md#properties) has, such as `Fill` and `Stroke` |
 | `Label` | Also `Padding`, `Text`, `TextColor` (one color, or a `light` and a `dark` color), `FontSize`, `Bold`, `TextCenter` and the other methods for [text and fonts](text-and-fonts.md) |
 | `Button` | Also `Padding`, `BindCommand`, [the methods for text and fonts that a `Button` has](text-and-fonts.md#which-controls), and the methods for its [command, icon and border](controls/button.md#properties) |
-| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, and [the methods for text and fonts that these controls have](text-and-fonts.md#which-controls) |
+| `Entry`, `Editor`, `SearchBar` | Also `Placeholder`, `BindCommand`, [the methods for text and fonts that these controls have](text-and-fonts.md#which-controls), and the other methods on the pages of [Entry](controls/entry.md#properties), [Editor](controls/editor.md#properties) and [SearchBar](controls/searchbar.md#properties) |
 | Another control, such as `Image`, `Slider` or `Picker` | Also the methods on the [page of that control](markup.md#controls-layouts-and-pages) |
 
 Two things are different for your own class:
@@ -259,11 +259,12 @@ new ProductCard()
 - Classes that derive from your control need no call of their own.
 - To register several controls, separate the pairs with commas.
 
-`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. Name the control, because another type, such as a base class, can declare its command properties. After this call, `BindCommand` works on every `Entry`, and the command runs when the user presses the return key:
+`RegisterForCommand` also works for controls of other libraries, and for .NET MAUI controls that `BindCommand` doesn't know. Name the control, because another type, such as a base class, can declare its command properties. After this call, `BindCommand` works on every `CarouselView`, and the command runs when another item is shown:
 
 ```csharp
-DefaultBindableProperties.RegisterForCommand<Entry>(
-    Entry.ReturnCommandProperty, Entry.ReturnCommandParameterProperty);
+DefaultBindableProperties.RegisterForCommand<CarouselView>(
+    CarouselView.CurrentItemChangedCommandProperty,
+    CarouselView.CurrentItemChangedCommandParameterProperty);
 ```
 
 Without `RegisterForCommand`, you can bind the command property with `Bind`: `.Bind(ProductCard.CommandProperty, static (ProductViewModel vm) => vm.OpenCommand)`.

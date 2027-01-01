@@ -2,7 +2,7 @@
 title: Events in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Handle the events of .NET MAUI controls, pages and windows with the On methods of C# Markup, such as OnClicked and OnTextChanged, with sync or async handlers.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Events in C# Markup
@@ -22,8 +22,9 @@ class NewsletterPage : ContentPage
             .Spacing(16)
             .Padding(24)
             .Children(
-                new Entry { Keyboard = Keyboard.Email }
+                new Entry()
                     .Placeholder("Email")
+                    .Keyboard(Keyboard.Email)
                     .Assign(out emailEntry)
                     .OnCompleted(HandleSignUp),
 

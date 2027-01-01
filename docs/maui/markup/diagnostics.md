@@ -2,7 +2,7 @@
 title: C# Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What each C# Markup build message (MCTM...) means, why it appears, and how to fix or suppress it."
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # C# Markup diagnostics
@@ -570,7 +570,7 @@ Some methods have another name than the property: `HeightRequest = 40` becomes `
 
 A new `FormattedString` that holds only spans passes them to the method: `FormattedText = new FormattedString { Spans = { first, second } }` becomes `.FormattedText(first, second)`. Where the `FormattedString` stays an object of its own, `new FormattedString { Spans = { first, second } }` becomes `new FormattedString().Spans(first, second)`. The analyzer doesn't report an initializer with an item that can be `null`, because `Spans` doesn't take one.
 
-`TextTransform = TextTransform.Uppercase` becomes `.Uppercase()`, and `TextTransform.Lowercase` becomes `.Lowercase()`. Another value becomes `.TextTransform(value)` on a `Label` or `Span`, and stays in the initializer on other controls. A [style for another control](#mctm017) stays in the initializer too.
+`TextTransform = TextTransform.Uppercase` becomes `.Uppercase()`, and `TextTransform.Lowercase` becomes `.Lowercase()`. Another value becomes `.TextTransform(value)` on a `Label`, `Span`, `Button`, `RadioButton`, `Entry`, `Editor` or `SearchBar`, and stays in the initializer on other controls. A [style for another control](#mctm017) stays in the initializer too.
 
 On a control that you [opted in](generate-markup-extensions.md), [the methods that C# Markup already has](generate-markup-extensions.md#names-that-c-markup-already-has), such as `Text` and `TextColor`, set the bindable property. Code that you added to the property's setter doesn't run, as with a XAML binding or style. Put such code in the `propertyChanged` of the `BindableProperty`.
 

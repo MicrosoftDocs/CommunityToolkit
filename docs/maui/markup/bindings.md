@@ -2,7 +2,7 @@
 title: Bindings in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Bind any property of a .NET MAUI control to your view model with Bind and BindTwoWay in C# Markup. Covers one-way and two-way bindings, conversion, fallback values and multiple bindings.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Bindings in C# Markup
@@ -181,7 +181,8 @@ Without the second lambda, the user's change doesn't reach the view model. For a
 The text and the number are converted for you:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric }
+new Entry()
+    .Keyboard(Keyboard.Numeric)
     .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.Tip);
 ```
 
@@ -192,7 +193,8 @@ A `double` or `float` has the format of `CultureInfo.CurrentCulture`, the region
 To always use the regional format, use `Bind` with a second lambda and `stringFormat`:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric }
+new Entry()
+    .Keyboard(Keyboard.Numeric)
     .Bind(
         Entry.TextProperty,
         static (OrderViewModel vm) => vm.Tip,

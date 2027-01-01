@@ -2,7 +2,7 @@
 title: Editor in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI Editor in C# Markup for text with several lines, bind it to a view model, limit and size it, and set its look and position.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Editor in C# Markup
@@ -25,8 +25,9 @@ class FeedbackPage : ContentPage
             .Children(
                 new Label().Text("Your feedback").FontSize(18).Bold(),
 
-                new Editor { MaxLength = 500 }
+                new Editor()
                     .Placeholder("What can we do better?", Colors.DimGray)
+                    .MaxLength(500)
                     .TextColor(Colors.Black)
                     .BackgroundColor(Colors.LightYellow)
                     .Height(160)
@@ -50,7 +51,7 @@ class FeedbackViewModel
 
 ![The bold heading Your feedback above a light yellow multi-line editor with the text I love the new dark theme, and a dark green Send button](../../images/markup/editor-feedback.png)
 
-Each method returns the [`Editor`](xref:Microsoft.Maui.Controls.Editor), so you can chain them. Properties without a method, such as `MaxLength`, go in the braces after `new Editor`. [Properties](#properties) lists both kinds.
+Each method returns the [`Editor`](xref:Microsoft.Maui.Controls.Editor), so you can chain them. Properties without a method go in the braces after `new Editor`. [Properties](#properties) lists the editor's properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -70,23 +71,26 @@ new Editor()
 The return key starts a new line. Give the editor a height with `Height`, or let it grow with the text with `AutoSize`:
 
 ```csharp
-new Editor { AutoSize = EditorAutoSizeOption.TextChanges }
-    .Placeholder("Add a note");
+new Editor()
+    .Placeholder("Add a note")
+    .AutoSize(EditorAutoSizeOption.TextChanges);
 ```
 
 `AutoSize` has no effect when you set the height.
 
 ## Keyboard and input
 
-Set these properties in the braces:
+These methods set how the editor takes input:
 
 | In C# Markup | What it does |
 | ------------ | ------------ |
-| `new Editor { Keyboard = Keyboard.Chat }` | Chooses the on-screen keyboard |
-| `new Editor { MaxLength = 500 }` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
-| `new Editor { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
-| `new Editor { IsSpellCheckEnabled = false }` | Turns off spell check |
-| `new Editor { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
+| `Keyboard(Keyboard.Chat)` | Chooses the on-screen keyboard |
+| `MaxLength(500)` | Limits the number of characters. A longer text from the view model is cut too, and `BindTwoWay` writes the cut text to the view model. |
+| `IsReadOnly(true)` | Shows the text but doesn't let the user change it |
+| `IsSpellCheckEnabled(false)` | Turns off spell check |
+| `IsTextPredictionEnabled(false)` | Turns off suggestions and auto-correction |
+
+`Keyboard.Plain`, and a keyboard from `Keyboard.Create`, also decide spell check and suggestions. Choose them with the keyboard's flags, not with `IsSpellCheckEnabled` and `IsTextPredictionEnabled`.
 
 ## Bindings
 
@@ -109,16 +113,25 @@ For more, see [Bindings](../bindings.md).
 
 ## Commands
 
-`ReturnCommand` runs when the user finishes editing, which is when the editor loses focus. The return key only starts a new line. Bind the command to save what the user wrote:
+`BindCommand` runs a command of your view model when the user finishes editing, which is when the editor loses focus. It binds `ReturnCommand`. The return key only starts a new line. Use the command to save what the user wrote:
 
 ```csharp
 new Editor()
-    .Bind(Editor.ReturnCommandProperty, static (NoteViewModel vm) => vm.SaveCommand);
+    .BindCommand(static (NoteViewModel vm) => vm.SaveCommand);
 ```
 
 On iOS, a tap on the **Done** button above the keyboard currently runs the command twice ([dotnet/maui#42430](https://github.com/dotnet/maui/issues/42430)). Write the command so that a second run does no harm.
 
-Don't use `BindCommand` on an `Editor`: it compiles, but throws an `ArgumentException`.
+To pass a value of the view model to the command, add `parameterGetter`, which binds `ReturnCommandParameter`. For a parameter that never changes, use `ReturnCommandParameter`. While the command can't run, the editor stays enabled, and leaving it doesn't run the command.
+
+When you already have the command, set it with `ReturnCommand`. A second value is the parameter. In this sample, `viewModel` is your `NoteViewModel`:
+
+```csharp
+new Editor()
+    .ReturnCommand(viewModel.SaveCommand, "note");
+```
+
+To run a lambda or a method instead, use [`OnCompleted`](#events).
 
 For more, see [Commands](../commands.md).
 
@@ -158,10 +171,14 @@ new Editor()
 | `FontSize(16)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither (`FontAttributes.None`). It replaces what `Bold`, `Italic` or `Font` set before. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device. The default is `true`. |
 | `Uppercase()`, `Lowercase()` | Changes the text to capital or small letters |
-| `new Editor { CharacterSpacing = 1 }` | Adds space between the characters |
+| `TextTransform(TextTransform.None)` | Shows the text as written |
+| `CharacterSpacing(1)` | Adds space between the characters |
 
-`Uppercase` and `Lowercase` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
+`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -181,6 +198,8 @@ new Editor()
 | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()` | Horizontally |
 | `TextTop()`, `TextCenterVertical()`, `TextBottom()` | Vertically |
 | `TextCenter()` | In the middle, in both directions |
+
+To choose the alignment in your code, pass a value: `HorizontalTextAlignment(TextAlignment.End)` or `VerticalTextAlignment(TextAlignment.Center)`.
 
 `TextCenter` moves the text, and `Center` moves the whole editor. For left and right, see [Text and fonts](../text-and-fonts.md#text-alignment).
 
@@ -297,7 +316,7 @@ new Editor()
     .Bind(Editor.IsEnabledProperty, static (NoteViewModel vm) => vm.CanEdit);
 ```
 
-For a value that doesn't change, use `IsEnabled(false)`. `IsVisible(false)` hides the editor. To stop changes without graying out the text, set `IsReadOnly` to `true` instead of disabling the editor.
+For a value that doesn't change, use `IsEnabled(false)`. `IsVisible(false)` hides the editor. To stop changes without graying out the text, use `IsReadOnly(true)` instead of disabling the editor.
 
 ## Accessibility and UI tests
 
@@ -319,32 +338,32 @@ For more, see [Accessibility](../accessibility.md).
 
 | `Editor` property | Type | In C# Markup |
 | ----------------- | ---- | ------------ |
-| `AutoSize` | `EditorAutoSizeOption` | `new Editor { AutoSize = EditorAutoSizeOption.TextChanges }` |
-| `CharacterSpacing` | `double` | `new Editor { CharacterSpacing = 1 }` |
-| `CursorPosition` | `int` | `new Editor { CursorPosition = 3 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new Editor { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansRegular")` |
+| `AutoSize` | `EditorAutoSizeOption` | `AutoSize(EditorAutoSizeOption.TextChanges)` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `CursorPosition` | `int` | `CursorPosition(3)` |
+| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, `Font(bold: true, italic: true)` or `FontAttributes(FontAttributes.Bold)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(16)` |
-| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()` |
-| `IsReadOnly` | `bool` | `new Editor { IsReadOnly = true }` |
-| `IsSpellCheckEnabled` | `bool` | `new Editor { IsSpellCheckEnabled = false }` |
-| `IsTextPredictionEnabled` | `bool` | `new Editor { IsTextPredictionEnabled = false }` |
-| `Keyboard` | `Keyboard` | `new Editor { Keyboard = Keyboard.Chat }` |
-| `MaxLength` | `int` | `new Editor { MaxLength = 500 }` |
+| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `TextJustify()`, `HorizontalTextAlignment(TextAlignment.End)` |
+| `IsReadOnly` | `bool` | `IsReadOnly(true)` |
+| `IsSpellCheckEnabled` | `bool` | `IsSpellCheckEnabled(false)` |
+| `IsTextPredictionEnabled` | `bool` | `IsTextPredictionEnabled(false)` |
+| `Keyboard` | `Keyboard` | `Keyboard(Keyboard.Chat)` |
+| `MaxLength` | `int` | `MaxLength(500)` |
 | `Placeholder` | `string` | `Placeholder("Add a note")` |
 | `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
-| `ReturnCommand` | `ICommand` | `Bind(...)`, or `new Editor { ReturnCommand = saveCommand }` |
-| `ReturnCommandParameter` | `object` | `Bind(...)`, or `new Editor { ReturnCommandParameter = "note" }` |
-| `SelectionLength` | `int` | `new Editor { SelectionLength = 4 }` |
+| `ReturnCommand` | `ICommand` | `BindCommand(...)`, or `ReturnCommand(saveCommand)` |
+| `ReturnCommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `ReturnCommandParameter("note")` |
+| `SelectionLength` | `int` | `CursorPosition(0).SelectionLength(4)` |
 | `Text` | `string` | `Text("Call Ana")` |
 | `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
-| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()` |
-| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
+| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()`, `VerticalTextAlignment(TextAlignment.Center)` |
 
 ## Examples
 
-You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/SubmitStoryPage.cs).
+You can find an `Editor` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/InputsPage.cs).
 
 ## API
 

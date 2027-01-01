@@ -2,7 +2,7 @@
 title: Window in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Set the title, size and position of a .NET MAUI Window in C# Markup, limit how small or large it gets, center it on the screen and set the status bar theme.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Window in C# Markup
@@ -67,11 +67,13 @@ Where a method isn't supported, .NET MAUI ignores it: you get no error and see n
 new Window(new ContentPage()).Title("Notes");
 ```
 
-`Page` sets the page that the window shows. A window needs a page, so `Page(null)` throws an `ArgumentNullException`. For a new window, `new Window(page)` does the same:
+`Page` sets the page that the window shows. For a new window, `new Window(page)` does the same:
 
 ```csharp
 new Window().Page(new ContentPage());
 ```
+
+A window needs a page. `Page(null)` is the build error [`MCTM018`](../diagnostics.md#mctm018), and a variable that is `null` throws an `ArgumentNullException`.
 
 `FlowDirection` sets the direction of the window and all its pages, for a language that reads from right to left:
 

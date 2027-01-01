@@ -2,7 +2,7 @@
 title: Generate methods for any control in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Use [GenerateMarkupExtensions] to get C# Markup methods for your own controls and controls of other libraries, and Set for any bindable property.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Generate methods for any control in C# Markup
@@ -152,8 +152,8 @@ If a UI library grants `InternalsVisibleTo` to your app, your app uses the metho
 
 ```csharp
 new ContentPage()
-    .Set(Shell.NavBarIsVisibleProperty, false)
-    .Set(Page.TitleProperty, "Checkout");
+    .Title("Checkout")
+    .Set(Shell.NavBarIsVisibleProperty, false);
 ```
 
 Pass a value of the property's own type, such as `0.5f` for a `float` property. .NET MAUI converts some other types, and can ignore a value that it can't convert, without an exception.

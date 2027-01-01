@@ -48,11 +48,17 @@ class ProfileViewModel
 
 ![A page titled Profile with a Save button in the toolbar, and below it a picture, the bold name Ana Garcia and the line Member since 2024, all centered](../../images/markup/contentpage-profile.png)
 
-Each method returns the page or view that you call it on, so you can chain them. Properties without a method, such as `Title`, go in the braces after `new ContentPage`, or in the constructor of your own page. [Properties](#properties) lists both kinds.
+Each method returns the page or view that you call it on, so you can chain them. In your own page class, you can assign a property such as `Title`, as here, or call its method on `this`, as in `this.Title("Profile")`. [Properties](#properties) lists the methods.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
-The title and the toolbar show when the page is in a `NavigationPage` or in `Shell`.
+The title and the toolbar show when the page is in a [`NavigationPage`](navigationpage.md) or in `Shell`. When the page is a tab of a [`TabbedPage`](tabbedpage.md), `Title` and `IconImageSource` label the tab:
+
+```csharp
+new ContentPage()
+    .Title("Home")
+    .IconImageSource("heart.png");
+```
 
 ## Content
 
@@ -61,7 +67,8 @@ A [`ContentPage`](xref:Microsoft.Maui.Controls.ContentPage) holds one view, its 
 To create a page without your own class, use the `Content` method:
 
 ```csharp
-new ContentPage { Title = "About" }
+new ContentPage()
+    .Title("About")
     .Content(new Label().Text("Version 2.1").Center());
 ```
 
@@ -72,7 +79,8 @@ In your own page class, assign `Content`, as in the first sample. To set it at t
 A [control template](/dotnet/maui/fundamentals/controltemplate) draws a frame around the content of a page. The `ContentPresenter` marks where the content goes. The views of the template get no binding context. To show a property of the page, bind to the templated parent:
 
 ```csharp
-new ContentPage { Title = "Help" }
+new ContentPage()
+    .Title("Help")
     .ControlTemplate(() => new VerticalStackLayout()
         .Padding(24)
         .Children(
@@ -104,7 +112,7 @@ new ContentPage().ToolbarItems(
         .BindCommand(static (DetailViewModel vm) => vm.DeleteCommand));
 ```
 
-`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`: without one, .NET MAUI currently throws an `ArgumentNullException` on iOS and Mac Catalyst, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)). To run code of the page instead of a command, use `OnClicked`.
+`DetailViewModel` stands for your own view model. Set it as the `BindingContext` of the page. In your own page class, write `this.ToolbarItems(...)`, as in the first sample. An item with `ToolbarItemOrder.Secondary` goes in the overflow menu. Give it a `Text`, which the menu shows. To run code of the page instead of a command, use `OnClicked`.
 
 For badges, the order of the items and more, see [Toolbar](toolbar.md). `MenuBarItems` adds menus to the menu bar on Windows and Mac Catalyst, see [Menus](menus.md).
 
@@ -126,7 +134,7 @@ class StartPage : ContentPage
     public StartPage()
     {
         // The page is in a NavigationPage
-        NavigationPage.SetHasNavigationBar(this, false);
+        this.NavigationPageHasNavigationBar(false);
 
         // The page is in Shell
         Shell.SetNavBarIsVisible(this, false);
@@ -134,12 +142,15 @@ class StartPage : ContentPage
 }
 ```
 
+For the colors of the bar, a view in place of the title and the back button, see [NavigationPage](navigationpage.md).
+
 ## Keyboard and safe area
 
 `HideSoftInputOnTapped` hides the on-screen keyboard when the user taps outside an input. It works on Android, iOS and Mac Catalyst:
 
 ```csharp
-new ContentPage { HideSoftInputOnTapped = true }
+new ContentPage()
+    .HideSoftInputOnTapped(true)
     .Content(new Entry().Placeholder("Search"));
 ```
 
@@ -252,7 +263,8 @@ new ContentPage()
 `Background` takes a brush, for example a gradient. `BackgroundImageSource` shows an image behind the content:
 
 ```csharp
-new ContentPage { BackgroundImageSource = "photo.png" };
+new ContentPage()
+    .BackgroundImageSource("photo.png");
 ```
 
 When you set the background of a page, check the text in both themes. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -337,7 +349,8 @@ For more, see [Styles](../styles.md).
 Screen readers can jump between headings. Mark the title of your content as a heading:
 
 ```csharp
-new ContentPage { Title = "Settings" }
+new ContentPage()
+    .Title("Settings")
     .Content(new Label()
         .Text("Notifications")
         .SemanticHeadingLevel(SemanticHeadingLevel.Level1))
@@ -352,16 +365,18 @@ new ContentPage { Title = "Settings" }
 
 | `ContentPage` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `BackgroundImageSource` | `ImageSource` | `new ContentPage { BackgroundImageSource = "photo.png" }` |
+| `BackgroundImageSource` | `ImageSource` | `BackgroundImageSource("photo.png")` |
 | `Content` | `View` | `Content(new Label())` |
 | `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Control template](#control-template) |
-| `HideSoftInputOnTapped` | `bool` | `new ContentPage { HideSoftInputOnTapped = true }` |
-| `IconImageSource` | `ImageSource` | `new ContentPage { IconImageSource = "heart.png" }`, the icon of the page in a tab |
+| `HideSoftInputOnTapped` | `bool` | `HideSoftInputOnTapped(true)` |
+| `IconImageSource` | `ImageSource` | `IconImageSource("heart.png")`, the icon of the page in a tab |
 | `MenuBarItems` | `IList<MenuBarItem>` | `MenuBarItems(new MenuBarItem().Text("File"))`, see [Menus](menus.md) |
 | `Padding` | `Thickness` | `Padding(24, 16)`, `Paddings(left: 24)` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `SafeAreaEdges(SafeAreaEdges.All)` |
-| `Title` | `string` | `new ContentPage { Title = "Profile" }` |
+| `Title` | `string` | `Title("Profile")` |
 | `ToolbarItems` | `IList<ToolbarItem>` | `ToolbarItems(new ToolbarItem().Text("Save"))`, see [Toolbar](toolbar.md) |
+
+A page in a `NavigationPage` or a `TabbedPage` also has methods for the bar and for its tab, see [NavigationPage](navigationpage.md#properties) and [TabbedPage](tabbedpage.md#badges).
 
 ## Examples
 
@@ -374,5 +389,8 @@ You can find the source code for the C# Markup methods over on the [.NET MAUI Co
 ## See also
 
 - [ContentPage in .NET MAUI](/dotnet/maui/user-interface/pages/contentpage)
+- [NavigationPage in C# Markup](navigationpage.md)
+- [TabbedPage in C# Markup](tabbedpage.md)
+- [FlyoutPage in C# Markup](flyoutpage.md)
 - [Size, margin and position in C# Markup](../size-and-position.md)
 - [VerticalStackLayout in C# Markup](../layouts/verticalstacklayout.md)

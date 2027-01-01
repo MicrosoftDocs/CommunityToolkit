@@ -29,6 +29,7 @@ On this page, a *typed binding* is a `Bind`, `BindTwoWay`, `BindCommand`, `BindT
 | [`MCTM014`](#mctm014) | Error | A template creates something that its control can't show, or `Header`, `Footer` or `EmptyView` gets a template or a lambda. | Create a view, or use `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate`. | Yes, for some cases |
 | [`MCTM016`](#mctm016) | Warning | A lambda that chooses the template of each item creates a new template each time. | Keep the templates in fields, or use `TemplateSelector<TItem>`. | Yes, for some cases |
 | [`MCTM017`](#mctm017) | Error | A style is for another control, such as a `Style<Label>` on a `Span`. | Use a style for this control. | Yes, for most styles |
+| [`MCTM018`](#mctm018) | Error | A C# Markup method gets `null` where it doesn't allow it, such as `ItemTemplate(null)` on a `TabbedPage`. | Pass a value, or remove the call. | Yes, for some cases |
 | [`MCTM021`](#mctm021) | Error | `StaticResource` reads a resource of a type that doesn't fit. | Use a resource of the right type, or read this one as its own type. | Yes, for some cases |
 | [`MCTM023`](#mctm023) | Error | A menu gets an item that .NET MAUI can't show. | Use a `MenuFlyoutItem`. | Yes, for most code |
 
@@ -53,7 +54,7 @@ A `Bind`, `BindTwoWay`, `BindCommand`, `BindTapGesture` or `BindSwipeGesture` wi
 
 The analyzer proves the type in these cases:
 
-- The `BindingContext` is set on a new view with the `BindingContext` method or in its object initializer, or it's assigned on a new local variable before `Bind` is called.
+- The `BindingContext` is set on a new view with the `BindingContext` method or in its object initializer, or it's set on a new local variable, with the method or by assignment, before `Bind` is called.
 - A page or view sets its `BindingContext` in its constructor, or passes it to the constructor of a base class in the same project, and builds its `Content` there. `this.Content(...)`, and `this.Children(...)` in a layout, work too.
 - The view is a child of a parent built in the same expression, and the parent has the `BindingContext`.
 - The view is in an inline `ItemTemplate` of a `CollectionView`, `CarouselView`, `ListView` or `BindableLayout`, and the item type of its `ItemsSource` can never be the type the `getter` takes.
@@ -240,7 +241,6 @@ The analyzer reports only what your code shows. It reports nothing in these case
 - C# Markup creates no binding, such as with `BindingMode.OneWayToSource` and no `setter`.
 - The type can match. For example, the `getter` takes a class that derives from the declared type of the `BindingContext`, or an interface that this type can implement.
 - The `BindingContext` can be `null`, or it's set later, for example in `OnAppearing`.
-- You set the `BindingContext` of a local variable with the method, such as `var label = new Label().BindingContext(person);`, and call `Bind` on the variable later. Call `Bind` in the same chain.
 - `this.BindingContext(viewModel).Content(...)` is one chain. Write `this.BindingContext(viewModel);` as its own statement.
 - A helper method or a compiled control of another library builds the view.
 - Code that runs while the page is built can replace the `BindingContext`. Examples are a view model locator (`ViewModelLocator.Attach(this)`), an attached property or a behavior that sets it, an override of `OnBindingContextChanged`, and a method, a control or an event handler that gives a view its own `BindingContext`.
@@ -248,11 +248,11 @@ The analyzer reports only what your code shows. It reports nothing in these case
 - The base page is in another project or library.
 - You bind your own control, or a view that you put in it, without setting the control's `BindingContext`, and the control sets its own in C# or XAML. The same applies when the control's XAML uses the deprecated `XamlC` or `Runtime` inflator, because the analyzer can't read that XAML.
 - The template comes from your own `DataTemplateSelector`, a `FuncDataTemplateSelector<TItem>`, a `DataTemplate<T>`, `new DataTemplate(typeof(...))` or a variable, or its lambda has a `{ }` body, such as `() => { return new Label(); }`.
-- The view is in the `Default` template of a `TemplateSelector<TItem>`, in an `IndicatorTemplate`, or in the `ControlTemplate` of a page or a `RadioButton`.
+- The view is in the `Default` template of a `TemplateSelector<TItem>`, in an `IndicatorTemplate`, in the `ItemTemplate` of a `TabbedPage`, or in the `ControlTemplate` of a page or a `RadioButton`.
 - `Header`, `Footer` or `EmptyView` is a view, not data for its template.
 - The `CollectionView` or other items view is in a field, a property or a variable, or a method returns it. Later code can then give it other items.
 - Your own control declares the `ItemsSource` or `ItemTemplate` property itself. It can then change the items before the template gets them.
-- The page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`. The binding isn't checked until the page has its own.
+- The page inherits the view model of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`, such as a page that you add with `Children`, `Flyout` or `Detail`. The binding isn't checked until the page has its own.
 
 When the code hides a real mistake, the `InvalidOperationException` reports it at run time, when the `BindingContext` is set or the view is added to its parent, except in [the cases that the run-time check skips](bindings.md#a-binding-context-of-the-wrong-type).
 
@@ -475,6 +475,8 @@ For a call with a `light` and a `dark` value, the message names `AppThemeBinding
 
 If the replaced property belongs to a base class outside .NET MAUI, you can also [opt the control in](generate-markup-extensions.md). The same call then sets the control's own property. If a UI library grants `InternalsVisibleTo` to your app, opt the control in [in the library's project too](generate-markup-extensions.md#ui-libraries).
 
+A page that replaces a property such as `Title` is reported in the same way.
+
 If you want to set the property of the base class, say so with a cast: `((View)popup).Margin(5);`. A control that declares its own `BindableProperty` field and assigns the `BindableProperty` of the base class to it is reported too, although the call works. Use the same cast there.
 
 To suppress the warning, use `#pragma warning disable MCTM003`, or set `dotnet_diagnostic.MCTM003.severity = none` in `.editorconfig`.
@@ -578,7 +580,7 @@ Content = new VerticalStackLayout()
         new Entry().Placeholder("Your name").Height(40));
 ```
 
-The fix keeps the order of the properties, and converts the objects inside too. Views that are listed directly in a layout also move: `new Grid { first, second }` becomes `new Grid().Children(first, second)`.
+The fix keeps the order of the properties, and converts the objects inside too. Views that are listed directly in a layout also move: `new Grid { first, second }` becomes `new Grid().Children(first, second)`. So do the pages of a `TabbedPage`: `new TabbedPage { Children = { inbox, settings } }` becomes `new TabbedPage().Children(inbox, settings)`.
 
 Some methods have another name than the property: `HeightRequest = 40` becomes `.Height(40)`, and `HorizontalOptions = LayoutOptions.Center` becomes `.CenterHorizontal()`.
 
@@ -706,6 +708,7 @@ You get no suggestion when:
     Some .NET MAUI properties have no C# Markup method either, and behave the same way.
 - **A property without a method comes after one that has a method.** Moving the first one would change the order in which the properties are set.
 - **The initializer, or a call after it, contains `#if`, `#pragma` or `#region`.**
+- **The method wouldn't take a value that is or can be `null`**, such as in `new FlyoutPage { Detail = null }`, unless the object can [convert partly](#an-object-that-converts-partly). The new call would get a compiler warning or the error [`MCTM018`](#mctm018).
 - **A list belongs to a property that has a setter**, such as `Points = { ... }` on a `Polygon`, unless the object can [convert partly](#an-object-that-converts-partly). A method could replace the list instead of adding to it. [Rows and columns of a `Grid`](#rows-and-columns-of-a-grid) are the exception.
 - **C# Markup's method isn't the right one for the property**, unless the object can [convert partly](#an-object-that-converts-partly):
     - Your code has its own extension method with that name, or the control has its own method, event or delegate with it. The new call could use yours.
@@ -1386,6 +1389,97 @@ To report it as a warning, add this to an `.editorconfig` file:
 ```ini
 [*.cs]
 dotnet_diagnostic.MCTM017.severity = warning
+```
+
+## MCTM018
+
+**Null for a Markup method that doesn't allow it** (Error, category `Usage`)
+
+Messages:
+
+- `'{0}' doesn't allow null for '{1}'. Pass a value, or remove the call.`
+- `'{0}' doesn't allow a null item in '{1}'. To add an item only sometimes, choose between two whole lists: isNew ? [first, second] : [first]. With no other item: isNew ? [item] : [].`
+
+`{0}` is the method, or the class for a constructor, and `{1}` is the parameter.
+
+A C# Markup parameter accepts `null` when `null` does something useful: `Text(null)`, for example, clears the text. For every other parameter, `null` throws an exception, crashes the app later or does nothing. The compiler only warns about it, and only with [nullable reference types](/dotnet/csharp/nullable-references) turned on. `MCTM018` reports a `null` that's written in the call, also with the null-forgiving operator, as `default`, as a constant, or as one result of `?:` or `switch`.
+
+Example that triggers it:
+
+```csharp
+var homePage = new ContentPage().Title("Home");
+var searchPage = new ContentPage().Title("Search");
+var opensSearch = false;
+
+new TabbedPage()
+    .Children(homePage, searchPage)
+    .CurrentPage(opensSearch ? searchPage : null);
+```
+
+How to fix it, by making the call only when there's a value:
+
+```csharp
+var homePage = new ContentPage().Title("Home");
+var searchPage = new ContentPage().Title("Search");
+var opensSearch = false;
+
+new TabbedPage()
+    .Children(homePage, searchPage)
+    .Invoke(tabs =>
+    {
+        if (opensSearch)
+        {
+            tabs.CurrentPage(searchPage);
+        }
+    });
+```
+
+A method that takes several items, such as `Children` of a `TabbedPage` or `Behaviors`, doesn't allow a `null` item:
+
+```csharp
+var isAdmin = true;
+
+new TabbedPage().Children(
+    new ContentPage().Title("Home"),
+    isAdmin ? new ContentPage().Title("Admin") : null);
+```
+
+How to fix it, with two whole lists:
+
+```csharp
+var isAdmin = true;
+var homePage = new ContentPage().Title("Home");
+var adminPage = new ContentPage().Title("Admin");
+
+new TabbedPage().Children(isAdmin ? [homePage, adminPage] : [homePage]);
+```
+
+### What MCTM018 does not report
+
+- A variable, a property or the result of a method, and `x ?? null`.
+- A lone `null` for a method that takes several items, such as `FormattedText(null)`: it's an empty list.
+- A `null` view in the `Children` of a layout, which skips it.
+- A `null` inside an array, a tuple or a spread.
+- A `Color` that is `null` where the method takes a brush, such as `.Fill(isSelected ? Colors.Red : null)`. See [Paint only under a condition](brushes.md#paint-only-under-a-condition).
+- Your own methods, and the methods that the build generates for your controls.
+
+### Code fixes for MCTM018
+
+The light bulb offers a fix only when the changed code compiles:
+
+- **`Remove the 'ItemTemplate' call`**: for a call such as `.ItemTemplate(null)`.
+- **`Call 'CurrentPage' only when there is a value`**: for `?:` with `null` on one side, as in the first fix above.
+- **`Use an empty list when there is no value`**: for a method that takes several items and gets one conditional item. `.Behaviors(isNumeric ? new DigitsOnlyBehavior() : null)` becomes `.Behaviors(isNumeric ? [new DigitsOnlyBehavior()] : [])`.
+
+The method's name is part of the first two titles. There's no fix when the method gets other arguments or other items too, for `switch` and nested `?:`, for a constructor, or when a comment or `#if` would be lost.
+
+### Change the severity of MCTM018
+
+`MCTM018` is an error by default. Change it in an `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.MCTM018.severity = warning
 ```
 
 ## MCTM021

@@ -139,7 +139,7 @@ These properties are two-way by default, because the user changes them:
 | [`RefreshView`](controls/refreshview.md) | `IsRefreshing` |
 | `RadioButtonGroup`, see [RadioButton](controls/radiobutton.md) | `SelectedValue` |
 
-`BindTwoWay` also works for other properties that the user changes, such as `IsPresented` of a `FlyoutPage`, and for those of [your own control](custom-controls.md#bind-the-properties-of-your-control).
+`BindTwoWay` also works for other properties that the user changes, such as `IsPresented` of a [`FlyoutPage`](pages/flyoutpage.md), and for those of [your own control](custom-controls.md#bind-the-properties-of-your-control).
 
 #### What BindTwoWay can write
 
@@ -488,6 +488,8 @@ new Label()
         new FuncMultiConverter<string, object>(
             static (object?[] values) => string.Join(", ", values)));
 ```
+
+When you only want to put the values into a text, pass `null` instead of the converter, and a format, such as `stringFormat: "{0} {1}"`.
 
 For more, see [FuncMultiConverter](converters/func-multi-converter.md).
 

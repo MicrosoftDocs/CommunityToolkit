@@ -70,11 +70,11 @@ DataTemplate rowTemplate = new(() => new Label()
 new CollectionView().ItemTemplate(rowTemplate);
 ```
 
-`null` removes the template, for example `.ItemTemplate(null)`. A variable of type `Func<object>` that is `null` throws an `ArgumentNullException`.
+`null` removes the template, for example `.ItemTemplate(null)`. On a [`TabbedPage`](pages/tabbedpage.md#tabs-from-a-list), `null` is the build error [`MCTM018`](diagnostics.md#mctm018). A variable of type `Func<object>` that is `null` throws an `ArgumentNullException`.
 
 | Method | Controls | Binding context of what it creates |
 | ------ | -------- | ---------------------------------- |
-| `ItemTemplate` | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [layouts](layouts/bindablelayout.md) | The item |
+| `ItemTemplate` | [CollectionView](controls/collectionview.md), [CarouselView](controls/carouselview.md), [layouts](layouts/bindablelayout.md), [TabbedPage](pages/tabbedpage.md#tabs-from-a-list) | The item |
 | `EmptyViewTemplate` | `CollectionView`, `CarouselView` | The `EmptyView` |
 | `EmptyViewTemplate` | Layouts | The binding context of the layout |
 | `HeaderTemplate`, `FooterTemplate` | `CollectionView` | The `Header` or the `Footer` |
@@ -94,7 +94,7 @@ new CollectionView()
 
 `Header`, `Footer` and `EmptyView` take what the list shows, such as a text or a view. A lambda or a template for one of them is the build error [`MCTM014`](diagnostics.md#mctm014). Use `HeaderTemplate`, `FooterTemplate` or `EmptyViewTemplate` for those.
 
-A template for a list or a layout creates a view, such as a `Label` or a `Grid`. A page or a `ViewCell` is the build error `MCTM014`.
+A template for a list or a layout creates a view, such as a `Label` or a `Grid`. A page or a `ViewCell` is the build error `MCTM014`. A template of a `TabbedPage` creates a page, such as a `ContentPage`, and anything else is the same error.
 
 Controls that you [opt in](generate-markup-extensions.md) get a lambda method for each of their template properties too.
 

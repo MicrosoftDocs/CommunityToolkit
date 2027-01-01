@@ -2,7 +2,7 @@
 title: Styles in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Share property values between .NET MAUI controls with Style<T> in C# Markup, style every control of a type, and add triggers and visual states.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Styles in C# Markup
@@ -238,7 +238,7 @@ static class TextStyle
 }
 ```
 
-Write the base style first, as in this sample. C# fills static properties from top to bottom, so a base style further down is still `null`, and the app throws an exception.
+Write the base style first, as in this sample. C# fills static properties from top to bottom, so a base style further down is still `null`, and the style has no base style, without an error. Through version 9.0.0, the app threw an exception instead.
 
 The base style can be for `T` or for a type that `T` derives from. For example, a `Style<Label>` can be based on a `Style<View>`.
 

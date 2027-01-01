@@ -420,7 +420,7 @@ class MealsPage : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is string meal)
         {
             list.SelectedItem = null;
-            await Navigation.PushAsync(new ContentPage { Title = meal });
+            await Navigation.PushAsync(new ContentPage().Title(meal));
         }
     }
 }

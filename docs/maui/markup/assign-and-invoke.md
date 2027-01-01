@@ -147,7 +147,7 @@ new Entry()
 
 - To add several behaviors, separate them with commas: `.Behaviors(first, second)`. A second `Behaviors` call adds to the first one and replaces nothing.
 - A `Behavior<Entry>` is only for an `Entry`. On another control, it throws an `InvalidOperationException`.
-- `null` isn't allowed. To add a behavior only sometimes, pass a list, with brackets on both sides: `.Behaviors(isNumeric ? [new DigitsOnlyBehavior()] : [])`.
+- A behavior can't be `null`: `.Behaviors(isNumeric ? new DigitsOnlyBehavior() : null)` is the build error [`MCTM018`](diagnostics.md#mctm018). To add a behavior only sometimes, pass a list, with brackets on both sides: `.Behaviors(isNumeric ? [new DigitsOnlyBehavior()] : [])`.
 
 ### Bind a property of a behavior
 

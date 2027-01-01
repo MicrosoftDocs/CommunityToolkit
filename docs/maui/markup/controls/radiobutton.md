@@ -63,7 +63,7 @@ The bound property holds the `Value` of the selected button. Without the group n
 
 `RadioButtonGroupName` works on every layout, such as `Grid` or `VerticalStackLayout`, but not on a `ContentView`, `Border` or `ScrollView`. Use the layout that's already there. Buttons in layouts inside it belong to the group too, so you can put them in the rows of a grid. For buttons in separate layouts, give each button the same name with `GroupName`.
 
-Give each group on a page its own name, and its own layout. Buttons with the same group name clear each other, also when they're in different layouts.
+Give each group on a page its own name, and its own layout. Buttons with the same group name clear each other, also when they're in different layouts. `RadioButtonGroupName(null)` removes the name from the layout and from the buttons that got it from the layout.
 
 Give every button of a named group a `Value`. Without it, you can't tell the buttons apart in `SelectedValue`. Also, such a button currently clears itself at the first tap after another button was selected ([dotnet/maui#42443](https://github.com/dotnet/maui/issues/42443)).
 

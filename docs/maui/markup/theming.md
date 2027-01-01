@@ -69,8 +69,12 @@ These methods take a value for the light theme and one for the dark theme:
 | `IndicatorColor`, `SelectedIndicatorColor` | `IndicatorView` |
 | `ForegroundColor` | `TitleBar` |
 | `BadgeColor`, `BadgeTextColor` | `ToolbarItem` |
+| `BarBackgroundColor`, `BarBackground`, `BarTextColor` | `NavigationPage`, `TabbedPage` |
+| `SelectedTabColor`, `UnselectedTabColor` | `TabbedPage` |
+| `NavigationPageIconColor` | A page in a `NavigationPage` |
+| `TabbedPageBadgeColor`, `TabbedPageBadgeTextColor` | A page that is a tab of a `TabbedPage` |
 
-`Background`, `Stroke`, `Fill` and `Brush` take two brushes, such as gradients, or two colors. The other methods take two colors:
+`Background`, `BarBackground`, `Stroke`, `Fill` and `Brush` take two brushes, such as gradients, or two colors. The other methods take two colors:
 
 ```csharp
 new Entry()

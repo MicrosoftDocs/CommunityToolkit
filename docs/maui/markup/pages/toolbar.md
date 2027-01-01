@@ -2,7 +2,7 @@
 title: Toolbar in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Add toolbar buttons to a .NET MAUI page in C# Markup with ToolbarItem, give them icons, badges and commands, and move items to the overflow menu.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # Toolbar in C# Markup
@@ -73,7 +73,7 @@ class GroceriesViewModel
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
-The toolbar shows when the page is in a `NavigationPage`, such as `new NavigationPage(new GroceriesPage(viewModel))`, or in `Shell`.
+The toolbar shows when the page is in a [`NavigationPage`](navigationpage.md), such as `new NavigationPage(new GroceriesPage(viewModel))`, or in `Shell`.
 
 | What | Android | iOS | Mac Catalyst | Windows |
 | ---- | ------- | --- | ------------ | ------- |
@@ -85,7 +85,8 @@ The toolbar shows when the page is in a `NavigationPage`, such as `new Navigatio
 `ToolbarItems` adds the items to the end of the page's toolbar, in the order that you give them. A second call adds more items and replaces none. A page that you create with `new` takes it in the chain:
 
 ```csharp
-new ContentPage { Title = "Recipe" }
+new ContentPage()
+    .Title("Recipe")
     .ToolbarItems(
         new ToolbarItem().Text("Edit"),
         new ToolbarItem().Text("Print"));
@@ -112,7 +113,7 @@ Create new items for each page. An item that is on two pages has the binding con
 
 ## Order and overflow menu
 
-`Order(ToolbarItemOrder.Secondary)` moves an item to the overflow menu. `Priority` sets the position: an item with a lower number comes first. The default is 0.
+`Order(ToolbarItemOrder.Secondary)` moves an item to the overflow menu. Give it a `Text`, which the menu shows. `Priority` sets the position: an item with a lower number comes first. The default is 0.
 
 ```csharp
 new ContentPage()
@@ -123,9 +124,6 @@ new ContentPage()
 ```
 
 Set both before the page is shown, because a later change isn't noticed. Neither can be bound. `Order` takes a `ToolbarItemOrder`: `Order(1)` also compiles, but it sets the order in a [`FlexLayout`](../layouts/flexlayout.md).
-
-> [!IMPORTANT]
-> On iOS and Mac Catalyst, give every item in the overflow menu a `Text`. Without one, or while a bound text is still `null`, .NET MAUI currently throws an `ArgumentNullException`, which can end the app ([dotnet/maui#42503](https://github.com/dotnet/maui/issues/42503)).
 
 ## Icons
 

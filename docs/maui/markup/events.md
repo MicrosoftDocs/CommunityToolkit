@@ -239,7 +239,7 @@ class InboxPage : ContentPage
 A page that you create in a chain takes it as a control does:
 
 ```csharp
-new NavigationPage(new ContentPage { Title = "Home" })
+new NavigationPage(new ContentPage().Title("Home"))
     .OnPopped(static e => Console.WriteLine($"Closed {e.Page.Title}"));
 ```
 
@@ -345,8 +345,9 @@ This table lists the methods that you need most often. For any other event, the 
 | [`ToolbarItem`](pages/toolbar.md), `MenuItem`, [`MenuFlyoutItem`](pages/menus.md) | `OnClicked` | `EventArgs` |
 | [`WebView`](controls/webview.md) | `OnNavigating` | `WebNavigatingEventArgs` |
 | | `OnNavigated` | `WebNavigatedEventArgs` |
-| `NavigationPage` | `OnPushed`, `OnPopped`, `OnPoppedToRoot` | `NavigationEventArgs` |
-| `TabbedPage` | `OnCurrentPageChanged` | `EventArgs` |
+| [`NavigationPage`](pages/navigationpage.md) | `OnPushed`, `OnPopped`, `OnPoppedToRoot` | `NavigationEventArgs` |
+| [`TabbedPage`](pages/tabbedpage.md) | `OnCurrentPageChanged` | `EventArgs` |
+| [`FlyoutPage`](pages/flyoutpage.md) | `OnIsPresentedChanged` | `EventArgs` |
 | [`Window`](pages/window.md) | `OnCreated`, `OnActivated`, `OnDeactivated`, `OnStopped`, `OnResumed`, `OnDestroying` | `EventArgs` |
 | `Shell` | `OnNavigating` | `ShellNavigatingEventArgs` |
 | | `OnNavigated` | `ShellNavigatedEventArgs` |

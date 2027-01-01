@@ -409,8 +409,14 @@ items:
       items:
         - name: ContentPage
           href: markup/pages/contentpage.md
+        - name: FlyoutPage
+          href: markup/pages/flyoutpage.md
         - name: Menus
           href: markup/pages/menus.md
+        - name: NavigationPage
+          href: markup/pages/navigationpage.md
+        - name: TabbedPage
+          href: markup/pages/tabbedpage.md
         - name: Toolbar
           href: markup/pages/toolbar.md
         - name: Window

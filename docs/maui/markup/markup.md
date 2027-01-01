@@ -128,7 +128,7 @@ Each page starts with a finished sample, and lists all properties of the control
 | Web content | [WebView](controls/webview.md), [HybridWebView](controls/hybridwebview.md) |
 | A frame or scrolling around other views | [Border](controls/border.md), [ContentView](controls/contentview.md), [ScrollView](controls/scrollview.md) |
 | Layouts | [Grid](layouts/grid.md), [VerticalStackLayout](layouts/verticalstacklayout.md), [HorizontalStackLayout](layouts/horizontalstacklayout.md), [StackLayout](layouts/stacklayout.md), [FlexLayout](layouts/flexlayout.md), [AbsoluteLayout](layouts/absolutelayout.md) |
-| Pages | [ContentPage](pages/contentpage.md) |
+| Pages | [ContentPage](pages/contentpage.md), [NavigationPage](pages/navigationpage.md), [TabbedPage](pages/tabbedpage.md), [FlyoutPage](pages/flyoutpage.md) |
 | The window, its bars and menus | [Window](pages/window.md), [TitleBar](controls/titlebar.md), [Toolbar](pages/toolbar.md), [Menus](pages/menus.md) |
 | Your own controls and controls of other libraries | [Your own and third-party controls](custom-controls.md), [Generate methods for any control](generate-markup-extensions.md) |
 
@@ -182,6 +182,25 @@ A .NET MAUI property that isn't in the tables has no method. See [Set a property
 | Several cells of a `Grid` | `Grid.RowSpan`, `Grid.ColumnSpan` | `RowSpan`, `ColumnSpan` | [Grid](layouts/grid.md) |
 | Place in a `FlexLayout` | `FlexLayout.Grow` and others | `Grow`, `Shrink`, `Basis`, `BasisPercentage`, `Order`, `AlignSelf` | [FlexLayout](layouts/flexlayout.md) |
 | Place in an `AbsoluteLayout` | `AbsoluteLayout.LayoutBounds`, `AbsoluteLayout.LayoutFlags` | `LayoutBounds`, `LayoutFlags`, `ClearLayoutFlags` | [AbsoluteLayout](layouts/absolutelayout.md) |
+
+### Pages, navigation bars, tabs and flyouts
+
+| To set | .NET MAUI property | In C# Markup | Page |
+| ------ | ------------------ | ------------ | ---- |
+| Title of a page | `Title` | `Title` | [ContentPage](pages/contentpage.md), [NavigationPage](pages/navigationpage.md) |
+| Icon of a page's tab | `IconImageSource` | `IconImageSource` | [TabbedPage](pages/tabbedpage.md#tabs) |
+| Image behind a page | `BackgroundImageSource` | `BackgroundImageSource` | [ContentPage](pages/contentpage.md#colors) |
+| Hide the keyboard on a tap outside an input | `HideSoftInputOnTapped` | `HideSoftInputOnTapped` | [ContentPage](pages/contentpage.md#keyboard-and-safe-area) |
+| Colors of the navigation bar | `BarBackgroundColor`, `BarBackground`, `BarTextColor`, `NavigationPage.IconColor` | `BarBackgroundColor`, `BarBackground`, `BarTextColor`, `NavigationPageIconColor` | [NavigationPage](pages/navigationpage.md#colors) |
+| View or icon in the navigation bar | `NavigationPage.TitleView`, `NavigationPage.TitleIconImageSource` | `NavigationPageTitleView`, `NavigationPageTitleIconImageSource` | [NavigationPage](pages/navigationpage.md#title-view-and-icon) |
+| Hide the navigation bar or the back button | `NavigationPage.HasNavigationBar`, `NavigationPage.HasBackButton` | `NavigationPageHasNavigationBar`, `NavigationPageHasBackButton` | [NavigationPage](pages/navigationpage.md#disable-or-hide) |
+| Texts of the back button | `NavigationPage.BackButtonTitle`, `NavigationPage.BackButtonAccessibilityLabel` | `NavigationPageBackButtonTitle`, `NavigationPageBackButtonAccessibilityLabel` | [NavigationPage](pages/navigationpage.md#back-button) |
+| Tabs | `Children`, `ItemsSource`, `ItemTemplate` | `Children`, `ItemsSource`, `ItemTemplate` | [TabbedPage](pages/tabbedpage.md#tabs) |
+| Tab that is open | `CurrentPage`, `SelectedItem` | `CurrentPage`, `SelectedItem` | [TabbedPage](pages/tabbedpage.md#open-tab) |
+| Colors of the tab bar | `BarBackgroundColor`, `BarBackground`, `BarTextColor`, `SelectedTabColor`, `UnselectedTabColor` | `BarBackgroundColor`, `BarBackground`, `BarTextColor`, `SelectedTabColor`, `UnselectedTabColor` | [TabbedPage](pages/tabbedpage.md#colors) |
+| Badge of a tab | `TabbedPage.BadgeText`, `TabbedPage.BadgeColor`, `TabbedPage.BadgeTextColor` | `TabbedPageBadgeText`, `TabbedPageBadgeColor`, `TabbedPageBadgeTextColor` | [TabbedPage](pages/tabbedpage.md#badges) |
+| Menu and detail page of a `FlyoutPage` | `Flyout`, `Detail` | `Flyout`, `Detail` | [FlyoutPage](pages/flyoutpage.md#flyout-and-detail) |
+| Open the menu, and where it shows | `IsPresented`, `IsGestureEnabled`, `FlyoutLayoutBehavior` | `IsPresented`, `IsGestureEnabled`, `FlyoutLayoutBehavior` | [FlyoutPage](pages/flyoutpage.md#open-and-close) |
 
 ### Window, title bar and app theme
 

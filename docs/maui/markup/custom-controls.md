@@ -72,6 +72,7 @@ Your control has all methods of the .NET MAUI class that it derives from. They r
 | `ContentView`, `Border` | Also `Content`, `Padding`, `Paddings` |
 | A layout, such as `Grid` | Also `Children`, `Padding`, `Paddings`, and the methods of that layout, such as `RowDefinitions` |
 | `ContentView`, `ContentPage` | Also [`ControlTemplate`](data-templates.md#control-templates). Inside your class, write `this.ControlTemplate(...)`. |
+| A page, such as `ContentPage` or `TabbedPage` | [`Bind` and `BindTwoWay`](bindings.md), `BackgroundColor`, `Padding`, [events](events.md), and the methods on the pages of [ContentPage](pages/contentpage.md), [NavigationPage](pages/navigationpage.md), [TabbedPage](pages/tabbedpage.md) and [FlyoutPage](pages/flyoutpage.md) |
 | `CollectionView`, `CarouselView` | Also the methods for [items](controls/collectionview.md) and [templates](data-templates.md). On a `CollectionView`, also `BindCommand`. |
 | `Border`, `BoxView` or `GraphicsView` | Also the methods on the page of that control: [Border](controls/border.md), [BoxView](controls/boxview.md) or [GraphicsView](controls/graphicsview.md) |
 | `Shape` | Also the methods that [every shape](controls/shapes.md#properties) has, such as `Fill` and `Stroke` |

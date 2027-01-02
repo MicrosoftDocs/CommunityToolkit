@@ -19,30 +19,24 @@ class TripPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Border
-        {
-            Content = new VerticalStackLayout
-            {
-                Spacing = 8,
-                Children =
-                {
+        Content = new Border()
+            .Padding(16)
+            .Margin(16)
+            .CenterVertical()
+            .Content(new VerticalStackLayout()
+                .Spacing(8)
+                .Children(
                     new Image()
                         .Source("photo.png"),
 
                     new Label()
                         .FontSize(20)
                         .Bold()
-                        .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)
-                }
-            }
-        }
-        .Padding(16)
-        .Margin(16)
-        .CenterVertical()
-        .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
-        .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
-        .SemanticHint("Opens the trip")
-        .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);
+                        .Bind(Label.TextProperty, static (TripViewModel vm) => vm.Title)))
+            .AppThemeBinding(Border.BackgroundColorProperty, Colors.WhiteSmoke, Colors.DarkSlateGray)
+            .Bind(SemanticProperties.DescriptionProperty, static (TripViewModel vm) => vm.Title)
+            .SemanticHint("Opens the trip")
+            .BindTapGesture(static (TripViewModel vm) => vm.OpenCommand);
     }
 }
 
@@ -81,7 +75,7 @@ new Image()
     .BindTapGesture(static (PhotoViewModel vm) => vm.OpenCommand);
 ```
 
-The lambda must name a public property, such as `vm.OpenCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`. With a field or an `internal` property, nothing throws, but the command never runs.
+The lambda names the command, such as `vm.OpenCommand`. Logic in the lambda compiles but throws an `InvalidOperationException`.
 
 For a double tap, set `numberOfTapsRequired`:
 
@@ -127,7 +121,7 @@ class AlbumPage : ContentPage
 }
 ```
 
-`parameterGetter` must name a public property of the item. To pass the whole item, name the command with `handlers`. Then `parameterGetter` can return any value:
+To pass the whole item, return it from `parameterGetter`:
 
 ```csharp
 class FavoritesPage : ContentPage
@@ -141,7 +135,6 @@ class FavoritesPage : ContentPage
                 .Bind(Image.SourceProperty, static (Photo photo) => photo.File)
                 .BindTapGesture(
                     static (AlbumViewModel vm) => vm.ShareCommand,
-                    handlers: [(static vm => vm, nameof(AlbumViewModel.ShareCommand))],
                     source: viewModel,
                     parameterGetter: static (Photo photo) => photo)));
     }
@@ -299,16 +292,16 @@ class PuzzlePage : ContentPage
 
     public PuzzlePage()
     {
-        Content = new Grid
-        {
-            new Image()
-                .Source("photo.png")
-                .Size(200, 150)
-                .Center()
-                .Row(0)
-                .Column(0)
-                .Assign(out piece)
-        }.PanGesture(HandlePanUpdated);
+        Content = new Grid()
+            .Children(
+                new Image()
+                    .Source("photo.png")
+                    .Size(200, 150)
+                    .Center()
+                    .Row(0)
+                    .Column(0)
+                    .Assign(out piece))
+            .PanGesture(HandlePanUpdated);
     }
 
     void HandlePanUpdated(object? sender, PanUpdatedEventArgs e)
@@ -342,14 +335,14 @@ class ZoomPage : ContentPage
 
     public ZoomPage()
     {
-        Content = new Grid
-        {
-            new Image()
-                .Source("photo.png")
-                .Row(0)
-                .Column(0)
-                .Assign(out photo)
-        }.PinchGesture(HandlePinchUpdated);
+        Content = new Grid()
+            .Children(
+                new Image()
+                    .Source("photo.png")
+                    .Row(0)
+                    .Column(0)
+                    .Assign(out photo))
+            .PinchGesture(HandlePinchUpdated);
     }
 
     void HandlePinchUpdated(object? sender, PinchGestureUpdatedEventArgs e)
@@ -440,7 +433,7 @@ Not every user can swipe, pan or pinch. Offer another way to do the same, such a
 | `parameterSource` | Read the parameter from this object instead of the binding context |
 | `numberOfTapsRequired` | Set the number of taps. The default is 1. |
 | `direction`, `threshold` | Choose the [swipes](#bindswipegesture) that count |
-| `handlers`, `parameterHandlers` | Name the properties yourself, see [Tap a row of a list](#tap-a-row-of-a-list) |
+| `handlers`, `parameterHandlers` | Name the properties yourself, see [Bindings](bindings.md#name-the-properties-yourself) |
 | `mode`, `commandBindingMode`, `parameterBindingMode` | Set the [binding mode](bindings.md#binding-mode) |
 
 With a `parameterGetter`, the parameter for the mode of the command is `commandBindingMode`. Without one, it's `mode`.

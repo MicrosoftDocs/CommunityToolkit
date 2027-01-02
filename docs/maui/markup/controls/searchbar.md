@@ -20,11 +20,11 @@ class FruitPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Star), RowSpacing = 12, Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Star)
+            .RowSpacing(12)
+            .Children(
                 new SearchBar()
                     .Placeholder("Search fruit")
                     .Bind(
@@ -33,9 +33,7 @@ class FruitPage : ContentPage
                         static (FruitViewModel vm, string? query) => vm.Query = query ?? "")
                     .Row(0).Column(0),
 
-                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0)
-            }
-        };
+                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0));
     }
 }
 
@@ -107,7 +105,7 @@ Without the second lambda, the user's change doesn't reach the view model. To se
 
 In this sample and the next ones, `CatalogViewModel` stands for your own view model. It must be the search bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The first lambda must name a property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
 
 For more, see [Bindings](../bindings.md).
 
@@ -132,7 +130,7 @@ For more, see [Commands](../commands.md).
 
 ## Events
 
-`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `Invoke` gives you the search bar, so you can subscribe in the same chain:
+`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `OnTextChanged` and `OnSearchButtonPressed` add a handler and return the search bar:
 
 ```csharp
 class SearchPage : ContentPage
@@ -141,13 +139,7 @@ class SearchPage : ContentPage
     {
         Content = new SearchBar()
             .Placeholder("Search")
-            .Invoke(searchBar => searchBar.SearchButtonPressed += HandleSearchButtonPressed);
-    }
-
-    void HandleSearchButtonPressed(object? sender, EventArgs e)
-    {
-        if (sender is SearchBar searchBar)
-            Title = $"Results for {searchBar.Text}";
+            .OnSearchButtonPressed((searchBar, _) => Title = $"Results for {searchBar.Text}");
     }
 }
 ```

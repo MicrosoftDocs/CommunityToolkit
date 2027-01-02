@@ -2,7 +2,7 @@
 title: TimePicker in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI TimePicker in C# Markup, format the time, bind it to a view model, react when the time changes, and set its look and position.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # TimePicker in C# Markup
@@ -19,27 +19,22 @@ class ReminderPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Padding = 24,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Padding(24)
+            .Children(
                 new Label().Text("Remind me every day at").Bold(),
 
                 new TimePicker()
                     .FontSize(18)
-                    .Bind(
+                    .BindTwoWay(
                         TimePicker.TimeProperty,
-                        static (ReminderViewModel vm) => vm.ReminderTime,
-                        static (ReminderViewModel vm, TimeSpan? time) => vm.ReminderTime = time),
+                        static (ReminderViewModel vm) => vm.ReminderTime),
 
                 new Button()
                     .Text("Save", Colors.White)
                     .BackgroundColor(Colors.DarkGreen)
-                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand)
-            }
-        };
+                    .BindCommand(static (ReminderViewModel vm) => vm.SaveCommand));
     }
 }
 
@@ -52,16 +47,16 @@ class ReminderViewModel
 
 ![The bold label Remind me every day at above a time picker that shows 8:30 AM, and a dark green Save button](../../images/markup/timepicker-reminder.png)
 
-Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method, such as `Format`, go in the braces after `new TimePicker`. [Properties](#properties) lists both kinds.
+Each method returns the [`TimePicker`](xref:Microsoft.Maui.Controls.TimePicker), so you can chain them. Properties without a method go in the braces after `new TimePicker`. [Properties](#properties) lists the time picker's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
 ## Time format
 
-`Format` is a [.NET time format string](/dotnet/standard/base-types/standard-date-and-time-format-strings). The default, `t`, shows the short time of the user's region, except on Windows. `HH:mm` shows 24 hours:
+`Format` is a [.NET date and time format string](/dotnet/standard/base-types/standard-date-and-time-format-strings), not a `TimeSpan` format. The default, `t`, shows the short time of the user's region, except on Windows. `HH:mm` shows 24 hours:
 
 ```csharp
-new TimePicker { Format = "HH:mm" };
+new TimePicker().Format("HH:mm");
 ```
 
 On Windows, a format with `H` shows 24 hours. Every other format, also the default, currently shows 12 hours. In languages without AM and PM, such as German, 19:05 then shows as `7 05 .` and 7:05 as `7 05` ([dotnet/maui#42474](https://github.com/dotnet/maui/issues/42474)). To show the short time of the user's region there too, set its format on Windows only:
@@ -73,7 +68,7 @@ var reminderTimePicker = new TimePicker();
 
 if (OperatingSystem.IsWindows())
 {
-    reminderTimePicker.Format = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
+    reminderTimePicker.Format(CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern);
 }
 ```
 
@@ -81,52 +76,86 @@ On Android, write exactly `HH:mm` for 24 hours. With `H:mm`, the time picker sho
 
 ## Selection
 
-`Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. `null` means that no time is chosen, also when it comes from the view model.
+`Time` is a `TimeSpan?`: the time since midnight, less than 24 hours. It's midnight until you set it. Set it with hours and minutes, a `TimeOnly` or a `TimeSpan`:
 
-To open or close the picker from code, keep it in a field with [`Assign`](../assign-and-invoke.md#assign) and set its `IsOpen` property. On Mac Catalyst, this currently has no effect ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)).
+```csharp
+new TimePicker().Time(7, 30);
+
+new TimePicker().Time(new TimeOnly(7, 30));
+
+new TimePicker().Time(new TimeSpan(7, 30, 0));
+```
+
+`Time(hours, minutes)` throws an `ArgumentOutOfRangeException` for hours outside 0 to 23 or minutes outside 0 to 59. .NET MAUI ignores a `TimeSpan` outside one day. `null` means that no time is chosen, also when it comes from the view model. Mac Catalyst then shows midnight.
+
+To open the clock from code, keep the time picker in a variable with [`Assign`](../assign-and-invoke.md#assign) and call `IsOpen`:
+
+```csharp
+class WakeUpPage : ContentPage
+{
+    public WakeUpPage()
+    {
+        Content = new VerticalStackLayout().Children(
+            new TimePicker().Assign(out TimePicker wakeUpTimePicker),
+
+            new Button()
+                .Text("Choose a time")
+                .IsVisible(!OperatingSystem.IsMacCatalyst())
+                .OnClicked(() =>
+                {
+                    if (!OperatingSystem.IsMacCatalyst())
+                    {
+                        wakeUpTimePicker.IsOpen(true);
+                    }
+                }));
+    }
+}
+```
+
+`IsOpen(true)` in the chain of the time picker opens the clock when the page appears.
 
 On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](https://github.com/dotnet/maui/issues/42478)). The issue links to a handler that corrects this, which you can copy into your app. Without it:
 
-- `IsOpen` stays `true` after the user closes the clock. To open the clock again, set `IsOpen` to `false` and then to `true`.
-- `IsOpen = false` raises `Closed`, but doesn't close an open clock.
+- `IsOpen` stays `true` after the user closes the clock. To open the clock again, call `IsOpen(false)` and then `IsOpen(true)`.
+- `IsOpen(false)` raises `Closed`, but doesn't close an open clock.
 - `Opened` and `Closed` aren't raised when the user opens or closes the clock.
+
+On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). So the sample hides the button there. Keep the `if` too: without it, the build gives the warning [`MCTM022`](../diagnostics.md#mctm022).
 
 ## Bindings
 
-A time picker is for input, so pass a second lambda that writes the user's choice back:
+`BindTwoWay` connects `Time` to a property of the view model, and saves the user's choice:
 
 ```csharp
 new TimePicker()
-    .Bind(
-        TimePicker.TimeProperty,
-        static (AlarmViewModel vm) => vm.Alarm,
-        static (AlarmViewModel vm, TimeSpan? time) => vm.Alarm = time);
+    .BindTwoWay(TimePicker.TimeProperty, static (AlarmViewModel vm) => vm.Alarm);
 ```
 
-Without the second lambda, the user's choice doesn't reach the view model. The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
+The time picker changes when the view model raises `PropertyChanged`. To run code when the value changes, put it in the setter of your view model property.
 
 `Time` is a `TimeSpan?`, so give the view model property the same type.
 
 In this sample and the next ones, `AlarmViewModel` stands for your own view model. It must be the time picker's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property. Logic in the lambda compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's choice doesn't reach the view model. This sample binds to a `TimeOnly?`:
+The lambda must name a property. Logic in it is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`. This sample binds to a `TimeOnly?`:
 
 ```csharp
 new TimePicker()
-    .Bind(
+    .BindTwoWay(
         TimePicker.TimeProperty,
         static (AlarmViewModel vm) => vm.WakeUp,
-        static (AlarmViewModel vm, TimeOnly? time) => vm.WakeUp = time,
         convert: static (TimeOnly? time) => time?.ToTimeSpan(),
         convertBack: static (TimeSpan? time) =>
             time is TimeSpan value ? TimeOnly.FromTimeSpan(value) : null);
 ```
 
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
+
 `TimePicker` has no command property, and `BindCommand` throws an `ArgumentException` on it. For more, see [Bindings](../bindings.md).
 
 ## Events
 
-`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `Invoke` gives you the time picker, so you can subscribe in the same chain:
+`TimePicker` has the events `TimeSelected`, `Opened` and `Closed`. `TimeSelected` is raised when `Time` changes, whether the user or your code changes it. `OnTimeSelected`, `OnOpened` and `OnClosed` add a handler and return the time picker:
 
 ```csharp
 class AlarmPage : ContentPage
@@ -134,12 +163,7 @@ class AlarmPage : ContentPage
     public AlarmPage()
     {
         Content = new TimePicker()
-            .Invoke(timePicker => timePicker.TimeSelected += HandleTimeSelected);
-    }
-
-    void HandleTimeSelected(object? sender, TimeChangedEventArgs e)
-    {
-        Title = e.NewTime?.ToString(@"hh\:mm");
+            .OnTimeSelected(e => Title = e.NewTime?.ToString(@"hh\:mm"));
     }
 }
 ```
@@ -159,7 +183,10 @@ new TimePicker()
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new TimePicker { CharacterSpacing = 1 }` | Adds space between the characters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device |
+| `CharacterSpacing(1)` | Adds space between the characters |
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -214,15 +241,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A time picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A time picker without colors of its own follows the theme. In an app without the styles of the app template's *Styles.xaml*, Android currently keeps the old text color when the theme changes while the page is open ([dotnet/maui#37718](https://github.com/dotnet/maui/issues/37718)). To choose the colors, pass a `light` and a `dark` value to `TextColor` and `BackgroundColor`:
 
 ```csharp
 new TimePicker()
-    .AppThemeBinding(TimePicker.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(TimePicker.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -294,19 +321,19 @@ new TimePicker()
 
 | `TimePicker` property | Type | In C# Markup |
 | --------------------- | ---- | ------------ |
-| `CharacterSpacing` | `double` | `new TimePicker { CharacterSpacing = 1 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new TimePicker { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `FontAttributes` | `FontAttributes` | `FontAttributes(...)`, `Bold()`, `Italic()`, `Font(...)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `Format` | `string` | `new TimePicker { Format = "HH:mm" }` |
-| `IsOpen` | `bool` | `new TimePicker { IsOpen = true }` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `Time` | `TimeSpan?` | `Bind(...)`, or `new TimePicker { Time = new TimeSpan(8, 30, 0) }` |
+| `Format` | `string` | `Format("HH:mm")` |
+| `IsOpen` | `bool` | `IsOpen(true)`, see [Selection](#selection) |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
+| `Time` | `TimeSpan?` | `Time(8, 30)`, or `BindTwoWay(...)` |
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `TimePicker` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/PickersPage.cs).
 
 ## API
 

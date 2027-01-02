@@ -161,10 +161,9 @@ class EnumToBoolConverterPage : ContentPage
                     .Bind(
                         Picker.ItemsSourceProperty, 
                         static (ViewModel vm) => vm.Platforms)
-                    .Bind(
+                    .BindTwoWay(
                         Picker.SelectedItemProperty,
-                        static (ViewModel vm) => vm.SelectedPlatform,
-                        static (ViewModel vm, MyDevicePlatform platform) => vm.SelectedPlatform = platform),
+                        static (ViewModel vm) => vm.SelectedPlatform),
 
                 new Label()
                     .Text("I am visible when the Picker value is Windows.")

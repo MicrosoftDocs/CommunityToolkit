@@ -20,16 +20,14 @@ class WebContentPage : ContentPage
 
     public WebContentPage()
     {
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Star, Auto, Auto),
-            RowSpacing = 12,
-            Children =
-            {
+        Content = new Grid()
+            .RowDefinitions(Star, Auto, Auto)
+            .RowSpacing(12)
+            .Children(
                 new HybridWebView()
                     .Row(0).Column(0)
                     .Assign(out webView)
-                    .Invoke(view => view.RawMessageReceived += HandleRawMessageReceived),
+                    .OnRawMessageReceived(HandleRawMessageReceived),
 
                 new Label()
                     .Text("No message yet")
@@ -41,13 +39,10 @@ class WebContentPage : ContentPage
                     .Text("Send to web page")
                     .Row(2).Column(0)
                     .Margins(left: 16, right: 16, bottom: 16)
-                    .Invoke(button => button.Clicked += (_, _) =>
-                        webView.SendRawMessage("Hello from .NET"))
-            }
-        };
+                    .OnClicked(() => webView.SendRawMessage("Hello from .NET")));
     }
 
-    void HandleRawMessageReceived(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
+    void HandleRawMessageReceived(HybridWebViewRawMessageReceivedEventArgs e)
     {
         Dispatcher.Dispatch(() => statusLabel.Text = e.Message);
     }
@@ -56,7 +51,7 @@ class WebContentPage : ContentPage
 
 ![A web page with the bold heading My web page and a Send to .NET button, above the text No message yet and a blue Send to web page button](../../images/markup/hybridwebview-messages.png)
 
-Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method, such as `HybridRoot`, go in the braces after `new HybridWebView`. [Properties](#properties) lists them.
+Each method returns the [`HybridWebView`](xref:Microsoft.Maui.Controls.HybridWebView), so you can chain them. Properties without a method go in the braces after `new HybridWebView`. [Properties](#properties) lists the view's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -93,11 +88,15 @@ Put your web files in the *Resources/Raw/wwwroot* folder of your project. The vi
 
 The `_framework/hybridwebview.js` script is part of .NET MAUI. You don't add that file to your project.
 
-For another folder or start page, set `HybridRoot` and `DefaultFile`:
+For another folder or start page, call `HybridRoot` and `DefaultFile`. This view shows *Resources/Raw/help/start.html*:
 
 ```csharp
-new HybridWebView { HybridRoot = "help", DefaultFile = "start.html" };
+new HybridWebView()
+    .HybridRoot("help")
+    .DefaultFile("start.html");
 ```
+
+Call both before the view is shown. A later change does nothing until the page loads again. With `null`, both methods throw an `ArgumentNullException`, because the app would currently crash when the page loads ([dotnet/maui#42496](https://github.com/dotnet/maui/issues/42496)). For a value that may be missing, write the default yourself, such as `.DefaultFile(startPage ?? "index.html")`.
 
 To inspect your web page with the developer tools of a browser, call `builder.Services.AddHybridWebViewDeveloperTools()` in *MauiProgram.cs* for debug builds.
 
@@ -192,7 +191,7 @@ new HybridWebView()
     .Bind(HybridWebView.HybridRootProperty, static (HelpViewModel vm) => vm.ContentFolder);
 ```
 
-In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app currently crashes when the page loads ([dotnet/maui#42496](https://github.com/dotnet/maui/issues/42496)).
+In this sample, `HelpViewModel` stands for your own view model. It must be the view's binding context: set it as the `BindingContext` of the page. A new value of `HybridRoot` or `DefaultFile` doesn't reload a page that the view already shows. The binding must not give `null`: the app currently crashes when the page loads.
 
 For more, see [Bindings](../bindings.md).
 
@@ -203,19 +202,11 @@ A `HybridWebView` has no command, and `BindCommand` throws an `ArgumentException
 ```csharp
 class SupportPage : ContentPage
 {
-    readonly HelpViewModel viewModel;
-
     public SupportPage(HelpViewModel viewModel)
     {
-        this.viewModel = viewModel;
-
         Content = new HybridWebView()
-            .Invoke(view => view.RawMessageReceived += HandleRawMessageReceived);
-    }
-
-    void HandleRawMessageReceived(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
-    {
-        Dispatcher.Dispatch(() => viewModel.OpenTopicCommand.Execute(e.Message));
+            .OnRawMessageReceived(e =>
+                Dispatcher.Dispatch(() => viewModel.OpenTopicCommand.Execute(e.Message)));
     }
 }
 ```
@@ -223,6 +214,8 @@ class SupportPage : ContentPage
 For more, see [Commands](../commands.md).
 
 ## Events
+
+Each event has a method with `On` in front of its name, such as `OnRawMessageReceived`, which adds a handler and returns the view. The handlers of `OnWebViewInitializing` and `OnWebResourceRequested` can't be async, because .NET MAUI uses what they set as soon as they return. An async handler is a build error, [`MCTM011`](../diagnostics.md#mctm011).
 
 | Event | Raised when |
 | ----- | ----------- |
@@ -235,7 +228,7 @@ The following view answers the request for *settings.json* from C#. In your web 
 
 ```csharp
 new HybridWebView()
-    .Invoke(view => view.WebResourceRequested += (_, e) =>
+    .OnWebResourceRequested(e =>
     {
         if (e.Uri.AbsolutePath is "/settings.json")
         {
@@ -289,7 +282,7 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` changes properties of the view, not the web page inside it. Set the colors of the web page in your CSS, with the `prefers-color-scheme` media query:
+`AppThemeBinding` and the color methods with a `light` and a `dark` value change properties of the view, not the web page inside it. Set the colors of the web page in your CSS, with the `prefers-color-scheme` media query:
 
 ```html
 <style>
@@ -348,12 +341,12 @@ For more, see [Accessibility](../accessibility.md).
 
 | `HybridWebView` property | Type | In C# Markup |
 | ------------------------ | ---- | ------------ |
-| `DefaultFile` | `string` | `new HybridWebView { DefaultFile = "start.html" }` |
-| `HybridRoot` | `string` | `new HybridWebView { HybridRoot = "help" }` |
+| `DefaultFile` | `string` | `new HybridWebView().DefaultFile("start.html")` |
+| `HybridRoot` | `string` | `new HybridWebView().HybridRoot("help")` |
 
 ## Examples
 
-You can find C# Markup pages in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `HybridWebView` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/WebViewsPage.cs).
 
 ## API
 

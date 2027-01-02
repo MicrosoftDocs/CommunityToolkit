@@ -385,6 +385,8 @@ items:
           href: markup/controls/switch.md
         - name: TimePicker
           href: markup/controls/timepicker.md
+        - name: TitleBar
+          href: markup/controls/titlebar.md
         - name: WebView
           href: markup/controls/webview.md
     - name: Layouts
@@ -407,6 +409,18 @@ items:
       items:
         - name: ContentPage
           href: markup/pages/contentpage.md
+        - name: FlyoutPage
+          href: markup/pages/flyoutpage.md
+        - name: Menus
+          href: markup/pages/menus.md
+        - name: NavigationPage
+          href: markup/pages/navigationpage.md
+        - name: TabbedPage
+          href: markup/pages/tabbedpage.md
+        - name: Toolbar
+          href: markup/pages/toolbar.md
+        - name: Window
+          href: markup/pages/window.md
     - name: Look and feel
       items:
         - name: "Size, margin and position"
@@ -415,10 +429,14 @@ items:
           href: markup/text-and-fonts.md
         - name: "Colors, visibility and transforms"
           href: markup/appearance.md
+        - name: Brushes and gradients
+          href: markup/brushes.md
         - name: Styles
           href: markup/styles.md
         - name: Light and dark theme
           href: markup/theming.md
+        - name: Platform differences
+          href: markup/platform-differences.md
         - name: Resources
           href: markup/resources.md
         - name: Accessibility
@@ -427,6 +445,12 @@ items:
       items:
         - name: Bindings
           href: markup/bindings.md
+        - name: Relative bindings
+          href: markup/relative-bindings.md
+        - name: Default bindings
+          href: markup/default-bindings.md
+        - name: Data templates
+          href: markup/data-templates.md
         - name: Commands
           href: markup/commands.md
         - name: Events
@@ -441,6 +465,14 @@ items:
           href: markup/converters/func-multi-converter.md
     - name: Your own and third-party controls
       href: markup/custom-controls.md
+    - name: Generate methods for any control
+      href: markup/generate-markup-extensions.md
+    - name: Reference
+      items:
+        - name: Diagnostics
+          href: markup/diagnostics.md
+        - name: Obsolete APIs
+          href: markup/obsoletions.md
 - name: "Native Library Interop"
   items:
     - name: Overview

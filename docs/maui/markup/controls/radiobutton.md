@@ -2,7 +2,7 @@
 title: RadioButton in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create .NET MAUI RadioButtons in C# Markup, group them, bind the selected value to a view model, and set their text, look, size and position.
-ms.date: 12/25/2026
+ms.date: 12/31/2026
 ---
 
 # RadioButton in C# Markup
@@ -19,19 +19,17 @@ class SummaryPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            new Label().Text("News summary").FontSize(20).Bold(),
-            new RadioButton { Content = "Every day", Value = "daily" },
-            new RadioButton { Content = "Every week", Value = "weekly" },
-            new RadioButton { Content = "Never", Value = "never" }
-        }
-        .Padding(24)
-        .Invoke(static group => RadioButtonGroup.SetGroupName(group, "frequency"))
-        .Bind(
-            RadioButtonGroup.SelectedValueProperty,
-            static (SummaryViewModel vm) => vm.Frequency,
-            static (SummaryViewModel vm, string? value) => vm.Frequency = value ?? "");
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .RadioButtonGroupName("frequency")
+            .Children(
+                new Label().Text("News summary").FontSize(20).Bold(),
+                new RadioButton().Content("Every day").Value("daily"),
+                new RadioButton().Content("Every week").Value("weekly"),
+                new RadioButton().Content("Never").Value("never"))
+            .BindTwoWay(
+                RadioButtonGroup.SelectedValueProperty,
+                static (SummaryViewModel vm) => vm.Frequency);
     }
 }
 
@@ -49,7 +47,7 @@ class SummaryViewModel : INotifyPropertyChanged
 
 ![The heading News summary above three radio buttons, Every day, Every week and Never, with Every week selected](../../images/markup/radiobutton-summary.png)
 
-Each C# Markup method returns the object it's called on, so you can chain them. Properties without a method, such as `Content` and `Value`, go in the braces after `new RadioButton`. [Properties](#properties) lists both kinds.
+Each C# Markup method returns the object it's called on, so you can chain them. Properties without a method, such as `IsClippedToBounds`, go in the braces after `new RadioButton`. [Properties](#properties) lists both kinds.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -57,42 +55,53 @@ Each C# Markup method returns the object it's called on, so you can chain them. 
 
 The user can select one [`RadioButton`](xref:Microsoft.Maui.Controls.RadioButton) of a group. To make a layout a group and to bind the choice:
 
-1. Give the layout a group name: `RadioButtonGroup.SetGroupName`. `Invoke` gives you the layout, so you can do it in the chain.
+1. Give the layout a group name with `RadioButtonGroupName`.
 2. Give each button a `Value`.
-3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model.
+3. Bind `RadioButtonGroup.SelectedValueProperty` of the layout to a property of the view model with `BindTwoWay`.
 
-The bound property holds the `Value` of the selected button. Set the group name and pass the second lambda of `Bind`. Without either one, the user's choice doesn't reach the view model.
+The bound property holds the `Value` of the selected button. Without the group name, the user's choice doesn't reach the view model. Call `RadioButtonGroupName` before you set or bind the selected value.
 
-Buttons of different groups need different group names. Without a `Value`, you can't tell the buttons apart in `SelectedValue`.
+`RadioButtonGroupName` works on every layout, such as `Grid` or `VerticalStackLayout`, but not on a `ContentView`, `Border` or `ScrollView`. Use the layout that's already there. Buttons in layouts inside it belong to the group too, so you can put them in the rows of a grid. For buttons in separate layouts, give each button the same name with `GroupName`.
 
-Buttons in layouts inside the layout belong to the group too, so you can put them in the rows of a grid. For buttons in separate layouts, give each button the same `GroupName` in the braces.
+Give each group on a page its own name, and its own layout. Buttons with the same group name clear each other, also when they're in different layouts. `RadioButtonGroupName(null)` removes the name from the layout and from the buttons that got it from the layout.
 
-If you don't need the selected value, buttons in the same layout are one group without a name. Set `IsChecked` in the braces to select one from the start:
+Give every button of a named group a `Value`. Without it, you can't tell the buttons apart in `SelectedValue`. Also, such a button currently clears itself at the first tap after another button was selected ([dotnet/maui#42443](https://github.com/dotnet/maui/issues/42443)).
+
+`RadioButtonGroupSelectedValue` selects the button with a value, without a binding. With `null`, no button is selected:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Small" },
-    new RadioButton { Content = "Medium", IsChecked = true },
-    new RadioButton { Content = "Large" }
-};
+new VerticalStackLayout()
+    .RadioButtonGroupName("size")
+    .RadioButtonGroupSelectedValue("medium")
+    .Children(
+        new RadioButton().Content("Small").Value("small"),
+        new RadioButton().Content("Medium").Value("medium"),
+        new RadioButton().Content("Large").Value("large"));
+```
+
+To start with a selected button in a named group, use this method or a binding, not `IsChecked(true)`. A button that's already checked when the group gets its name currently doesn't set the selected value ([dotnet/maui#42441](https://github.com/dotnet/maui/issues/42441)).
+
+If you don't need the selected value, buttons in the same layout are one group without a name. Use `IsChecked` to select one from the start:
+
+```csharp
+new VerticalStackLayout()
+    .Children(
+        new RadioButton().Content("Small"),
+        new RadioButton().Content("Medium").IsChecked(true),
+        new RadioButton().Content("Large"));
 ```
 
 ### Enum values
 
-`Value` can be any object, such as a value of an enum. The second lambda gets that type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
+`Value` can be any object, such as a value of an enum. Give the property of the view model the same type. Here, `DeliverySpeed` stands for your own enum and `OrderViewModel` for your own view model:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Standard", Value = DeliverySpeed.Standard },
-    new RadioButton { Content = "Express", Value = DeliverySpeed.Express }
-}
-.Invoke(static group => RadioButtonGroup.SetGroupName(group, "speed"))
-.Bind(
-    RadioButtonGroup.SelectedValueProperty,
-    static (OrderViewModel vm) => vm.Speed,
-    static (OrderViewModel vm, DeliverySpeed speed) => vm.Speed = speed);
+new VerticalStackLayout()
+    .RadioButtonGroupName("speed")
+    .Children(
+        new RadioButton().Content("Standard").Value(DeliverySpeed.Standard),
+        new RadioButton().Content("Express").Value(DeliverySpeed.Express))
+    .BindTwoWay(RadioButtonGroup.SelectedValueProperty, static (OrderViewModel vm) => vm.Speed);
 ```
 
 ### Buttons from a list
@@ -110,15 +119,14 @@ class DeliveryPage : ContentPage
 
         Content = new VerticalStackLayout()
             .Padding(24)
+            .RadioButtonGroupName("delivery")
             .ItemsSource(viewModel.Options)
-            .ItemTemplate(new DataTemplate(() => new RadioButton()
+            .ItemTemplate(() => new RadioButton()
                 .Bind(RadioButton.ContentProperty, static (DeliveryOption option) => option.Name)
-                .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code)))
-            .Invoke(static group => RadioButtonGroup.SetGroupName(group, "delivery"))
-            .Bind(
+                .Bind(RadioButton.ValueProperty, static (DeliveryOption option) => option.Code))
+            .BindTwoWay(
                 RadioButtonGroup.SelectedValueProperty,
-                static (DeliveryViewModel vm) => vm.DeliveryCode,
-                static (DeliveryViewModel vm, string? code) => vm.DeliveryCode = code ?? "");
+                static (DeliveryViewModel vm) => vm.DeliveryCode);
     }
 }
 ```
@@ -127,28 +135,49 @@ class DeliveryPage : ContentPage
 
 ## Content
 
-`Content` is what the button shows next to its circle. Usually it's a string. It can also be a view on iOS, Mac Catalyst and Windows. Android shows the result of the view's `ToString` method instead, unless the button has a `ControlTemplate`:
+`Content` is what the button shows next to its circle. Usually it's a string. It can also be a view on iOS, Mac Catalyst and Windows. Android shows the result of the view's `ToString` method instead, unless the button has a `ControlTemplate`. For a number or an enum value, pass a string: otherwise, iOS and Mac Catalyst currently show only the circle ([dotnet/maui#42445](https://github.com/dotnet/maui/issues/42445)).
 
 ```csharp
-new RadioButton { Content = "Pay by card", Value = "card" };
+new RadioButton()
+    .Content("Pay by card")
+    .Value("card");
 ```
 
-A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) in `ControlTemplate`.
+A `RadioButton` has no `Text` method. To change the whole look, set a [control template](/dotnet/maui/fundamentals/controltemplate) with `ControlTemplate`. A `ContentPresenter` marks where the `Content` goes. The template replaces the circle too, so it must show which button is selected. Here, a check mark shows while `IsChecked` is `true`:
+
+```csharp
+new RadioButton()
+    .Content("Pay by card")
+    .Value("card")
+    .ControlTemplate(() => new Border()
+        .Stroke(Colors.Gray)
+        .Padding(16, 12)
+        .Content(new HorizontalStackLayout()
+            .Spacing(8)
+            .Children(
+                new ContentPresenter(),
+                new Label()
+                    .Text("✓")
+                    .Bind(
+                        Label.IsVisibleProperty,
+                        static (RadioButton button) => button.IsChecked,
+                        source: Relative.TemplatedParent))));
+```
+
+For more, see [Control templates](../data-templates.md#control-templates).
 
 ## Bindings
 
-For a choice between two buttons, bind `IsChecked` of one of them. The second lambda saves the user's choice:
+For a choice between two buttons, bind `IsChecked` of one of them with `BindTwoWay`, which saves the user's choice:
 
 ```csharp
-new VerticalStackLayout
-{
-    new RadioButton { Content = "Deliver to my address", IsChecked = true },
-    new RadioButton { Content = "Pick up in the store" }
-        .Bind(
-            RadioButton.IsCheckedProperty,
-            static (OrderViewModel vm) => vm.IsPickup,
-            static (OrderViewModel vm, bool isChecked) => vm.IsPickup = isChecked)
-};
+new VerticalStackLayout()
+    .Children(
+        new RadioButton().Content("Deliver to my address").IsChecked(true),
+        new RadioButton().Content("Pick up in the store")
+            .BindTwoWay(
+                RadioButton.IsCheckedProperty,
+                static (OrderViewModel vm) => vm.IsPickup));
 ```
 
 A tap can't clear a radio button. For an option that is on or off, use a [`CheckBox`](checkbox.md).
@@ -162,13 +191,15 @@ new RadioButton()
 
 In these samples and the next ones, `OrderViewModel` stands for your own view model. It must be the button's binding context: set it as the `BindingContext` of the page, as in the first sample. The button changes when the view model raises `PropertyChanged`.
 
-The lambda must name a public property, such as `vm.IsPickup`. Logic, such as `!vm.IsPickup`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.IsPickup`. In `BindTwoWay`, logic such as `!vm.IsPickup` is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's choice than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
 ## Events
 
-A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one:
+A `RadioButton` raises `CheckedChanged` when `IsChecked` changes. That includes the button that loses its check when the user selects another one. `OnCheckedChanged` adds a handler and returns the button:
 
 ```csharp
 class PaymentPage : ContentPage
@@ -177,18 +208,15 @@ class PaymentPage : ContentPage
 
     public PaymentPage()
     {
-        Content = new VerticalStackLayout
-        {
-            new RadioButton { Content = "Pay on delivery" }
-                .Invoke(button => button.CheckedChanged += HandleDeliveryCheckedChanged),
-            new RadioButton { Content = "Pay by card" },
-            hint
-        }.Padding(24);
-    }
-
-    void HandleDeliveryCheckedChanged(object? sender, CheckedChangedEventArgs e)
-    {
-        hint.Text = e.Value ? "Have the exact amount ready" : "";
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new RadioButton()
+                    .Content("Pay on delivery")
+                    .OnCheckedChanged(
+                        e => hint.Text = e.Value ? "Have the exact amount ready" : ""),
+                new RadioButton().Content("Pay by card"),
+                hint);
     }
 }
 ```
@@ -200,7 +228,8 @@ For more, see [Events](../events.md).
 ## Text and fonts
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Font(family: "OpenSansSemibold", size: 18);
 ```
 
@@ -210,22 +239,26 @@ new RadioButton { Content = "Express" }
 | `FontSize(18)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new RadioButton { TextTransform = TextTransform.Uppercase }` | Shows the text in capital letters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold or italic text, or both. It replaces what `Bold()` or `Italic()` set. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user chooses a larger text size on the device. It currently has no effect on iOS and Mac Catalyst ([dotnet/maui#42446](https://github.com/dotnet/maui/issues/42446)). |
+| `CharacterSpacing(1.5)` | Space between the characters |
+| `Uppercase()`, `Lowercase()` | Shows the text in capital or small letters |
+
+`Uppercase` and `Lowercase` ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold). A `RadioButton` has no text alignment, so `TextCenter` doesn't apply to it.
 
 ## Border and corners
 
-Set `BorderColor`, `BorderWidth` and `CornerRadius` in the braces. Set both the color and the width of a border:
+`BorderColor` and `BorderWidth` draw a border around the whole radio button, not around its circle. Set both: without one of them, there's no border. `CornerRadius` rounds all four corners:
 
 ```csharp
-new RadioButton
-{
-    Content = "Express",
-    BorderColor = Colors.Gray,
-    BorderWidth = 1,
-    CornerRadius = 8
-};
+new RadioButton()
+    .Content("Express")
+    .BorderColor(Colors.Gray)
+    .BorderWidth(1)
+    .CornerRadius(8);
 ```
 
 ## Colors
@@ -233,9 +266,10 @@ new RadioButton
 `BackgroundColor` sets the color behind the button and its text. On iOS, the circle is black in the light theme and white in the dark theme, and `TextColor` doesn't change it. So use a light background with the light theme and a dark one with the dark theme:
 
 ```csharp
-new RadioButton { Content = "Express" }
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(RadioButton.BackgroundColorProperty, Colors.LightGreen, Colors.DarkGreen);
+new RadioButton()
+    .Content("Express")
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.LightGreen, dark: Colors.DarkGreen);
 ```
 
 For more, see [Colors, visibility and transforms](../appearance.md).
@@ -243,7 +277,8 @@ For more, see [Colors, visibility and transforms](../appearance.md).
 ## Size and margin
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Margin(16, 8);
 ```
 
@@ -256,7 +291,8 @@ new RadioButton { Content = "Express" }
 A radio button fills the space that its layout gives it, unless you position it:
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Start();
 ```
 
@@ -265,7 +301,8 @@ new RadioButton { Content = "Express" }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`:
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Row(1)
     .Column(0);
 ```
@@ -274,14 +311,15 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The button changes when the theme changes:
+`TextColor` and `BackgroundColor` take a `light` and a `dark` value. The button changes when the theme changes:
 
 ```csharp
-new RadioButton { Content = "Express" }
-    .AppThemeBinding(RadioButton.TextColorProperty, Colors.Black, Colors.White);
+new RadioButton()
+    .Content("Express")
+    .TextColor(light: Colors.Black, dark: Colors.White);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -297,7 +335,8 @@ static class RadioButtonStyles
 ```
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Style(RadioButtonStyles.Choice);
 ```
 
@@ -329,7 +368,8 @@ For more, see [Styles](../styles.md).
 To disable a button while a choice isn't available, bind `IsEnabled`:
 
 ```csharp
-new RadioButton { Content = "Express" }
+new RadioButton()
+    .Content("Express")
     .Bind(RadioButton.IsEnabledProperty, static (OrderViewModel vm) => vm.IsExpressAvailable);
 ```
 
@@ -342,7 +382,8 @@ In the app template's *Styles.xaml*, a disabled radio button is gray, also when 
 Screen readers read a text `Content`. When the text isn't enough, add a description and a hint:
 
 ```csharp
-new RadioButton { Content = "1-2" }
+new RadioButton()
+    .Content("1-2")
     .SemanticDescription("One to two days")
     .SemanticHint("Chooses express delivery")
     .AutomationId("ExpressRadioButton");
@@ -356,28 +397,28 @@ new RadioButton { Content = "1-2" }
 
 | `RadioButton` property | Type | In C# Markup |
 | ---------------------- | ---- | ------------ |
-| `BorderColor` | `Color` | `new RadioButton { BorderColor = Colors.Gray }` |
-| `BorderWidth` | `double` | `new RadioButton { BorderWidth = 2 }` |
-| `CascadeInputTransparent` | `bool` | `new RadioButton { CascadeInputTransparent = false }` |
-| `CharacterSpacing` | `double` | `new RadioButton { CharacterSpacing = 1 }` |
-| `Content` | `object` | `new RadioButton { Content = "Express" }` |
-| `ControlTemplate` | `ControlTemplate` | `new RadioButton { ControlTemplate = ... }` |
-| `CornerRadius` | `int` | `new RadioButton { CornerRadius = 8 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new RadioButton { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansSemibold")` |
+| `BorderColor` | `Color` | `BorderColor(Colors.Gray)` |
+| `BorderWidth` | `double` | `BorderWidth(2)` |
+| `CascadeInputTransparent` | `bool` | `CascadeInputTransparent(false)`, but an input-transparent view still blocks input to its content |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `Content` | `object` | `Content("Express")` |
+| `ControlTemplate` | `ControlTemplate` | `ControlTemplate(...)`, see [Content](#content) |
+| `CornerRadius` | `int` | `CornerRadius(8)` |
+| `FontAttributes` | `FontAttributes` | `FontAttributes(FontAttributes.Bold)`, `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(18)` |
-| `GroupName` | `string` | `new RadioButton { GroupName = "delivery" }`, or `RadioButtonGroup.SetGroupName` for a layout |
-| `IsChecked` | `bool` | `Bind(RadioButton.IsCheckedProperty, ...)`, or `new RadioButton { IsChecked = true }` |
+| `GroupName` | `string` | `GroupName("delivery")`, or `.RadioButtonGroupName("delivery")` on the layout |
+| `IsChecked` | `bool` | `BindTwoWay(RadioButton.IsCheckedProperty, ...)`, or `IsChecked(true)` |
 | `IsClippedToBounds` | `bool` | `new RadioButton { IsClippedToBounds = true }` |
 | `Padding` | `Thickness` | `Padding(8, 4)`, `Paddings(left: 8)`. Only on iOS and Mac Catalyst. |
-| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)` |
-| `TextTransform` | `TextTransform` | `new RadioButton { TextTransform = TextTransform.Uppercase }` |
-| `Value` | `object` | `new RadioButton { Value = "express" }` |
+| `TextColor` | `Color` | `TextColor(Colors.SeaGreen)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
+| `Value` | `object` | `Value("express")` |
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `RadioButton` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

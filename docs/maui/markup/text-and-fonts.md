@@ -2,7 +2,7 @@
 title: Text and fonts in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Set text, text color, font, bold, italic, underline, letter case, links and text alignment of .NET MAUI controls with C# Markup methods.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Text and fonts in C# Markup
@@ -205,7 +205,7 @@ new Label().Text("SKU").Lowercase();
 
 They ignore the app's language, so a Turkish i becomes I, not İ. For Turkish casing, change the string in your code.
 
-On an `Entry`, `Editor` or `SearchBar`, they can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. On a `SearchHandler`, they can also change some letters of `Query`, so ignore case when you search with it.
+On an `Entry`, `Editor` or `SearchBar`, they can change the text itself: a view model with a two-way binding can get the changed text. Platforms differ here, so change the string in the view model when you want to save it in capital or small letters. On a `SearchHandler`, they can also change some letters of `Query`, so ignore case when you search with it.
 
 `Label`, `Span`, `Button`, `RadioButton`, `Entry`, `Editor` and `SearchBar` also have `TextTransform`. On a span, `TextTransform.Default` follows the label, and `TextTransform.None` shows the text as written.
 

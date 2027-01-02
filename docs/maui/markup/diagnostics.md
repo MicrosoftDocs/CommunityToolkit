@@ -805,9 +805,11 @@ partial class MuseumPage : ContentPage
 | `its base class '{1}' sets the Content and doesn't have [RebuildOnHotReload]` | Add the attribute to the base class. | `Add [RebuildOnHotReload] to the base class` |
 | `it is a file-local class or is inside one`, or `its UI uses the file-local type '{1}'` | Remove `file` from the class. | `Remove 'file'` |
 | `'{1}' would happen twice` | Move that code out of the code that builds the UI. For `Resources.Add` with a key that the build can't know, such as a key in a variable, use `Resources[key] = ...` instead. | No |
-| `the method that sets its Content also runs '{1}'`, for an `async` method with an `await` | Set `Content` in a method that doesn't await. Load the data in another method, such as `OnAppearing` of a page, and show it through a binding. | No |
+| `the method that sets its Content also runs '{1}'`, for an `await` in an `async` method, or in an `async` callback that the code hands to the dispatcher or to a task | Set `Content` in a method that doesn't await. Load the data in another method, such as `OnAppearing` of a page, and show it through a binding. | No |
 | `its constructors build different UI` | Call one constructor from the other. | No |
-| `neither a constructor nor exactly one void method without parameters sets its Content` | Set `Content` in one of them. For a class without `Content`, such as a `Grid` or a `Shell`, add the attribute to the pages or views inside it instead. | No |
+| `neither a constructor nor exactly one void method without parameters sets its Content` | Set `Content` in one of them. For a class without `Content`, such as a `Grid` or a `Shell`, add the attribute to the pages or views inside it instead. A chain with your own method before `Content(...)`, such as `this.ApplyTheme().Content(grid)`, gets this reason too: call your method in a statement of its own. | No |
+
+C# Markup's methods on the page count like the assignments that they stand for: `this.Content(grid)` is `Content = grid`, and `this.Title("News")` is `Title = "News"`. Every reason and code fix is the same for both.
 
 The light bulb offers a fix only when the changed code does the same as before. For example, it doesn't offer `Move the UI into a method` when a statement in between changes a value that the UI read before. It doesn't offer `Remove 'file'` when another file would then use a different type or extension method.
 

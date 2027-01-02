@@ -87,7 +87,30 @@ An edit of code that doesn't run again shows when your app creates the page agai
 
 You can also set `Content` in a `void` method without parameters that the constructor calls. Then everything in that method runs again, so an edit of `BackgroundColor` in it shows at once. Keep what must happen only once in the constructor.
 
-The method can't await. A page whose `async` method sets `Content` keeps its old UI after an edit, and the build reports [MCTM024](diagnostics.md#mctm024). Set `Content` first, load the data in `OnAppearing` or another method, and show it through a binding.
+The method can't await. A page whose `async` method sets `Content` keeps its old UI after an edit, and the build reports [MCTM024](diagnostics.md#mctm024). The same goes for an `async` callback that sets `Content` and that the code hands to the dispatcher or to a task, such as `Dispatcher.Dispatch(async () => ...)` or `Task.Run(async () => ...)`. Set `Content` first, load the data in `OnAppearing` or another method, and show it through a binding. A callback that doesn't await, such as `Dispatcher.Dispatch(() => Content = grid)`, is fine: the whole method runs again.
+
+### The Content method
+
+`this.Content(...)` is rebuilt like `Content = ...`. In a chain in the constructor, only `Content(...)` runs again. The other calls, such as `BindingContext(...)` and `Title(...)`, run once:
+
+```csharp
+[RebuildOnHotReload]
+partial class InboxPage : ContentPage
+{
+    public InboxPage(InboxViewModel viewModel) => this
+        .BindingContext(viewModel)
+        .Title("Inbox")
+        .Content(new Label()
+            .Bind(Label.TextProperty, static (InboxViewModel vm) => vm.BadgeText));
+}
+
+class InboxViewModel
+{
+    public string BadgeText { get; set; } = "3 new";
+}
+```
+
+Call your own methods in a statement of their own. A chain with your own method before `Content(...)`, such as `this.ApplyTheme().Content(grid)`, isn't rebuilt, and the build reports [MCTM024](diagnostics.md#mctm024).
 
 Some libraries add bindings to the finished UI, such as ReactiveUI with `this.Bind(ViewModel, ...)`. In the constructor, they aren't created again. Put them in the method that sets `Content`.
 
@@ -241,14 +264,14 @@ A page that was closed during an edit is rebuilt when your app opens the same pa
 - **Some edits need a restart.** `dotnet watch` or Visual Studio tells you when. On Windows, a new page that you add while the app runs can need one too.
 - **An edit in other code shows when that code runs again**, for example in a click handler, or in the method that fills a popup.
 - **Children that are added only the first time are missing**, for example when `OnAppearing` checks a field such as `isLoaded` and then adds nothing. The same goes for such a check in the `Loaded` handler of a view. They come back when your app creates the page again.
-- **A page that replaces its `Content` later shows the first one again.** For example, when the constructor sets a loading view and another method sets the real UI, the loading view stays until that method runs again.
+- **A page that replaces its `Content` later shows the first one again.** For example, when the constructor sets a loading view and another method sets the real UI, the loading view stays until that method runs again. When an event handler such as `Loaded` sets the real UI, that is when the page opens again. Set the real UI in `OnAppearing` instead, which runs again after the rebuild.
 - **A view that isn't created together with `Content` keeps its old look**, such as one that a property creates on first use, or that only a click shows. Open the page again to see an edit of it.
 - **A new field for something that the constructor gets or creates once is empty on an open page**, such as a field for the view model. Open the page again before you use it. New fields for views, numbers and text work at once.
 - **A value that is created once keeps its old value**, such as a style in a static property. Restart the app to see the change.
 - **A handler that the UI code adds to an event of the page itself is added once more with each edit**, such as `SizeChanged += ...`. The older handlers only change the views of their own UI, and they go away with the page.
 - **A toolbar item can show twice after an edit**, when a base class or another method adds items to the same `ToolbarItems` as the method that sets `Content`. Open the page again.
 
-If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. The page gets back its UI from before the edit, with its toolbar items and its title view. `OnAppearing` then runs only when something has to start again, such as what `OnDisappearing` stopped. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page. [What stays after an edit](#what-stays-and-what-starts-over) also stays then.
+If the code of a page throws an exception after an edit, the app keeps running, and the other pages and views are still rebuilt. The page gets back its UI from before the edit, with its toolbar items, its title view and its resources. `OnAppearing` then runs only when something has to start again, such as what `OnDisappearing` stopped. C# Markup writes a message that names the class, such as `MyApp.SettingsPage threw an exception after a Hot Reload`. In Visual Studio, look for it in the **Output** window. With `dotnet watch`, on the iOS simulator and the Android emulator, it shows in the terminal. Fix the code, and your next edit rebuilds the page. [What stays after an edit](#what-stays-and-what-starts-over) also stays then.
 
 ## Advanced Usage
 

@@ -2,7 +2,7 @@
 title: C# Markup diagnostics - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: "What each C# Markup build message (MCTM...) means, why it appears, and how to fix or suppress it."
-ms.date: 01/01/2027
+ms.date: 01/02/2027
 ---
 
 # C# Markup diagnostics
@@ -1651,7 +1651,7 @@ The method's name is part of each title:
 - **`Call 'ShellFlyoutHeight' only when !OperatingSystem.IsAndroid()`**: wraps the call in an `if`, or in [`Invoke`](assign-and-invoke.md#invoke) when it's part of a chain.
 - **`Remove the 'ShellNavBarIsVisible' call`**: when no platform check can help. It isn't offered for a color, or for the flyout's behavior, backdrop or size, on a page or a `Shell` item, because on iOS even an ignored one can change a bar.
 
-A fix isn't offered when it could change something else, such as when two items set different widths, when no `Shell` is in sight, or when a comment or `#if` would be lost. **`Fix all Shell calls`** fixes them in a document, a project or the solution.
+A fix isn't offered when it could change something else, such as when two items set different widths, when no `Shell` is in sight, when a comment or `#if` would be lost, or when the value in the call also fills a field, or a variable declared before the call, as in `ShellTitleView(new Label().Assign(out titleLabel))`. **`Fix all Shell calls`** fixes them in a document, a project or the solution.
 
 ### Change the severity of MCTM020
 

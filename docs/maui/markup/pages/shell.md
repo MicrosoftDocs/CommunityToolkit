@@ -2,7 +2,7 @@
 title: Shell in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Build a .NET MAUI Shell app in C# Markup with tabs, badges, a flyout menu, colors for the navigation bar and tab bar, and a search box, without XAML.
-ms.date: 01/01/2027
+ms.date: 01/02/2027
 ---
 
 # Shell in C# Markup
@@ -149,7 +149,7 @@ new TabBar()
     .CurrentItem(settings);
 ```
 
-`CurrentItem` works on a `Shell`, a `TabBar`, a `FlyoutItem` and a `Tab`. Give it an item that `Items` added. `null` throws an `ArgumentNullException`. Currently, `CurrentItem` on a `Shell` throws a `NullReferenceException` for a `TabBar` or `FlyoutItem` without visible tabs ([dotnet/maui#42450](https://github.com/dotnet/maui/issues/42450)).
+`CurrentItem` works on a `Shell`, a `TabBar`, a `FlyoutItem` and a `Tab`. Give it an item that `Items` added. `null` throws an `ArgumentNullException`. Currently, `CurrentItem` on a `Shell` throws a `NullReferenceException` for a `TabBar`, `FlyoutItem` or `Tab` without a visible item, and for a hidden `Tab` or `ShellContent` that is directly in the `Shell` ([dotnet/maui#42450](https://github.com/dotnet/maui/issues/42450)).
 
 To switch tabs later, call `GoToAsync` with the [route](shell-navigation.md#routes) of the tab, such as `"//settings"`.
 
@@ -222,7 +222,7 @@ These methods are for one item or one page:
 | In C# Markup | Works on | Sets |
 | ------------ | -------- | ---- |
 | `FlyoutIcon("heart.png")` | Every Shell item | An icon in the flyout that differs from `Icon`. The flyout keeps the first icon, so when you change `Icon` later, call this too. |
-| `new FlyoutItem().FlyoutDisplayOptions(FlyoutDisplayOptions.AsMultipleItems)` | `TabBar`, `FlyoutItem`, `Tab` | One entry, or one for each item inside. A `TabBar` never has an entry of its own. |
+| `new FlyoutItem().FlyoutDisplayOptions(FlyoutDisplayOptions.AsMultipleItems)` | `TabBar`, `FlyoutItem`, `Tab` | One entry, or one for each item inside. A `TabBar`, and a `Tab` outside a `FlyoutItem`, have no entry of their own. |
 | `new ShellContent().MenuItems(new MenuItem().Text("Sort"))` | `ShellContent` | Menu items below the entry of this content |
 | `ShellFlyoutBehavior(FlyoutBehavior.Disabled)` | A page or a Shell item | Whether the flyout works while this page shows. A page's value wins. |
 | `ShellFlyoutWidth(300)`, `ShellFlyoutHeight(400)`, `ShellFlyoutBackdrop(Brush.Black)` | `FlyoutItem`, `TabBar` | The flyout while this item is current. Android ignores the size. Windows ignores the width and the backdrop. Prefer the methods on the `Shell`. |
@@ -446,7 +446,7 @@ On a `Shell`, `BackgroundColor(...)` and `Background(...)` set the page backgrou
 | `ShellBackgroundColor(Colors.Navy)`, `ShellBackground(Brush.Black)` | The background of the navigation bar. The brush wins over the color. | Yes |
 | `ShellForegroundColor(Colors.White)` | The back button and the icons in the navigation bar | Yes |
 | `ShellTitleColor(Colors.White)` | The title in the navigation bar | Yes |
-| `ShellUnselectedColor(Colors.Gray)` | The unselected tabs at the top of the page | Yes |
+| `ShellUnselectedColor(Colors.Gray)` | The unselected tabs at the top of the page | Yes, except on Windows |
 | `ShellTabBarBackgroundColor(Colors.White)` | The background of the tab bar | No |
 | `ShellTabBarForegroundColor(Colors.Navy)` | The icon of the selected tab | No |
 | `ShellTabBarTitleColor(Colors.Navy)` | The title of the selected tab | No |
@@ -455,7 +455,10 @@ On a `Shell`, `BackgroundColor(...)` and `Background(...)` set the page backgrou
 
 - The tab bar colors do nothing on a page, and such a call is the build warning [`MCTM020`](../diagnostics.md#mctm020). Set them on the `Shell`, the `TabBar` or a `Tab`.
 - Without its own colors, the tab bar takes the navigation bar's colors from the `Shell`, `TabBar` or `Tab`.
+- The icon of the selected tab takes the first of these colors that is set: `ShellTabBarForegroundColor`, `ShellForegroundColor`, `ShellTabBarTitleColor`, `ShellTitleColor`. Its title takes the first of `ShellTabBarTitleColor`, `ShellTitleColor`, `ShellTabBarForegroundColor`, `ShellForegroundColor`.
 - iOS 26 and Mac Catalyst draw the tab bar in their own style. They ignore the background of the tab bar. The unselected color shows only on the icon of a disabled tab on iOS 26, and not at all on Mac Catalyst. The disabled color shows only on the title on iOS 26, and on the icon and the title on Mac Catalyst.
+- On Mac Catalyst and on iOS before 26, the icon of a disabled tab takes only `ShellTabBarDisabledColor`, and only from the `Shell`.
+- On iOS 26 and Mac Catalyst 26, the toolbar items and the button that opens the flyout take `ShellForegroundColor` only from the page or the `Shell`. On every version of iOS and Mac Catalyst, so does a back button with an `IconOverride`.
 - On Windows, the back button is in the window's title bar, which doesn't get the color of the navigation bar. A light `ShellForegroundColor` can't be read there in the light theme. Leave it unset on Windows: `ShellForegroundColor(OperatingSystem.IsWindows() ? null : Colors.White)`.
 - On a page, `null` shows the value of the tab, the flyout item or the `Shell` again. On the `Shell`, `null` brings back the platform's color.
 
@@ -525,7 +528,7 @@ These methods work on every Shell item:
 | `new ShellContent().FlyoutItemIsVisible(false)` | Hides the item from the flyout only. `GoToAsync` still opens it. |
 | `IsEnabled(false)` | The user can't select the item. `GoToAsync` still opens it. |
 
-To disable a tab, call `IsEnabled(false)` on a `Tab`, because a `ShellContent` doesn't disable its tab. A `MenuItem` isn't a Shell item: hide it from the flyout with `ShellFlyoutItemIsVisible(false)`.
+To disable a tab, call `IsEnabled(false)` on a `Tab`, because a `ShellContent` doesn't disable its tab, except on Windows when it's outside a `Tab`. A `MenuItem` isn't a Shell item: hide it from the flyout with `ShellFlyoutItemIsVisible(false)`.
 
 ## Accessibility and UI tests
 

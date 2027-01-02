@@ -2,7 +2,7 @@
 title: SearchHandler in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Add a search box to a .NET MAUI Shell page in C# Markup, show results while the user types, open the picked one, run a command, and set its look.
-ms.date: 01/01/2027
+ms.date: 01/02/2027
 ---
 
 # SearchHandler in C# Markup
@@ -351,7 +351,7 @@ new SearchHandler()
 
 When the search box has a command, the command's `CanExecute` overwrites this value.
 
-To hide the box, use `SearchBoxVisibility(SearchBoxVisibility.Hidden)`, or remove it with `ShellSearchHandler(null)` on the page.
+To hide the box, use `SearchBoxVisibility(SearchBoxVisibility.Hidden)`, or remove it with `ShellSearchHandler(null)` on the page. On Windows, neither changes the page that is showing: the box is hidden when the user comes back to the page, and removed at the next navigation.
 
 ## Accessibility and UI tests
 

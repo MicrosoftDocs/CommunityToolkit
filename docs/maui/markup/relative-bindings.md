@@ -2,7 +2,7 @@
 title: Relative bindings in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Bind to the view model of a parent page, a parent, the control itself or the templated parent with Relative in C# Markup, such as a command button inside an item template.
-ms.date: 01/01/2027
+ms.date: 01/02/2027
 ---
 
 # Relative bindings in C# Markup
@@ -188,7 +188,7 @@ When the source is a parent, set a starting value on the view model, not on the 
 
 A list row can take the limit of a `Slider`, `Stepper` or `DatePicker`, or the list of a `Picker`, from the page through a relative source, and the value from its item. Without the limit or list, these controls can reset their value. C# Markup doesn't write that value to the item while the row is off the page, such as when the list recycles it. The control shows the item's value again when the row is back.
 
-On a form page, the `BindingContext` of a layout can be, for example, the selected item. A `Slider`, `Stepper` or `DatePicker` in that layout can take its limit from the page in the same way. An item value within that limit stays as it is, also when you select another item. Your own control with a limit can change the item's value before the limit arrives, so pass the page's view model as `source` for its limit.
+On a form page, the `BindingContext` of a layout can be, for example, the selected item. A `Slider`, `Stepper` or `DatePicker` in that layout can take its limit from the page in the same way. An item value within that limit stays as it is, also when you select another item. While the limit can't be read, such as the `Max()` of a list that is still empty, the item keeps its value and the user's edits. If `convert` calculates the limit, return `double?` from it, because with `double` the limit is 0 until it can be read. A `fallbackValue` that you pass counts as the limit in that time. Your own control with a limit can change the item's value before the limit arrives, so pass the page's view model as `source` for its limit.
 
 When you give an open form page another view model, the controls read the new item while they still have the old limit. A value outside the old limit then changes, also in the item: with an old maximum of 50, 150 becomes 50, even if the new maximum is 200. To keep the value, give the page the new view model while its selected item is `null`, and then set the selected item.
 

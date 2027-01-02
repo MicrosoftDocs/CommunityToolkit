@@ -2,7 +2,7 @@
 title: Editor in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI Editor in C# Markup for text with several lines, bind it to a view model, limit and size it, and set its look and position.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Editor in C# Markup
@@ -178,7 +178,9 @@ new Editor()
 | `TextTransform(TextTransform.None)` | Shows the text as written |
 | `CharacterSpacing(1)` | Adds space between the characters |
 
-`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
+`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. Platforms differ here. On Windows, a value that the view model already has when the `Editor` appears stays as it is in the view model.
+
+To save text in capital or small letters, change the string in the view model. Do the same for Turkish casing: the three methods ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 

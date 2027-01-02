@@ -188,7 +188,11 @@ When the source is a parent, set a starting value on the view model, not on the 
 
 A list row can take the limit of a `Slider`, `Stepper` or `DatePicker`, or the list of a `Picker`, from the page through a relative source, and the value from its item. Without the limit or list, these controls can reset their value. C# Markup doesn't write that value to the item while the row is off the page, such as when the list recycles it. The control shows the item's value again when the row is back.
 
-On a form page, the `BindingContext` of a layout can be, for example, the selected item. A `Slider`, `Stepper` or `DatePicker` in that layout can take its limit from the page in the same way, and an item value within that limit stays as it is. Your own control with a limit can change the item's value before the limit arrives, so pass the page's view model as `source` for its limit.
+On a form page, the `BindingContext` of a layout can be, for example, the selected item. A `Slider`, `Stepper` or `DatePicker` in that layout can take its limit from the page in the same way. An item value within that limit stays as it is, also when you select another item. Your own control with a limit can change the item's value before the limit arrives, so pass the page's view model as `source` for its limit.
+
+When you give an open form page another view model, the controls read the new item while they still have the old limit. A value outside the old limit then changes, also in the item: with an old maximum of 50, 150 becomes 50, even if the new maximum is 200. To keep the value, give the page the new view model while its selected item is `null`, and then set the selected item.
+
+If both limits of a `DatePicker` on a form page need `convert`, return `DateTime?` from it, such as `convert: static DateTime? (DateOnly day) => day.ToDateTime(TimeOnly.MinValue)`, or pass a `fallbackValue`. If it returns `DateTime`, the item's date can change to the earliest date that the page allows.
 
 A [`BindableLayout`](layouts/bindablelayout.md) reuses its rows when you replace the view model above it, such as the selected order of a detail page. If the rows take a limit or a list from that view model, a new item's value that is outside the old limit or list changes. To keep it, set the selected order to `null` first, which removes the rows, and then set the new order.
 

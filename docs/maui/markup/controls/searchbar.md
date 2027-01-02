@@ -2,7 +2,7 @@
 title: SearchBar in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI SearchBar in C# Markup, search as the user types or when they press the search button, show the results, and set its look.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # SearchBar in C# Markup
@@ -195,7 +195,9 @@ new SearchBar()
 | `TextTransform(TextTransform.None)` | Shows the text as written |
 | `CharacterSpacing(1)` | Adds space between the characters |
 
-`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text, also for a value that it only loaded. They also ignore the app's language, so a Turkish i becomes I, not İ.
+`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text. Platforms differ here. On Windows, a value that your code sets stays as it is in the view model.
+
+To save text in capital or small letters, change the string in the view model. Do the same for Turkish casing: the three methods ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 

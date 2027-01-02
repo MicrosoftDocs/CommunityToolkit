@@ -19,11 +19,10 @@ class LoadingPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 12,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(12)
+            .Center()
+            .Children(
                 new ActivityIndicator()
                     .SemanticDescription("Loading")
                     .Bind(
@@ -31,9 +30,7 @@ class LoadingPage : ContentPage
                         static (LoadingViewModel vm) => vm.IsLoading),
 
                 new Label().Text("Loading your news").FontSize(18).CenterHorizontal()
-                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading)
-            }
-        }.Center();
+                    .Bind(Label.IsVisibleProperty, static (LoadingViewModel vm) => vm.IsLoading));
     }
 }
 
@@ -51,7 +48,7 @@ class LoadingViewModel : INotifyPropertyChanged
 
 ![A gray activity indicator in the middle of the page, above the text Loading your news](../../images/markup/activityindicator-loading.png)
 
-Each method returns the [`ActivityIndicator`](xref:Microsoft.Maui.Controls.ActivityIndicator), so you can chain them. Properties without a method, such as `IsRunning`, go in the braces after `new ActivityIndicator`. [Properties](#properties) lists both kinds.
+Each method returns the [`ActivityIndicator`](xref:Microsoft.Maui.Controls.ActivityIndicator), so you can chain them. Properties without a method go in the braces after `new ActivityIndicator`. [Properties](#properties) lists the indicator's own properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -60,7 +57,8 @@ Each method returns the [`ActivityIndicator`](xref:Microsoft.Maui.Controls.Activ
 An activity indicator shows and spins only while `IsRunning` is `true`. By default it's `false`, so you see nothing:
 
 ```csharp
-new ActivityIndicator { IsRunning = true };
+new ActivityIndicator()
+    .IsRunning(true);
 ```
 
 It shows that work is going on, not how far it is. To show how far, use a [`ProgressBar`](progressbar.md).
@@ -78,7 +76,7 @@ The indicator starts and stops when the view model raises `PropertyChanged`.
 
 In this sample and the next ones, `FeedViewModel` stands for your own view model. It must be the indicator's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The lambda must name a public property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
+The lambda must name a property, such as `vm.IsBusy`. Logic, such as `!vm.HasLoaded`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`:
 
 ```csharp
 new ActivityIndicator()
@@ -92,10 +90,12 @@ For more, see [Bindings](../bindings.md).
 
 ## Colors
 
-`Color` colors the indicator. Set it in the braces:
+`Color` colors the indicator:
 
 ```csharp
-new ActivityIndicator { IsRunning = true, Color = Colors.SeaGreen };
+new ActivityIndicator()
+    .IsRunning(true)
+    .Color(Colors.SeaGreen);
 ```
 
 `BackgroundColor` colors the area behind it. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -103,7 +103,8 @@ new ActivityIndicator { IsRunning = true, Color = Colors.SeaGreen };
 ## Size and margin
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Scale(2)
     .Margin(24);
 ```
@@ -117,7 +118,8 @@ new ActivityIndicator { IsRunning = true }
 An activity indicator can fill the space that its layout gives it, so position it where you want it:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Center();
 ```
 
@@ -126,33 +128,33 @@ new ActivityIndicator { IsRunning = true }
 In a [`Grid`](../layouts/grid.md), choose the cell with `Row` and `Column`. To show the indicator on top of your content while it loads, put both in the same cell, the indicator last:
 
 ```csharp
-new Grid
-{
-    new CollectionView()
-        .Row(0)
-        .Column(0)
-        .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
+new Grid()
+    .Children(
+        new CollectionView()
+            .Row(0)
+            .Column(0)
+            .Bind(CollectionView.ItemsSourceProperty, static (FeedViewModel vm) => vm.Headlines),
 
-    new ActivityIndicator()
-        .Row(0)
-        .Column(0)
-        .Center()
-        .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy)
-};
+        new ActivityIndicator()
+            .Row(0)
+            .Column(0)
+            .Center()
+            .Bind(ActivityIndicator.IsRunningProperty, static (FeedViewModel vm) => vm.IsBusy));
 ```
 
 For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-`AppThemeBinding` sets one value for the light theme and one for the dark theme. The indicator changes when the theme changes:
+`Color` takes one value for the light theme and one for the dark theme. The indicator changes when the theme changes:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
-    .AppThemeBinding(ActivityIndicator.ColorProperty, Colors.DarkGreen, Colors.LightGreen);
+new ActivityIndicator()
+    .IsRunning(true)
+    .Color(light: Colors.DarkGreen, dark: Colors.LightGreen);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+`BackgroundColor` and `Background` take these two values too. For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -168,7 +170,8 @@ static class ActivityIndicatorStyles
 ```
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .Style(ActivityIndicatorStyles.Primary);
 ```
 
@@ -204,7 +207,8 @@ To hide the indicator, set `IsRunning` to `false`, usually with a binding as in 
 An activity indicator has no text, so tell screen readers what it means:
 
 ```csharp
-new ActivityIndicator { IsRunning = true }
+new ActivityIndicator()
+    .IsRunning(true)
     .SemanticDescription("Loading your messages")
     .AutomationId("LoadingIndicator");
 ```
@@ -217,12 +221,12 @@ new ActivityIndicator { IsRunning = true }
 
 | `ActivityIndicator` property | Type | In C# Markup |
 | ---------------------------- | ---- | ------------ |
-| `Color` | `Color` | `new ActivityIndicator { Color = Colors.SeaGreen }` |
-| `IsRunning` | `bool` | `Bind(ActivityIndicator.IsRunningProperty, ...)`, or `new ActivityIndicator { IsRunning = true }` |
+| `Color` | `Color` | `Color(Colors.SeaGreen)` |
+| `IsRunning` | `bool` | `Bind(ActivityIndicator.IsRunningProperty, ...)`, or `IsRunning(true)` |
 
 ## Examples
 
-You can find more C# Markup code in the pages of the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find an `ActivityIndicator` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/TogglesAndRangesPage.cs).
 
 ## API
 

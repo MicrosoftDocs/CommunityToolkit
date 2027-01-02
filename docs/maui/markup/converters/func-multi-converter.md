@@ -21,11 +21,10 @@ class BackupPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(8)
+            .Padding(24)
+            .Children(
                 new Label().Text("Photos").Font(size: 20, bold: true),
 
                 new Label()
@@ -46,9 +45,7 @@ class BackupPage : ContentPage
                             BindingBase.Create(static (BackupViewModel vm) => vm.SavedVideos),
                             BindingBase.Create(static (BackupViewModel vm) => vm.AllVideos)
                         ],
-                        progressConverter)
-            }
-        }.Padding(24);
+                        progressConverter));
     }
 }
 

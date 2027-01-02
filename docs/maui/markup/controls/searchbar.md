@@ -2,7 +2,7 @@
 title: SearchBar in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Create a .NET MAUI SearchBar in C# Markup, search as the user types or when they press the search button, show the results, and set its look.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # SearchBar in C# Markup
@@ -20,22 +20,17 @@ class FruitPage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new Grid
-        {
-            RowDefinitions = Rows.Define(Auto, Star), RowSpacing = 12, Padding = 16,
-            Children =
-            {
+        Content = new Grid()
+            .Padding(16)
+            .RowDefinitions(Auto, Star)
+            .RowSpacing(12)
+            .Children(
                 new SearchBar()
                     .Placeholder("Search fruit")
-                    .Bind(
-                        SearchBar.TextProperty,
-                        static (FruitViewModel vm) => vm.Query,
-                        static (FruitViewModel vm, string? query) => vm.Query = query ?? "")
+                    .BindTwoWay(SearchBar.TextProperty, static (FruitViewModel vm) => vm.Query)
                     .Row(0).Column(0),
 
-                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0)
-            }
-        };
+                new CollectionView().ItemsSource(viewModel.Results).Row(1).Column(0));
     }
 }
 
@@ -63,7 +58,7 @@ class FruitViewModel
 
 ![A search bar with the text ap above a list that shows Apple, Apricot, Grape and Pineapple](../../images/markup/searchbar-results.png)
 
-Each method returns the [`SearchBar`](xref:Microsoft.Maui.Controls.SearchBar), so you can chain them. Properties without a method, such as `SearchIconColor`, go in the braces after `new SearchBar`. [Properties](#properties) lists both kinds.
+Each method returns the [`SearchBar`](xref:Microsoft.Maui.Controls.SearchBar), so you can chain them. Properties without a method go in the braces after `new SearchBar`. [Properties](#properties) lists the search bar's properties.
 
 [!INCLUDE [NuGet package](../../includes/markup-setup.md)]
 
@@ -80,59 +75,89 @@ new SearchBar()
 
 ## Keyboard and input
 
-Set these properties in the braces:
+These methods set how the search bar takes input:
 
 | In C# Markup | What it does |
 | ------------ | ------------ |
-| `new SearchBar { Keyboard = Keyboard.Email }` | Chooses the on-screen keyboard |
-| `new SearchBar { ReturnType = ReturnType.Done }` | Changes the look of the return key. The default is `Search`. |
-| `new SearchBar { MaxLength = 50 }` | Limits the number of characters |
-| `new SearchBar { IsReadOnly = true }` | Shows the text but doesn't let the user change it |
-| `new SearchBar { IsSpellCheckEnabled = false }` | Turns off spell check |
-| `new SearchBar { IsTextPredictionEnabled = false }` | Turns off suggestions and auto-correction |
+| `Keyboard(Keyboard.Email)` | Chooses the on-screen keyboard |
+| `ReturnType(ReturnType.Done)` | Changes the look of the return key. The default is `Search`. |
+| `MaxLength(50)` | Limits the number of characters. A longer text from the view model can be cut too, and `BindTwoWay` then writes the cut text to the view model. |
+| `IsReadOnly(true)` | Shows the text but doesn't let the user change it |
+| `IsSpellCheckEnabled(false)` | Turns off spell check |
+| `IsTextPredictionEnabled(false)` | Turns off suggestions and auto-correction |
+
+`Keyboard.Plain`, and a keyboard from `Keyboard.Create`, also decide spell check and suggestions. Choose them with the keyboard's flags, not with `IsSpellCheckEnabled` and `IsTextPredictionEnabled`.
 
 ## Bindings
 
-`Bind` connects `Text` to a property of the view model. Pass a second lambda that writes what the user types back:
+`BindTwoWay` connects `Text` to a property of the view model, and writes back what the user types:
 
 ```csharp
 new SearchBar()
-    .Bind(
-        SearchBar.TextProperty,
-        static (CatalogViewModel vm) => vm.Query,
-        static (CatalogViewModel vm, string? query) => vm.Query = query ?? "");
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. To search as the user types, run the search in the setter of your view model property, as in the first sample.
+To search as the user types, run the search in the setter of your view model property, as in the first sample.
 
 In this sample and the next ones, `CatalogViewModel` stands for your own view model. It must be the search bar's binding context: set it as the `BindingContext` of the page, as in the first sample.
 
-The first lambda must name a public property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, compiles but throws an `InvalidOperationException`. To change the value, add `convert`, and `convertBack` for the way back. Without `convertBack`, the user's change doesn't reach the view model.
+The lambda must name a property, such as `vm.Query` or `vm.Filter.Query`. Logic, such as `vm.Query.Trim()`, is a [build error](../diagnostics.md#mctm008). To change the value, add `convert` and `convertBack`.
+
+To only show the value, use `Bind` with `mode: BindingMode.OneWay`. To do more with the user's change than save it, give `Bind` [a second lambda](../bindings.md#bind-with-a-second-lambda).
 
 For more, see [Bindings](../bindings.md).
 
 ## Commands
 
-To search only when the user presses the search button on the keyboard, bind `SearchCommand`:
+To search only when the user presses the search button on the keyboard, use `BindCommand`. It binds `SearchCommand`:
 
 ```csharp
 new SearchBar()
-    .Bind(
-        SearchBar.TextProperty,
-        static (CatalogViewModel vm) => vm.Query,
-        static (CatalogViewModel vm, string? query) => vm.Query = query ?? "")
-    .Bind(SearchBar.SearchCommandProperty, static (CatalogViewModel vm) => vm.SearchCommand);
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query)
+    .BindCommand(static (CatalogViewModel vm) => vm.SearchCommand);
 ```
 
-The command reads the text from the view model. To pass a value to the command instead, bind or set `SearchCommandParameter`.
+The command reads the text from the view model. To pass it to the command instead, add `parameterGetter`, which binds `SearchCommandParameter`:
 
-Don't use `BindCommand` on a `SearchBar`: it compiles, but throws an `ArgumentException`.
+```csharp
+new SearchBar()
+    .BindTwoWay(SearchBar.TextProperty, static (CatalogViewModel vm) => vm.Query)
+    .BindCommand(
+        static (CatalogViewModel vm) => vm.SearchCommand,
+        parameterGetter: static (CatalogViewModel vm) => vm.Query);
+```
+
+For this, the view model must raise `PropertyChanged` when `Query` changes. Otherwise the command gets the old text.
+
+The search bar doesn't pass its text by itself. When no view model property holds the text, read it from the search bar, which you pass as `parameterSource`:
+
+```csharp
+new SearchBar()
+    .Assign(out SearchBar searchBar)
+    .BindCommand(
+        static (CatalogViewModel vm) => vm.SearchCommand,
+        parameterGetter: static (SearchBar bar) => bar.Text,
+        parameterSource: searchBar);
+```
+
+For a parameter that never changes, use `SearchCommandParameter`.
+
+When you already have the command, set it with `SearchCommand`. A second value is a fixed parameter. In this sample, `viewModel` is your `CatalogViewModel`:
+
+```csharp
+new SearchBar()
+    .SearchCommand(viewModel.SearchCommand, "fruit");
+```
+
+Don't pass the text this way: `SearchCommand(viewModel.SearchCommand, searchBar.Text)` reads the text only once, before the user types. To run a lambda or a method instead of a command, use [`OnSearchButtonPressed`](#events).
+
+While the command can't run, the search bar is disabled, see [Disable or hide](#disable-or-hide).
 
 For more, see [Commands](../commands.md).
 
 ## Events
 
-`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `Invoke` gives you the search bar, so you can subscribe in the same chain:
+`SearchBar` has the events `TextChanged` and `SearchButtonPressed`. `TextChanged` is raised on every change of the text, also when the user clears it. `OnTextChanged` and `OnSearchButtonPressed` add a handler and return the search bar:
 
 ```csharp
 class SearchPage : ContentPage
@@ -141,13 +166,7 @@ class SearchPage : ContentPage
     {
         Content = new SearchBar()
             .Placeholder("Search")
-            .Invoke(searchBar => searchBar.SearchButtonPressed += HandleSearchButtonPressed);
-    }
-
-    void HandleSearchButtonPressed(object? sender, EventArgs e)
-    {
-        if (sender is SearchBar searchBar)
-            Title = $"Results for {searchBar.Text}";
+            .OnSearchButtonPressed((searchBar, _) => Title = $"Results for {searchBar.Text}");
     }
 }
 ```
@@ -170,8 +189,16 @@ new SearchBar()
 | `FontSize(16)` | The font size |
 | `Bold()`, `Italic()` | Bold or italic text. The last one wins. For both, use `Font(bold: true, italic: true)`. |
 | `Font(family, size, bold, italic)` | Several font properties at once. Each parameter is optional. |
-| `new SearchBar { TextTransform = TextTransform.Uppercase }` | Changes the text to capital letters |
-| `new SearchBar { CharacterSpacing = 1 }` | Adds space between the characters |
+| `FontFamily("OpenSansSemibold")` | The font |
+| `FontAttributes(FontAttributes.Bold)` | Bold, italic, both or neither (`FontAttributes.None`). It replaces what `Bold`, `Italic` or `Font` set before. |
+| `FontAutoScalingEnabled(false)` | Keeps the font size when the user changes the text size of the device. The default is `true`. |
+| `Uppercase()`, `Lowercase()` | Changes the text to capital or small letters |
+| `TextTransform(TextTransform.None)` | Shows the text as written |
+| `CharacterSpacing(1)` | Adds space between the characters |
+
+`Uppercase`, `Lowercase` and `TextTransform` can change the text itself: a view model with a two-way binding can get the changed text. Platforms differ here. On Windows, a value that your code sets stays as it is in the view model.
+
+To save text in capital or small letters, change the string in the view model. Do the same for Turkish casing: the three methods ignore the app's language, so a Turkish i becomes I, not İ.
 
 `family` is a font name that your app registers with `ConfigureFonts` in *MauiProgram.cs*. On iOS and Mac Catalyst, bold and italic have no effect on such a font, and the app template's *Styles.xaml* sets one. For more, see [Bold](../text-and-fonts.md#bold).
 
@@ -191,17 +218,21 @@ new SearchBar()
 | `TextTop()`, `TextCenterVertical()`, `TextBottom()` | Vertically |
 | `TextCenter()` | In the middle, in both directions |
 
+To choose the alignment in your code, pass a value: `HorizontalTextAlignment(TextAlignment.End)` or `VerticalTextAlignment(TextAlignment.Center)`.
+
 `TextCenter` moves the text, and `Center` moves the whole search bar. For left and right, see [Text and fonts](../text-and-fonts.md#text-alignment).
 
 ## Colors
 
-Set the text color and the background color together, so that the text is readable in the light and the dark theme. The colors of the search icon and the cancel button go in the braces:
+Set the text color and the background color together, so that the text is readable in the light and the dark theme. `SearchIconColor` and `CancelButtonColor` color the search icon and the cancel button:
 
 ```csharp
-new SearchBar { SearchIconColor = Colors.DarkGreen, CancelButtonColor = Colors.DarkRed }
+new SearchBar()
     .Placeholder("Search fruit", Colors.DarkSlateGray)
     .Text("Mango", Colors.Black)
-    .BackgroundColor(Colors.WhiteSmoke);
+    .BackgroundColor(Colors.WhiteSmoke)
+    .SearchIconColor(Colors.DarkGreen)
+    .CancelButtonColor(Colors.DarkRed);
 ```
 
 The cancel button clears the text. On iOS and Mac Catalyst, it shows only while the search bar has text. For more, see [Colors, visibility and transforms](../appearance.md).
@@ -243,16 +274,19 @@ For more, see [Size, margin and position](../size-and-position.md).
 
 ## Light and dark theme
 
-A search bar without colors of its own follows the theme. To choose the colors, use `AppThemeBinding`, which sets one value for the light theme and one for the dark theme:
+A search bar without colors of its own follows the theme. To choose the colors, pass a `light` and a `dark` value to `TextColor`, `PlaceholderColor`, `BackgroundColor`, `SearchIconColor` and `CancelButtonColor`:
 
 ```csharp
 new SearchBar()
     .Placeholder("Search")
-    .AppThemeBinding(SearchBar.TextColorProperty, Colors.Black, Colors.White)
-    .AppThemeBinding(SearchBar.BackgroundColorProperty, Colors.WhiteSmoke, Colors.Black);
+    .PlaceholderColor(light: Colors.DimGray, dark: Colors.LightGray)
+    .TextColor(light: Colors.Black, dark: Colors.White)
+    .BackgroundColor(light: Colors.WhiteSmoke, dark: Colors.Black)
+    .SearchIconColor(light: Colors.DarkGreen, dark: Colors.LightGreen)
+    .CancelButtonColor(light: Colors.DarkRed, dark: Colors.Salmon);
 ```
 
-For more, see [Light and dark theme](../theming.md).
+For a property without such a method, use `AppThemeBinding`. For more, see [Light and dark theme](../theming.md).
 
 ## Styles
 
@@ -298,7 +332,7 @@ A second `Style` call replaces the first one. For more, see [Styles](../styles.m
 
 ## Disable or hide
 
-A search bar is disabled when the `CanExecute` of its `SearchCommand` returns `false`. Don't return `false` for an empty text, or the user can't type anything. When the result changes, call `ChangeCanExecute` on the `Command`.
+A search bar is disabled when the `CanExecute` of its `SearchCommand` returns `false`. Don't return `false` for an empty text, or the user can't type anything. When the result changes, call `ChangeCanExecute` on the `Command`. An `AsyncRelayCommand` also disables the search bar while it runs, see [Asynchronous commands](../commands.md#asynchronous-commands).
 
 Without a command, bind `IsEnabled`:
 
@@ -327,34 +361,34 @@ new SearchBar()
 
 | `SearchBar` property | Type | In C# Markup |
 | -------------------- | ---- | ------------ |
-| `CancelButtonColor` | `Color` | `new SearchBar { CancelButtonColor = Colors.DarkRed }` |
-| `CharacterSpacing` | `double` | `new SearchBar { CharacterSpacing = 1 }` |
-| `CursorPosition` | `int` | `new SearchBar { CursorPosition = 3 }` |
-| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, or `Font(bold: true, italic: true)` |
-| `FontAutoScalingEnabled` | `bool` | `new SearchBar { FontAutoScalingEnabled = false }` |
-| `FontFamily` | `string` | `Font(family: "OpenSansRegular")` |
+| `CancelButtonColor` | `Color` | `CancelButtonColor(Colors.DarkRed)`, `CancelButtonColor(light: Colors.DarkRed, dark: Colors.Salmon)` |
+| `CharacterSpacing` | `double` | `CharacterSpacing(1)` |
+| `CursorPosition` | `int` | `CursorPosition(3)` |
+| `FontAttributes` | `FontAttributes` | `Bold()`, `Italic()`, `Font(bold: true, italic: true)` or `FontAttributes(FontAttributes.Bold)` |
+| `FontAutoScalingEnabled` | `bool` | `FontAutoScalingEnabled(false)` |
+| `FontFamily` | `string` | `FontFamily("OpenSansSemibold")`, or `Font(family: "OpenSansSemibold")` |
 | `FontSize` | `double` | `FontSize(16)` |
-| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()` |
-| `IsReadOnly` | `bool` | `new SearchBar { IsReadOnly = true }` |
-| `IsSpellCheckEnabled` | `bool` | `new SearchBar { IsSpellCheckEnabled = false }` |
-| `IsTextPredictionEnabled` | `bool` | `new SearchBar { IsTextPredictionEnabled = false }` |
-| `Keyboard` | `Keyboard` | `new SearchBar { Keyboard = Keyboard.Email }` |
-| `MaxLength` | `int` | `new SearchBar { MaxLength = 50 }` |
+| `HorizontalTextAlignment` | `TextAlignment` | `TextStart()`, `TextCenterHorizontal()`, `TextEnd()`, `HorizontalTextAlignment(TextAlignment.End)` |
+| `IsReadOnly` | `bool` | `IsReadOnly(true)` |
+| `IsSpellCheckEnabled` | `bool` | `IsSpellCheckEnabled(false)` |
+| `IsTextPredictionEnabled` | `bool` | `IsTextPredictionEnabled(false)` |
+| `Keyboard` | `Keyboard` | `Keyboard(Keyboard.Email)` |
+| `MaxLength` | `int` | `MaxLength(50)` |
 | `Placeholder` | `string` | `Placeholder("Search")` |
-| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)` |
-| `ReturnType` | `ReturnType` | `new SearchBar { ReturnType = ReturnType.Done }` |
-| `SearchCommand` | `ICommand` | `Bind(...)`, or `new SearchBar { SearchCommand = searchCommand }` |
-| `SearchCommandParameter` | `object` | `Bind(...)`, or `new SearchBar { SearchCommandParameter = "fruit" }` |
-| `SearchIconColor` | `Color` | `new SearchBar { SearchIconColor = Colors.DarkGreen }` |
-| `SelectionLength` | `int` | `new SearchBar { SelectionLength = 4 }` |
+| `PlaceholderColor` | `Color` | `PlaceholderColor(Colors.Gray)`, `PlaceholderColor(light: Colors.Gray, dark: Colors.LightGray)` |
+| `ReturnType` | `ReturnType` | `ReturnType(ReturnType.Done)` |
+| `SearchCommand` | `ICommand` | `BindCommand(...)`, or `SearchCommand(searchCommand)` |
+| `SearchCommandParameter` | `object` | `BindCommand(..., parameterGetter: ...)`, or `SearchCommandParameter("fruit")` |
+| `SearchIconColor` | `Color` | `SearchIconColor(Colors.DarkGreen)`, `SearchIconColor(light: Colors.DarkGreen, dark: Colors.LightGreen)` |
+| `SelectionLength` | `int` | `CursorPosition(0).SelectionLength(4)` |
 | `Text` | `string` | `Text("Mango")` |
-| `TextColor` | `Color` | `TextColor(Colors.Black)` |
-| `TextTransform` | `TextTransform` | `new SearchBar { TextTransform = TextTransform.Uppercase }` |
-| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()` |
+| `TextColor` | `Color` | `TextColor(Colors.Black)`, `TextColor(light: Colors.Black, dark: Colors.White)` |
+| `TextTransform` | `TextTransform` | `Uppercase()`, `Lowercase()`, `TextTransform(TextTransform.None)` |
+| `VerticalTextAlignment` | `TextAlignment` | `TextTop()`, `TextCenterVertical()`, `TextBottom()`, `VerticalTextAlignment(TextAlignment.Center)` |
 
 ## Examples
 
-You can find C# Markup pages in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/tree/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages).
+You can find a `SearchBar` in action in the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/InputsPage.cs).
 
 ## API
 

@@ -1,13 +1,13 @@
 ---
 title: Bindings in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
-description: Bind any property of a .NET MAUI control to your view model with Bind in C# Markup. Covers one-way and two-way bindings, conversion, fallback values and multiple bindings.
-ms.date: 12/25/2026
+description: Bind any property of a .NET MAUI control to your view model with Bind and BindTwoWay in C# Markup. Covers one-way and two-way bindings, conversion, fallback values and multiple bindings.
+ms.date: 01/01/2027
 ---
 
 # Bindings in C# Markup
 
-`Bind` connects a property of a control to a property of your view model. In the following page, the greeting changes while the user types a name:
+`Bind` connects a property of a control to a property of your view model. `BindTwoWay` does the same, and also writes the user's change to the view model. In the following page, the greeting changes while the user types a name:
 
 ```csharp
 using System.ComponentModel;
@@ -19,11 +19,10 @@ class ProfilePage : ContentPage
     {
         BindingContext = viewModel;
 
-        Content = new VerticalStackLayout
-        {
-            Spacing = 16,
-            Children =
-            {
+        Content = new VerticalStackLayout()
+            .Spacing(16)
+            .Padding(24)
+            .Children(
                 new Label()
                     .FontSize(24)
                     .Bind(
@@ -33,12 +32,7 @@ class ProfilePage : ContentPage
 
                 new Entry()
                     .Placeholder("Your name")
-                    .Bind(
-                        Entry.TextProperty,
-                        static (ProfileViewModel vm) => vm.Name,
-                        static (ProfileViewModel vm, string? name) => vm.Name = name ?? "")
-            }
-        }.Padding(24);
+                    .BindTwoWay(Entry.TextProperty, static (ProfileViewModel vm) => vm.Name));
     }
 }
 
@@ -63,60 +57,72 @@ class ProfileViewModel : INotifyPropertyChanged
 A binding needs three things:
 
 - **The property of the control**, such as `Label.TextProperty`. It's the name of the property plus `Property`.
-- **A lambda that names a public property of the view model**, such as `static (ProfileViewModel vm) => vm.Name`. `static` is optional. It stops the lambda from using variables around it by mistake.
+- **A lambda that names a property of the view model**, such as `static (ProfileViewModel vm) => vm.Name`. `static` is optional. It stops the lambda from using variables around it by mistake.
 - **A view model that raises `PropertyChanged`** when a value changes. The [MVVM Toolkit](/dotnet/communitytoolkit/mvvm/) can write this code for you.
 
-`Bind` returns the control, so you can chain it with other methods. It works on every control, layout and page. For a property of the page itself, write `this.Bind(TitleProperty, ...)` in its constructor.
+The bindings that these lambdas create work in apps that use trimming or NativeAOT. The overloads that take the name of a property as a `string` aren't safe there, because trimming can remove the property.
+
+`Bind` and `BindTwoWay` return the control, so you can chain them with other methods. They work on every control, layout and page. For a property of the page itself, write `this.Bind(TitleProperty, ...)` in its constructor. To bind each view that a template creates, you can also call [`Bind` on a `DataTemplate`](data-templates.md#set-values-on-a-template).
 
 [!INCLUDE [NuGet package](../includes/markup-setup.md)]
 
 ## The binding context
 
-A binding reads from the `BindingContext` of its control. A control without its own binding context uses the one of its parent. So you set it once, on the page, as in the first sample. In a list, the binding context of each row is its item. For a sample, see [Item template](controls/collectionview.md#item-template).
+A binding reads from the `BindingContext` of its control. A control without its own binding context uses the one of its parent. So you set it once, on the page, as in the first sample. In a list, the binding context of each row is its item. For a sample, see [Item template](controls/collectionview.md#item-template). Other [templates](data-templates.md#bindings-in-a-template), such as a header or a group header, have other binding contexts.
 
-When the binding context isn't set, or doesn't have the property, the control shows no value. There's no exception.
+When the binding context isn't set, the control shows no value. There's no exception. When it has another type than the one in the lambda, the binding [throws an exception](#a-binding-context-of-the-wrong-type).
 
 In the samples below, `OrderViewModel` stands for your own view model.
+
+### Set the binding context
+
+`BindingContext` sets the binding context of a view in the chain:
+
+```csharp
+new VerticalStackLayout()
+    .BindingContext(new OrderViewModel())
+    .Children(
+        new Label().Bind(Label.TextProperty, static (OrderViewModel vm) => vm.OrderNumber));
+```
+
+In the constructor of your own page or view, write `this.BindingContext(viewModel)`. Without `this.`, C# finds the property and reports error CS1955.
+
+A view inherits the binding context of its parent. To keep it from doing that, call `BindingContext(null)` before you add the view to its parent. A view that already inherited a binding context keeps it.
 
 ## Bind
 
 ### One-way binding
 
-With one lambda, the control shows the value and follows its changes:
+`Bind` shows the value in the control and follows its changes:
 
 ```csharp
 new Label()
     .Bind(Label.TextProperty, static (OrderViewModel vm) => vm.OrderNumber);
 ```
 
-The lambda must name a public property. A field or an `internal` property compiles, but shows no value. The lambdas with "No" in this table compile too, but throw an `InvalidOperationException` when the page is created:
+The lambda names a property or a field that your code can read. The lambdas with "No" in this table compile too, but throw an `InvalidOperationException` when the page is created:
 
 | Lambda | Works? |
 | ------ | ------ |
 | `vm => vm.OrderNumber` | Yes |
 | `vm => vm.ShippingAddress.City` | Yes, see [Nested objects](#nested-objects) |
 | `vm => vm.Products.Count` | Yes |
-| `vm => !vm.IsBusy`, `vm => $"Order {vm.OrderNumber}"` | No. Change the value with [`convert`](#inline-conversion). |
+| `product => product` | Yes, to show the item itself. Such a binding can't write back. |
+| `vm => !vm.IsBusy`, `vm => $"Order {vm.OrderNumber}"` | No. Change the value with [`convert`](#inline-conversion), or [name the properties yourself](#name-the-properties-yourself). |
 | `vm => vm.Products[0]` | No. Use a [compiled binding](#compiled-bindings). |
-| `product => product` | No. Name a property of the item, such as `product.Name`, or use a [compiled binding](#compiled-bindings). |
 
 ### Two-way binding
 
-For a control that the user can change, add a second lambda. It writes the new value to the view model:
+For a control that the user can change, use `BindTwoWay`. It shows the value, and writes the user's change to the view model:
 
 ```csharp
 new Entry()
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.CustomerName,
-        static (OrderViewModel vm, string? name) => vm.CustomerName = name ?? "");
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.CustomerName);
 ```
 
-Without the second lambda, the user's change doesn't reach the view model. The text of a control can be `null`, so the type of the parameter is `string?`.
+It writes only when the new value differs from the value in the view model.
 
-The second lambda runs only when the new value differs from the value in the view model.
-
-For these properties, the second lambda is all you need:
+These properties are two-way by default, because the user changes them:
 
 | Control | Properties |
 | ------- | ---------- |
@@ -133,35 +139,109 @@ For these properties, the second lambda is all you need:
 | [`RefreshView`](controls/refreshview.md) | `IsRefreshing` |
 | `RadioButtonGroup`, see [RadioButton](controls/radiobutton.md) | `SelectedValue` |
 
-For most other properties, also pass `mode: BindingMode.TwoWay`. Otherwise the second lambda never runs. For more, see [Binding mode](#binding-mode).
+`BindTwoWay` also works for other properties that the user changes, such as `IsPresented` of a `FlyoutPage`, and for those of [your own control](custom-controls.md#bind-the-properties-of-your-control).
+
+#### What BindTwoWay can write
+
+`BindTwoWay` writes to a property or a field that your code can set:
+
+| Lambda | What happens |
+| ------ | ------------ |
+| `vm => vm.CustomerName` | The binding shows and writes the value |
+| `vm => vm.ShippingAddress.City` | The binding shows and writes the value, see [Nested objects](#nested-objects) |
+| `vm => vm.OrderNumber`, when `OrderNumber` has no `set`, or a `private set` or `init` | The binding only shows the value, and the build warns with [`MCTM012`](diagnostics.md#mctm012) |
+| Logic, such as `vm => !vm.IsPickup` | Build error [`MCTM008`](diagnostics.md#mctm008). Change the value with [`convert` and `convertBack`](#inline-conversion). |
+| `vm => vm.Products[0]` | Build error `MCTM008` too. Use a [compiled binding](#compiled-bindings). |
+
+#### Bind with a second lambda
+
+`BindTwoWay` saves the user's change and does nothing else. To do more, use `Bind` with a second lambda. It gets the view model and the new value:
+
+```csharp
+new Entry()
+    .Bind(
+        Entry.TextProperty,
+        static (OrderViewModel vm) => vm.CustomerName,
+        static (OrderViewModel vm, string? name) =>
+        {
+            vm.CustomerName = name ?? "";
+            vm.HasUnsavedChanges = true;
+        });
+```
+
+- The second lambda runs only when the new value differs from the value in the view model.
+- The text of a control can be `null`, so the type of the parameter is `string?`.
+- For the [properties that the user changes](#two-way-binding), the second lambda is all you need. For most others, also pass `mode: BindingMode.TwoWay`. Otherwise the second lambda never runs. For more, see [Binding mode](#binding-mode).
+- With a second lambda, you can also use the [parameters](#parameters) that `BindTwoWay` doesn't have, such as `stringFormat` and `fallbackValue`.
+
+Without the second lambda, the user's change doesn't reach the view model. For a property that the user changes, the build then warns with [`MCTM010`](diagnostics.md#mctm010). To only show the value, pass `mode: BindingMode.OneWay`.
 
 #### Numbers in an Entry
 
 The text and the number are converted for you:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric }
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.Tip,
-        static (OrderViewModel vm, decimal? tip) => vm.Tip = tip);
+new Entry()
+    .Keyboard(Keyboard.Numeric)
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.Tip);
 ```
 
 `Tip` is a `decimal?`, so an empty entry gives `null`. Text that isn't a number doesn't reach the view model, which keeps its last value.
 
-The number has the format of `CultureInfo.CurrentUICulture`. On Windows, that's the display language, not the regional format: on an English Windows with German formats, `7,5` becomes 75. To use the regional format, convert the value yourself:
+A `double` or `float` has the format of `CultureInfo.CurrentCulture`, the regional format. A `decimal` or `DateTime` has the format of `CultureInfo.CurrentUICulture`, the display language. When the two use different decimal separators, such as on an English Windows with German formats, the user can type either one in a `decimal`: `2,75` and `2.75` are the same number. Group separators aren't read then, so `1,000` is 1.
+
+To always use the regional format, use `Bind` with a second lambda and `stringFormat`:
 
 ```csharp
-new Entry { Keyboard = Keyboard.Numeric }
+new Entry()
+    .Keyboard(Keyboard.Numeric)
     .Bind(
         Entry.TextProperty,
         static (OrderViewModel vm) => vm.Tip,
         static (OrderViewModel vm, decimal? tip) => vm.Tip = tip,
-        convert: static (decimal? tip) => tip?.ToString() ?? "",
-        convertBack: static (string? text) => decimal.TryParse(text, out decimal tip) ? tip : null);
+        stringFormat: "{0}");
 ```
 
-Here, text that isn't a number gives `null`.
+#### When the view model changes the value
+
+A view model can limit or refuse the user's change, for example a quantity of at most 10. The control shows the value of the view model again only when the view model raises `PropertyChanged`. Raise it also when the value stays the same. Otherwise a `Stepper` shows 11 while the view model keeps 10:
+
+```csharp
+using System.ComponentModel;
+
+class TicketViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public int Quantity
+    {
+        get;
+        set
+        {
+            field = Math.Min(value, 10);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Quantity)));
+        }
+    }
+}
+```
+
+For a number or a date, also set the limit on the control, such as `Maximum`.
+
+For text that the user types, raise `PropertyChanged` only when the value changes. Otherwise a view model that trims the text removes each space that the user types.
+
+#### A value outside the limits of the control
+
+`Slider`, `Stepper` and `DatePicker` change a value that is outside their limits to the nearest limit. With a two-way binding, they can then write the changed value to your view model. For example, the `Maximum` of a `Slider` is 1 until you set it, so a volume of 50 can currently become 1 when you bind `Value` first ([dotnet/maui#42334](https://github.com/dotnet/maui/issues/42334)). Set the range of a `Slider` or `Stepper` with `Range`, or bind `Minimum` and `Maximum`, before you bind the value:
+
+```csharp
+new Slider()
+    .Range(0, 100)
+    .BindTwoWay(Slider.ValueProperty, static (OrderViewModel vm) => vm.Volume);
+```
+
+When `BindTwoWay`, or `Bind` with a second lambda, gets such a value, C# Markup writes a warning with `Trace.TraceWarning`.
+
+On a `Slider` or `Stepper`, a binding of `Value` without a second lambda currently stops when you set the range after it, when `Minimum` or `Maximum` is bound, or when the user changes the value. There's no error ([dotnet/maui#42442](https://github.com/dotnet/maui/issues/42442)).
 
 ### Nested objects
 
@@ -169,10 +249,7 @@ The lambda can name a property of another object:
 
 ```csharp
 new Entry()
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.ShippingAddress.City,
-        static (OrderViewModel vm, string? city) => vm.ShippingAddress.City = city ?? "");
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.ShippingAddress.City);
 ```
 
 The binding follows changes of `City` and of `ShippingAddress`, when the classes of both raise `PropertyChanged`.
@@ -219,19 +296,20 @@ new Label()
         convert: static (bool isPaid) => isPaid ? Colors.DarkGreen : Colors.DarkRed);
 ```
 
-In a two-way binding, add `convertBack` for the way back to the view model. Without it, the user's change doesn't reach the view model. This switch is on when the order is not a pickup:
+`BindTwoWay` also takes `convertBack`, for the way back to the view model. This switch is on when the order is not a pickup:
 
 ```csharp
 new Switch()
-    .Bind(
+    .BindTwoWay(
         Switch.IsToggledProperty,
         static (OrderViewModel vm) => vm.IsPickup,
-        static (OrderViewModel vm, bool isPickup) => vm.IsPickup = isPickup,
         convert: static (bool isPickup) => !isPickup,
         convertBack: static (bool isDelivery) => !isDelivery);
 ```
 
-To pass a value to both functions, add `converterParameter`. They get it as their second parameter:
+`convertBack` takes a value of the type that the control has, such as a `string` for the text of an `Entry`. When you use `Bind` with a second lambda and `convert`, add `convertBack` too. Without it, the user's change doesn't reach the view model.
+
+To pass a value to both functions of `Bind`, add `converterParameter`. They get it as their second parameter:
 
 ```csharp
 new Label()
@@ -257,7 +335,7 @@ new Label()
 
 To use the same function in several bindings, see [FuncConverter](converters/func-converter.md).
 
-Some properties are two-way by default, such as `Entry.Text` and `Slider.Value`. On them, a `FuncConverter` without `convertBack` sets the property of your view model to `null` or 0 as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
+Some properties are two-way by default, such as `Entry.Text` and `Switch.IsToggled`. On them, a `FuncConverter` without `convertBack` sets the property of your view model to `null`, 0 or `false` as soon as the page opens. To only show the value, pass `BindingMode.OneWay`.
 
 ### Null and missing values
 
@@ -287,7 +365,7 @@ new Image()
 
 ### Binding mode
 
-`mode` says in which direction values go. The default depends on the property of the control: `TwoWay` for the properties in the table above, and `OneWay` for almost all others.
+`mode` says in which direction the values of a `Bind` go. `BindTwoWay` has no `mode`: it always goes in both directions. The default depends on the property of the control: `TwoWay` for the [properties that the user changes](#two-way-binding), and `OneWay` for almost all others.
 
 | `mode` | The value goes |
 | ------ | -------------- |
@@ -325,23 +403,27 @@ class VolumePage : ContentPage
 {
     public VolumePage()
     {
-        Content = new VerticalStackLayout
-        {
-            new Slider(0, 100, 30)
-                .Assign(out Slider slider),
+        Content = new VerticalStackLayout()
+            .Padding(24)
+            .Children(
+                new Slider()
+                    .Range(0, 100)
+                    .Value(30)
+                    .Assign(out Slider slider),
 
-            new Label()
-                .Bind(
-                    Label.TextProperty,
-                    static (Slider slider) => slider.Value,
-                    source: slider,
-                    stringFormat: "Volume: {0:F0} %")
-        }.Padding(24);
+                new Label()
+                    .Bind(
+                        Label.TextProperty,
+                        static (Slider slider) => slider.Value,
+                        source: slider,
+                        stringFormat: "Volume: {0:F0} %"));
     }
 }
 ```
 
-[`Assign`](assign-and-invoke.md) puts the control in a variable. In a list, `source` gives a row access to the view model of the page. For a sample, see [Commands](commands.md#run-a-command-from-a-list).
+[`Assign`](assign-and-invoke.md) puts the control in a variable. In a list, `source` gives a row access to the view model of the page. For a sample, see [Reach the page's view model from a row](data-templates.md#reach-the-pages-view-model-from-a-row).
+
+To read from a parent, from the control itself or from the templated parent, you don't need a variable. Pass a [relative source](relative-bindings.md), such as `Relative.AncestorBindingContext<SettingsViewModel>()`.
 
 Use the parameter of the lambda. A lambda that uses a variable instead, such as `_ => slider.Value`, reads the value once and doesn't follow its changes. With `static`, such a lambda doesn't compile.
 
@@ -420,10 +502,10 @@ new Entry()
         BindingBase.Create(static (OrderViewModel vm) => vm.CustomerName, BindingMode.TwoWay));
 ```
 
-It differs from a binding with lambdas in these points:
+It differs from `Bind` with lambdas in these points:
 
-- A two-way binding needs no second lambda.
-- The lambda must be `static`. It can use `?.`, an index such as `vm.Products[0]`, a cast, and the item itself (`product => product`).
+- With `BindingMode.TwoWay`, it writes back without a second lambda.
+- The lambda must be `static`. It can use `?.` and an index such as `vm.Products[0]`.
 - Other logic is a build error, not an exception.
 - It takes an `IValueConverter`, not a `convert` function.
 
@@ -440,7 +522,21 @@ new Label()
 
 ### Name the properties yourself
 
-The `handlers` parameter lists the names of the properties in the lambda. You rarely need it, because `Bind` reads the names from the lambda. With `handlers`, the lambda can use `?.`:
+`Bind` reads the names of the properties from the lambda. With the `handlers` parameter, you name them instead. The lambda can then use any C#, and the control shows its result. Each entry names one property to watch, and returns the object that has it. The control changes when one of these properties changes:
+
+```csharp
+new Label()
+    .Bind(
+        Label.TextProperty,
+        static (OrderViewModel vm) => $"{vm.FirstName} {vm.LastName}",
+        handlers:
+        [
+            (static vm => vm, nameof(OrderViewModel.FirstName)),
+            (static vm => vm, nameof(OrderViewModel.LastName))
+        ]);
+```
+
+For a nested property, add one entry for each level of the path. With `?.`, the lambda can read an object that can be `null`:
 
 ```csharp
 new Entry()
@@ -455,13 +551,15 @@ new Entry()
         setter: static (OrderViewModel vm, string? city) => vm.BillingAddress?.City = city ?? "");
 ```
 
-The names are the levels of one path: together, this sample binds to `BillingAddress.City`. They aren't a list of properties to watch. The control shows the property at the end of the path, so the first lambda must return that property. Logic in it, such as `!vm.IsBusy`, is ignored without an error. To change the value, add `convert`. When the binding also writes to the view model, add `convertBack` too: without it, the user's change doesn't reach the view model.
+Each name is one property, such as `City`, not a path such as `BillingAddress.City`. A property that isn't in the list doesn't update the control.
 
 ### Default property
 
-In older code, you can find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Some of these overloads need no `BindableProperty` and choose one for the control, such as `Text` for a `Label` or `Command` for a `Button`. The full list is in [DefaultBindableProperties.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/DefaultBindableProperties.cs).
+We recommend that you always name the property of the control, as in all samples on this page. The reader then sees what the binding sets.
 
-Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe. With a lambda, always name the property of the control.
+`Bind` and `BindTwoWay` also work without it, such as `.Bind(static (OrderViewModel vm) => vm.OrderNumber)`. They then bind the default property of the control. For the default property of each control, see [Default bindings](default-bindings.md).
+
+In older code, you can also find `Bind` and `BindCommand` with the name of a property as text, such as `.Bind(nameof(OrderViewModel.OrderNumber))`. Don't use them in new code. The compiler doesn't check the name, and the overloads aren't trim-safe.
 
 ## Replace or remove a binding
 
@@ -469,63 +567,86 @@ A second `Bind` for the same property replaces the first one.
 
 A value that you set after `Bind` removes a one-way binding. For example, `.Bind(Label.TextProperty, ...).Text("Loading")` always shows **Loading**. To show a text until the value is there, use [`fallbackValue`](#null-and-missing-values).
 
-When your code sets a property of the control to the value that it already has, a binding with two lambdas currently stops following the view model until the user or your code changes the value. Compare the values first: `if (entry.Text != text) { entry.Text = text; }`.
-
 ### RemoveTypedBinding
 
-`RemoveTypedBinding` removes a binding. The control keeps its last value:
+`RemoveTypedBinding` removes a binding with lambdas, together with its [check of the binding context](#a-binding-context-of-the-wrong-type). The control keeps its last value:
 
 ```csharp
 Entry entry = new Entry()
-    .Bind(
-        Entry.TextProperty,
-        static (OrderViewModel vm) => vm.CustomerName,
-        static (OrderViewModel vm, string? name) => vm.CustomerName = name ?? "");
+    .BindTwoWay(Entry.TextProperty, static (OrderViewModel vm) => vm.CustomerName);
 
 entry.RemoveTypedBinding(Entry.TextProperty);
 ```
 
-Don't use the `RemoveBinding` method of .NET MAUI for a binding with a second lambda. The user's changes would still reach the view model.
+The `RemoveBinding` method of .NET MAUI removes the binding too, but keeps the check. The check also stays when you replace the binding with `SetBinding`, or with a `Bind` that takes the result of `BindingBase.Create`. A binding can even come back after `RemoveBinding` or `SetBinding`, if it was waiting for a [source from a parent](relative-bindings.md), or for the control's minimum or maximum from a parent. Call `RemoveTypedBinding` first.
 
 ## Parameters
+
+`Bind` has all of these parameters. `BindTwoWay` has `targetProperty`, `sourceProperty`, `convert`, `convertBack` and `source`.
 
 | Parameter | Use it to |
 | --------- | --------- |
 | `targetProperty` | Name the property of the control, such as `Label.TextProperty` |
-| `getter` | Name the property of the view model. This is the first lambda. |
-| `setter` | [Write the user's change to the view model](#two-way-binding). This is the second lambda. |
+| `getter` | Name the property of the view model. This is the first lambda. In `BindTwoWay`, it's called `sourceProperty`. |
+| `setter` | [Write the user's change with your own code](#bind-with-a-second-lambda). This is the second lambda. |
 | `mode` | [Choose the direction](#binding-mode) |
 | `convert`, `convertBack` | [Change the value](#inline-conversion) on its way to the control, and back |
 | `converterParameter` | [Pass a value to `convert` and `convertBack`](#inline-conversion) |
 | `stringFormat` | [Put the value into a text](#format-text). When there's also a `convert`, it runs first. |
-| `source` | [Read from this object](#bind-to-another-object) instead of the binding context |
+| `source` | [Read from this object](#bind-to-another-object) or [relative source](relative-bindings.md) instead of the binding context |
 | `targetNullValue` | [Replace `null`](#null-and-missing-values) |
 | `fallbackValue` | [Replace a missing value](#null-and-missing-values) |
-| `handlers` | [Name the properties yourself](#name-the-properties-yourself) |
+| `handlers` | [Name the properties yourself](#name-the-properties-yourself), and use logic in the first lambda |
 
 ## When a binding doesn't work
 
 | You see | Check |
 | ------- | ----- |
-| The control stays empty | Is the `BindingContext` set, and does it have the type in the lambda? Does the lambda name a public property? A field or an `internal` property compiles, but shows no value. |
+| The control stays empty | Is the `BindingContext` set? Does the first lambda or `convert` throw an exception? .NET MAUI catches it, so the app keeps running. Set a breakpoint in the lambda. |
 | The control doesn't follow changes | Does the view model raise `PropertyChanged` with the name of the property? Did you set the same property after `Bind`? |
-| The user's change doesn't reach the view model | Is there a second lambda? With `convert`, is there also a `convertBack`? |
+| The user's change doesn't reach the view model | Is it `BindTwoWay`, or `Bind` with a second lambda? Can your code set the property of the view model? With `convert`, is there also a `convertBack`? |
 | `InvalidOperationException`: "Invalid getter" | Is there logic in the lambda? See [One-way binding](#one-way-binding). |
+| `InvalidOperationException`: "has a typed binding for a BindingContext of type" | See [A binding context of the wrong type](#a-binding-context-of-the-wrong-type). |
+| A build message with a number such as `MCTM001` or `MCTM010` | See [Diagnostics](diagnostics.md). |
+| Compiler error CS0411 with `BindTwoWay` | Write the type of the lambda's parameter, such as `static (OrderViewModel vm) => vm.CustomerName`. |
 | Compiler error CS0121 with `fallbackValue` or `targetNullValue` | Add `convert`. |
 | Compiler error CS1660 or CS0411 with `converter` | Use a [compiled binding](#converter). |
 
+### A binding context of the wrong type
+
+`Bind`, `BindTwoWay`, `BindCommand`, `BindTapGesture` and `BindSwipeGesture` with lambdas throw an `InvalidOperationException` when the `BindingContext` isn't `null` and doesn't have the type that the lambda takes. They throw when you call them, or later, when the `BindingContext` changes. For example, a label that is bound with `static (OrderViewModel vm) => vm.OrderNumber` throws when its `BindingContext` becomes a `Product`.
+
+When your code shows the type of the binding context, the build reports this mistake as error [`MCTM001`](diagnostics.md#mctm001) or [`MCTM002`](diagnostics.md#mctm002).
+
+To fix it:
+
+- Give the control, or one of its parents, a binding context of the type that the lambda takes, or pass the object as [`source`](#bind-to-another-object). When your code doesn't hold the object, use a [relative source](relative-bindings.md).
+- When a view has another view model than its parent, set the view's `BindingContext` before you add it to the parent. When its view model comes later, call `BindingContext(null)` before you add it.
+- When you replace a view and its view model, set the `BindingContext` of the new view, not of the parent, such as `host.Content = new ShippingView().BindingContext(shippingViewModel)`.
+
+Don't catch the exception. The view ignores all later changes to the property that you set, such as `BindingContext` or `Content`.
+
+The type isn't checked in these cases:
+
+- The binding has a `source`.
+- The binding is on `BindableObject.BindingContextProperty`.
+- A page has no view model of its own yet, and gets the one of its `Shell`, `NavigationPage`, `TabbedPage`, `FlyoutPage` or `Window`.
+- The object gets the binding context of its owner but has no parent element, such as the `SearchHandler` of a page, the row definitions of a `Grid`, or a `Brush`.
+- On Windows, a new `ListView` cell before it gets its item, and the header or footer template of a `CollectionView` before `Header` or `Footer` is set.
+
 ## Examples
 
-You can find `Bind` in action throughout the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsPage.cs).
+You can find `Bind` and `BindTwoWay` in action throughout the [.NET MAUI Community Toolkit Markup Sample Application](https://github.com/CommunityToolkit/Maui.Markup/blob/main/samples/CommunityToolkit.Maui.Markup.Sample/Pages/NewsPage.cs).
 
 ## API
 
-You can find the source code for `Bind` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/TypedBindingExtensions.cs).
+You can find the source code for `Bind` over on the [.NET MAUI Community Toolkit GitHub repository](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/TypedBindingExtensions.cs). The code of `BindTwoWay` is in [TypedBindingExtensions.TwoWay.cs](https://github.com/CommunityToolkit/Maui.Markup/blob/main/src/CommunityToolkit.Maui.Markup/TypedBindingExtensions.TwoWay.cs).
 
 ## See also
 
 - [Data binding in .NET MAUI](/dotnet/maui/fundamentals/data-binding/)
 - [Commands](commands.md)
+- [Data templates](data-templates.md)
 - [FuncConverter](converters/func-converter.md)
 - [FuncMultiConverter](converters/func-multi-converter.md)
 - [Assign, Invoke and Behaviors](assign-and-invoke.md)

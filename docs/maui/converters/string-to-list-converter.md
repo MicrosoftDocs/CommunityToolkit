@@ -140,10 +140,9 @@ class StringToListConverterPage : ContentPage
             Children =    
             {
                 new Entry { Placeholder = "Enter some text separated by ',' or '.' or ';'" }
-                    .Bind(
-                        Entry.TextProperty, 
-                        static (ViewModel vm) => vm.MyValue,
-                        static (ViewModel vm, string? text) => vm.MyValue = text ?? string.Empty),
+                    .BindTwoWay(
+                        Entry.TextProperty,
+                        static (ViewModel vm) => vm.MyValue),
 
                 new CollectionView
                 {

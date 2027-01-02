@@ -2,7 +2,7 @@
 title: Popup - .NET MAUI Community Toolkit
 author: bijington
 description: The Popup view allows developers to build their own custom UI and present it to their users.
-ms.date: 12/25/2026
+ms.date: 01/01/2027
 ---
 
 # Popup
@@ -99,7 +99,7 @@ The default values for `HorizontalOptions` and `VerticalOptions` will result in 
 
 A popup will present with a default `Padding` of 15. To change it for every popup, use [`SetPopupDefaults`](#setting-popup-defaults). To change it for one popup, make it a `Popup`, as in [Popup - Returning a result](./popup/popup-result.md), and set its `Padding`. When you show a view that isn't a `Popup`, its own `Padding` and `Margin` are currently [applied twice](https://github.com/CommunityToolkit/Maui/issues/3615).
 
-A `WidthRequest` or `HeightRequest` that is larger than the space inside the window, minus the `Margin` and the stroke of the `Shape`, is limited to that space while the `Popup` is displayed. The `Popup` then keeps its `Margin` to the edges of the window, so the user can still tap outside of it. The values of `WidthRequest` and `HeightRequest` don't change.
+A `WidthRequest` or `HeightRequest` that is larger than the space inside the window, minus the `Margin` and the stroke of the `Shape`, is limited to that space while the `Popup` is displayed. The `Popup` then keeps its `Margin` to the edges of the window, so the user can still tap outside of it. The values of `WidthRequest` and `HeightRequest` don't change. On Android, [the on-screen keyboard also limits that space](#platform-notes).
 
 > [!TIP]
 > To let a popup close itself with a result (`CloseAsync(result)`), the code-behind file (_*.xaml.cs_) must inherit from `Popup<T>` (found in `CommunityToolkit.Maui.Views`). A popup made from another view returns a result when you close it with `ClosePopupAsync(result)`. For a complete example demonstrating `Popup<T>`, please refer to [Popup - Returning a result](./popup/popup-result.md).
@@ -499,6 +499,17 @@ The `Popup` class provides the following events that can be subscribed to.
 |---------|---------|
 | `Closed` | Occurs when the `Popup` is closed, also when navigation removes it without a call to `CloseAsync`. It is raised once. |
 | `Opened` | Occurs when the `Popup` is opened. It is raised once each time the `Popup` is shown, and not again when a page or another `Popup` that was displayed above it is closed. |
+
+## Platform notes
+
+On Android, a `Popup` makes room for the on-screen keyboard, and moves together with it while the keyboard opens and closes. The `Popup` moves into the space above the keyboard, and gets smaller if it doesn't fit there.
+
+If the focused field would still be cut off, for example in a tall form without a `ScrollView`, or with an `Entry` below a list with a fixed size, the `Popup` keeps its size and moves up instead. It then keeps moving up, instead of getting smaller, until it closes.
+
+On Android 11 and higher, the `Popup` follows the position of the keyboard frame by frame. Android 10 and lower don't report that position while the keyboard moves, so the `Popup` makes one smooth movement when the keyboard appears.
+
+> [!IMPORTANT]
+> This is a behavior change on Android. Through CommunityToolkit.Maui v18.0.0, the keyboard could cover the lower part of a `Popup`. If your app moves, resizes or pads a `Popup` for the keyboard on Android, remove that code, or the `Popup` can move or shrink more than it needs to. Views inside a `Popup` no longer get the keyboard's insets, so code that reads them there sees no keyboard.
 
 ## Examples
 

@@ -100,6 +100,7 @@ class WakeUpPage : ContentPage
 
             new Button()
                 .Text("Choose a time")
+                .IsVisible(!OperatingSystem.IsMacCatalyst())
                 .OnClicked(() =>
                 {
                     if (!OperatingSystem.IsMacCatalyst())
@@ -119,7 +120,7 @@ On Windows, `IsOpen` currently doesn't follow the clock ([dotnet/maui#42478](htt
 - `IsOpen(false)` raises `Closed`, but doesn't close an open clock.
 - `Opened` and `Closed` aren't raised when the user opens or closes the clock.
 
-On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). The build warns about such a call with [`MCTM022`](../diagnostics.md#mctm022). Hide such a button there.
+On Mac Catalyst, `IsOpen` currently opens nothing ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). So the sample hides the button there. Keep the `if` too: without it, the build gives the warning [`MCTM022`](../diagnostics.md#mctm022).
 
 ## Bindings
 

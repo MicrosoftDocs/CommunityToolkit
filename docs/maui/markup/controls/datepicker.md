@@ -126,6 +126,7 @@ class ArrivalPage : ContentPage
 
             new Button()
                 .Text("Choose a date")
+                .IsVisible(!OperatingSystem.IsMacCatalyst())
                 .OnClicked(() =>
                 {
                     if (!OperatingSystem.IsMacCatalyst())
@@ -137,7 +138,7 @@ class ArrivalPage : ContentPage
 }
 ```
 
-`IsOpen(true)` in the chain of the date picker opens the calendar when the page appears. On Mac Catalyst, `IsOpen` currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). The build warns about such a call with [`MCTM022`](../diagnostics.md#mctm022). Hide such a button there.
+`IsOpen(true)` in the chain of the date picker opens the calendar when the page appears. On Mac Catalyst, `IsOpen` currently doesn't open or close the calendar ([dotnet/maui#42462](https://github.com/dotnet/maui/issues/42462)). So the sample hides the button there. Keep the `if` too: without it, the build gives the warning [`MCTM022`](../diagnostics.md#mctm022).
 
 ## Bindings
 

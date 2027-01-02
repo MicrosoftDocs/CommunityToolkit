@@ -1629,7 +1629,7 @@ if (OperatingSystem.IsIOS())
 }
 ```
 
-Of the checks that run in the app, only `OperatingSystem.IsAndroid()`, `IsIOS()`, `IsMacCatalyst()`, `IsWindows()` and their `...VersionAtLeast` forms count, in `if`, `else`, an early `return`, `? :`, `&&`, `||`, `!` and a comparison with `true` or `false`. `IsIOS()` is also true on Mac Catalyst. For iOS alone, write `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()`.
+Of the checks that run in the app, only `OperatingSystem.IsAndroid()`, `IsIOS()`, `IsMacCatalyst()`, `IsWindows()` and their `...VersionAtLeast` forms count, in `if`, `else`, an early `return`, `? :`, `&&`, `||`, `!` and a comparison of one check with `true` or `false`, such as `OperatingSystem.IsIOS() == false`. A comparison of several checks doesn't count, such as `(OperatingSystem.IsAndroid() || OperatingSystem.IsWindows()) is false`. Write `!(OperatingSystem.IsAndroid() || OperatingSystem.IsWindows())` instead. `IsIOS()` is also true on Mac Catalyst. For iOS alone, write `OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()`.
 
 In an app, `#if` works too, such as `#if IOS || MACCATALYST`, because each build checks only the code for its own platform.
 

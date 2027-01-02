@@ -168,8 +168,9 @@ new ShellContent()
 
 - `BadgeText("")` shows a dot, and `null` removes the badge. Windows shows a dot for text that isn't a number.
 - iOS 26 and Mac Catalyst ignore the two badge colors.
+- On Windows, a badge that changes on a `ShellContent` outside a `Tab` currently keeps its old value until the user switches tabs. For a badge that changes, put the `ShellContent` in a `Tab` and set the badge on the `Tab`.
 
-To show a number from your view model, [bind](#bindings) `BaseShellItem.BadgeTextProperty`.
+To show a number from your view model, [bind](#bindings) `BaseShellItem.BadgeTextProperty` of the `Tab`.
 
 ## Flyout menu
 
@@ -221,7 +222,7 @@ These methods are for one item or one page:
 | In C# Markup | Works on | Sets |
 | ------------ | -------- | ---- |
 | `FlyoutIcon("heart.png")` | Every Shell item | An icon in the flyout that differs from `Icon`. The flyout keeps the first icon, so when you change `Icon` later, call this too. |
-| `new FlyoutItem().FlyoutDisplayOptions(FlyoutDisplayOptions.AsMultipleItems)` | `TabBar`, `FlyoutItem`, `Tab` | One entry, or one for each item inside |
+| `new FlyoutItem().FlyoutDisplayOptions(FlyoutDisplayOptions.AsMultipleItems)` | `TabBar`, `FlyoutItem`, `Tab` | One entry, or one for each item inside. A `TabBar` never has an entry of its own. |
 | `new ShellContent().MenuItems(new MenuItem().Text("Sort"))` | `ShellContent` | Menu items below the entry of this content |
 | `ShellFlyoutBehavior(FlyoutBehavior.Disabled)` | A page or a Shell item | Whether the flyout works while this page shows. A page's value wins. |
 | `ShellFlyoutWidth(300)`, `ShellFlyoutHeight(400)`, `ShellFlyoutBackdrop(Brush.Black)` | `FlyoutItem`, `TabBar` | The flyout while this item is current. Android ignores the size. Windows ignores the width and the backdrop. Prefer the methods on the `Shell`. |
@@ -347,17 +348,18 @@ For parameters, modal pages and more, see [Shell navigation](shell-navigation.md
 
 ## Bindings
 
-A page with no view model of its own gets the one of its `Shell`. `Bind` works for the properties of the Shell items too. Here, the badge follows the view model:
+A page with no view model of its own gets the one of its `Shell`. `Bind` works for the properties of the Shell items too. Here, the badge of a `Tab` follows the view model:
 
 ```csharp
-new ShellContent()
+new Tab()
     .Title("Inbox")
-    .ContentTemplate<InboxPage>()
+    .Icon("download.png")
     .BindingContext(new MailViewModel())
     .Bind(
         BaseShellItem.BadgeTextProperty,
         static (MailViewModel vm) => vm.UnreadCount,
-        convert: static (int count) => count is 0 ? null : count.ToString());
+        convert: static (int count) => count is 0 ? null : count.ToString())
+    .Items(new ShellContent().ContentTemplate<InboxPage>());
 ```
 
 `MailViewModel` stands for your own view model.

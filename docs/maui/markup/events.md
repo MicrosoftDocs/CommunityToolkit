@@ -2,7 +2,7 @@
 title: Events in C# Markup - .NET MAUI Community Toolkit
 author: TheCodeTraveler
 description: Handle the events of .NET MAUI controls, pages and windows with the On methods of C# Markup, such as OnClicked and OnTextChanged, with sync or async handlers.
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ---
 
 # Events in C# Markup
@@ -336,6 +336,7 @@ This table lists the methods that you need most often. For any other event, the 
 | [`ScrollView`](controls/scrollview.md) | `OnScrolled` | `ScrolledEventArgs` |
 | [`SearchBar`](controls/searchbar.md) | `OnTextChanged` | `TextChangedEventArgs` |
 | | `OnSearchButtonPressed` | `EventArgs` |
+| [`SearchHandler`](controls/searchhandler.md) | `OnQueryChanged` | `string`, the new text |
 | [`Slider`](controls/slider.md) | `OnValueChanged` | `ValueChangedEventArgs` |
 | | `OnDragStarted`, `OnDragCompleted` | `EventArgs` |
 | [`Stepper`](controls/stepper.md) | `OnValueChanged` | `ValueChangedEventArgs` |
